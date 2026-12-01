@@ -13,7 +13,7 @@
     "deploy:production": "vercel deploy --prod"
   },
   "engines": {
-    "node": ">=20.9.0"
+    "node": "22.x"
   },
   "dependencies": {
     "@remotion/player": "4.0.487",

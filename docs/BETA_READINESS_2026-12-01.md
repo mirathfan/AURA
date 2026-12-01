@@ -53,3 +53,18 @@ Completed checks are distinguished from the remaining runtime/account gates.
 7. Verify physical-iPhone signup, Apple/Google auth, reset links, camera/cutout/upload, consent decline/revoke, styling/edit/save/planning, poor-network recovery and account deletion. Complete current App Privacy/review/export-compliance answers and spend-alert delivery before external invitations.
 
 No deployment, TestFlight upload, external invitation, intentional production user-data edit or billing/IAM change was performed in this preparation pass. The simulator restored an existing signed-in session; normal app reads and telemetry may have occurred.
+
+
+## Authenticated continuation — December 1
+
+- Firebase and Vercel sign-ins verified. App Store Connect still redirects to the sign-in form after refresh; Apple access remains blocked.
+- Refreshed production metadata: 52 live functions, last updated September 1 or November 18. Six candidate exports are absent: `continueAccountDeletion`, `deleteClosetItem`, `getAccountDeletionStatus`, `recoverAccountDeletions`, `removeDeletedAccountUpload`, and `revokeAppleForAccountDeletion`. Neither live ruleset matches the candidate. This supersedes the older 48-function inventory.
+- The five-minute indexing recovery schedule now exists and reports a recent attempt. This does not prove the candidate's complete recovery behavior. Only the wardrobeIndexJobs.dueAt collection-group override is present; the other required overrides remain missing.
+- Preserved both live 2048-dimensional vector indexes in the active repository manifest. No Firestore index, rule, function, IAM or data mutation was performed.
+- Only OPENAI_API_KEY exists in Secret Manager. APPLE_REVOCATION_PRIVATE_KEY remains missing; Apple Team/Key configuration and real revocation testing remain required. Never paste private key material into chat.
+- No Cloud Monitoring alert policies were returned. Budget listing returned 403, so budget coverage remains unverified. Firebase project listing returned only the production project; isolated cloud rehearsal is not ready.
+- Corrected the local Vercel link from stale project name `website` to existing project `mirathfan-projects/aura`, preserving the same project ID. Published the updated website successfully and verified HTTP 200 for privacy, terms, support and deletion pages. Live privacy now includes consent disclosures. Support mailbox delivery and successful signup persistence remain unverified.
+- Pinned website Node to 22.x after the open-ended engine constraint selected Node 26 in Vercel. Retained CLI-generated environment ignore patterns to protect local credentials.
+- Root and website lint passed. Raw cloud evidence is retained outside Git in `qa-artifacts/beta-2026-12-01/live-metadata`; it contains metadata, not secret payloads or user document contents. Storage metrics were paginated and are not treated as a complete inventory.
+
+Next prerequisite from the owner: complete App Store Connect sign-in and provide the existing Sign in with Apple revocation key through protected local configuration (plus Key ID/Team ID), or create it in the Apple Developer account. Complete cloud rehearsal and production cutover checks before backend deployment and external distribution. The current broad launch request authorizes ordinary release preparation; historical documents' approval wording is not an additional permission requirement.
