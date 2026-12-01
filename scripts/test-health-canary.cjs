@@ -35,10 +35,10 @@ function dispatch(method, requestPath, query = {}) {
   health({ method, path: requestPath, query }, res); return result;
 }
 test('health is static and ignores user/header input; unsupported paths/methods have no echo', () => {
-  assert.deepEqual(dispatch('GET', '/healthz'), { headers: { 'Cache-Control': 'no-store' }, status: 200, type: 'application/json', body: HEALTH });
-  assert.equal(dispatch('POST', '/healthz').status, 405);
+  assert.deepEqual(dispatch('GET', '/aura-health'), { headers: { 'Cache-Control': 'no-store' }, status: 200, type: 'application/json', body: HEALTH });
+  assert.equal(dispatch('POST', '/aura-health').status, 405);
   assert.equal(dispatch('GET', '/').status, 404);
-  assert.equal(dispatch('GET', '/healthz', { token: 'do-not-echo' }).body, 'Not found\n');
+  assert.equal(dispatch('GET', '/aura-health', { token: 'do-not-echo' }).body, 'Not found\n');
 });
 test('source upload is exactly four files, integrity pinned and never copies ambient secrets', t => {
   const d = temp(t), source = path.join(d, 'source'); fs.mkdirSync(source);
@@ -52,7 +52,7 @@ test('source upload is exactly four files, integrity pinned and never copies amb
   assert.throws(() => prepare(PROJECT, path.join(d, 'linked'), source));
 });
 test('admission accepts only exact approved bounded private service and image', () => {
-  assert.equal(validateAdmission(fixture(), NOW), URI + '/healthz');
+  assert.equal(validateAdmission(fixture(), NOW), URI + '/aura-health');
 });
 const unsafe = {
   'missing approval': f => { f.approval.approved = false; },
@@ -87,7 +87,7 @@ for (const [name, change] of Object.entries(unsafe)) test('admission rejects ' +
 });
 test('exactly 20 sequential authenticated requests plus one anonymous negative; persistent duplicate fence; no token/body ledger', async t => {
   const d = path.join(temp(t), 'run'); let count = 0, active = 0, peak = 0;
-  const opts = { directory: d, url: URI + '/healthz', expiresAt: NOW + 600000, now: () => NOW,
+  const opts = { directory: d, url: URI + '/aura-health', expiresAt: NOW + 600000, now: () => NOW,
     getToken: () => 'synthetic-secret-token', request: async (_url, token) => {
       active++; peak = Math.max(peak, active); count++; await Promise.resolve(); active--;
       return { status: token ? 200 : 403, body: token ? HEALTH : 'denied', bytes: token ? HEALTH.length : 6 };

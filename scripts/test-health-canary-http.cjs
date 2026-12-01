@@ -26,10 +26,10 @@ test('isolated Node 22 Functions Framework serves static health and rejects othe
       child.stderr.resume();
     });
     for (const [method, route, status, body] of [
-      ['GET', '/healthz', 200, '{"status":"healthy"}\n'],
-      ['POST', '/healthz', 405, 'Method not allowed\n'],
+      ['GET', '/aura-health', 200, '{"status":"healthy"}\n'],
+      ['POST', '/aura-health', 405, 'Method not allowed\n'],
       ['GET', '/', 404, 'Not found\n'],
-      ['GET', '/healthz?token=synthetic-do-not-echo', 404, 'Not found\n'],
+      ['GET', '/aura-health?token=synthetic-do-not-echo', 404, 'Not found\n'],
     ]) {
       const response = await fetch(`http://127.0.0.1:${port}${route}`, { method, redirect: 'error', signal: AbortSignal.timeout(2000) });
       assert.equal(response.status, status); assert.equal(await response.text(), body);
