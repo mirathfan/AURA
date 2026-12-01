@@ -77,10 +77,22 @@ async function storage(method, name, uid, body, contentType = 'image/jpeg') {
   await check('cross-user saved outfit read denied', async () => expectStatus(await firestore('GET', `${userPath}/savedOutfits/look`, other), 403));
   await check('owner cannot directly delete account root', async () => expectStatus(await firestore('DELETE', userPath, owner), 403));
   await check('owner can upload image', async () => expectStatus(await storage('POST', imagePath, owner, Buffer.from('test image')), 200));
+  await check('owner cannot overwrite an existing image', async () => expectStatus(await storage('POST', imagePath, owner, Buffer.from('replacement image')), 403));
+  for (const [name, contentType] of [
+    [`users/${owner}/profile.jpg`, 'image/jpeg'],
+    [`users/${owner}/items/flat.jpg`, 'image/jpeg'],
+    [`users/${owner}/outfits/look.jpg`, 'image/jpeg'],
+    [`users/${owner}/tmp/transcription/recording.m4a`, 'audio/mp4'],
+  ]) {
+    await check(`uploads are immutable at ${name.split(owner)[1]}`, async () => {
+      await expectStatus(await storage('POST', name, owner, Buffer.from('original'), contentType), 200);
+      await expectStatus(await storage('POST', name, owner, Buffer.from('replacement'), contentType), 403);
+    });
+  }
   await check('cross-user image read denied', async () => expectStatus(await storage('GET', imagePath, other), 403));
   await check('unauthenticated image read denied', async () => expectStatus(await storage('GET', imagePath), 403));
-  await check('non-image item upload denied', async () => expectStatus(await storage('POST', imagePath, owner, Buffer.from('executable'), 'application/octet-stream'), 403));
-  await check('oversized image denied', async () => expectStatus(await storage('POST', imagePath, owner, Buffer.alloc(10 * 1024 * 1024 + 1)), 403));
+  await check('non-image item upload denied', async () => expectStatus(await storage('POST', `${imagePath}.invalid`, owner, Buffer.from('executable'), 'application/octet-stream'), 403));
+  await check('oversized image denied', async () => expectStatus(await storage('POST', `${imagePath}.oversized`, owner, Buffer.alloc(10 * 1024 * 1024 + 1)), 403));
   await check('concurrent rate-limit requests cannot exceed capacity', async () => {
     const results = await Promise.allSettled(Array.from({ length: 8 }, () => assertFunctionRateLimit(owner, run, [minuteLimit(3)])));
     assert.equal(results.filter((r) => r.status === 'fulfilled').length, 3);
