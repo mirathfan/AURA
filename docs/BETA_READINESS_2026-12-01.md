@@ -1,0 +1,55 @@
+# AURA beta preparation — December 1, 2026
+
+Status: **NOT RELEASED — account access and runtime release gates remain open.**
+
+Base source: `6ee3b3dd4dc915651fa9c354788dff13ebc6d1c1`. Preparation branch: `release/beta-2026-12-01`.
+This report supersedes older local QA and build-availability assumptions, not historical cloud evidence.
+
+## Work completed
+
+- Refreshed GitHub; the starting main checkout was clean and synchronized.
+- Updated dependency locks within existing version ranges, plus targeted overrides. Next.js is locked to 16.4.6 and PostCSS to 8.5.34.
+- Upgraded backend OpenAI SDK to 6.49.0 and Sharp to 0.35.6. IMG.LY now resolves the same patched Sharp instance; its Zod 3 dependency is isolated because its declarations and runtime configuration require that API. Modern backend consumers use Zod 4.6.7.
+- Kept Expo Router on SDK 54's compatible 6.x range. Pinned React Navigation core 7.14.0 and routers 7.5.3 after newer transitive versions broke the existing warm password-reset integration test. All ten router integration cases pass with the pins.
+- Hardened incoming native links against encoded query/fragment delimiters, repeated percent encoding, backslashes and decoded whitespace/control characters. These must never be reflected into a Router URL. Added six regression cases.
+- Updated native CocoaPods lock for Expo 54.0.38 and Expo Asset 12.0.14. Expo dependency compatibility check passes.
+- Repaired workstation-only executable links and esbuild file permissions. These local installation repairs are not repository changes.
+- Confirmed EAS account access. The most recent listed production build is still build 9 from the old source, not this candidate. Later listed builds are simulator builds.
+- Confirmed local signing files exist and the provisioning profile includes Sign in with Apple and expires May 12, 2027.
+- Confirmed all four public policy/support routes return HTTP 200. The live privacy page lacks the current source's consent disclosure; publishing remains necessary.
+
+## Validation
+
+Completed checks are distinguished from the remaining runtime/account gates.
+
+- Baseline full local runner: client/backend lint, TypeScript and 863 tests passed.
+- Baseline isolated emulator integration: indexing recovery, account deletion, consent, security rules, ingestion races and shared media all passed; no production or paid-provider operations.
+- Updated website: TypeScript, lint and production build passed.
+- Updated backend: compilation and image-processing smoke passed; IMG.LY loads and resolves the patched shared Sharp instance.
+- Updated deterministic outfit evaluation: 30 cases, 100% pass rate; not a real-provider evaluation.
+- Updated full local runner: all six checks passed. After the link hardening, client TypeScript/lint and all 357 client tests passed; the backend has 512 passing tests (869 total).
+- Subsequent link-hardening regression: five encoded-path cases failed before the fix; all 49 navigation tests pass after it, including the existing reset/OAuth tests.
+- Updated emulator integration: indexing recovery, account deletion, consent, security rules, ingestion races and shared media all passed with the final dependency set. Providers were mocked.
+- Native iOS Release simulator build passed; installed and launched successfully with the final JavaScript bundle. Existing-session Home, Profile and Closet screens rendered and tab navigation worked. This is a limited smoke test, not fresh-user or physical-device certification. The automation tap helper did not trigger navigation; explicit 150 ms touch down/up did.
+- Root lockfile dry-run installation and `git diff --check` passed.
+- Local evidence is retained outside Git in `/Users/athfan/wardrobe-ai/qa-artifacts/beta-2026-12-01/`.
+
+## Dependency risk remaining
+
+`npm audit --omit=dev` reports zero critical findings across client, backend and website after the changes. Counts include inherited dependency chains, not distinct exploitable issues.
+
+- Client: 12 high and 3 moderate findings. Remaining high findings include malformed-percent decoding in the Router/query-string chain, image-size parsers used by Metro, and schema/tooling dependencies. External native links are length-bounded and normalized, and their query/fragment data is discarded by `src/navigation/incomingLinks.ts`; the new encoded-path guard additionally prevents decoded delimiters/percent sequences from reaching the Router. This reduces the exposed path but is not a universal proof of non-exploitability. A compatible upstream fix or separately tested backport is still needed. Do not force Expo SDK 58 merely to silence audit output.
+- Backend: 2 high and 8 moderate findings. IMG.LY still requires Zod 3.25.76, which npm flags for constrained-collection memory exhaustion. Both application call sites pass a fixed small output configuration rather than a user-supplied schema/configuration. This is a scoped exposure assessment, not elimination of the advisory.
+- Website: zero high/critical production-dependency findings; 5 moderate findings remain.
+
+## External blockers and ordered continuation
+
+1. Firebase CLI has no authorized accounts. Sign in, refresh the production inventory, and compare functions, rules, indexes, secret metadata, schedules and old-client compatibility with the candidate. No live-state parity is claimed.
+2. App Store Connect showed cached build information, but refreshing redirected to login with `authResult=FAILED`. Cached status is not current TestFlight evidence. Sign in and verify app/review information and build availability.
+3. Vercel CLI has no saved authentication. Sign in and publish the validated website after verifying its project/production alias. The current source uses `support@getaura.app`; mailbox delivery remains unverified.
+4. EAS production lists a Sentry DSN but does not list `SENTRY_ORG`, `SENTRY_PROJECT` or `SENTRY_AUTH_TOKEN`. Configure source-map upload and prove a readable test event plus alert delivery; account-level settings were not inspected.
+5. Complete isolated cloud integration with actual trigger/scheduler delivery and real-provider smoke, then the rehearsed backend rollout. Emulator success alone cannot certify production behavior.
+6. Build and submit a matching signed candidate only after the source/native and backend compatibility gates pass. Do not distribute the old build 9 as this candidate.
+7. Verify physical-iPhone signup, Apple/Google auth, reset links, camera/cutout/upload, consent decline/revoke, styling/edit/save/planning, poor-network recovery and account deletion. Complete current App Privacy/review/export-compliance answers and spend-alert delivery before external invitations.
+
+No deployment, TestFlight upload, external invitation, intentional production user-data edit or billing/IAM change was performed in this preparation pass. The simulator restored an existing signed-in session; normal app reads and telemetry may have occurred.

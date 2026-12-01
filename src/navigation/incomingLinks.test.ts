@@ -7,6 +7,19 @@ const callback = "com.googleusercontent.apps.123-example:/oauthredirect?code=pri
 beforeEach(() => clearPasswordReset());
 
 describe("incoming native URLs", () => {
+  it.each([
+    "aura://item/shirt%3Fpayload=%25E0%25A4",
+    "aura://item/shirt%23access_token=secret",
+    "aura://item/%2525E0%2525A4",
+    "aura://item/shirt%5Csecret",
+    "aura://item/shirt%0Asecret",
+  ])("does not turn encoded path data into router syntax: %s", (url) => {
+    expect(normalizeIncomingLink(url, config)).toBe("/(auth)/login");
+  });
+  it("keeps generated item IDs while discarding malformed external query data", () => {
+    expect(normalizeIncomingLink(`aura://item/Abc_123-xyz?payload=${"%E0%A4".repeat(100)}`, config))
+      .toBe("/item/Abc_123-xyz");
+  });
   it.each(["aura://forgot-password", "aura:///(auth)/forgot-password", "/(auth)/forgot-password"])("normalizes reset navigation %s", (url) => {
     expect(normalizeIncomingLink(url, config)).toBe("/(auth)/forgot-password");
   });

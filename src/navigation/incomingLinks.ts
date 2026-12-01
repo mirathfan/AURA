@@ -25,6 +25,9 @@ export function normalizeIncomingLink(raw: string, config: LinkConfiguration): s
 
     const path = decodeURIComponent(appLink ? `${url.hostname}${url.pathname}` : url.pathname)
       .replace(/^\/+|\/+$/g, "");
+    // Decoding must not introduce a query, fragment, second encoding layer or
+    // control characters for the Router to interpret again as URL syntax.
+    if (/[%?#\\\s\u0000-\u001f]/.test(path)) return LOGIN;
     const authPath = path.replace(/^\(auth\)\//, "");
     if (authPath === "oauthredirect") return config.googleActive ? "" : LOGIN;
     if (url.hash) return LOGIN;
