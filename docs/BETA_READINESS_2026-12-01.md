@@ -1,6 +1,6 @@
 # AURA beta preparation — December 1, 2026
 
-Status: **NOT RELEASED — account access and runtime release gates remain open.**
+Status: **Build 10 is validated and available to the existing internal tester; external beta NO-GO. Backend/runtime, device and disclosure gates remain open.**
 
 Base source: `6ee3b3dd4dc915651fa9c354788dff13ebc6d1c1`. Preparation branch: `release/beta-2026-12-01`.
 This report supersedes older local QA and build-availability assumptions, not historical cloud evidence.
@@ -99,12 +99,12 @@ Cloud canary PASS is narrow build/deployment/IAM evidence. Full Firebase event d
 - Live Firestore checks passed 9/9: owner access, cross-account and anonymous denial, consent protection, direct deletion denial and internal-job protection. Removed both synthetic Auth users and all three seeded documents.
 - Live Storage checks exposed a real overwrite weakness: an owner upload to an existing object path succeeded and changed its generation/content. Added explicit `resource == null` to all five create rules. After propagation, repeated live checks passed 7/7 with bucket versioning disabled: new upload/read succeed; overwrite, direct deletion, anonymous access and cross-account access fail. Removed synthetic users and live/versioned test objects. The bucket has versioning and soft-delete retention disabled; earlier tiny soft-deleted test versions may remain until their original retention expires.
 - Added permanent emulator coverage for immutable item, flat-item, profile, outfit and transcription uploads. Invalid-type and oversized tests now use fresh object paths so overwrite denial cannot mask validation bugs. Beta security checks passed 24/24; shared-media checks passed 22/22. Root lint passed with nine existing warnings and no errors.
-- Build 10 finished successfully on EAS. Submission `1e04106a-2ce6-4069-adc2-8deae58c3fa9` was scheduled using the existing App Store Connect credential. EAS confirms it is waiting in the free-tier queue (approximately 89 minutes quoted when enqueued); upload to Apple has not started. No paid queue upgrade was purchased. Apple has not yet shown build 10 in the observed TestFlight list. No external invitations were sent.
+- Build 10 finished successfully on EAS. Submission `1e04106a-2ce6-4069-adc2-8deae58c3fa9` was scheduled using the existing App Store Connect credential. The free-tier queue subsequently cleared: EAS confirms upload success and App Store Connect now shows the binary as Validated. No paid queue upgrade was purchased. See the verified Build 10 metadata below. No external invitations were sent.
 - Production backend and rules remain unchanged. The overwrite fix must ship with the rehearsed backend/rules release. Full application-trigger/scheduler recovery, actual Apple revocation, physical-device flows, monitoring/source maps and final store disclosures remain release gates. Current billing remains enabled only as authorized; the $1 Run cap does not cover all Google Cloud services or establish final incurred charges.
 
 ## Overnight continuation: recovery and release acceptance
 
-**Current decision: external beta NO-GO.** Build 10 succeeded; its existing submission remains in the EAS free-tier queue (observed again after about 27 minutes). No duplicate submission, paid upgrade, external review or tester invitation was made.
+**Current decision: external beta NO-GO.** Build 10 succeeded; its earlier queued status is superseded by the verified Apple validation/internal availability below. No duplicate submission, paid upgrade, external review or tester invitation was made.
 
 ### Recovery evidence
 
@@ -136,7 +136,7 @@ Use an explicitly disposable test account through the **app entry point**, after
 
 | Gate | Required observation | Current state |
 | --- | --- | --- |
-| Install and launch | TestFlight shows 1.0.0 (10); cold launch and session restoration work | Submission queued; physical phone unavailable |
+| Install and launch | TestFlight shows 1.0.0 (10); cold launch and session restoration work | Apple validated; existing internal group has access; physical checks not run |
 | Apple/Google/email auth | Fresh sign-in, cancel/error recovery and password-reset deep link return to the correct screen | Not verified on physical phone |
 | Manual wardrobe | Decline AI sharing; camera/library, local cutout, upload, edit, save and deletion work; no AI dispatch before consent | Physical check pending |
 | Consent and styling | Accept current disclosure; generate/edit/save/plan an outfit; revoke; subsequent AI requests/retries are blocked while manual features remain | Physical/provider check pending |
@@ -225,8 +225,45 @@ DNS read-only: `getaura.app` publishes Google's five MX targets; SPF resolves th
 
 ### Build 10 and next decisions
 
-The single existing submission was rechecked in EAS: **Queued — Free Tier Queue**, about 45 minutes elapsed at observation; quoted queue estimate about 90 minutes, not a completion promise. No requeue, duplicate upload or paid upgrade.
+Historical observation: the single submission was queued after about 45 minutes. **Resolved:** EAS upload succeeded and App Store Connect validates Build 10, as recorded below. No requeue, duplicate upload or paid upgrade.
 
-Once Apple receives it, read-only work can confirm upload/processing result, bundle/version/build, expiration and compliance warnings; inspect available archive/privacy metadata and compare review details to this draft. Receipt alone does not allow external review/invitations. Owner-assisted TestFlight installation and physical sign-in/deletion testing follow only with the compatible backend and accepted scope. Build 10 points at production and must not be treated as an isolated-backend test client.
+Apple receipt/processing, bundle/version/build, internal group access and available metadata are now verified below. Receipt alone does not allow external review/invitations. Installation and tightly limited offline cold-launch checks can precede backend compatibility; physical sign-in/deletion testing still requires the compatible backend and accepted scope. Build 10 points at production and must not be treated as an isolated-backend test client.
 
 Owner-only blockers: approval of the exact three-service/four-identity rehearsal plan and operational cost allowance; protected Sentry access/configuration; actual support-mailbox verification; final privacy/location/age/retention/export declarations; an available unlocked physical iPhone and disposable testing identity; later specific production rollout approval. Technical blockers still include full deployed consent/indexing/provider/drain/restore validation, actual Apple revocation, final runtime IAM/secret binding, source maps/alert delivery, and any necessary disclosure/native corrections. External beta remains **NO-GO**.
+
+
+## Build 10 verified in App Store Connect — December 1, 2026
+
+The existing EAS submission completed successfully. A read-only refresh of the signed-in App Store Connect session confirmed:
+
+| Field | Observed value |
+| --- | --- |
+| App / Apple ID | AURA: AI Personal Stylist / `6768546665` |
+| Version / build / bundle | `1.0.0` / `10` / `com.kasat.aura` |
+| Apple build record | `a9455e7c-c424-49cb-b6c9-d600b61d0a07` |
+| Binary state | **Validated** |
+| Upload time | December 1, 2026, 2:42 PM Chicago (20:42 UTC) |
+| TestFlight list status | **Ready to Submit**, expires in 90 days |
+| Access already present | `AURA Internal Testers`, Internal, 1 tester; 0 individual testers |
+| Usage at observation | 1 invite shown; installs/sessions/crashes shown as dashes, not evidence of a completed device test |
+| Minimum iOS / architecture / family | 17.0 / arm64 / iPhone and iPad |
+| Build SDK / platform | `23A339` / `23A339` |
+| Symbols / non-exempt encryption | Includes Symbols: Yes; App Uses Non-Exempt Encryption: No |
+| Signing | Team `K26C7529CY`, Apple sign-in entitlement present, get-task-allow false, beta-reports-active true |
+
+[Verified Apple build metadata](https://appstoreconnect.apple.com/teams/688ff9c5-dc43-4cfd-8b7d-fc6d71023dec/apps/6768546665/testflight/ios/a9455e7c-c424-49cb-b6c9-d600b61d0a07/metadata). “Ready to Submit” is not external beta review approval. Existing internal access was observed, not created in this continuation. Includes Symbols does not prove Sentry JavaScript source-map upload or readable Sentry events.
+
+The coordinating chat reports authenticated Apple delivery mail at 20:42 UTC and TestFlight installation-ready mail at 20:44 UTC (2:44 PM Chicago), plus non-blocking ITMS-90725 SDK notice for an April 2027 deadline. This continuation independently verified Apple UI metadata and EAS success, not the original mail wording; retain the notice for exact SDK/toolchain requirement review. The observed binary is validated, so the notice has not prevented this internal build's processing. No rebuild/resubmission was started.
+
+### Short internal iPhone checklist: safe now versus gated
+
+**Safe installation check now (owner-assisted, no app/backend data test):**
+
+1. Open TestFlight using the already invited Apple account on an iPhone running iOS 17 or later. Confirm AURA **1.0.0 (10)** and install; record device/iOS, version and installation success. Do not add testers or submit external review. A real user's existing AURA installation/session is not a disposable test environment.
+2. Before opening AURA, use a device known to have **no personal AURA session or cached personal data**. Reinstalling alone does not establish that because keychain state may survive. If this cannot be established, stop at installation; do not open the app to inspect the personal account.
+3. For the eligible clean/test-only device, turn off both Wi-Fi and cellular data before first launch. Cold-launch through the AURA icon; verify splash/start/login UI renders without crashing. Do not sign in, create an account, grant camera/library/location/calendar access or provide content. Force-quit and repeat once; record pass/fail and a screenshot containing no personal information.
+4. If an authenticated screen or personal content appears, close the app immediately and stop. Do not browse or sign out/delete data as a workaround. Keep network disabled for this inspection and close AURA before restoring connectivity. An online restored session can automatically read data or emit telemetry, so it is outside this limited check.
+
+**Still gated:** online Apple/Google/email signup/sign-in and reset links; restored-session/data browsing; photo upload/import/cutout/save/edit; consent acceptance/revocation; AI/search/styling; calendar/location; account/item deletion, Apple revocation and retry/recovery; deliberate crash/alert delivery tests. These require an approved disposable testing identity and compatible deployed backend, plus applicable provider/monitoring authorization. Build 10 targets production; no runtime endpoint switch to the isolated project is assumed. Never use Athfan's personal wardrobe/account for destructive verification.
+
+Record installation and offline cold-launch as separate results, not a functional-beta PASS. No physical installation/launch was performed in this continuation. Owner action when convenient: make an eligible iPhone available and perform only the safe checklist, or report that the available phone contains a personal AURA session so testing stops at installation. All existing rehearsal/IAM/production approvals remain pending; no services, IAM, billing, production code, disclosures, external review or invitations were changed.
