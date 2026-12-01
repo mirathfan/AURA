@@ -67,4 +67,15 @@ No deployment, TestFlight upload, external invitation, intentional production us
 - Pinned website Node to 22.x after the open-ended engine constraint selected Node 26 in Vercel. The final production deployment `dpl_3tWE9TBiCr1Q6kQNcxyLVkLst8Wj` built successfully and is READY on the canonical alias. Retained CLI-generated environment ignore patterns to protect local credentials. Invalid signup requests return HTTP 400 without writing a signup record.
 - Root and website lint passed. Raw cloud evidence is retained outside Git in `qa-artifacts/beta-2026-12-01/live-metadata`; it contains metadata, not secret payloads or user document contents. Storage metrics were paginated and are not treated as a complete inventory.
 
-Next prerequisite from the owner: complete App Store Connect sign-in and provide the existing Sign in with Apple revocation key through protected local configuration (plus Key ID/Team ID), or create it in the Apple Developer account. Complete cloud rehearsal and production cutover checks before backend deployment and external distribution. The current broad launch request authorizes ordinary release preparation; historical documents' approval wording is not an additional permission requirement.
+The account/key prerequisites above were subsequently resolved as recorded below. Complete cloud rehearsal and production cutover checks before backend deployment and external distribution. Historical documents describe earlier authorization scopes and are not new approval requirements.
+
+
+## Apple key configuration completed — December 1
+
+- Authenticated App Store Connect access confirmed. Every listed build, including build 9, is expired. A matching new signed candidate is still needed.
+- Apple Developer listed no registered keys. With explicit owner approval, registered `AURA Account Revocation`, key ID `YCQDZ38DK5`, for Sign in with Apple on primary App ID `com.kasat.aura`, team `K26C7529CY`. No additional Apple services were selected.
+- Located the downloaded key, restricted its filesystem permissions, and retained a private backup outside the repository. Private material was not printed or committed.
+- Created `APPLE_REVOCATION_PRIVATE_KEY` version 1 in production Secret Manager; metadata confirms ENABLED. A private readback/public-key comparison and local signature verification passed without any Apple network request.
+- Configured the Team ID, Key ID and client audience in the ignored project-specific functions environment file. This is deployment configuration, not proof of a deployed function or runtime IAM binding. No function was deployed in this step.
+- Both Apple revocation Jest suites passed: 12 tests. Real Apple exchange/revocation/re-registration is still untested.
+- Direct project reads confirm `aura-rehearsal-20261011` still exists and is ACTIVE, but billing is disabled and no billing account is linked. The Firebase project list alone had not established its absence. Cloud rehearsal cannot execute in that state; no billing or IAM setting was changed.
