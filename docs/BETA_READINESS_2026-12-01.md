@@ -101,3 +101,50 @@ Cloud canary PASS is narrow build/deployment/IAM evidence. Full Firebase event d
 - Added permanent emulator coverage for immutable item, flat-item, profile, outfit and transcription uploads. Invalid-type and oversized tests now use fresh object paths so overwrite denial cannot mask validation bugs. Beta security checks passed 24/24; shared-media checks passed 22/22. Root lint passed with nine existing warnings and no errors.
 - Build 10 finished successfully on EAS. Submission `1e04106a-2ce6-4069-adc2-8deae58c3fa9` was scheduled using the existing App Store Connect credential. EAS confirms it is waiting in the free-tier queue (approximately 89 minutes quoted when enqueued); upload to Apple has not started. No paid queue upgrade was purchased. Apple has not yet shown build 10 in the observed TestFlight list. No external invitations were sent.
 - Production backend and rules remain unchanged. The overwrite fix must ship with the rehearsed backend/rules release. Full application-trigger/scheduler recovery, actual Apple revocation, physical-device flows, monitoring/source maps and final store disclosures remain release gates. Current billing remains enabled only as authorized; the $1 Run cap does not cover all Google Cloud services or establish final incurred charges.
+
+## Overnight continuation: recovery and release acceptance
+
+**Current decision: external beta NO-GO.** Build 10 succeeded; its existing submission remains in the EAS free-tier queue (observed again after about 27 minutes). No duplicate submission, paid upgrade, external review or tester invitation was made.
+
+### Recovery evidence
+
+`run-cloud-recovery-smoke.cjs` executes the compiled candidate's real cleanup helpers against **only** `aura-rehearsal-20261011`, using the existing authorized Firebase session. Its temporary credential file is mode 0600 in a mode-0700 temporary directory and is removed after execution. It creates two unique synthetic users and only touches their data. It refuses production targets, missing execution opt-in, emulator overrides and credential overrides before loading credentials.
+
+Actual execution: **8/8 PASS** — concurrent acceptance creates one fence; late privileged writes fail; injected Storage failure persists retry with Auth retained; live lease prevents duplicate cleanup; expired lease recovers under concurrent workers; the final sweep removes late objects before Auth deletion; completed cleanup is idempotent with a minimal tombstone; the other account remains intact. All synthetic users, documents, tombstones and live objects were cleaned up. Only the synthetic job's timestamps were advanced to test the ten-minute settle boundary without waiting or changing production behavior. Four local target/credential guard tests also passed.
+
+This is live database/Auth/Storage evidence with a locally executed worker, **not** evidence of deployed Eventarc or Scheduler delivery. Read-only API inventory confirms Cloud Functions, Eventarc and Cloud Scheduler are not enabled on the rehearsal project. The overnight scope excludes enabling new paid services and broadening IAM. Those restrictions prevent the complete deployed recovery rehearsal; they do not block this narrower test. No billing, IAM, service enablement or production deployment was performed in this continuation.
+
+### App entry and monitoring
+
+Launched the existing Release simulator installation through `com.kasat.aura`; the Home screen rendered normally with the restored session and bottom navigation. This was the previously built simulator candidate, not the signed TestFlight binary and not a fresh provider login. Physical-device inventory lists the paired iPhones as **unavailable**. No OS controls were bypassed and no actual account was deleted.
+
+Sentry regression suite passed **3/3**, including redaction of credentials, user content, identifiers and URLs. This does not establish source-map upload, live event delivery or alert receipt. Build 10's recorded environment includes its Sentry DSN; source-map credentials and a readable symbolicated event remain unverified. Root lint passes with nine warnings and no errors. No application/backend source change or new native build is needed for the new diagnostic scripts.
+
+### Production rollout packet — prepared, not executed
+
+1. Require a specific production rollout scope after the isolated event/scheduler and drain rehearsal passes. Snapshot current 52-function metadata, deployed source/image revisions, Rules versions, indexes, scheduler/trigger settings, secret **version IDs**, and effective IAM. Reconcile against the current 58-export candidate, not historical 57-export documents. Keep private snapshots outside Git. Confirm a tested restore procedure that reapplies current deletion/retirement fences.
+2. Rehearse the complete safe set of handlers, including `continueAccountDeletion`, `deleteClosetItem`, `getAccountDeletionStatus`, `recoverAccountDeletions`, `removeDeletedAccountUpload` and `revokeAppleForAccountDeletion`. Bind the Apple secret only where required. Verify existing and new retry/recovery paths, real finalization events, overdue work recovery and unrelated-user isolation. Do not replace provider credentials with test stubs in a production package.
+3. Before cutover, prove an invocation/write hold that also covers old revisions, direct URLs, events, retries and in-flight work. Merely pausing a scheduler or setting an AI flag is not a complete hold. Preserve active data references and permanent deletion/media tombstones; install all eight indexes and nine overrides and wait for required readiness.
+4. Under the verified hold, deploy the complete compatible handler set and final rules, including immutable uploads. Verify revisions, secret bindings, effective access and actual event delivery. Retire old writers before reopening. Do not open a partially deployed fleet. Keep accepted deletion/recovery work running after reopening.
+5. Run bounded synthetic production smoke only under the specific approved rollout scope; record client/backend versions, auth, consent, media and deletion results. Externally distribute only after all acceptance rows below pass.
+
+Rollback is a forward-safe checkpoint after any deletion/consent/media acceptance: keep fences, consent revisions, quotas, leases and accepted cleanup. Stop new AI/retirement if needed while preserving deletion recovery. Do not revert to Build 9, permissive old rules or old writers; do not restore deleted accounts, clear tombstones or reuse retired object paths. A failed partial rollout stays under the hold until the complete safe version is restored. No rollback or restore was executed.
+
+### Physical iPhone and disclosure acceptance
+
+Use an explicitly disposable test account through the **app entry point**, after a compatible backend is deployed and Build 10 is processed. Never delete Athfan's personal account as a test. Record PASS/FAIL, build number, iOS/device, timestamp and redacted evidence for each row:
+
+| Gate | Required observation | Current state |
+| --- | --- | --- |
+| Install and launch | TestFlight shows 1.0.0 (10); cold launch and session restoration work | Submission queued; physical phone unavailable |
+| Apple/Google/email auth | Fresh sign-in, cancel/error recovery and password-reset deep link return to the correct screen | Not verified on physical phone |
+| Manual wardrobe | Decline AI sharing; camera/library, local cutout, upload, edit, save and deletion work; no AI dispatch before consent | Physical check pending |
+| Consent and styling | Accept current disclosure; generate/edit/save/plan an outfit; revoke; subsequent AI requests/retries are blocked while manual features remain | Physical/provider check pending |
+| Poor network | Interrupted upload/relaunch avoids duplicate or missing items; retries respect consent/deletion fences | Physical check pending |
+| Apple account deletion | Profile → Account → Delete account; fresh Apple authorization/revocation; status after relaunch; server settles then removes Auth/data; a second session is fenced; later signup is fresh | Real Apple exchange/revocation and device check pending |
+| Monitoring | One controlled non-sensitive test error from the candidate yields readable source location/build tags and reaches the intended alert recipient; cleanup/recovery errors are visible | Scrubbing tests pass; delivery/source maps/alerts unverified |
+| Public support | Privacy, terms, support and deletion pages open from the app; support@getaura.app can receive and answer a test request | Web HTTP checks passed earlier; mailbox receipt needs owner verification |
+| Store privacy/review | Owner confirms data categories/purposes and linkage for account identifiers, wardrobe/photos/audio/chat, preferences and diagnostics against actual enabled features/processors; final minimum age and retention are accurate; review account/instructions prepared | Owner acceptance pending; no answers submitted |
+| Export compliance | Confirm the native `ITSAppUsesNonExemptEncryption=false` declaration matches actual use before accepting Apple's compliance answers | Declaration present; owner compliance acceptance pending |
+
+Next owner actions: make a physical iPhone available/unlocked when ready; verify the support mailbox and final age/retention/store disclosures; authorize the narrowly specified missing rehearsal services/IAM if deployed event testing should proceed. Production rollout remains a separate specific approval after the technical gates pass. No passwords or private keys need to be pasted into chat.
