@@ -63,7 +63,7 @@ function validateAdmission({ approval, project, billing, service, revision, poli
   requireValue(url.protocol === 'https:' && !url.username && !url.password && !url.port && url.pathname === '/' && !url.search && !url.hash &&
     (new RegExp(`^${SERVICE}-[a-z0-9]+-uc\\.a\\.run\\.app$`).test(url.hostname) ||
       url.hostname === `${SERVICE}-${NUMBER}.${REGION}.run.app`) && approval.serviceUrl === url.origin, 'Unexpected service URL.');
-  return url.origin + '/healthz';
+  return url.origin + '/aura-health';
 }
 
 // Uses a total deadline, not an idle timeout. Never redirects/retries or logs bodies/tokens.

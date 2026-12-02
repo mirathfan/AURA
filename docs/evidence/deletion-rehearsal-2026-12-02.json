@@ -1,0 +1,49 @@
+{
+  "project": "aura-rehearsal-20261011",
+  "checks": [
+    {
+      "name": "anonymous transport denied",
+      "status": "PASS"
+    },
+    {
+      "name": "callable rejects cross-account deletion",
+      "status": "PASS"
+    },
+    {
+      "name": "deployed callable deletes only the requested item and queues cleanup",
+      "status": "PASS"
+    },
+    {
+      "name": "duplicate callable deletion is idempotent",
+      "status": "PASS"
+    },
+    {
+      "name": "natural scheduler cleans unreferenced media and preserves shared reference",
+      "status": "PASS"
+    },
+    {
+      "name": "real Storage finalized event removes late deleted-item upload",
+      "status": "PASS"
+    },
+    {
+      "name": "Firestore create event starts account cleanup",
+      "status": "PASS"
+    },
+    {
+      "name": "natural scheduler resumes settled account cleanup and removes Auth last",
+      "status": "PASS"
+    },
+    {
+      "name": "unrelated account remains intact",
+      "status": "PASS"
+    }
+  ],
+  "syntheticUsersRemoved": 2,
+  "date": "2026-12-02",
+  "candidateSourceCommit": "5d2f9990646a7ea9334319585a91bfe4c2372e55",
+  "archiveSha256": "f72e029a8f07fd8e01d1c7429cf8f2ef54c0fdf11494fb019aba888e49c71e96",
+  "functionsSdk": "7.4.0",
+  "schedulerIntervalMinutes": 5,
+  "eventSignature": "cloudevent",
+  "freshRunAfterConfigurationCorrections": true
+}
