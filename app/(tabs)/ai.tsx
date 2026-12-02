@@ -173,7 +173,7 @@ import type {
 import type { ClothingItem } from "@/src/types/ClothingItem";
 import type { UserProfilePreferences } from "@/src/types/UserProfilePreferences";
 import { markAnalyzedOutfitWorn } from "@/src/utils/dailyOutfits";
-import { toDayKey } from "@/src/utils/date";
+import { formatPlannedToastMessage, toDayKey } from "@/src/utils/date";
 
 const TRAIN_AURA_CHIP_LABEL = "Train AURA faster";
 const AURA_TOP_CHIPS = [
@@ -2660,7 +2660,7 @@ function AIScreenContent() {
             ? ` ${result.weatherWarnings[0]?.message}`
             : "";
           await appendActionConfirmation(`Planned ${actionOutfit.title} for ${formatDateKeyForAura(result.dateKey)}.${warningText}`);
-          Toast.success("Outfit planned", result.message);
+          Toast.success("Outfit planned", formatPlannedToastMessage(result));
           void runHaptic("success");
           return;
         }
