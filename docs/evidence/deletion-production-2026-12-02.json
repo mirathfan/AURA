@@ -1,0 +1,80 @@
+{
+  "project": "closet-app-57146",
+  "checks": [
+    {
+      "name": "anonymous transport denied",
+      "status": "PASS"
+    },
+    {
+      "name": "callable rejects cross-account deletion",
+      "status": "PASS"
+    },
+    {
+      "name": "deployed callable deletes only the requested item and queues cleanup",
+      "status": "PASS"
+    },
+    {
+      "name": "duplicate callable deletion is idempotent",
+      "status": "PASS"
+    },
+    {
+      "name": "deletion fence prevents client recreation",
+      "status": "PASS"
+    },
+    {
+      "name": "physical media remains queued while broad cleanup is gated",
+      "status": "PASS"
+    },
+    {
+      "name": "unrelated account remains intact",
+      "status": "PASS"
+    }
+  ],
+  "syntheticUsersRemoved": 2,
+  "cleanup": {
+    "project": "closet-app-57146",
+    "syntheticAuthAndUserTreesAndFilesRemoved": 2,
+    "completedSyntheticFencesRetained": 2,
+    "pendingSyntheticJobs": 0
+  },
+  "newFunctions": [
+    {
+      "name": "projects/closet-app-57146/locations/us-central1/functions/deleteClosetItem",
+      "serviceConfig": {
+        "maxInstanceCount": 1,
+        "maxInstanceRequestConcurrency": 1,
+        "revision": "deleteclosetitem-00001-goj",
+        "serviceAccountEmail": "aura-recovery-runtime@closet-app-57146.iam.gserviceaccount.com"
+      },
+      "state": "ACTIVE"
+    },
+    {
+      "name": "projects/closet-app-57146/locations/us-central1/functions/recoverAccountDeletions",
+      "serviceConfig": {
+        "maxInstanceCount": 1,
+        "maxInstanceRequestConcurrency": 1,
+        "revision": "recoveraccountdeletions-00001-gib",
+        "serviceAccountEmail": "aura-recovery-runtime@closet-app-57146.iam.gserviceaccount.com"
+      },
+      "state": "ACTIVE"
+    },
+    {
+      "name": "projects/closet-app-57146/locations/us-central1/functions/removeDeletedAccountUpload",
+      "serviceConfig": {
+        "maxInstanceCount": 1,
+        "maxInstanceRequestConcurrency": 1,
+        "revision": "removedeletedaccountupload-00001-vof",
+        "serviceAccountEmail": "aura-recovery-runtime@closet-app-57146.iam.gserviceaccount.com"
+      },
+      "state": "ACTIVE"
+    }
+  ],
+  "physicalImageCleanupEnabled": false,
+  "testedThroughFirebaseClientSdk": true,
+  "scheduler": {
+    "lastAttemptTime": "2026-12-02T11:50:00.900169Z",
+    "scheduleTime": "2026-12-02T11:55:02.385082Z",
+    "state": "ENABLED",
+    "status": {}
+  }
+}

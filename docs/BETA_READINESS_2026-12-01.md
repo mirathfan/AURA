@@ -1,5 +1,7 @@
 # AURA beta preparation — December 1, 2026
 
+> December 2 follow-up: see [item-deletion rollout](BETA_DELETION_ROLLOUT_2026-12-02.md) for the newly authorized rehearsal and conditional production scope. Earlier pending-approval statements below are historical.
+
 Status: **Build 10 is validated and available to the existing internal tester; external beta NO-GO. Backend/runtime, device and disclosure gates remain open.**
 
 Base source: `6ee3b3dd4dc915651fa9c354788dff13ebc6d1c1`. Preparation branch: `release/beta-2026-12-01`.
