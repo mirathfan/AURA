@@ -66,7 +66,8 @@ export function resolveOutfitSave(
       return { kind: "choose", text: "The edit didn't produce a new outfit card. " + available };
     }
     const selected = selection?.messageId === source.id
-      ? outfits.find((outfit) => outfit.outfitId === selection.outfitId) : undefined;
+      ? outfits.find((outfit) => outfit.outfitId === selection.outfitId)
+      : outfits.find(outfit => outfit.outfitId === source.agentResponse?.selectedCardId);
     if (selected || outfits.length === 1) return { kind: "save", source, outfit: selected ?? outfits[0] };
   }
   return { kind: "choose", text: "Which look should I save? Reply with its option number.\n" + choices };

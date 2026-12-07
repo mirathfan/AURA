@@ -3,6 +3,7 @@ import { isExplicitOutfitRequest } from './auraConversationIntent';
 export type WardrobeAnalysisIntent = 'gaps' | 'palette' | 'versatility' | 'rediscovery' | 'style' | 'season' | 'purchase' | 'outfits' | 'inventory';
 export function wardrobeAnalysisIntent(query: string): WardrobeAnalysisIntent | null {
   const q = query.toLowerCase();
+  if (/\b(?:different|another|two|three|four|five|[1-5]) (?:[\w-]+ ){0,2}(?:looks?|outfits?)\b/.test(q) && !/\b(?:how many|count|analyze)\b/.test(q)) return null;
   if (/\b(outfits?|looks?)\b/.test(q) && /without (buying|shopping)|no shopping|no buying|buy nothing/.test(q)) return 'outfits';
   if (/\b(rediscover|underused|barely (?:wear|use)|rarely (?:wear|use)|neglected|haven['’]?t (?:i )?worn|have (?:i )?not worn|not worn recently|least worn)\b/.test(q)) return 'rediscovery';
   if (/\b(should i buy|do i (really )?need|is it worth buying)\b/.test(q)) return 'purchase';

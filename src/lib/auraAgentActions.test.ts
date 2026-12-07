@@ -461,3 +461,38 @@ test('shopping routing preserves selected outfit references and relevant budget 
 test.each(["What haven't I worn recently?", "What haven’t I worn recently?", "Which pieces have I not worn lately?"])("routes natural rediscovery questions without a model: %s", prompt => {
   expect(shouldRouteToAuraStylingAgent({enabled:true, prompt, attachmentCount:0, chatIntent:"GENERAL_CHAT"})).toBe(true);
 });
+
+describe("displayed batch identity", () => {
+  const looks = ["White sneakers","Brown boots","Black Oxfords","Tan loafers"].map((name,i)=>({...outfit,
+    outfitId:"local-"+i,items:[outfit.items[0],{...outfit.items[1],name,itemId:"shoe-"+i}]}));
+  const batch = (n:number) => ({outfits:looks.slice(0,n)}) as AuraAgentResponse;
+  it("uses the displayed middle for edits and never falls back on an even or missing batch",()=>{
+    const query="The middle option is closest. Freshen up just its footwear; leave the rest exactly as shown.";
+    for (const size of [2,3,4]) expect(resolveReferencedOutfit(query,batch(size),looks[0])?.items[1].itemId).toBe(size===3?"shoe-1":undefined);
+    expect(resolveReferencedOutfit("Number three",batch(2),looks[0],[batch(4)])).toBeNull();
+    expect(resolveReferencedOutfit("the last one",batch(4),looks[0])).toBe(looks[3]);
+    expect(resolveReferencedOutfit("the one with white sneakers",batch(3),looks[2])).toBe(looks[0]);
+    expect(resolveReferencedOutfit("the one with a brown jacket",batch(3),looks[2])).toBeNull();
+    expect(resolveReferencedOutfit("I liked the second option from earlier",batch(1),looks[0],[batch(3)])).toBe(looks[1]);
+  });
+  it("keeps a rejection of another displayed pair separate from the requested edit base", () => {
+    const prompt = "Those first shoes are getting repetitive. Use the third look as the base and choose different footwear, nothing else.";
+    const displayed = batch(3);
+    const context = {recentTurns: [], priorOutfitRefs: [], selectedItemIds: [], feedbackSignals: [], session: {updatedAt: 1}};
+    const request = buildAuraAgentInitialRequest({
+      prompt, chatIntent: "MODIFY_OUTFIT", previousAgentOutfit: resolveReferencedOutfit(prompt, displayed),
+      conversationContext: context, displayedOutfits: displayed.outfits,
+    });
+    expect(request.conversationContext?.session?.rejectedItemIds).toEqual(["shoe-0"]);
+    expect(request.previousOutfit?.items).toEqual(expect.arrayContaining([expect.objectContaining({itemId:"shoe-2"})]));
+    expect(context.session).toEqual({updatedAt: 1});
+  });
+  it("clarifies when a referenced look or garment does not exist",()=>{
+    for (const query of ["Go with the skirt version, then change only the top to feel a little less dressy.",
+      "Go back to the red dress look.","Use the jacket from yesterday.","Change the skirt in the previous outfit.","Replace those boots."]) {
+      const result=resolveLocalOutfitAction(query,batch(1),looks[0],[]);
+      expect(result?.response).toBeNull();
+      expect(result?.clarification).toBeTruthy();
+    }
+  });
+});

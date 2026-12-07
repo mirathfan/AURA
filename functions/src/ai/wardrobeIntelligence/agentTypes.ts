@@ -24,6 +24,7 @@ export type AuraStylingAgentMode =
 export type AuraStylingAgentRequestMode = AuraStylingAgentMode | "auto";
 
 export type AuraStylingAgentRequest = {
+  turn?: {chatId: string; messageId: string};
   query?: string;
   mode?: AuraStylingAgentRequestMode;
   count?: number;

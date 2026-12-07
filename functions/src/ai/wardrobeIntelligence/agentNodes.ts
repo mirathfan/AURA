@@ -224,7 +224,7 @@ function outfitInputFromState(state: AuraStylingAgentState): NormalizedOutfitGen
   if (!state.intent) throw new Error("Cannot build outfit input before intent classification.");
   const previousItems = Array.isArray(state.request.previousOutfit?.items) ? state.request.previousOutfit.items : [];
   const editedRoles = new Set(previousItems.filter(item => state.intent!.constraints.avoidItemIds.includes(String(item.itemId))).map(item => normalizeOutfitRoleAlias(item.role)));
-  const exactEdit = editedRoles.size > 0 && /\b(?:only|just)\b|\bkeep (?:everything|all)(?: else)?\b/i.test(state.request.query ?? "");
+  const exactEdit = editedRoles.size > 0 && /\b(?:only|just|nothing else)\b|\bkeep (?:everything|all)(?: else)?\b/i.test(state.request.query ?? "");
   const preservedRoleItemIds = exactEdit ? Object.fromEntries(["top","bottom","footwear","outerwear","accessory","one_piece"].filter(role => !editedRoles.has(role as import("./outfitTypes").OutfitRole)).map(role => [role, previousItems.filter(item => normalizeOutfitRoleAlias(item.role) === role).map(item => String(item.itemId))])) : undefined;
   return normalizeOutfitGenerationInput({
     preservedRoleItemIds,
@@ -351,6 +351,10 @@ export const retrieveOutfitContextNode: AgentNode = async (state, deps) => {
     ...(overridesUsualStylePreferences(cleanText(state.request.query)) ? { styleMemory: undefined,
       userPreferences: userPreferences?.wardrobeMode ? { wardrobeMode: userPreferences.wardrobeMode } : undefined } : {}),
   };
+  const instruction = cleanText(state.request.query);
+  if (/\b(?:back to|return to|use|stick to) (?:my )?(?:normal|usual|regular) (?:palette|colou?rs?)\b/i.test(instruction)) {
+    input.avoidTerms = [...new Set([...input.avoidTerms, ...(userPreferences?.avoidedColors ?? [])])];
+  }
   const sessionFit = state.request.conversationContext?.session?.preferredFit;
   if (sessionFit) contextWithMemory.userPreferences = {...contextWithMemory.userPreferences, preferredFit: sessionFit, fitPreferences: {tops: sessionFit, bottomsLeg: sessionFit}};
   if (state.intent?.mode === "refine_outfit") {
@@ -383,6 +387,9 @@ export const generateOutfitsNode: AgentNode = async (state, deps) => {
   const generated = deps.generateOutfits
     ? await deps.generateOutfits({ input: state.input, context: state.context, state })
     : await generateValidatedOutfitsWithRetry(state.input, state.context, {
+      // An exact edit already receives one schema repair. Regenerating the
+      // identical locked brief again adds latency without more valid choices.
+      ...(state.input.preservedRoleItemIds ? {maxAttempts: 1} : {}),
       onValidationFailure: (info) => logger.warn("[AURA_STYLING_AGENT] outfit validation failed", info),
     });
   return {

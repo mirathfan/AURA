@@ -50,7 +50,7 @@ const COUNT_WORDS: Record<string, number> = {
   four: 4,
   five: 5,
 };
-const COUNT_TARGET_RE = "(?:outfits?|looks?|options?|fits?|alternatives?)";
+const COUNT_TARGET_RE = "(?:outfits?|looks?|options?|fits?|directions?|alternatives?)";
 const BETWEEN_WORDS_RE = "(?:\\s+[a-z]+){0,3}";
 const NUMBER_COUNT_RE = new RegExp(`\\b(\\d{1,2})${BETWEEN_WORDS_RE}\\s+${COUNT_TARGET_RE}\\b`, "i");
 const WORD_COUNT_RE = new RegExp(
@@ -118,6 +118,8 @@ function clampRequestedOutfitCount(count: number): number {
 export function extractRequestedOutfitCount(query: string): number | undefined {
   const text = normalizedText(String(query ?? "").replace(/[^a-z0-9\s_-]/gi, " "));
   if (!text) return undefined;
+  const separate = text.match(/\bone (?:[\w-]+ ){1,3}(?:idea|look|outfit)\b/g);
+  if (separate && separate.length > 1) return Math.min(5, separate.length);
   const numeric = text.match(NUMBER_COUNT_RE);
   if (numeric?.[1]) {
     const count = Number.parseInt(numeric[1], 10);
@@ -266,7 +268,7 @@ function previousItems(previousOutfit: unknown): Record<string, unknown>[] {
 // "swap" must not undo the preceding "keep", even without a comma between them.
 const KEEP_VERBS = "do not (?:change|swap|replace)|don['’]?t (?:change|swap|replace)|keep|retain|preserve|stick with|same";
 const EXCLUDE_VERBS = "stop recommending|don['’]?t use|do not use|not those|not these|not with|avoid|without|no|remove|leave out|ditch";
-const SWAP_VERBS = "swap(?: out)?|switch(?: out)?|replace|change|trade|different";
+const SWAP_VERBS = "freshen up|swap(?: out)?|switch(?: out)?|replace|change|trade|different";
 const EDIT_VERBS = new RegExp(`\\b(${KEEP_VERBS}|${EXCLUDE_VERBS}|${SWAP_VERBS})\\b`, "g");
 const KEEP_ACTION = new RegExp(`^(?:${KEEP_VERBS})$`);
 const EXCLUDE_ACTION = new RegExp(`^(?:${EXCLUDE_VERBS})$`);
@@ -276,7 +278,7 @@ function refinementEdits(request: AuraStylingAgentRequest, text: string) {
   const keep = new Set<string>();
   const avoid = new Set<string>();
   const avoidTerms = stringArray((request as { avoidTerms?: unknown }).avoidTerms);
-  const clauses = text.replace(/\bkeep (?:everything|all)(?: else)? except (?:the )?/g, "change only the ").split(EDIT_VERBS);
+  const clauses = text.replace(/\b(?:no need to|don['’]?t|do not) (?:keep|retain|preserve)\b/g, "release").replace(/\bkeep (?:everything|all)(?: else)? except (?:the )?/g, "change only the ").split(EDIT_VERBS);
   const footwearSwap = parseFootwearSwap(text);
   if (footwearSwap) {
     for (const item of items) {
@@ -320,7 +322,7 @@ function refinementEdits(request: AuraStylingAgentRequest, text: string) {
       if (role !== "unknown" && !changedRoles.has(role)) keep.add(cleanText(item.itemId));
     }
   }
-  if (!hasRoleInstruction && /\b(different|try another|try again|not that|not this|not those|not these|swap|change|don'?t use that|do not use that)\b/.test(text)) {
+  if (!hasRoleInstruction && !/\b(?:no need to keep|normal palette|usual palette)\b/.test(text) && /\b(different|try another|try again|not that|not this|not those|not these|swap|change|don'?t use that|do not use that)\b/.test(text)) {
     for (const item of items) avoid.add(cleanText(item.itemId));
   }
   return { keep: [...keep], avoid: [...avoid], avoidTerms: unique(avoidTerms, 12) };
@@ -392,7 +394,7 @@ export function classifyAuraStylingAgentIntent(request: AuraStylingAgentRequest)
   const edits = refinementEdits(request, text);
   const refining = mode.mode === "refine_outfit";
   const avoidTerms = unique([...edits.avoidTerms, ...(session?.rejectedTerms ?? [])], 16);
-  const avoidItemIds = refining || avoidTerms.length ? uniqueExact(edits.avoid, 20) : [];
+  const avoidItemIds = refining || avoidTerms.length ? uniqueExact([...edits.avoid, ...(session?.rejectedItemIds ?? [])], 20) : [];
   return {
     mode: mode.mode,
     query,

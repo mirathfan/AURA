@@ -237,8 +237,11 @@ export function buildAgentResponse(state: AuraStylingAgentState): AuraStylingAge
   const memoryWarnings = state.diagnostics.warnings.filter((warning) => /style memory/i.test(warning));
   const intent = state.intent;
   const evidenceCandidates = state.context ? Object.values(state.context.candidates).flat() : [];
-  const brief = `${state.input?.query ?? state.request.query ?? ""} ${state.input?.weather ?? ""}`;
-  state = {...state, outfits: state.outfits?.map(outfit => groundOutfitSurface(outfit, {candidates: evidenceCandidates, query: brief, occasion: state.input?.occasion}))};
+  const brief = `${state.request.query ?? state.input?.query ?? ""} ${state.request.conversationContext?.session?.currentOccasion ?? ""} ${state.request.conversationContext?.session?.weather?.condition ?? ""} ${state.input?.weather ?? ""}`;
+  const evidence = {candidates: evidenceCandidates, query: brief, occasion: state.input?.occasion ?? intent.constraints.occasion,
+    requiredIds: state.input?.requiredItemIds,
+    hasEditBase: intent.mode === "refine_outfit" && Array.isArray(state.request.previousOutfit?.items) && state.request.previousOutfit.items.length > 0};
+  state = {...state, outfits: state.outfits?.map(outfit => groundOutfitSurface(outfit, evidence))};
   const editMessage = coldWalkEditMessage(state);
   const response: AuraStylingAgentResponse = {
     mode: intent.mode,
@@ -256,7 +259,7 @@ export function buildAgentResponse(state: AuraStylingAgentState): AuraStylingAge
   };
   if (response.outfits?.[0]) {
     const items = response.outfits[0].items;
-    response.message = groundOutfitText(response.message, items, {candidates: evidenceCandidates}) || response.outfits[0].explanation;
+    response.message = groundOutfitText(response.message, items, evidence) || response.outfits[0].explanation;
     const limit = outfitEvidenceLimit(items, brief);
     if (limit && !response.message.includes(limit)) response.message += ` ${limit}`;
   }

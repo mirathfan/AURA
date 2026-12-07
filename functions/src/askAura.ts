@@ -923,7 +923,7 @@ export const askAura = onCall(
     const attachments = await parseAuraAttachments(uid, request.data?.attachments);
     const clientIntent = typeof request.data?.clientIntent === "string" ? request.data.clientIntent : null;
     const linkIntent = classifyAuraLinkIntent(userMessage);
-    const detectedUrls = extractUrlsFromText(userMessage);
+    const detectedUrls = linkIntent === "none" ? [] : extractUrlsFromText(userMessage);
     const uidHash = redactUid(uid);
     setLogContext({ uidHash });
     logger.info("[AURA_SEND] callable request received", {
@@ -1125,8 +1125,8 @@ export const askAura = onCall(
 
     const itemsSnap = await db.collection("users").doc(uid).collection("items").get();
     const items = itemsSnap.docs.map((doc) => ({
-      id: doc.id,
       ...doc.data(),
+      id: doc.id,
     })) as (Record<string, unknown> & { id: string })[];
 
     const laundryResponse = await handleLaundryIntent({ db, uid, message: userMessage, items });

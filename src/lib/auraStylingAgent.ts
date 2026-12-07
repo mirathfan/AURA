@@ -365,6 +365,7 @@ export function buildAuraAgentCallablePayload(input: AuraAgentRequest): AuraAgen
   const count = Number(input.count);
   const includeDiagnostics = __DEV__ ? input.includeDiagnostics ?? true : false;
   return sanitizeAuraAgentPayload({
+    ...(input.turn ? {turn: input.turn} : {}),
     query: cleanText(input.query),
     mode: cleanMode(input.mode) ?? "auto",
     count: Number.isFinite(count) ? Math.max(1, Math.min(5, Math.round(count))) : undefined,

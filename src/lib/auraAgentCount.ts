@@ -9,7 +9,7 @@ const COUNT_WORDS: Record<string, number> = {
   five: 5,
 };
 
-const COUNT_TARGET_RE = "(?:outfits?|looks?|options?|fits?|alternatives?)";
+const COUNT_TARGET_RE = "(?:outfits?|looks?|options?|fits?|directions?|alternatives?)";
 const BETWEEN_WORDS_RE = "(?:\\s+[a-z]+){0,3}";
 const NUMBER_COUNT_RE = new RegExp(`\\b(\\d{1,2})${BETWEEN_WORDS_RE}\\s+${COUNT_TARGET_RE}\\b`, "i");
 const WORD_COUNT_RE = new RegExp(
@@ -33,7 +33,8 @@ export function extractRequestedOutfitCount(query: string): number | undefined {
     .replace(/\s+/g, " ")
     .trim();
   if (!text) return undefined;
-
+  const separate = text.match(/\bone (?:[\w-]+ ){1,3}(?:idea|look|outfit)\b/g);
+  if (separate && separate.length > 1) return Math.min(5, separate.length);
   const numeric = text.match(NUMBER_COUNT_RE);
   if (numeric?.[1]) {
     const count = Number.parseInt(numeric[1], 10);

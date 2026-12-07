@@ -1,6 +1,7 @@
 import { reduceAuraSessionContext, sessionFromConversation } from '../../shared/auraConversationState';
 import { normalizeAuraSessionContext, type AuraSessionContext } from '../../shared/auraMemory';
-import { groundOutfitSurface, groundOutfitText, groundLegacyAuraResponse, unsupportedOutfitClaim } from '../../shared/auraGrounding';
+import { priorGarmentReference } from '../../shared/auraReferences';
+import { groundedLookTitle, groundOutfitSurface, groundOutfitText, groundLegacyAuraResponse, unsupportedOutfitClaim } from '../../shared/auraGrounding';
 import { parseStylistShoppingIntent } from '../../shared/stylistShopping';
 import { resolveLocalOutfitAction, buildAuraAgentInitialRequest, shouldRouteToAuraStylingAgent } from './auraAgentActions';
 import type { AuraAgentOutfit, AuraAgentResponse } from '../types/auraAgent';
@@ -147,3 +148,36 @@ it('undo with only ambiguous earlier batch clarifies',()=>{const latest=batch([t
 it('JSON save/reopen retains exact undo IDs despite reused outfit ID',()=>{const changed={...two,items:two.items.map(i=>i.role==='footwear'?{...i,itemId:'new'}:i)};const h=JSON.parse(JSON.stringify([batch([two]),batch([changed])]));expect(resolveLocalOutfitAction('Bring the previous shoes back.',h[1],h[1].outfits[0],h)?.response?.outfits?.[0].items.find(i=>i.role==='footwear')?.itemId).toBe('shoes');});
 it('narrow edit does not silently execute as a selection',()=>expect(resolveLocalOutfitAction('Use the second one but only change the jacket.',original,two,[original])).toBeNull());
 it('history from another chat is not needed or consulted',()=>expect(resolveLocalOutfitAction('Bring the previous shoes back.',batch([two]),two,[])?.response).toBeNull());
+
+it('binds a reference across a product-only turn only with one named match',()=>{
+ const pair={name:"Dark Indigo Jeans",id:"a"};
+ const resolve=(items:typeof pair[])=>priorGarmentReference("With the same jeans.","A coat for my dark jeans.",items);
+ expect(resolve([pair])).toBe("a");
+ expect(resolve([])).toBeNull();
+ expect(resolve([pair,{...pair,id:"b"}])).toBeNull();
+});
+it('invalidates stale render titles even when the Oxford shirt remains',()=>{
+ for (const name of ["Brown boots","Ballet flats","Black Oxfords"]) {
+  const items=[{role:"top",name:"Oxford shirt"},{role:"footwear",name}];
+  expect(groundedLookTitle("Minimal Sneaker Fit",items)).not.toMatch(/sneaker/i);
+  if (name!=="Black Oxfords") expect(groundedLookTitle("Oxford Shoes",items)).not.toMatch(/oxford/i);
+ }
+});
+it('removes unsupported nested performance and obsolete rank claims after repairs',()=>{
+ const look=groundOutfitSurface({items:[{...boot,reason:"These block wind."}],title:"Sneaker look",stylingTips:["A warmer substitute.","Keep it comfortable indoors and out.","Tuck the shirt."],explanation:"More casual than the first. The dark palette works."});
+ expect(JSON.stringify(look)).not.toMatch(/wind|warmer|comfortable|first|Sneaker/);
+ expect(look.explanation).toBe("The dark palette works.");
+ const advice = groundOutfitText("The camel coat makes it work in 36°F without losing the relaxed feel. The coat adds needed warmth for 31°F. It is 38°F outside. Keep the layers adjustable.",[boot]);
+ expect(advice).toBe("It is 38°F outside. Keep the layers adjustable.");
+});
+it('combines independently numbered roles from the displayed order',()=>{
+ const display=batch([two,one]);
+ const result=resolveLocalOutfitAction("Use the top from number two and shoes from number one, with the first trousers.",display,two,[display]);
+ expect(result?.response?.outfits?.[0].items.map(i=>i.itemId)).toEqual(["one-top","two-bottom","shoes","two-coat","two-scarf"]);
+});
+
+it("does not accept model edit confirmations on a fresh look",()=>{
+ const look=groundOutfitSurface({items:[boot],explanation:"Only the top was adjusted. The dark palette works.",stylingTips:["I changed the shoes."]},{hasEditBase:false});
+ expect(look.explanation).toBe("The dark palette works.");
+ expect(look.stylingTips).toEqual([]);
+});

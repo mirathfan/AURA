@@ -14,7 +14,8 @@ export function overridesUsualStylePreferences(value: string): boolean {
 /** Explicit requests for clothes, including conversational wording without "outfit". */
 export function isExplicitOutfitRequest(value: string): boolean {
   const text = normalized(value);
-  return overridesUsualStylePreferences(text) ||
+  return /\b(?:dress|skirt|trouser|denim|outfit|layering) ideas?\b|\bcomplete (?:version|combination|look)\b.*\b(?:own|closet|wardrobe)\b|\b(?:want|need|like)\b.*\b(?:tee|shirt|jeans|skirt|jacket)\b.*\b(?:lead|anchor|focus|proportions)\b|\b(?:two|three|four|five) (?:\w+ ){0,3}(?:looks|outfits|directions)\b/.test(text) ||
+    overridesUsualStylePreferences(text) ||
     /\b(?:style|dress)\s+(?:me|my|this|that|something|these|those)\b/.test(text) ||
     /\b(?:give|build|make|create|put together|suggest|recommend|need|want)\b(?:\s+[\w']+){0,9}\s+(?:outfit|look)\b/.test(text) ||
     /\bsomething (?:i|we)(?:'d| would| can| could)? (?:actually )?wear\b/.test(text) ||

@@ -1149,7 +1149,7 @@ export const askAuraStream = onRequest(
       const attachments = await parseAuraAttachments(uid, req.body?.attachments);
       const clientIntent = typeof req.body?.clientIntent === "string" ? req.body.clientIntent : null;
       const linkIntent = classifyAuraLinkIntent(userMessage);
-      const detectedUrls = extractUrlsFromText(userMessage);
+      const detectedUrls = linkIntent === "none" ? [] : extractUrlsFromText(userMessage);
       const firstDetectedUrl = detectedUrls[0]?.normalized ?? null;
       const rawClientLinkPreview = clientLinkPreviewFromRequest(req.body?.linkPreview, firstDetectedUrl);
       const hmClientFallback = hmSanitizedClientPreview(rawClientLinkPreview) ?? hmSingleImageClientPreview(rawClientLinkPreview);
@@ -1605,8 +1605,8 @@ export const askAuraStream = onRequest(
 
       const itemsSnap = await db.collection("users").doc(uid).collection("items").get();
       const items = itemsSnap.docs.map((doc) => ({
-        id: doc.id,
         ...doc.data(),
+        id: doc.id,
       })) as (Record<string, unknown> & { id: string })[];
 
       const laundryResponse = await handleLaundryIntent({ db, uid, message: userMessage, items });

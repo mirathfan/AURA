@@ -14,6 +14,7 @@ import {
   startAfter,
   Timestamp,
   where,
+  updateDoc,
   writeBatch,
 } from "@/src/lib/mediaFirestore";
 
@@ -83,6 +84,11 @@ function chatDocRef(uid: string, chatId: string) {
 
 function messageCollectionRef(uid: string, chatId: string) {
   return collection(db, "users", uid, "aiChats", chatId, "messages");
+}
+
+/** Patch the choice only. Rewriting the response here could lose a concurrent save. */
+export async function persistChatChoice(uid: string, chatId: string, messageId: string, outfitId: string) {
+  return updateDoc(doc(messageCollectionRef(uid,chatId),messageId), {"agentResponse.selectedCardId":outfitId});
 }
 
 function sessionContextCollectionRef(uid: string, chatId: string) {

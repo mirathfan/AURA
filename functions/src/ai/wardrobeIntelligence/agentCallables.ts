@@ -6,6 +6,7 @@ import { normalizeOutfitLocalDate, normalizeOutfitWeatherContext } from "./outfi
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { logger, setLogContext, tracedHandler } from "../../shared/logger";
 import { assertFunctionRateLimit, RATE_LIMITS, redactUid } from "../../shared/rateLimit";
+import { currentCatalogTurn, withCatalogScope } from "../../shared/catalogAuthority";
 import { runAuraStylingAgentGraph } from "./agentGraph";
 import { safeRecordAuraMetricEvent } from "./metrics";
 import type { AuraAgentDeps } from "./agentNodes";
@@ -102,6 +103,10 @@ function normalizeRequest(data: unknown): AuraStylingAgentRequest {
     ? record.previousOutfit as Record<string, unknown>
     : undefined;
   return {
+    turn: record.turn && typeof record.turn === "object" ? {
+      chatId: cleanText((record.turn as Record<string, unknown>).chatId),
+      messageId: cleanText((record.turn as Record<string, unknown>).messageId),
+    } : undefined,
     query: cleanText(record.query).slice(0, 2000),
     mode: cleanText(record.mode) as AuraStylingAgentRequest["mode"],
     count: Number.isFinite(Number(record.count)) ? Number(record.count) : undefined,
@@ -163,10 +168,8 @@ export const runAuraStylingAgent = onCall(
     const normalized = normalizeRequest(request.data);
     const startedAt = Date.now();
     try {
-      const response = await runAuraStylingAgentGraph(uid, {
-        ...normalized,
-        includeDiagnostics: true,
-      });
+      const response = await withCatalogScope(uid, currentCatalogTurn(uid, normalized.turn, normalized.query ?? ""),
+        () => runAuraStylingAgentGraph(uid, {...normalized, includeDiagnostics: true}));
       const diagnostics = response.diagnostics;
       await safeRecordAuraMetricEvent(uid, {
         type: "agent_run_completed",

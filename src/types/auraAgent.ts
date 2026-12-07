@@ -56,6 +56,7 @@ export type AuraAgentWeatherContext = {
 };
 
 export type AuraAgentRequest = {
+  turn?: {chatId: string; messageId: string};
   query?: string;
   mode?: AuraAgentRequestMode;
   count?: number;
@@ -209,6 +210,7 @@ export type AuraAgentFeedbackResult = {
 };
 
 export type AuraAgentResponse = {
+  selectedCardId?: string;
   financialEvidence?: {itemIds: string[]; complete: boolean; providerRequests: number; modelRequests: number};
   wishlistEvidence?: {itemIds: string[]; providerRequests: number; modelRequests: number};
   wardrobeEvidence?: import("../../shared/wardrobeAnalysisIntent").WardrobeChatEvidence;
