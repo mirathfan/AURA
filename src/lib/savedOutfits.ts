@@ -1,3 +1,4 @@
+import { isShoppingItem, cleanProductReference, ownedOutfitItemIds, stripShoppingSnapshots, readShoppingContext, type ShoppingItemSource, type StylistShoppingIntent } from '@/shared/stylistShopping';
 import {
   collection,
   doc,
@@ -19,7 +20,7 @@ import type {
   AuraAgentOutfitRole,
 } from "@/src/types/auraAgent";
 
-export type SavedOutfitItem = {
+export type SavedOutfitItem = ShoppingItemSource & {
   itemId: string;
   role: AuraAgentOutfitRole;
   name: string;
@@ -32,6 +33,9 @@ export type SavedOutfitItem = {
 };
 
 export type SavedOutfitRecord = {
+  purchaseState?: "owned" | "idea";
+  shoppingContext?: StylistShoppingIntent;
+  ownedBaseline?: AuraAgentOutfit["ownedBaseline"];
   id: string;
   source: string;
   title: string;
@@ -111,6 +115,7 @@ function normalizeFormality(value: unknown): Exclude<AuraAgentFormality, "any"> 
 function normalizeItem(value: unknown): SavedOutfitItem | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const record = value as Record<string, unknown>;
+  if (isShoppingItem(record)) return cleanProductReference(record.productRef) ? stripShoppingSnapshots(record) as SavedOutfitItem : null;
   const itemId = cleanText(record.itemId);
   if (!itemId) return null;
   return {
@@ -132,11 +137,14 @@ export function normalizeSavedOutfit(id: string, data: Record<string, unknown>):
     ? data.items.map(normalizeItem).filter((item): item is SavedOutfitItem => Boolean(item))
     : [];
   const itemIds = cleanTextList(data.itemIds, 32);
-  const mergedItemIds = Array.from(new Set([...itemIds, ...items.map((item) => item.itemId)]));
+  const mergedItemIds = items.some(isShoppingItem) ? ownedOutfitItemIds(items) : Array.from(new Set([...itemIds, ...ownedOutfitItemIds(items)]));
   if (!mergedItemIds.length && !items.length) return null;
   const title = cleanText(data.title, "AURA outfit");
   return {
     id,
+    purchaseState: items.some(isShoppingItem) ? "idea" : "owned",
+    shoppingContext: readShoppingContext(data.shoppingContext),
+    ownedBaseline: data.ownedBaseline && typeof data.ownedBaseline === "object" ? stripShoppingSnapshots(data.ownedBaseline) as AuraAgentOutfit["ownedBaseline"] : undefined,
     source: cleanText(data.source, "aura_agent"),
     title,
     vibe: cleanText(data.vibe),
@@ -164,7 +172,10 @@ export function savedOutfitToAgentOutfit(record: SavedOutfitRecord): AuraAgentOu
     vibe: record.vibe,
     occasion: record.occasion,
     formality: record.formality,
+    shoppingContext: record.shoppingContext,
+    ownedBaseline: record.ownedBaseline,
     items: record.items.map((item): AuraAgentOutfitItem => ({
+      ...(isShoppingItem(item) ? {sourceType:"shopping", productRef:item.productRef} : {sourceType:"owned"}),
       itemId: item.itemId,
       role: item.role,
       reason: item.reason ?? "",
@@ -187,7 +198,7 @@ export function savedOutfitItemCount(record: Pick<SavedOutfitRecord, "itemIds" |
 }
 
 export function savedOutfitSubtitle(record: SavedOutfitRecord) {
-  return [record.occasion, record.vibe].map((value) => cleanText(value)).filter(Boolean).join(" · ");
+  return [record.purchaseState === "idea" ? "Outfit idea · includes suggested purchases" : "", record.occasion, record.vibe].map((value) => cleanText(value)).filter(Boolean).join(" · ");
 }
 
 export function formatSavedOutfitDate(ms: number) {

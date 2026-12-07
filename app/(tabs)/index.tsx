@@ -1,3 +1,4 @@
+import { useWishlist, savedWishlistProduct } from "@/src/lib/wishlist";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
@@ -192,7 +193,7 @@ function CompleteWardrobeCard({
               }}
               numberOfLines={1}
             >
-              +{suggestion.outfitsUnlockedEstimate}
+              {suggestion.priority === "high" ? "Functional" : "Optional"}
             </Text>
           </View>
         ))}
@@ -283,7 +284,7 @@ function hasShoppingSizeSignals(profile: UserProfilePreferences | null) {
 }
 
 function hasSparseShoppingPreferences(profile: UserProfilePreferences | null) {
-  return !profile?.budgetPreference || !hasShoppingSizeSignals(profile);
+  return !(profile?.budgetPreference || profile?.shoppingMaxPrice) || !hasShoppingSizeSignals(profile);
 }
 
 function HomeLoadingSkeleton() {
@@ -336,6 +337,7 @@ function HomeLoadingSkeleton() {
 }
 
 export default function HomeScreen() {
+  const wishlist = useWishlist();
   const { user } = useAuth();
   const { colors } = useAppTheme();
   const layout = useResponsiveLayout();
@@ -355,10 +357,14 @@ export default function HomeScreen() {
   const [activeShopRecommendations, setActiveShopRecommendations] = useState<ShoppingRecommendationCandidate[] | null>(null);
   const [activeShopSourceScreen, setActiveShopSourceScreen] = useState<SuggestionSourceScreen>("outfit_card");
   const [shoppingRecommendations, setShoppingRecommendations] = useState<ShoppingRecommendationCandidate[]>([]);
+  const [shoppingNextPageToken, setShoppingNextPageToken] = useState<string>();
   const [savedShoppingProductIds, setSavedShoppingProductIds] = useState<string[]>([]);
   const [dismissedShoppingProductIds, setDismissedShoppingProductIds] = useState<string[]>([]);
   const [shoppingRecommendationsLoading, setShoppingRecommendationsLoading] = useState(false);
   const [shoppingRecommendationsError, setShoppingRecommendationsError] = useState(false);
+  const lastShoppingRefreshRef = useRef(0);
+  const shoppingSearchRequestedRef = useRef(false);
+  const previousShoppingProfileRef = useRef<string | null>(null);
   const [shoppingRecommendationsRefreshKey, setShoppingRecommendationsRefreshKey] = useState(0);
   const [renderDeferredHomeSections, setRenderDeferredHomeSections] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -651,6 +657,7 @@ export default function HomeScreen() {
   const wardrobeSuggestions = useMemo(
     () =>
       buildWardrobeSuggestions({
+        userId: uid || undefined,
         items,
         profilePreferences,
         savedLooks: [
@@ -670,7 +677,7 @@ export default function HomeScreen() {
             : []),
         ],
       }),
-    [items, latestAuraLookResponse, latestSavedLook?.look, profilePreferences],
+    [uid, items, latestAuraLookResponse, latestSavedLook?.look, profilePreferences],
   );
   const shoppingLookSignals = useMemo(
     () => [
@@ -692,17 +699,19 @@ export default function HomeScreen() {
     [latestAuraLookResponse, latestSavedLook?.look],
   );
 
+  // Firestore can re-emit identical values on focus. Keep the existing screen
+  // state in that case; a genuine load still refreshes offers from cached IDs.
+  const nextShoppingInputs = { wardrobeItems: items, profilePreferences, savedLooks: shoppingLookSignals };
+  const shoppingInputsKey = useMemo(() => JSON.stringify({ wardrobeItems: items, profilePreferences, savedLooks: shoppingLookSignals }),
+    [items, profilePreferences, shoppingLookSignals]);
+  const stableShoppingInputsRef = useRef({ key: shoppingInputsKey, value: nextShoppingInputs });
+  if (stableShoppingInputsRef.current.key !== shoppingInputsKey) {
+    stableShoppingInputsRef.current = { key: shoppingInputsKey, value: nextShoppingInputs };
+  }
+  const stableShoppingInputs = stableShoppingInputsRef.current.value;
+
   useEffect(() => {
     if (!uid || loading || !renderDeferredHomeSections) {
-      setShoppingRecommendations([]);
-      setSavedShoppingProductIds([]);
-      setDismissedShoppingProductIds([]);
-      setShoppingRecommendationsLoading(false);
-      setShoppingRecommendationsError(false);
-      return;
-    }
-
-    if (!items.length && !profilePreferences) {
       setShoppingRecommendations([]);
       setSavedShoppingProductIds([]);
       setDismissedShoppingProductIds([]);
@@ -715,21 +724,32 @@ export default function HomeScreen() {
     setShoppingRecommendationsLoading(true);
     setShoppingRecommendationsError(false);
 
+    const controller = new AbortController();
+    const profileKey = stableShoppingInputs.profilePreferences ? JSON.stringify(stableShoppingInputs.profilePreferences) : null;
+    const preferencesChanged = shoppingSearchRequestedRef.current && profileKey !== null && previousShoppingProfileRef.current !== null && previousShoppingProfileRef.current !== profileKey;
+    if (profileKey !== null) previousShoppingProfileRef.current = profileKey;
+    const explicitRefresh = lastShoppingRefreshRef.current !== shoppingRecommendationsRefreshKey;
+    lastShoppingRefreshRef.current = shoppingRecommendationsRefreshKey;
+    if (explicitRefresh) shoppingSearchRequestedRef.current = true;
     void getPersonalizedShoppingRecommendationBundle({
-      wardrobeItems: items,
-      profilePreferences,
-      savedLooks: shoppingLookSignals,
+      discoveryMode: explicitRefresh || preferencesChanged ? "search" : "cache",
+      refresh: explicitRefresh,
+      signal: controller.signal,
+      ...stableShoppingInputs,
       context: {
         sourceSurface: "home",
-        limit: 4,
+        limit: 12,
+        temperatureC: weather.permission === "granted" && weather.state === "ready" && typeof weather.tempC === "number" ? weather.tempC : undefined,
       },
-      limit: 4,
+      limit: 12,
     })
       .then((result) => {
         if (!active) return;
         setSavedShoppingProductIds(result.savedProductIds);
         setDismissedShoppingProductIds(result.dismissedProductIds);
-        setShoppingRecommendations(dedupeShoppingRecommendations(result.recommendations).slice(0, 4));
+        setShoppingRecommendations(dedupeShoppingRecommendations(result.recommendations));
+        setShoppingNextPageToken(result.nextPageToken);
+        setShoppingRecommendationsError(result.status === "unavailable");
       })
       .catch(() => {
         if (!active) return;
@@ -742,14 +762,16 @@ export default function HomeScreen() {
 
     return () => {
       active = false;
+      controller.abort();
     };
   }, [
-    items,
+    stableShoppingInputs,
     loading,
-    profilePreferences,
     renderDeferredHomeSections,
-    shoppingLookSignals,
     shoppingRecommendationsRefreshKey,
+    weather.permission,
+    weather.state,
+    weather.tempC,
     uid,
   ]);
 
@@ -1276,8 +1298,11 @@ export default function HomeScreen() {
   void HOME_DEFERRED_FEATURES;
 
   const openHomeShoppingRecommendations = React.useCallback(() => {
-    const nextRecommendations = dedupeShoppingRecommendations(shoppingRecommendations).slice(0, 4);
-    if (!nextRecommendations.length) return;
+    const nextRecommendations = dedupeShoppingRecommendations(shoppingRecommendations);
+    if (!nextRecommendations.length) {
+      setShoppingRecommendationsRefreshKey((key) => key + 1);
+      return;
+    }
     setActiveShopRecommendations(nextRecommendations);
     setActiveShopSourceScreen("home");
     setActiveShopSuggestion(
@@ -1401,10 +1426,11 @@ export default function HomeScreen() {
             ) : null}
 
             <RevealSection delay={140}>
+              <AuraPressable accessibilityRole="button" accessibilityLabel="Open wishlist" onPress={() => router.push("/wishlist")} style={{paddingVertical: 12}}><Text style={{color: colors.text, fontWeight: "600", fontSize: 16}}>Wishlist{wishlist.items.length ? ` · ${wishlist.items.length}` : ""}</Text></AuraPressable>
               <HomeShoppingRecommendations
                 colors={colors}
                 recommendations={shoppingRecommendations}
-                savedProductIds={savedShoppingProductIds}
+                savedProductIds={shoppingRecommendations.filter(r => savedWishlistProduct(wishlist.items, r.product)).map(r => r.product.id)}
                 preferencesSparse={shoppingPreferencesSparse}
                 loading={shoppingRecommendationsLoading}
                 error={shoppingRecommendationsError}
@@ -1437,6 +1463,12 @@ export default function HomeScreen() {
         userId={uid}
         sourceScreen={activeShopSourceScreen}
         shoppingRecommendations={activeShopRecommendations}
+        nextPageToken={activeShopSourceScreen === "home" ? shoppingNextPageToken : undefined}
+        onLoadNextPage={activeShopSourceScreen === "home" ? (pageToken, signal) => getPersonalizedShoppingRecommendationBundle({
+          wardrobeItems: items, profilePreferences, savedLooks: shoppingLookSignals, pageToken, signal,
+          context: { sourceSurface: "home", limit: 12,
+            temperatureC: weather.permission === "granted" && weather.state === "ready" && typeof weather.tempC === "number" ? weather.tempC : undefined }, limit: 12,
+        }) : undefined}
         savedShoppingProductIds={savedShoppingProductIds}
         dismissedShoppingProductIds={dismissedShoppingProductIds}
         onShoppingFeedbackRecorded={handleShoppingFeedbackRecorded}

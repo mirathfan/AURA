@@ -1,3 +1,6 @@
+import { wardrobeFinancialIntent } from "../../shared/wardrobeFinancialIntent";
+import { wishlistIntent } from "../../shared/wishlistIntent";
+import { wardrobeAnalysisIntent } from "../../shared/wardrobeAnalysisIntent";
 import { AiConsentGate } from "@/src/privacy/AiConsentProvider";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Clipboard from "expo-clipboard";
@@ -1611,7 +1614,7 @@ function buildWardrobeSuggestionReply(suggestions: WardrobeSuggestion[], items: 
   });
   return [
     "My call:",
-    `${buildWardrobeBaseLine(items)} Start with ${first.itemType}; it is the highest-leverage gap.`,
+    `${buildWardrobeBaseLine(items)} Start with ${first.itemType}; it is supported by the recorded inventory.`,
     "",
     "Top priorities:",
     ...priorityLines,
@@ -1621,7 +1624,7 @@ function buildWardrobeSuggestionReply(suggestions: WardrobeSuggestion[], items: 
     "",
     "Do this:",
     estimate > 0
-      ? `Find one strong ${first.itemType} before lower-impact buys; it should unlock about ${estimate} new outfit${estimate === 1 ? "" : "s"}.`
+      ? `A hypothetical matching role appeared in ${estimate} checked combinations. Confirm the actual garment’s compatibility before buying.`
       : `Find one strong ${first.itemType} before adding anything lower impact.`,
   ].join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
@@ -2747,7 +2750,7 @@ function AIScreenContent() {
           }
         }
 
-        if (promptRequestsWardrobeBuyingAdvice(prompt) && uploadedAttachments.length === 0) {
+        if (!wardrobeFinancialIntent(prompt) && !wishlistIntent(prompt) && !wardrobeAnalysisIntent(prompt) && process.env.EXPO_PUBLIC_AURA_STYLIST_SHOPPING_ENABLED !== "true" && promptRequestsWardrobeBuyingAdvice(prompt) && uploadedAttachments.length === 0) {
           const savedLookSignals = requestHistoryMessages.flatMap((entry) => {
             const looks = [
               entry.aura?.look,
@@ -2758,6 +2761,7 @@ function AIScreenContent() {
             }));
           });
           const suggestions = buildWardrobeSuggestions({
+            userId: uid,
             items,
             profilePreferences,
             savedLooks: savedLookSignals,
@@ -2812,6 +2816,7 @@ function AIScreenContent() {
         const shouldUseAuraAgent = shouldRouteToAuraStylingAgent({
           enabled: auraAgentEnabled,
           prompt,
+          shoppingContext: (referencedOutfit ?? selectedAgentOutfit ?? lastAgentOutfitForIntent)?.shoppingContext,
           attachmentCount: uploadedAttachments.length,
           chatIntent,
           hasPreviousOutfit: !!lastAgentOutfitForIntent || !!lastLookForIntent,
@@ -2840,13 +2845,13 @@ function AIScreenContent() {
 
         if (shouldUseAuraAgent) {
           try {
-            if (__DEV__) {
+            if (__DEV__ && !wardrobeFinancialIntent(prompt)) {
               console.log(AURA_HARDENING_LOG_PREFIX, "user query raw:", prompt);
             }
             const agentRequest = buildAuraAgentInitialRequest({
               prompt,
               chatIntent,
-              previousAgentOutfit: referencedOutfit ?? lastAgentOutfitForIntent,
+              previousAgentOutfit: referencedOutfit ?? selectedAgentOutfit ?? lastAgentOutfitForIntent,
               previousAuraLook: lastLookForIntent,
               selectedItemIds: lockedOutfitAnchorItemIds,
               conversationContext: buildAuraAgentConversationContext(
@@ -2857,7 +2862,7 @@ function AIScreenContent() {
                 },
               ),
             });
-            if (__DEV__) {
+            if (__DEV__ && !wardrobeFinancialIntent(prompt)) {
               console.log(AURA_HARDENING_LOG_PREFIX, "request query:", agentRequest.query);
             }
             const agentResponse = await runAuraStylingAgentClient(
@@ -4044,7 +4049,7 @@ function AIScreenContent() {
         const missingPieces = look.addToComplete.filter(Boolean);
         const suggestion = missingPieces[0]
           ? buildAdHocWardrobeSuggestion(missingPieces[0])
-          : buildWardrobeSuggestions({ items, profilePreferences })[0] ?? null;
+          : buildWardrobeSuggestions({ userId: uid || undefined, items, profilePreferences })[0] ?? null;
         if (suggestion) {
           setActiveShopSuggestion(suggestion);
           return;

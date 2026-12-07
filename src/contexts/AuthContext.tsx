@@ -1,8 +1,8 @@
 import * as AppleAuthentication from "expo-apple-authentication";
 import { Platform } from "react-native";
 import { handleAppleCredentialRevoked } from "../auth/appleRevocation";
-import { User, onAuthStateChanged } from "firebase/auth";
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { User, beforeAuthStateChanged, onAuthStateChanged } from "firebase/auth";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { auth, hasFirebaseServices } from "../lib/firebase";
 
@@ -20,6 +20,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const observedUid = useRef<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [authCheckTimedOut, setAuthCheckTimedOut] = useState(false);
@@ -45,11 +46,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     }, AUTH_CHECK_TIMEOUT_MS);
 
+    const stopBeforeAuth = beforeAuthStateChanged(auth, async nextUser => {
+      if (process.env.EXPO_PUBLIC_WISHLIST_PUSH_ENABLED === "true" && auth.currentUser && auth.currentUser.uid !== nextUser?.uid) {
+        await (await import("../lib/wishlistPush")).revokeWishlistPush();
+      }
+    });
     const unsub = onAuthStateChanged(
       auth,
       (nextUser) => {
         settled = true;
         clearTimeout(timeout);
+        const previousUid = observedUid.current;
+        observedUid.current = nextUser?.uid || null;
+        if (previousUid !== observedUid.current) void import("../lib/wishlist").then(m => m.clearWishlistSession(previousUid));
+        if (previousUid !== observedUid.current) void import("../lib/wardrobeFinancial").then(m => m.clearFinancialSession(previousUid));
         setUser(nextUser);
         setLoading(false);
         setAuthCheckTimedOut(false);
@@ -68,6 +78,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       settled = true;
       clearTimeout(timeout);
       unsub();
+      stopBeforeAuth();
     };
   }, [retryKey]);
 

@@ -93,3 +93,8 @@ describe("auraAgentDisplay", () => {
       .toBe("I found one closet-based option: Classic Blue And Black.");
   });
 });
+
+test('mixed and constrained shopping responses keep truthful backend copy',()=>{
+  const response={message:'Owned pieces with a suggested purchase. Listed prices are estimates.',messageSource:'template',shoppingContext:{permitted:true},outfits:[titledOutfit]} as AuraAgentResponse;
+  expect(getAgentDisplayMessage(response)).toBe(response.message);
+});

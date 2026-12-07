@@ -1,3 +1,5 @@
+import { withoutFinancialTurns } from '@/shared/wardrobeFinancialIntent';
+import { isShoppingItem, ownedOutfitItemIds } from '@/shared/stylistShopping';
 import type { AIMessage } from "@/src/components/ai/chatTypes";
 import type { AuraLook } from "@/src/types/aura";
 import type {
@@ -107,8 +109,8 @@ function summarizeAgentOutfitForConversation(outfit: AuraAgentOutfit, index: num
     (outfit.items ?? []).map((item) => ({
       role: item.role,
       name: item.name,
-      source: "owned",
-      itemId: item.itemId,
+      source: isShoppingItem(item) ? "suggested" : "owned",
+      itemId: isShoppingItem(item) ? undefined : item.itemId,
     })),
   );
   pushUnique(parts, pieces ? `Pieces: ${pieces}` : null, 900);
@@ -123,15 +125,7 @@ function summarizeAgentOutfitForConversation(outfit: AuraAgentOutfit, index: num
 }
 
 function agentOutfitItemIds(outfit: AuraAgentOutfit): string[] {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const item of outfit.items ?? []) {
-    const itemId = cleanContextText(item.itemId, 120);
-    if (!itemId || seen.has(itemId)) continue;
-    seen.add(itemId);
-    out.push(itemId);
-  }
-  return out;
+  return ownedOutfitItemIds(outfit.items ?? []);
 }
 
 function agentFeedbackSignals(message: AIMessage): string[] {
@@ -196,7 +190,7 @@ export function buildAuraConversationContext(
   options?: { limit?: number },
 ): AuraConversationContextEntry[] {
   const limit = Math.max(1, Math.min(12, options?.limit ?? DEFAULT_CONTEXT_LIMIT));
-  return messages
+  return withoutFinancialTurns(messages
     .filter((message) => message.type === "user" || message.type === "assistant")
     .map((message) => {
       const text =
@@ -209,7 +203,7 @@ export function buildAuraConversationContext(
         text,
       } as const;
     })
-    .filter((entry): entry is AuraConversationContextEntry => !!entry)
+    .filter((entry): entry is AuraConversationContextEntry => !!entry))
     .slice(-limit);
 }
 
@@ -245,6 +239,9 @@ export function buildAuraAgentConversationContext(
   const selectedItemIds = [
     ...(options?.selectedItemIds ?? []),
     ...(options?.selectedOutfit ? agentOutfitItemIds(options.selectedOutfit) : []),
+    ...(!options?.selectedItemIds?.length && !options?.selectedOutfit
+      ? [...messages].reverse().find((m) => m.type === "assistant")?.agentResponse?.financialEvidence?.itemIds ?? []
+      : []),
   ]
     .map((itemId) => cleanContextText(itemId, 120))
     .filter(Boolean)

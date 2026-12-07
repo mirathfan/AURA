@@ -9,10 +9,12 @@ import { useResponsiveLayout } from "@/src/hooks/useResponsiveLayout";
 export function ClosetHeader({
   totalCount,
   onOpenOrganize,
+  onOpenInsights,
   hasActiveOrganizeState = false,
 }: {
   totalCount: number;
   onOpenOrganize: () => void;
+  onOpenInsights?: () => void;
   hasActiveOrganizeState?: boolean;
 }) {
   const { colors } = useAppTheme();
@@ -44,6 +46,7 @@ export function ClosetHeader({
           {totalCount} piece{totalCount === 1 ? "" : "s"}
         </Text>
       </View>
+      {onOpenInsights && <Pressable onPress={onOpenInsights} accessibilityRole="button" accessibilityLabel="Wardrobe insights" style={{ width: 42, height: 42, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(251,228,216,0.055)", borderWidth: 1, borderColor: "rgba(251,228,216,0.12)" }}><Ionicons name="analytics-outline" size={19} color={colors.text} /></Pressable>}
       <Pressable
         onPress={onOpenOrganize}
         accessibilityRole="button"

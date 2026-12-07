@@ -1,3 +1,4 @@
+import { stripShoppingSnapshots } from '@/shared/stylistShopping';
 import {
   collection,
   deleteDoc,
@@ -379,7 +380,7 @@ function stripUndefinedDeep<T>(value: T): T {
 }
 
 export function sanitizeAgentResponseForStorage<T>(value: T): T {
-  return stripUndefinedDeep(sanitizeAuraClientPayload(value, {
+  return stripUndefinedDeep(sanitizeAuraClientPayload(stripShoppingSnapshots(value), {
     includeDiagnostics: false,
     includeScoreBreakdown: false,
     dropAiMetadata: true,

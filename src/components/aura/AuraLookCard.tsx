@@ -412,14 +412,14 @@ function formatListSummary(values: string[], limit = 2) {
   return `${visible.join(", ")}${hiddenCount ? ` +${hiddenCount}` : ""}`;
 }
 
-function deriveOwnershipSummary(closetItems: string[], missingPieces: string[], totalPieces: number) {
+function deriveOwnershipSummary(closetItems: string[], missingPieces: string[], totalPieces: number, hasSuggested: boolean) {
   const ownedLabel =
     closetItems.length > 0
       ? `${closetItems.length} closet ${closetItems.length === 1 ? "piece" : "pieces"}`
       : totalPieces > 0
         ? `${totalPieces} styled ${totalPieces === 1 ? "piece" : "pieces"}`
         : "";
-  const missingLabel = missingPieces.length
+  const missingLabel = hasSuggested ? "Includes suggested purchase" : missingPieces.length
     ? `Missing: ${formatListSummary(missingPieces)}`
     : closetItems.length
       ? "Complete from your closet"
@@ -793,6 +793,7 @@ function BoardImage({
         /> : null}
         <View pointerEvents="none" style={styles.imageFrame}>
           {showImage && source ? <AppImage
+            cachePolicy={item.source === "suggested" ? "memory" : undefined}
             source={{
               uri: source.uri,
             }}
@@ -955,6 +956,7 @@ export const AuraLookCard = memo(function AuraLookCard({
     closetItems,
     missingPieces,
     look.pieces?.length ?? 0,
+    !!look.pieces?.some(piece => piece.source === "suggested"),
   );
   const editorialMeta = [directionLabel, vibeLabel].filter(Boolean).join(" / ");
   const primaryAction: AuraLookAction =

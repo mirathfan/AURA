@@ -360,6 +360,14 @@ describe("aura styling agent client helpers", () => {
     }));
   });
 
+  it("answers financial questions without fetching weather or logging financial text", async () => {
+    const query = "How much is my wardrobe worth?";
+    await runAuraStylingAgentClient({ query }, { timeoutMs: 100 });
+    expect(mockGetAuraAgentWeatherContext).not.toHaveBeenCalled();
+    expect(mockCallable.mock.calls[0][0]).toMatchObject({ query, localDate: "2026-11-14" });
+    expect(JSON.stringify(consoleLogSpy.mock.calls)).not.toContain(query);
+  });
+
   it("still sends the request when weather is unavailable", async () => {
     mockGetAuraAgentWeatherContext.mockRejectedValueOnce(new Error("no location"));
     await runAuraStylingAgentClient({ query: "dinner tonight" }, { timeoutMs: 100 });

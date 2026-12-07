@@ -1,8 +1,6 @@
 import {
   collection,
   doc,
-  getDoc,
-  increment,
   limit,
   onSnapshot,
   orderBy,
@@ -16,8 +14,6 @@ import {
 import { Alert } from "react-native";
 
 import { db } from "./firebase";
-import { logItemStyleEvent } from "./auraMemory";
-import { buildSignalFromItem, updateAssistantMemoryFromAction } from "./assistantMemory";
 import { getFriendlyErrorMessage } from "./errors";
 import { getCachedClosetItems, setCachedClosetItems } from "./localCache";
 import type { ClothingItem, ClothingStatus, LaundryStatus } from "../types/ClothingItem";
@@ -284,7 +280,7 @@ export function isVisibleWardrobeItem(
   if (!item) return false;
   const lifecycle = getItemLifecycleStatus(item);
   if (lifecycle === "candidate" || lifecycle === "deleted") return false;
-  if ((item as any).isDraft === true) return false;
+  if ((item as any).isDraft === true || (item as any).financialReturned === true) return false;
   const draftState = getDraftState(item);
   if (draftState && draftState !== "ready") return false;
   return true;
@@ -423,6 +419,7 @@ export function isInCategory(item: ClosetItem, filter: CategoryFilter) {
 }
 
 export type ClosetItemsSourceMeta = {
+  truncated?: boolean;
   source: "cache" | "firestore";
   stale?: boolean;
   updatedAt?: number;
@@ -475,6 +472,7 @@ export function listenToItems(
     sort?: ItemSort;
     includeDrafts?: boolean;
     hydrateFromCache?: boolean;
+    maxItems?: number;
     onError?: (message: string) => void;
     onCacheStatus?: (meta: ClosetItemsSourceMeta) => void;
   }
@@ -495,7 +493,7 @@ export function listenToItems(
 
   const itemsRef = collection(db, "users", uid, "items");
   // TODO before GA: replace this fixed cap with a paginated load-more flow.
-  const q = query(itemsRef, ...constraints, limit(LISTEN_TO_ITEMS_LIMIT));
+  const q = query(itemsRef, ...constraints, limit(Math.max(1, Math.min(1000, options?.maxItems ?? LISTEN_TO_ITEMS_LIMIT))));
   let active = true;
 
   if (options?.hydrateFromCache !== false) {
@@ -503,6 +501,7 @@ export function listenToItems(
       if (!active || !cached?.data?.length) return;
       const meta: ClosetItemsSourceMeta = {
         source: "cache",
+        truncated: true,
         stale: cached.stale,
         updatedAt: cached.updatedAt,
       };
@@ -515,11 +514,11 @@ export function listenToItems(
     q,
     (snap) => {
       const next: ClosetItem[] = snap.docs.map((d) => ({
-        id: d.id,
         ...(d.data() as any),
+        id: d.id,
       }));
       void setCachedClosetItems(uid, next);
-      cb(applyItemOptions(next, options), { source: "firestore" });
+      cb(applyItemOptions(next, options), { source: "firestore", truncated: snap.size >= Math.max(1, Math.min(1000, options?.maxItems ?? LISTEN_TO_ITEMS_LIMIT)) });
     },
     (err) => {
       if (__DEV__) {
@@ -535,74 +534,11 @@ export function listenToItems(
   };
 }
 
-function toDateValue(value: unknown): Date | null {
-  if (!value) return null;
-  if (typeof (value as any).toDate === "function") {
-    const d = (value as any).toDate();
-    return d instanceof Date && !Number.isNaN(d.getTime()) ? d : null;
-  }
-  if (typeof value === "number") {
-    const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? null : d;
-  }
-  if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? null : value;
-  }
-  return null;
-}
-
-function isSameLocalDay(a: Date, b: Date) {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
-}
-
 export async function safeMarkWorn(uid: string, itemId: string) {
-  const ref = doc(db, "users", uid, "items", itemId);
-  const snap = await getDoc(ref);
-
-  if (!snap.exists()) {
-    throw new Error("Item not found");
-  }
-
-  const data = snap.data() as Partial<ClosetItem>;
-  if (normalizeLaundryStatus(data) === "in_laundry") {
-    throw new Error("Item is in laundry");
-  }
-
-  const wearCount = Number(data.wearCountSinceWash ?? 0);
-  if (wearCount >= MAX_WEARS_BEFORE_WASH) {
-    throw new Error("Wash required before wearing again");
-  }
-
-  const lastWorn = toDateValue(data.lastWornDate);
-  if (lastWorn && isSameLocalDay(lastWorn, new Date())) {
-    throw new Error("Item already worn today");
-  }
-
-  try {
-    await updateDoc(ref, {
-      status: "WORN",
-      laundryStatus: "needs_wash",
-      wearCountSinceWash: increment(1),
-      lastWornDate: serverTimestamp(),
-      lastWornAt: serverTimestamp(),
-      laundryUpdatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    alertItemMutationError(error);
-    throw error;
-  }
-  void logItemStyleEvent(uid, "item_worn", {
-    ...(data as ClothingItem),
-    id: itemId,
-  });
-  void updateAssistantMemoryFromAction(uid, "wear_item", buildSignalFromItem({
-    ...(data as ClothingItem),
-    id: itemId,
-  }));
+  const { markItemWorn } = await import("./wearOutfit");
+  const result = await markItemWorn({ uid, itemId, source: "item_detail" });
+  if (result.alreadyMarked) throw new Error("Item already worn for this day.");
+  return result;
 }
 
 export async function markWorn(uid: string, itemId: string) {

@@ -15,6 +15,33 @@ function message(overrides: Partial<AIMessage>): AIMessage {
 }
 
 describe("buildAuraConversationContext", () => {
+  it("preserves the garment anchor for a financial follow-up without copying private amounts", () => {
+    const context = buildAuraAgentConversationContext([
+      message({ type: "user", text: "How many times have I worn my jacket?" }),
+      message({ type: "assistant", agentResponse: {
+        mode: "unknown", message: "24 recorded wears; USD 4.00 per wear.",
+        financialEvidence: { itemIds: ["jacket"], complete: true, providerRequests: 0, modelRequests: 0 },
+      } as AIMessage["agentResponse"] }),
+    ]);
+    expect(context?.selectedItemIds).toEqual(["jacket"]);
+    expect(context?.recentTurns).toEqual([]);
+    expect(JSON.stringify(context)).not.toContain("4.00");
+  });
+
+  it("removes private financial exchanges before truncating legacy and agent model history", () => {
+    const messages = [
+      message({ type: "user", text: "How much is my wardrobe worth?" }),
+      message({ type: "assistant", text: "Recorded cost: USD 231.00 from 3 of 21 garments." }),
+      message({ type: "user", text: "Help me style a shirt" }),
+    ];
+    expect(buildAuraConversationContext(messages, { limit: 2 })).toEqual([
+      { role: "user", text: "Help me style a shirt" },
+    ]);
+    expect(buildAuraAgentConversationContext(messages)?.recentTurns).toEqual([
+      { role: "user", text: "Help me style a shirt" },
+    ]);
+  });
+
   it("keeps recent user and assistant messages with outfit-card context", () => {
     const context = buildAuraConversationContext([
       message({ id: "u1", type: "user", text: "Give me an outfit for a hotel date" }),

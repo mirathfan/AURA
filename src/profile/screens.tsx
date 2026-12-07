@@ -1,3 +1,4 @@
+import { enableWishlistPush, revokeWishlistPush, wishlistPushAvailable } from "../lib/wishlistPush";
 import { AURA_PUBLIC_DETAILS } from "@/shared/privacyPolicy";
 import { router } from "expo-router";
 import * as Clipboard from "expo-clipboard";
@@ -680,6 +681,7 @@ export function AccountScreen() {
     const uid = auth.currentUser?.uid ?? user?.uid ?? null;
     try {
       setLoggingOut(true);
+      await revokeWishlistPush();
       await signOutGoogle();
       if (uid) await Storage.clearUserScopedData(uid);
       await signOut(auth);
@@ -1569,11 +1571,16 @@ export function ShoppingPreferencesScreen() {
   const { user, profile, setProfile, loading } = useProfilePreferencesState();
   const { colors } = useAppTheme();
   const [saving, setSaving] = useState(false);
+  const [maximumPriceText, setMaximumPriceText] = useState<string | undefined>();
   const [status, setStatus] = useState<{ tone: "success" | "error"; message: string } | null>(null);
 
   const saveShoppingPreferences = useCallback(async () => {
     if (!user?.uid) {
       setStatus({ tone: "error", message: "Please sign in before saving shopping preferences." });
+      return;
+    }
+    if (maximumPriceText?.trim() && (!Number.isFinite(Number(maximumPriceText)) || Number(maximumPriceText) <= 0 || Number(maximumPriceText) > 100000)) {
+      setStatus({ tone: "error", message: "Enter a maximum price between 0 and 100,000, or leave it empty." });
       return;
     }
     try {
@@ -1586,7 +1593,7 @@ export function ShoppingPreferencesScreen() {
     } finally {
       setSaving(false);
     }
-  }, [profile, user?.uid]);
+  }, [maximumPriceText, profile, user?.uid]);
 
   return (
     <ProfileSectionScreen
@@ -1683,6 +1690,17 @@ export function ShoppingPreferencesScreen() {
               }))
             }
             labelFormatter={(value) => humanize(value)}
+          />
+          <ProfileInputRow
+            label={`Maximum item price (${profile.preferredCurrency ?? profile.detectedCurrency ?? "USD"})`}
+            value={maximumPriceText ?? (profile.shoppingMaxPrice == null ? "" : String(profile.shoppingMaxPrice))}
+            onChangeText={(value) => {
+              setMaximumPriceText(value);
+              setProfile((prev) => ({ ...prev,
+                shoppingMaxPrice: value.trim() && Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : null,
+              }));
+            }}
+            placeholder="Optional strict limit"
           />
           <NullableProfilePillField<SustainabilityPreference>
             label="Sustainability preference"
@@ -1841,6 +1859,12 @@ export function NotificationsScreen() {
         <ActivityIndicator color={colors.accent} />
       ) : (
         <>
+          {([["shoppingEnabled", "Shopping updates"], ["shoppingPriceDrops", "Price-drop alerts"], ["shoppingTargets", "Target-price alerts"], ["shoppingRestocks", "Restock alerts"]] as const).map(([key, label]) => <ProfileBooleanRow key={key} label={label} value={profile.notifications[key] !== false} onSet={value => setProfile(prev => ({ ...prev, notifications: { ...prev.notifications, [key]: value } }))} />)}
+          {wishlistPushAvailable() ? <ProfileBooleanRow label="Push shopping updates" value={!!profile.notifications.shoppingPush} onSet={value => {
+            if (!value) { void revokeWishlistPush().then(() => setProfile(prev => ({ ...prev, notifications: { ...prev.notifications, shoppingPush: false } }))).catch(() => Alert.alert("Push preferences", "Unable to disable push. Please try again.")); return; }
+            void enableWishlistPush().then(result => { if (result === "enabled") setProfile(prev => ({ ...prev, notifications: { ...prev.notifications, shoppingPush: true } })); else Alert.alert("Notifications are off", "You can still view shopping updates inside AURA."); }).catch(error => Alert.alert("Push preferences", error instanceof Error ? error.message : "Please try again."));
+          }} /> : null}
+          <Text style={{ color: colors.textSecondary, marginBottom: 16 }}>Choose alerts for individual products in your wishlist. Push delivery is not enabled yet; verified updates appear inside AURA.</Text>
           <ProfileBooleanRow
             label="Outfit reminders"
             value={!!profile.notifications.outfitReminders}

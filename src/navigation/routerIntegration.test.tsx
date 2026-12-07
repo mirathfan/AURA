@@ -16,7 +16,7 @@ jest.mock("expo-apple-authentication", () => ({ addRevokeListener: jest.fn(() =>
 
 let authChanged: ((user: { uid: string } | null) => void) | undefined;
 let incoming: ((event: { url: string }) => void) | undefined;
-jest.mock("firebase/auth", () => ({ onAuthStateChanged: jest.fn() }));
+jest.mock("firebase/auth", () => ({ onAuthStateChanged: jest.fn(), beforeAuthStateChanged: jest.fn(() => jest.fn()) }));
 jest.mock("../lib/firebase", () => ({ auth: {}, hasFirebaseServices: () => true }));
 jest.mock("../lib/userProfile", () => ({ loadUserProfilePreferences: jest.fn() }));
 jest.mock("../lib/localCache", () => ({ getCachedProfilePreferences: async () => null }));

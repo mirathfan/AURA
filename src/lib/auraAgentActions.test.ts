@@ -47,6 +47,38 @@ const outfit: AuraAgentOutfit = {
 
 describe("aura agent action helpers", () => {
   it.each([
+    "Keep the jacket", "Remove the sweater", "Make it warmer", "Something cleaner",
+    "I'll be walking for 30 minutes", "The restaurant is indoors", "Don't use anything white",
+  ])("keeps a contextual outfit edit on the structured route: %s", (prompt) => {
+    const chatIntent = classifyAuraChatIntent(prompt, { hasPreviousLook: true });
+    expect(shouldRouteToAuraStylingAgent({ enabled: true, prompt, attachmentCount: 0, chatIntent, hasPreviousOutfit: true })).toBe(true);
+    expect(buildAuraAgentInitialRequest({ prompt, chatIntent, previousAgentOutfit: outfit }).mode).toBe("refine_outfit");
+  });
+
+  it.each(["I don't like it", "I don’t like it", "I dislike this"])("does not persist negative feedback as positive: %s", (prompt) => {
+    const chatIntent = classifyAuraChatIntent(prompt, { hasPreviousLook: true });
+    const request = buildAuraAgentInitialRequest({ prompt, chatIntent, previousAgentOutfit: outfit });
+    expect(request.feedbackType).not.toBe("like");
+  });
+
+  it.each([
+    "How much is my wardrobe worth?",
+    "How much have I spent this month?",
+    "What are my most expensive clothes?",
+    "Which clothes have the lowest cost per wear?",
+    "Which purchases do I use the most?",
+    "Which clothes should I wear more often?",
+    "How many times have I worn my black jacket?",
+    "How many times should I wear this to reach $5 per wear?",
+    "Which brand have I spent the most on?",
+    "What is my most expensive saved outfit?",
+    "How much would this outfit cost me to complete?",
+    "Which items have I bought but not recorded as worn?",
+  ])("routes financial questions to deterministic tools before general chat: %s", (prompt) => {
+    expect(shouldRouteToAuraStylingAgent({ enabled: true, prompt, attachmentCount: 0, chatIntent: "GENERAL_CHAT" })).toBe(true);
+  });
+
+  it.each([
     "It is 36°F outside. I’d like a dinner outfit with my Camel Wool Overcoat.",
     "dinner outfit with my camel wool overcoat",
     "I would like a dinner outfit with my overcoat.",
@@ -336,4 +368,14 @@ describe("aura agent action helpers", () => {
 
     expect(request.count).toBe(1);
   });
+});
+
+test('shopping routing preserves selected outfit references and relevant budget without catalog snapshots',()=>{
+  process.env.EXPO_PUBLIC_AURA_STYLIST_SHOPPING_ENABLED='true';
+  const context={mode:'replace' as const,permitted:true,onlyShopping:false,cheapest:false,excludeBrands:[],keepRoles:[],targetRole:'footwear' as const,budget:{currency:'USD',categoryMinor:{footwear:8000}},query:'Find better shoes under $80'};
+  expect(shouldRouteToAuraStylingAgent({enabled:true,prompt:'Something brown instead',attachmentCount:0,chatIntent:'GENERAL_CHAT',shoppingContext:context})).toBe(true);
+  const request=buildAuraAgentInitialRequest({prompt:'Something brown instead',chatIntent:'GENERAL_CHAT',previousAgentOutfit:{...outfit,shoppingContext:context,items:[...outfit.items,{sourceType:'shopping',itemId:'',role:'footwear',name:'Catalog shoe',category:'footwear',colors:[],imageUrl:'https://cdn.trychannel3.com/photo',reason:'',productRef:{provider:'channel3',productId:'shoe',merchant:'shop.example',currency:'USD',country:'US'}}]}});
+  expect(request.previousOutfit?.shoppingContext).toEqual(context);
+  expect(JSON.stringify(request)).not.toMatch(/Catalog shoe|cdn.trychannel3/);
+  delete process.env.EXPO_PUBLIC_AURA_STYLIST_SHOPPING_ENABLED;
 });

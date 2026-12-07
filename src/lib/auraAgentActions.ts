@@ -1,3 +1,8 @@
+import { wardrobeFinancialIntent } from "../../shared/wardrobeFinancialIntent";
+import { isContextualStylingFollowup, isNegativeOutfitFeedback } from "../../shared/auraConversationIntent";
+import { wishlistIntent } from "../../shared/wishlistIntent";
+import { wardrobeAnalysisIntent } from "../../shared/wardrobeAnalysisIntent";
+import { isShoppingItem, ownedOutfitItemIds, parseStylistShoppingIntent, stripShoppingSnapshots, type StylistShoppingIntent } from '@/shared/stylistShopping';
 import type { AuraChatIntent } from "@/src/lib/auraChatHelpers";
 import type {
   AuraAgentFeedbackType,
@@ -59,6 +64,7 @@ type RouteInput = {
   attachmentCount: number;
   chatIntent: AuraChatIntent;
   hasPreviousOutfit?: boolean;
+  shoppingContext?: StylistShoppingIntent;
 };
 
 export function shouldRouteToAuraStylingAgent({
@@ -67,9 +73,13 @@ export function shouldRouteToAuraStylingAgent({
   attachmentCount,
   chatIntent,
   hasPreviousOutfit,
+  shoppingContext,
 }: RouteInput) {
   const text = String(prompt ?? "").trim();
   if (!enabled || !text || attachmentCount > 0) return false;
+  if (wardrobeFinancialIntent(text) || wishlistIntent(text) || wardrobeAnalysisIntent(text)) return true;
+  if (process.env.EXPO_PUBLIC_AURA_STYLIST_SHOPPING_ENABLED === "true" &&
+      (parseStylistShoppingIntent(text, shoppingContext).permitted || shoppingContext?.permitted)) return true;
   if (
     chatIntent === "GENERATE_OUTFIT" ||
     chatIntent === "GENERATE_MORE" ||
@@ -78,7 +88,7 @@ export function shouldRouteToAuraStylingAgent({
   ) {
     return true;
   }
-  if (hasPreviousOutfit && (EXPLANATION_RE.test(text) || FEEDBACK_RE.test(text))) return true;
+  if (hasPreviousOutfit && (EXPLANATION_RE.test(text) || FEEDBACK_RE.test(text) || isContextualStylingFollowup(text))) return true;
   return false;
 }
 
@@ -127,15 +137,7 @@ export function resolveReferencedOutfit(
 }
 
 export function auraAgentOutfitItemIds(outfit?: AuraAgentOutfit | null) {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const item of outfit?.items ?? []) {
-    const itemId = String(item.itemId ?? "").trim();
-    if (!itemId || seen.has(itemId)) continue;
-    seen.add(itemId);
-    out.push(itemId);
-  }
-  return out;
+  return ownedOutfitItemIds(outfit?.items ?? []);
 }
 
 export function buildAgentPreviousOutfit(outfit: AuraAgentOutfit): Record<string, unknown> {
@@ -145,7 +147,9 @@ export function buildAgentPreviousOutfit(outfit: AuraAgentOutfit): Record<string
     vibe: outfit.vibe,
     occasion: outfit.occasion,
     formality: outfit.formality,
-    items: outfit.items.map((item) => ({
+    shoppingContext: outfit.shoppingContext,
+    ownedBaseline: outfit.ownedBaseline ? buildAgentPreviousOutfit(outfit.ownedBaseline as AuraAgentOutfit) : undefined,
+    items: outfit.items.map((item) => isShoppingItem(item) ? stripShoppingSnapshots(item) : ({
       itemId: item.itemId,
       name: item.name,
       role: item.role,
@@ -198,6 +202,7 @@ function feedbackTypeFromAction(action: AuraAgentSuggestedAction): AuraAgentFeed
   const payloadFeedbackType = action.payload?.feedbackType;
   if (isAuraAgentFeedbackType(payloadFeedbackType)) return payloadFeedbackType;
   const normalized = `${action.id} ${action.label}`.toLowerCase();
+  if (isNegativeOutfitFeedback(normalized)) return "not_my_vibe";
   if (/\bwear|wore|worn\b/.test(normalized)) return "wear";
   if (/\bsave|saved|preference\b/.test(normalized)) return "save";
   if (/\bmore\s+like\b/.test(normalized)) return "more_like_this";
@@ -320,7 +325,8 @@ export function buildAuraAgentInitialRequest({
       ? "explain_outfit"
       : FEEDBACK_RE.test(text) && previousOutfit
         ? "feedback"
-        : chatIntent === "STYLE_EXISTING" || chatIntent === "MODIFY_OUTFIT" || chatIntent === "GENERATE_MORE"
+        : chatIntent === "STYLE_EXISTING" || chatIntent === "MODIFY_OUTFIT" || chatIntent === "GENERATE_MORE" ||
+          (previousOutfit && isContextualStylingFollowup(text))
           ? "refine_outfit"
           : "generate_outfit";
 

@@ -1,3 +1,4 @@
+import WishlistProductLinkButton from "@/src/components/shop/WishlistProductLinkButton";
 import { router } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
@@ -917,7 +918,10 @@ export default function ClosetScreen() {
     () => cleanProductLinkText(productLinkPreview?.candidate.fit),
     [productLinkPreview],
   );
+  const productLinkPreviewOnly = productLinkPreview?.candidate.productIdentity?.provider === "channel3" &&
+    productLinkPreview.candidate.productIdentity.imageRetentionAllowed !== true;
   const productLinkCanSave =
+    !productLinkPreviewOnly &&
     !productLinkSaved &&
     !!uid &&
     !!productLinkPreview &&
@@ -1890,6 +1894,7 @@ export default function ClosetScreen() {
         <ClosetHeader
           totalCount={visibleItems.length}
           onOpenOrganize={openFilters}
+          onOpenInsights={() => router.push("/insights")}
           hasActiveOrganizeState={hasActiveOrganizeState}
         />
 
@@ -2596,6 +2601,35 @@ export default function ClosetScreen() {
                     </View>
                   </View>
 
+                  {productLinkPreview.metadata.adapterName === "channel3" &&
+                  productLinkPreview.candidate.imageUrls.length > 1 ? (
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                      {productLinkPreview.candidate.imageUrls.map((uri, index) => (
+                        <Pressable
+                          key={uri}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Product photo ${index + 1}`}
+                          accessibilityState={{ selected: uri === productLinkImageUrl }}
+                          disabled={productLinkSaving || productLinkSaved}
+                          onPress={() => setProductLinkPreview((current) => current && ({
+                            ...current,
+                            candidate: {
+                              ...current.candidate,
+                              primaryImageUrl: uri,
+                              secondaryImageUrls: current.candidate.imageUrls.filter((url) => url !== uri),
+                            },
+                          }))}
+                          style={{
+                            width: 48, height: 60, borderRadius: 10, overflow: "hidden", borderWidth: 2,
+                            borderColor: uri === productLinkImageUrl ? colors.text : "transparent",
+                          }}
+                        >
+                          <AppImage source={{ uri }} resizeMode="cover" style={{ width: "100%", height: "100%" }} />
+                        </Pressable>
+                      ))}
+                    </ScrollView>
+                  ) : null}
+
                   {productLinkEditing ? (
                     <View style={{ gap: 10 }}>
                       <ProductLinkReviewField
@@ -2671,6 +2705,8 @@ export default function ClosetScreen() {
                   ) : null}
 
                   <View style={{ gap: 10 }}>
+                    <WishlistProductLinkButton preview={productLinkPreview} />
+                    {productLinkPreviewOnly ? <Text style={{ color: colors.textSecondary, fontSize: 13 }}>This product photo is available for preview only.</Text> : null}
                     <Pressable
                       onPress={() => void handleSaveProductLinkToCloset()}
                       disabled={!productLinkCanSave || productLinkSaving}

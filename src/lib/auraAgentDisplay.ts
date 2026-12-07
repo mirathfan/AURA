@@ -78,6 +78,7 @@ export function formatAuraVibeLabel(
 }
 
 export function getAgentDisplayMessage(agentResponse?: AuraAgentResponse | null) {
+  if (agentResponse?.shoppingContext && compactText(agentResponse.message)) return compactText(agentResponse.message);
   const outfits = agentResponse?.outfits ?? [];
   const returnedCount = outfits.length;
   const requestedCount = Number(agentResponse?.requestedCount);

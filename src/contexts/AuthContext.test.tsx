@@ -9,6 +9,7 @@ jest.mock("expo-apple-authentication", () => ({ addRevokeListener: jest.fn(() =>
 
 jest.mock("firebase/auth", () => ({
   onAuthStateChanged: jest.fn(),
+  beforeAuthStateChanged: jest.fn(() => jest.fn()),
 }));
 
 jest.mock("../lib/firebase", () => ({

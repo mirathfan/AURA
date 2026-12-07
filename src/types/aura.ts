@@ -1,3 +1,4 @@
+import type { ProductImportIdentity } from "../../shared/productImportIdentity";
 import type { WardrobeSuggestion } from "@/src/lib/wardrobeSuggestions";
 import type { StylingIntelligenceSummary } from "@/src/types/StylingIntelligence";
 
@@ -66,6 +67,10 @@ export type AuraSuggestionItem = {
 };
 
 export type AuraCandidateItem = {
+  selectedSize?: string | null;
+  colorFamily?: string | null;
+  availability?: string | null;
+  productIdentity?: ProductImportIdentity;
   candidateId: string;
   imageUrls: string[];
   primaryImageUrl?: string | null;

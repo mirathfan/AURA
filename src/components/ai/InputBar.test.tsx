@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 import React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
-import { Text, TextInput, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { Colors } from "@/constants/theme";
 
@@ -70,11 +70,11 @@ describe("InputBar", () => {
     const onSend = jest.fn();
     const screen = render(<InputBarHarness onSend={onSend} />);
 
-    expect(screen.UNSAFE_getByType(TextInput).props.value).toBe("give me a date outfit");
+    expect(screen.getByLabelText("Message AURA").props.value).toBe("give me a date outfit");
 
     fireEvent.press(screen.getByLabelText("Send message"));
 
     expect(onSend).toHaveBeenCalledTimes(1);
-    expect(screen.UNSAFE_getByType(TextInput).props.value).toBe("");
+    expect(screen.getByLabelText("Message AURA").props.value).toBe("");
   });
 });

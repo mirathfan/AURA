@@ -78,6 +78,7 @@ export default function AccountDeletionScreen() {
     {status?.state === "completed" ? <PrimaryAuthButton label="Return to Welcome" disabled={busy} onPress={() => { void run(async () => {
       if (!user) return;
       await Storage.clearUserScopedData(user.uid);
+      await import("../lib/wardrobeFinancial").then(m => m.deleteFinancialDeviceReceipts(user.uid));
       await signOutGoogle();
       if (auth.currentUser?.uid !== user.uid) return;
       await signOut(auth); router.replace("/(auth)/welcome");
