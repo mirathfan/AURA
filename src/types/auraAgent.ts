@@ -210,6 +210,7 @@ export type AuraAgentFeedbackResult = {
 };
 
 export type AuraAgentResponse = {
+  selectionEffect?: "preserve";
   selectedCardId?: string;
   financialEvidence?: {itemIds: string[]; complete: boolean; providerRequests: number; modelRequests: number};
   wishlistEvidence?: {itemIds: string[]; providerRequests: number; modelRequests: number};

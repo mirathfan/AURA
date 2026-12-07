@@ -225,6 +225,17 @@ describe("runAuraStylingAgentGraph", () => {
     }
   });
 
+  it("acknowledges a shopping veto before any retrieval even with an active selection", async () => {
+    const harness = deps();
+    const response = await runAuraStylingAgentGraph("uid", {
+      query: "Don't recommend anything I need to buy.", selectedItemIds: ["owned-shoe"],
+      previousOutfit: {items: [{itemId:"owned-shoe", role:"footwear"}]},
+    }, harness.deps);
+    expect(response.message).toMatch(/closet/i);
+    expect(response.outfits).toEqual([]);
+    expect(harness.calls).toEqual([]);
+  });
+
   it("compiles the LangGraph graph", () => {
     const graph = createAuraStylingAgentLangGraph(deps().deps);
 

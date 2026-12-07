@@ -1,4 +1,4 @@
-import { catalogDirective } from "../../../../shared/stylistShopping";
+import { isShoppingScopeOnly, parseStylistShoppingIntent } from "../../../../shared/stylistShopping";
 import { missingReference } from "../../../../shared/auraReferences";
 import { runFinancialAgent } from "./agentFinancial";
 import { runWishlistAgent } from "./agentWishlist";
@@ -445,10 +445,10 @@ async function runClosetStylingGraph(
 
 export async function runAuraStylingAgentGraph(uid: string, request: AuraStylingAgentRequest, deps: AuraAgentDeps = {}): Promise<AuraStylingAgentResponse> {
   const query = request.query ?? "";
-  if (catalogDirective(query).denied && !/\b(?:outfit|version|look|style|combination|wear|weather|jeans|assemble|cover|lunch|dinner|brunch|work|occasion|event|party|date|walking|walk|rain|cold|hot|can my|can you|could you|able to|make it|closet.*(?:for|with)|instead|how|what|worth|do i|have i|similar|budget|spent|cost|purchase history)\b/i.test(query) &&
-      !(Array.isArray(request.previousOutfit?.items) && request.previousOutfit.items.length) && !request.selectedItemIds?.length) {
+  if (isShoppingScopeOnly(query)) {
     const intent = classifyAuraStylingAgentIntent(request);
-    return {mode:intent.mode,intent,message:"I’ll stick to your closet.",messageSource:"template",outfits:[],suggestedActions:[]};
+    return {mode:intent.mode, intent, message:"I’ll stick to your closet.", messageSource:"template",
+      selectionEffect:"preserve", shoppingContext:parseStylistShoppingIntent(query), outfits:[], suggestedActions:[]};
   }
   const base = request.previousOutfit?.items;
   if (missingReference(request.query ?? "", Array.isArray(base) ? base : [])) {

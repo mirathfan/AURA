@@ -75,6 +75,19 @@ export function catalogDirective(value: string) {
   return {denied,positive,refinement: !denied && refinement && !/\b(?:closet|outfit|owned|wear|change)\b/.test(text)};
 }
 
+/** A scope change can stand alone or qualify another action. Consume only
+ * clauses that express a scope change. Anything left is routed normally. */
+export function isShoppingScopeOnly(value: string): boolean {
+  if (!catalogDirective(value).denied) return false;
+  const clauses = value.toLowerCase().replace(/[’]/g, "'").split(/[.!?;,]+|\b(?:and|but|then|however)\b/)
+    .map(s => s.trim().replace(/^(?:(?:please|actually|just|for now)[, ]+)+/, "")).filter(Boolean);
+  return clauses.length > 0 && clauses.every(clause => {
+    // A denial modifying a positive instruction still requires that instruction.
+    if (!catalogDirective(clause).denied || /\b(?:give|make|style|assemble|replace|swap|change|wear|explain|compare|calculate|show the|instead of)\b/.test(clause)) return false;
+    return /^(?:(?:i )?(?:don't|do not|never|won't|cannot|can't|am not|have enough|already have enough|only want)|i'm not|no\b|no need|stop\b|skip\b|forget\b|never\s?mind|keep shopping out|(?:only |just )?(?:use|show me) |(?:closet|wardrobe|owned)[ -]only|only (?:my|what)|without (?:shopping|buying))/.test(clause);
+  });
+}
+
 export function parseStylistShoppingIntent(query: string, previous?: StylistShoppingIntent, currency = 'USD'): StylistShoppingIntent {
   const directive = catalogDirective(query);
   const focus = directive.positive || query;

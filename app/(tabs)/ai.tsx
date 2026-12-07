@@ -2096,6 +2096,7 @@ function AIScreenContent() {
   const minimumClosetSummary = useMemo(() => buildMinimumClosetSummary(items), [items]);
   const rememberAgentResponse = React.useCallback((response: AuraAgentResponse | null) => {
     setLastAgentResponse(response);
+    if (response?.selectionEffect === "preserve") return;
     const outfit = firstAuraAgentOutfit(response);
     setLastAgentOutfit(outfit);
     setSelectedAgentOutfit(outfit);
