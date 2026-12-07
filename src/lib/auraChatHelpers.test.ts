@@ -1,4 +1,4 @@
-import { buildStructuredOutfitBatchPrompt } from "@/src/lib/auraChatHelpers";
+import { buildStructuredOutfitBatchPrompt, classifyAuraChatIntent } from "@/src/lib/auraChatHelpers";
 import type { AIMessage } from "@/src/components/ai/chatTypes";
 
 jest.mock("@/src/lib/aiChats", () => ({
@@ -32,5 +32,16 @@ describe("aura chat helper prompts", () => {
     ]);
 
     expect(prompt).toBe("give me three outfits for work");
+  });
+});
+
+describe("compound briefs with a requested garment pairing", () => {
+  const occasion = "I have a daytime exhibition and then a relaxed evening event.";
+  it("routes the original skirt and flat shoe request to outfit generation", () => {
+    expect(classifyAuraChatIntent(occasion + " I want a skirt with an easy flat shoe.")).toBe("GENERATE_OUTFIT");
+  });
+  it("leaves an itinerary and a factual garment observation alone", () => {
+    expect(classifyAuraChatIntent(occasion)).toBe("GENERAL_CHAT");
+    expect(classifyAuraChatIntent(occasion + " I own a skirt with an embroidered hem.")).toBe("GENERAL_CHAT");
   });
 });
