@@ -6,7 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as Clipboard from "expo-clipboard";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, AppState, Image, Keyboard, KeyboardEvent, Platform, Share, View } from "react-native";
+import { Alert, AppState, Image, Keyboard, KeyboardEvent, Platform, Pressable, Share, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import AuraHeader from "@/src/components/ai/AuraHeader";
@@ -29,6 +29,7 @@ import type {
 } from "@/src/components/ai/chatTypes";
 import { useAuth } from "@/src/hooks/useAuth";
 import { useAuraChatHydration } from "@/src/hooks/aura/useAuraChatHydration";
+import { useChatHistoryPage } from '@/src/hooks/aura/useChatHistoryPage';
 import { useAuraComposerState } from "@/src/hooks/aura/useAuraComposerState";
 import { useAuraStreamingState } from "@/src/hooks/aura/useAuraStreamingState";
 import { useAppTheme } from "@/src/hooks/useAppTheme";
@@ -1948,7 +1949,7 @@ function AIScreenContent() {
   const [items, setItems] = useState<ClothingItem[]>([]);
   const [profilePreferences, setProfilePreferences] = useState<UserProfilePreferences | null>(null);
   const [lastAgentResponse, setLastAgentResponse] = useState<AuraAgentResponse | null>(null);
-  const lastCarouselSelection = React.useRef<{ messageId: string; outfitId: string } | null>(null);
+  const lastCarouselSelection = React.useRef<{ messageId: string; outfitId: string; historical?: boolean } | null>(null);
   const [selectedAgentOutfit, setSelectedAgentOutfit] = useState<AuraAgentOutfit | null>(null);
   const [lastAgentOutfit, setLastAgentOutfit] = useState<AuraAgentOutfit | null>(null);
   const [activeShopSuggestion, setActiveShopSuggestion] = useState<WardrobeSuggestion | null>(null);
@@ -2034,7 +2035,6 @@ function AIScreenContent() {
     activeChatId,
     hasStreamingMessage,
     isBooting,
-    latestMessagesRef,
     orderedMessages,
     recentThreads,
     refreshRecentThreads,
@@ -2050,6 +2050,39 @@ function AIScreenContent() {
     defaultChips: DEFAULT_CHIPS,
     debug: DEBUG_AURA_CLIENT,
   });
+  const history = useChatHistoryPage(uid, activeChatId, orderedMessages);
+  const {latest: showLatestHistory, updateMessage: updateHistoryMessage, page: historicalPage} = history;
+  const chatSelectionRequest = useRef(0);
+  const chatIdentityRef = useRef({uid, chatId: activeChatId});
+  chatIdentityRef.current = {uid, chatId: activeChatId};
+  const historyScope = `${uid}:${activeChatId}`;
+  const historicalContextRef = useRef<{scope: string; messages: AIMessage[]} | null>(null);
+  if (historicalContextRef.current?.scope !== historyScope) historicalContextRef.current = null;
+  if (history.page) historicalContextRef.current = {scope: historyScope, messages: history.page.messages};
+  const selectedHistoryRef = useRef<{scope: string; messages: AIMessage[]; latestId?: string} | null>(null);
+  if (selectedHistoryRef.current && (selectedHistoryRef.current.scope !== historyScope ||
+    selectedHistoryRef.current.latestId !== orderedMessages.at(-1)?.id)) {
+    selectedHistoryRef.current = null;
+    if (lastCarouselSelection.current?.historical) lastCarouselSelection.current = null;
+  }
+  // Retain one explicitly selected page while browsing another. New turns or a
+  // different account/chat release it: <=200 active + two 100-message pages.
+  const latestMessagesRef = useRef<AIMessage[]>([]);
+  latestMessagesRef.current = orderChatMessages([...new Map([
+    ...(selectedHistoryRef.current?.messages ?? []), ...(historicalContextRef.current?.messages ?? []), ...orderedMessages,
+  ].map(entry => [entry.id, entry])).values()]);
+  useEffect(() => { if (loading) showLatestHistory(); }, [loading, showLatestHistory]);
+  const patchConversationMessage = React.useCallback((id: string, update: (message: AIMessage) => AIMessage) => {
+    setMessages(previous => previous.map(message => message.id === id ? update(message) : message));
+    updateHistoryMessage(id, update);
+    if (historicalContextRef.current?.scope === historyScope) {
+      historicalContextRef.current.messages = historicalContextRef.current.messages.map(message => message.id === id ? update(message) : message);
+    }
+    if (selectedHistoryRef.current?.scope === historyScope) {
+      selectedHistoryRef.current.messages = selectedHistoryRef.current.messages.map(message => message.id === id ? update(message) : message);
+    }
+    latestMessagesRef.current = latestMessagesRef.current.map(message => message.id === id ? update(message) : message);
+  }, [setMessages, updateHistoryMessage, historyScope]);
   const itemsById = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
   const liveClosetItemIds = useMemo(() => buildLiveClosetItemIdSet(items), [items]);
   const minimumClosetSummary = useMemo(() => buildMinimumClosetSummary(items), [items]);
@@ -2568,15 +2601,8 @@ function AIScreenContent() {
         const patchReferencedAgentState = async (patch: Partial<AuraAgentOutfitActionState>) => {
           if (!referencedOutfit || !referencedAgentMessage) return;
           const updatedSource = withAgentActionState(referencedAgentMessage, referencedOutfit.outfitId, patch);
-          setMessages((prev) =>
-            orderChatMessages(
-              prev.map((entry) =>
-                entry.id === referencedAgentMessage.id
-                  ? withAgentActionState(entry, referencedOutfit.outfitId, patch)
-                  : entry,
-              ),
-            ),
-          );
+          patchConversationMessage(referencedAgentMessage.id, entry =>
+            withAgentActionState(entry, referencedOutfit.outfitId, patch));
           await appendMessageToChat(uid, actionChatId, updatedSource);
         };
         const appendActionConfirmation = async (text: string, askForSaveChoice = false) => {
@@ -3564,6 +3590,7 @@ function AIScreenContent() {
       lastAgentOutfit,
       lastAgentResponse,
       latestMessagesRef,
+      patchConversationMessage,
       liveClosetItemIds,
       loading,
       message,
@@ -3713,13 +3740,17 @@ function AIScreenContent() {
 
   const handleAuraAgentOutfitSelect = React.useCallback(
     (outfit: AuraAgentOutfit, sourceMessage: AIMessage) => {
-      lastCarouselSelection.current = { messageId: sourceMessage.id, outfitId: outfit.outfitId };
+      const historical = !!historicalPage?.messages.some(message => message.id === sourceMessage.id);
+      if (historical && historicalPage) selectedHistoryRef.current = {
+        scope: historyScope, messages: historicalPage.messages, latestId: orderedMessages.at(-1)?.id,
+      };
+      lastCarouselSelection.current = { messageId: sourceMessage.id, outfitId: outfit.outfitId, historical };
       setSelectedAgentOutfit(outfit);
       setLastAgentOutfit(outfit);
       if (sourceMessage.agentResponse) setLastAgentResponse(sourceMessage.agentResponse);
       void runHaptic("selection");
     },
-    [],
+    [historicalPage, historyScope, orderedMessages],
   );
 
   const handleAuraAgentAction = React.useCallback(
@@ -3774,15 +3805,7 @@ function AIScreenContent() {
           latestMessagesRef.current.find((entry) => entry.id === sourceMessage.id) ??
           sourceMessage;
         const updatedMessage = withAgentActionState(latestSource, outfitId, patch);
-        setMessages((prev) =>
-          orderChatMessages(
-            prev.map((entry) =>
-              entry.id === sourceMessage.id
-                ? withAgentActionState(entry, outfitId, patch)
-                : entry,
-            ),
-          ),
-        );
+        patchConversationMessage(sourceMessage.id, entry => withAgentActionState(entry, outfitId, patch));
         if (chatId) await appendMessageToChat(uid, chatId, updatedMessage);
       };
 
@@ -4039,6 +4062,7 @@ function AIScreenContent() {
       lastAgentOutfit,
       lastAgentResponse,
       latestMessagesRef,
+      patchConversationMessage,
       loading,
       pendingAuraAgentAction,
       refreshRecentThreads,
@@ -4110,19 +4134,9 @@ function AIScreenContent() {
           }
         : null;
       if (!nextAura) return;
-      setMessages((prev) =>
-        prev.map((entry) =>
-          entry.id === sourceMessage.id
-            ? {
-                ...entry,
-                aura: nextAura,
-                text: nextAura.reply,
-              }
-            : entry
-        )
-      );
+      patchConversationMessage(sourceMessage.id, entry => ({...entry, aura: nextAura, text: nextAura.reply}));
     },
-    [setMessages]
+    [patchConversationMessage]
   );
 
   const handleAuraCandidateAction = React.useCallback(
@@ -4428,6 +4442,7 @@ function AIScreenContent() {
       await refreshRecentThreads();
       if (activeChatId) {
         const threadMessages = await loadChatMessages(uid, activeChatId);
+        if (chatIdentityRef.current.uid !== uid || chatIdentityRef.current.chatId !== activeChatId) return;
         const orderedThreadMessages = orderChatMessages(threadMessages);
         setMessages(orderedThreadMessages);
         const agentResponse = latestAuraAgentResponse(orderedThreadMessages);
@@ -4572,7 +4587,7 @@ function AIScreenContent() {
         <View style={{ flex: 1, marginTop: 2, minHeight: 0 }}>
           <ChatList
           colors={colors}
-          messages={orderedMessages}
+          messages={history.page?.messages ?? orderedMessages}
           itemsById={itemsById}
           savingId={null}
           loading={loading}
@@ -4582,6 +4597,23 @@ function AIScreenContent() {
           autoScrollSignal={focusScrollSignal}
           focusMessageId={focusMessageId}
           emptyState={emptyChatState}
+          historyControls={history.hasEarlier || history.page || history.error ? (
+            <View style={{gap: 8, paddingVertical: 8}}>
+              {history.hasEarlier ? (
+                <Pressable accessibilityRole="button" accessibilityLabel="Load earlier messages"
+                  disabled={history.loading || loading} onPress={() => void history.earlier()} style={{padding: 12}}>
+                  <Text style={{color: colors.textSecondary}}>{history.loading ? 'Loading earlier messages…' : 'Earlier messages'}</Text>
+                </Pressable>
+              ) : null}
+              {history.page ? (
+                <Pressable accessibilityRole="button" accessibilityLabel="Return to latest messages"
+                  onPress={history.latest} style={{padding: 12}}>
+                  <Text style={{color: colors.textSecondary}}>Back to latest messages</Text>
+                </Pressable>
+              ) : null}
+              {history.error ? <Text accessibilityRole="alert" style={{color: colors.textSecondary}}>{history.error}</Text> : null}
+            </View>
+          ) : undefined}
           refreshing={chatRefreshing}
           onRefresh={handleChatRefresh}
           onSaveOutfit={handleSaveOutfitFromLegacyMessage}
@@ -4675,7 +4707,11 @@ function AIScreenContent() {
         onDeleteChat={handleDeleteThread}
         onSelectChat={async (thread) => {
           if (!uid) return;
+          const requestId = ++chatSelectionRequest.current;
+          const current = () => chatIdentityRef.current.uid === uid && chatSelectionRequest.current === requestId;
+          try {
           const cachedMessages = await getCachedRecentMessages(uid, thread.chatId);
+          if (!current()) return;
           if (cachedMessages?.data?.length) {
             const orderedCachedMessages = orderChatMessages(
               markAuraMessagesDebugSource(cachedMessages.data, "cached"),
@@ -4688,7 +4724,9 @@ function AIScreenContent() {
             setActiveChatId(thread.chatId);
           }
           await saveAuraChatSessionMeta(uid, thread.chatId);
+          if (!current()) return;
           const threadMessages = await loadChatMessages(uid, thread.chatId);
+          if (!current()) return;
           const orderedThreadMessages = orderChatMessages(threadMessages);
           setMessages(orderedThreadMessages);
           const threadAgentResponse = latestAuraAgentResponse(orderedThreadMessages);
@@ -4697,8 +4735,12 @@ function AIScreenContent() {
           setSelectedAgentOutfit(latestAuraAgentOutfit(orderedThreadMessages));
           setActiveChatId(thread.chatId);
           await saveLatestChatCache(uid, thread.chatId, thread.threadId, orderedThreadMessages);
+          if (!current()) return;
           await saveAuraChatSessionMeta(uid, thread.chatId);
-          setChatDrawerOpen(false);
+          if (current()) setChatDrawerOpen(false);
+          } catch {
+            if (current()) Toast.error('Chat could not be opened', 'Try again when your connection is available.');
+          }
         }}
         />
       </LinearGradient>

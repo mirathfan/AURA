@@ -2,7 +2,8 @@ import { saveReviewedProductLink } from "./reviewedProductLinkSave";
 import { productLinkColorFields } from "../../shared/wardrobeColors";
 import { initialAuraCandidateLifecycle, type AuraCandidateSaveMode } from "@/src/lib/auraCandidateLifecycle";
 import * as FileSystem from "expo-file-system/legacy";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { ref } from "firebase/storage";
+import { getDownloadURLBounded as getDownloadURL, uploadBytesBounded as uploadBytes } from "./storageRetryBounds";
 import { addDoc, collection, doc, setDoc, updateDoc } from "@/src/lib/mediaFirestore";
 
 import type { ChatAttachment, ChatAudioAttachment, ChatImageAttachment } from "@/src/components/ai/chatTypes";

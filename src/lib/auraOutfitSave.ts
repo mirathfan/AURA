@@ -3,7 +3,7 @@ import { referencedOutfitIndex } from "@/src/lib/auraAgentActions";
 import type { AuraAgentOutfit } from "@/src/types/auraAgent";
 import { classifyAuraStylingIntent } from "@/shared/auraStylingIntelligence";
 
-type CardReference = { messageId: string; outfitId: string };
+type CardReference = { messageId: string; outfitId: string; historical?: boolean };
 type SaveDecision =
   | { kind: "save"; source: AIMessage; outfit: AuraAgentOutfit }
   | { kind: "choose" | "unavailable"; text: string };
@@ -34,6 +34,17 @@ export function resolveOutfitSave(
   if (/^(?:first|second|third|fourth|fifth)$/i.test(reference)) reference += " one";
   const ordinal = ORDINAL_CHOICE.test(reference) ? referencedOutfitIndex(reference) : null;
   if (ordinal == null && !(command && DEMONSTRATIVE.test(rawReference))) return null;
+
+  // An explicit selection on the history page is scoped by the caller to the
+  // current turn. Ordinary stale carousel selections retain the latest-card rule.
+  if (selection?.historical) {
+    const source = history.find(message => message.id === selection.messageId);
+    const outfit = ordinal == null
+      ? source?.agentResponse?.outfits?.find(card => card.outfitId === selection.outfitId)
+      : source?.agentResponse?.outfits?.[ordinal];
+    if (source && outfit) return {kind: "save", source, outfit};
+    return {kind: "unavailable", text: "Reopen the earlier outfit card and select it again."};
+  }
 
   const sourceIndex = history.map((message) => !!message.agentResponse?.outfits?.length).lastIndexOf(true);
   const source = history[sourceIndex];
