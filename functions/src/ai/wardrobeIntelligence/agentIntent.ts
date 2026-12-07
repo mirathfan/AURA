@@ -50,7 +50,7 @@ const COUNT_WORDS: Record<string, number> = {
   four: 4,
   five: 5,
 };
-const COUNT_TARGET_RE = "(?:outfits?|looks?|options?|fits?)";
+const COUNT_TARGET_RE = "(?:outfits?|looks?|options?|fits?|alternatives?)";
 const BETWEEN_WORDS_RE = "(?:\\s+[a-z]+){0,3}";
 const NUMBER_COUNT_RE = new RegExp(`\\b(\\d{1,2})${BETWEEN_WORDS_RE}\\s+${COUNT_TARGET_RE}\\b`, "i");
 const WORD_COUNT_RE = new RegExp(

@@ -5,7 +5,9 @@ import { consentedProviderFetch } from "./aiConsent";
 // Replacing the transport also covers SDK retries and helper/streaming APIs.
 export default class ConsentedOpenAI extends OpenAI {
   constructor(options: ConstructorParameters<typeof OpenAI>[0]) {
-    super({ ...options, fetch: async (input, init) => {
+    // Application validation and durable jobs own retries. A transport retry
+    // cannot know whether an upstream request already consumed tokens.
+    super({ ...options, maxRetries: 0, timeout: Math.min(options?.timeout ?? 60_000, 60_000), fetch: async (input, init) => {
       const response = await consentedProviderFetch(input, init);
       if (response.headers.get("content-type")?.includes("application/json")) {
         try {

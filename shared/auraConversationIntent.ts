@@ -11,9 +11,13 @@ export function overridesUsualStylePreferences(value: string): boolean {
   return /\bignore (?:my )?(?:usual|normal|saved|regular) (?:style|preferences?)\b/.test(normalized(value));
 }
 
+export function isPreviousFootwearRequest(value: string): boolean {
+  return /\b(?:go back|revert|restore|return|use)\b.*\b(?:previous|earlier|original)\s+(?:shoes?|footwear|boots?|sneakers?|loafers?)\b/.test(normalized(value));
+}
+
 export function isContextualStylingFollowup(value: string): boolean {
   const text = normalized(value);
-  return overridesUsualStylePreferences(text) || /\b(?:keep|retain|preserve|remove|leave out|ditch|swap|replace|change|switch)\b.*\b(?:everything|else|top|shirt|tee|sweater|hoodie|pants|trousers|jeans|skirt|dress|shoes?|sneakers?|boots?|loafers?|jacket|coat|overshirt|layer|accessor(?:y|ies))\b/.test(text) ||
+  return /\b(?:show|give)(?: me)? (?:one|two|three|four|five|[1-5]|more) alternatives?\b/.test(text) || isPreviousFootwearRequest(text) || overridesUsualStylePreferences(text) || /\b(?:keep|retain|preserve|remove|leave out|ditch|swap|replace|change|switch)\b.*\b(?:everything|else|top|shirt|tee|sweater|hoodie|pants|trousers|jeans|skirt|dress|shoes?|sneakers?|boots?|loafers?|jacket|coat|overshirt|layer|accessor(?:y|ies))\b/.test(text) ||
     /\b(?:make (?:it|this|that)|something|a bit|slightly|too|less|more)\s+(?:a bit |slightly |more |less )?(?:warm(?:er)?|cool(?:er)?|clean(?:er)?|mature|basic|relaxed|formal|casual|bold|simple|polished)\b/.test(text) ||
     /\b(?:i(?:'ll| will| am|'m)?|we(?:'ll| will| are|'re)?)\b.*\b(?:walk(?:ing)?|outdoors?|outside)\b|\b(?:restaurant|dinner|event|concert)\b.*\b(?:indoors?|outdoors?|outside|inside)\b/.test(text) ||
     /\b(?:don't|do not) want to (?:carry|wear)\b.*\b(?:jacket|coat|layer|shoes?|boots?|sneakers?)\b/.test(text) ||

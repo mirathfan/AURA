@@ -1,5 +1,7 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
+import type { LookupAddress } from "node:dns";
+import { Agent } from "undici";
 
 export type SafeFetchExpectedKind = "image" | "audio" | "html" | "json" | "jsonrpc";
 
@@ -77,6 +79,13 @@ export function isPrivateOrInternalIp(address: string) {
 
   const mappedIpv4 = value.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/)?.[1];
   if (mappedIpv4) return isPrivateIpv4(mappedIpv4);
+  // URL canonicalization converts dotted mapped addresses to hexadecimal.
+  const canonical = new URL(`http://[${value}]/`).hostname.slice(1, -1);
+  const mappedHex = canonical.match(/^::ffff:([0-9a-f]+):([0-9a-f]+)$/);
+  if (mappedHex) {
+    const high = Number.parseInt(mappedHex[1], 16), low = Number.parseInt(mappedHex[2], 16);
+    return isPrivateIpv4(`${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`);
+  }
 
   const firstPart = value.split(":").find((part) => part.length > 0);
   const firstHextet = firstPart ? Number.parseInt(firstPart, 16) : 0;
@@ -109,7 +118,7 @@ function isAllowedContentType(contentType: string, expectedKind: SafeFetchExpect
   return normalized === "application/json" || normalized.endsWith("+json") || normalized === "text/plain";
 }
 
-export async function validateSafeUrlForFetch(rawUrl: string | URL): Promise<URL> {
+async function resolveSafeUrlForFetch(rawUrl: string | URL): Promise<{ url: URL; addresses: LookupAddress[] }> {
   let parsed: URL;
   try {
     parsed = rawUrl instanceof URL ? new URL(rawUrl.toString()) : new URL(String(rawUrl));
@@ -120,18 +129,21 @@ export async function validateSafeUrlForFetch(rawUrl: string | URL): Promise<URL
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     throw new SafeFetchError("Only http and https URLs are supported.", "invalid_url");
   }
+  if (parsed.username || parsed.password) throw new SafeFetchError("URL credentials are not supported.", "unsafe_url");
 
   const hostname = parsed.hostname.toLowerCase().replace(/^\[/, "").replace(/\]$/, "");
   if (!hostname || hostname === "localhost" || hostname.endsWith(".localhost")) {
     throw new SafeFetchError("URL host is not safe to fetch.", "unsafe_url");
   }
 
+  let addresses: LookupAddress[];
   if (isIP(hostname)) {
     if (isPrivateOrInternalIp(hostname)) {
       throw new SafeFetchError("URL host is not safe to fetch.", "unsafe_url");
     }
+    addresses = [{ address: hostname, family: isIP(hostname) }];
   } else {
-    const addresses = await lookup(hostname, { all: true, verbatim: true }).catch(() => []);
+    addresses = await lookup(hostname, { all: true, verbatim: true }).catch(() => []);
     if (!addresses.length) {
       throw new SafeFetchError("Could not resolve URL host.", "fetch_failed");
     }
@@ -141,7 +153,11 @@ export async function validateSafeUrlForFetch(rawUrl: string | URL): Promise<URL
   }
 
   parsed.hash = "";
-  return parsed;
+  return { url: parsed, addresses };
+}
+
+export async function validateSafeUrlForFetch(rawUrl: string | URL): Promise<URL> {
+  return (await resolveSafeUrlForFetch(rawUrl)).url;
 }
 
 async function readResponseBytes(response: Response, maxBytes: number) {
@@ -179,19 +195,30 @@ export async function safeFetch(rawUrl: string | URL, options: SafeFetchOptions)
   const maxRedirects = options.method === "POST" ? 0 : options.maxRedirects ?? DEFAULT_MAX_REDIRECTS;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const maxBytes = options.maxBytes ?? MAX_BYTES_BY_KIND[options.expectedKind];
-  let currentUrl = await validateSafeUrlForFetch(rawUrl);
+  let resolved = await resolveSafeUrlForFetch(rawUrl);
 
   for (let redirectCount = 0; redirectCount <= maxRedirects; redirectCount += 1) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    const currentUrl = resolved.url;
+    // Pin the actual connection to the checked addresses. A second DNS lookup
+    // could return a private address after the public-address preflight.
+    const addresses = resolved.addresses;
+    const dispatcher = new Agent({ connect: { lookup: (_hostname, opts, callback) => {
+      if (opts.all) callback(null, addresses);
+      else callback(null, addresses[0].address, addresses[0].family);
+    } } });
+    let response: Response | undefined;
     try {
-      const response = await (options.transport ?? fetch)(currentUrl.toString(), {
+      const requestOptions: RequestInit & { dispatcher: Agent } = {
         method: options.method ?? "GET",
         headers: options.headers,
         body: options.body,
         redirect: "manual",
         signal: controller.signal,
-      });
+        dispatcher,
+      };
+      response = await (options.transport ?? fetch)(currentUrl.toString(), requestOptions);
 
       if (response.status >= 300 && response.status < 400) {
         const location = response.headers.get("location");
@@ -201,7 +228,7 @@ export async function safeFetch(rawUrl: string | URL, options: SafeFetchOptions)
         if (redirectCount >= maxRedirects) {
           throw new SafeFetchError("URL redirected too many times.", "too_many_redirects");
         }
-        currentUrl = await validateSafeUrlForFetch(new URL(location, currentUrl));
+        resolved = await resolveSafeUrlForFetch(new URL(location, currentUrl));
         continue;
       }
 
@@ -227,6 +254,10 @@ export async function safeFetch(rawUrl: string | URL, options: SafeFetchOptions)
       throw new SafeFetchError("Could not fetch URL.", "fetch_failed");
     } finally {
       clearTimeout(timeout);
+      controller.abort();
+      // Includes redirects, rejected content types/lengths and partial reads.
+      if (response?.body && !response.body.locked) await response.body.cancel().catch(() => undefined);
+      await dispatcher.destroy();
     }
   }
 

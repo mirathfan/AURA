@@ -36,6 +36,16 @@ export async function retrieveHybridCandidates(
 ) {
   const collection = getFirestore().collection(`users/${uid}/items`);
   const wardrobe = options.wardrobe ?? await loadWardrobeForRetrieval(uid);
+  if (wardrobe.length === 0) {
+    return { candidates: [], embeddingDimensions: wardrobeIntelligenceConfig().embeddingDimensions };
+  }
+  // A vector query cannot contribute a current score until at least one owned
+  // item has usable intelligence. Preserve structured candidates without buying
+  // a query embedding during initial indexing or after all metadata changed.
+  if (!wardrobe.some(candidate => candidate.item.embeddingVector &&
+      candidate.item.embeddingHash === buildClosetItemIntelligenceInput(candidate.item).embeddingHash)) {
+    return { candidates: mergeStructuredCandidates([], wardrobe), embeddingDimensions: wardrobeIntelligenceConfig().embeddingDimensions };
+  }
   let vectors: WardrobeVectorCandidate[] = [];
   try {
     const vector = await createTextEmbedding(query);

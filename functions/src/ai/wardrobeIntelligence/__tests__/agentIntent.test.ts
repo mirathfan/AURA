@@ -40,6 +40,7 @@ describe("classifyAuraStylingAgentIntent", () => {
     expect(extractRequestedOutfitCount("give me a few more")).toBe(3);
     expect(extractRequestedOutfitCount("show me three looks")).toBe(3);
     expect(extractRequestedOutfitCount("give me two options")).toBe(2);
+    expect(extractRequestedOutfitCount("show me two alternatives")).toBe(2);
     expect(extractRequestedOutfitCount("style me today")).toBeUndefined();
   });
 

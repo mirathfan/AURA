@@ -32,12 +32,15 @@ service cloud.firestore {
         && (data.get('messageCount', null) == null || data['messageCount'] is number || data['messageCount'] is timestamp);
     }
     function mediaWriteAllowed(uid, target, permitPath) {
+      let safeFields = mediaSafeFields();
       return mediaUnlocked(uid) && mediaSafeScalars(request.resource.data) && (
-        (exists(permitPath) && get(permitPath).data.target == target
+        // Check unchanged media first: bulk laundry/favourite edits need no
+        // per-item media permit reads. All original field checks still apply.
+        (resource != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(safeFields))
+        || (exists(permitPath) && get(permitPath).data.target == target
           && get(permitPath).data.until > request.time
-          && request.resource.data.diff(get(permitPath).data.projection).affectedKeys().hasOnly(mediaSafeFields()))
-        || (resource == null && request.resource.data.keys().hasOnly(mediaSafeFields()))
-        || (resource != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(mediaSafeFields()))
+          && request.resource.data.diff(get(permitPath).data.projection).affectedKeys().hasOnly(safeFields))
+        || (resource == null && request.resource.data.keys().hasOnly(safeFields))
       );
     }
 
@@ -354,7 +357,7 @@ service cloud.firestore {
       // Status, laundry, wear dates and ownership are validated by the shared
       // media boundary and noForeignUidField; repeating them exhausts large updates.
       let changed = data.diff(resource.data).affectedKeys();
-      return (!changed.hasAny(["lastWornAt", "lastWornDate"]) || (data.get('lastWornAt', null) == resource.data.get('lastWornAt', null) && data.get('lastWornDate', null) == resource.data.get('lastWornDate', null)))
+      return (data.get('lastWornAt', null) == resource.data.get('lastWornAt', null) && data.get('lastWornDate', null) == resource.data.get('lastWornDate', null))
         && data.get('financialReturned', false) == resource.data.get('financialReturned', false)
         && (!changed.hasAny(["selectedSize", "colorFamily", "availability", "productIdentity"]) || validProductImportMetadata(data))
         && (!("laundryUpdatedAt" in changed) || data.laundryUpdatedAt is timestamp || data.laundryUpdatedAt is number)
