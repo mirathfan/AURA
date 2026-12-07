@@ -1,4 +1,4 @@
-import { Timestamp } from "firebase/firestore";
+import type { Timestamp } from "firebase/firestore";
 import type { VisualNormalization } from "../lib/visualNormalization";
 import type { ItemImageSource, ProductImageQuality, ProductImageVariant, ProductPolishMetadata } from "./ProductImageQuality";
 import {

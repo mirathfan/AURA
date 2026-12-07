@@ -9,6 +9,12 @@ const PRODUCTION = 'closet-app-57146';
 const ALLOWED = [
   'functions/src', 'functions/scripts/write-main.cjs', 'functions/package.json',
   'functions/package-lock.json', 'functions/tsconfig.json', 'functions/tsconfig.dev.json', 'functions/.eslintrc.js',
+  // The stylist imports the common shopping scorer from the app tree. Keep the
+  // dependency list narrow so UI code and client configuration stay excluded.
+  'src/lib/shoppingRecommendationScoring.ts', 'src/lib/visualNormalization.ts',
+  'src/types/ClothingItem.ts', 'src/types/ProductImageQuality.ts',
+  'src/types/UserProfilePreferences.ts', 'src/types/shoppingRecommendations.ts',
+  'src/shared/wardrobeTaxonomy.ts',
   'shared', 'firestore.rules', 'firestore.indexes.json', 'storage.rules',
 ];
 function validateTarget(project) {
