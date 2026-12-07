@@ -27,6 +27,8 @@ export const OUTFIT_ROLES: OutfitRole[] = [
 ];
 
 export type OutfitGenerationInput = {
+  recentItemIds?: string[];
+  preservedRoleItemIds?: Partial<Record<OutfitRole, string[]>>;
   query: string;
   count?: number;
   occasion?: string;
@@ -49,6 +51,8 @@ export type OutfitGenerationInput = {
 };
 
 export type NormalizedOutfitGenerationInput = {
+  recentItemIds?: string[];
+  preservedRoleItemIds?: Partial<Record<OutfitRole, string[]>>;
   query: string;
   count: number;
   occasion?: string;

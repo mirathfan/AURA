@@ -1,4 +1,5 @@
 import { wardrobeFinancialIntent } from "../../shared/wardrobeFinancialIntent";
+import { groundOutfitSurface } from "../../shared/auraGrounding";
 import { isContextualStylingFollowup, isNegativeOutfitFeedback, isPreviousFootwearRequest } from "../../shared/auraConversationIntent";
 import { wishlistIntent } from "../../shared/wishlistIntent";
 import { wardrobeAnalysisIntent } from "../../shared/wardrobeAnalysisIntent";
@@ -126,7 +127,7 @@ export function referencedOutfitIndex(text: string) {
 export function isOutfitSelectionPrompt(prompt: string): boolean {
   const text = String(prompt ?? "").toLowerCase();
   return referencedOutfitIndex(text) != null &&
-    /\b(?:like|love|prefer|choose|select|pick|use|go with|take)\b/.test(text) &&
+    (/\b(?:like|love|prefer|choose|select|pick|use|go with|take)\b/.test(text) || /^\s*(?:the )?(?:first|second|third|fourth|fifth) (?:one|look|option)[.!]?\s*$/.test(text)) &&
     !isNegativeOutfitFeedback(text) &&
     // A choice plus a garment constraint still needs the normal edit path.
     !/\bwith\b/.test(text.replace(/\bgo\s+with\b/g, "")) &&
@@ -182,21 +183,65 @@ export function resolveLocalOutfitAction(
   selectedOutfit: AuraAgentOutfit | null | undefined,
   history: AuraAgentResponse[],
 ): { response: AuraAgentResponse | null; clarification: string } | null {
+  const text = prompt.toLowerCase();
   const selection = isOutfitSelectionPrompt(prompt);
-  const restoration = isPreviousFootwearRequest(prompt);
-  if (!selection && !restoration) return null;
+  const role = /\b(?:shoes?|footwear|boots?|sneakers?|loafers?)\b/.test(text) ? 'footwear'
+    : /\b(?:pants|trousers|jeans|bottom)\b/.test(text) ? 'bottom'
+      : /\b(?:jacket|coat|outerwear)\b/.test(text) ? 'outerwear'
+        : /\b(?:top|shirt|tee|sweater)\b/.test(text) ? 'top' : undefined;
+  const restoration = isPreviousFootwearRequest(prompt) || (!!role && /\b(?:previous|earlier|original)\b/.test(text) && /\b(?:use|bring|restore|back|return|revert|from earlier)\b/.test(text));
+  const undo = /^\s*(?:actually[, ]+)?(?:undo(?: that)?|go back|revert(?: that)?|forget that|(?:use )?(?:the )?previous outfit)[.!]?\s*$/.test(text);
+  const keepOnly = /^\s*(?:please )?keep (?:everything|all (?:the )?other (?:pieces|items)) else[.!]?\s*$/.test(text);
+  const other = /^\s*(?:(?:use|choose|select|i like) )?(?:the )?other one[.!]?\s*$/.test(text);
+  const color = /^\s*(?:(?:use|choose|select|i like|i meant) )?(?:the )?(brown|black|blue|white|green|red) one[.!]?\s*$/.exec(text)?.[1];
+  const combine = /\bcombine\b/.test(text) && /\bfirst\b/.test(text) && /\bsecond\b/.test(text) && !!role;
+  if (!selection && !restoration && !undo && !other && !color && !combine && !keepOnly) return null;
   const current = resolveReferencedOutfit(prompt, response, selectedOutfit, history);
-  const outfit = selection ? current : restorePreviousFootwear(prompt, current, history);
+  let outfit = selection || keepOnly ? current : null;
+  const batches = [...history, ...(response && !history.includes(response) ? [response] : [])];
+  const signature = (look: AuraAgentOutfit, except?: string) => look.items.filter(item => item.role !== except).map(item => item.itemId).sort().join('|');
+  if (restoration && current && role) {
+    const ordered = /\boriginal\b/.test(text) ? batches : [...batches].reverse();
+    for (const batch of ordered) {
+      const matches = batch.outfits?.filter(look => !look.items.some(isShoppingItem) && signature(look, role) === signature(current, role) && signature(look) !== signature(current)) ?? [];
+      const versions = [...new Map(matches.map(look => [signature(look), look])).values()];
+      if (versions.length > 1) break;
+      if (versions.length === 1) { outfit = {...current, items: [...current.items.filter(item => item.role !== role), ...versions[0].items.filter(item => item.role === role)]}; break; }
+    }
+  }
+  if (undo && current) {
+    for (const batch of [...batches].reverse()) {
+      const alternatives = batch.outfits?.filter(look => signature(look) !== signature(current)) ?? [];
+      if (alternatives.length > 1) break;
+      if (alternatives.length === 1) { outfit = alternatives[0]; break; }
+    }
+  }
+  const choices = [...batches].reverse().find(batch => (batch.outfits?.length ?? 0) > 1)?.outfits ?? response?.outfits ?? [];
+  if (other || color) {
+    const matches = choices.filter(look => color ? look.items.some(item => item.colors?.includes(color)) : current && signature(look) !== signature(current));
+    if (matches.length === 1) outfit = matches[0];
+  }
+  if (combine && choices.length >= 2 && role && !choices.slice(0,2).some(look => look.items.some(isShoppingItem))) {
+    const replacement = choices[0].items.filter(item => item.role === role);
+    if (replacement.length === 1) outfit = {...choices[1], items: [...choices[1].items.filter(item => item.role !== role), ...replacement]};
+  }
   const source = [...history, ...(response ? [response] : [])].reverse()
     .find(batch => batch.outfits?.includes(current!)) ?? response;
-  const clarification = selection ? "Which outfit would you like to use? Please choose an available option." :
-    "Which previous shoes do you mean? I couldn't find one exact earlier pair for this outfit.";
+  const clarification = selection || other || color || combine ? "Which outfit would you like to use? Please choose an available option." :
+    `Which previous ${role === 'footwear' ? 'shoes' : role || 'outfit'} do you mean? I couldn't find one exact earlier choice for this outfit.`;
   if (!outfit || !source) return { response: null, clarification };
+  if (outfit.items.some(isShoppingItem) && !selection) return {response: null, clarification};
+  const changed = current ? outfit.items.filter(item => !current.items.some(prior => prior.itemId === item.itemId)) : [];
+  const actionText = selection || other || color ? `Selected ${outfit.title}.`
+    : keepOnly ? `Kept ${outfit.title} unchanged.`
+      : undo ? `Restored ${outfit.title}.`
+      : `${restoration ? `Restored the previous ${role === 'footwear' ? 'shoes' : role}` : 'Used'}: ${changed.map(item => item.name).join(' and ') || 'the earlier pieces'}; the other pieces stay the same.`;
+  if (!selection && !other && !color) outfit = groundOutfitSurface({...outfit, explanation: actionText}, {candidates: batches.flatMap(batch => batch.outfits?.flatMap(look => look.items) ?? [])});
   return { clarification, response: {
     ...source,
     mode: "refine_outfit",
     intent: { ...source.intent, mode: "refine_outfit", query: prompt, normalizedQuery: prompt.toLowerCase() },
-    message: selection ? `Selected ${outfit.title}.` : "Restored the previous shoes; the other pieces stay the same.",
+    message: actionText,
     messageSource: "action",
     requestedCount: 1,
     outfits: [outfit],
@@ -372,6 +417,7 @@ export function buildAuraAgentInitialRequest({
   previousAuraLook,
   selectedItemIds,
   conversationContext,
+  previousShoppingContext,
 }: {
   prompt: string;
   chatIntent: AuraChatIntent;
@@ -379,12 +425,18 @@ export function buildAuraAgentInitialRequest({
   previousAuraLook?: AuraLook | null;
   selectedItemIds?: string[];
   conversationContext?: AuraAgentConversationContext;
+  previousShoppingContext?: StylistShoppingIntent;
 }): AuraAgentRequest {
-  const previousOutfit = previousAgentOutfit
+  const previousOutfitData = previousAgentOutfit
     ? buildAgentPreviousOutfit(previousAgentOutfit)
     : previousAuraLook
       ? buildAgentPreviousOutfitFromAuraLook(previousAuraLook)
-      : undefined;
+      : previousShoppingContext
+        ? { shoppingContext: previousShoppingContext, items: [] }
+        : undefined;
+  const previousOutfit = previousOutfitData && previousShoppingContext
+    ? {...previousOutfitData, shoppingContext: previousShoppingContext}
+    : previousOutfitData;
   const text = String(prompt ?? "").trim();
   const requestedCount = extractRequestedOutfitCount(text);
   const mode =

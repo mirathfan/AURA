@@ -2550,7 +2550,7 @@ function AIScreenContent() {
           await saveAuraChatSessionMeta(uid, chat.chatId);
         }
 
-        void updateAuraSessionContextFromPrompt(uid, chatId, prompt).catch(() => {
+        await updateAuraSessionContextFromPrompt(uid, chatId, prompt, buildAuraAgentConversationContext([...historyMessagesBeforeRequest, userMessage])?.session).catch(() => {
           logAuraChatState("session_context_update_failed", { chatId });
         });
         if (isRetry && activeChatId && removeMessageIds.size > 0) {
@@ -2889,10 +2889,12 @@ function AIScreenContent() {
           return;
         }
 
+        const previousShoppingContext = latestAgentResponseForAction?.shoppingContext
+          ?? (referencedOutfit ?? selectedAgentOutfit ?? lastAgentOutfitForIntent)?.shoppingContext;
         const shouldUseAuraAgent = shouldRouteToAuraStylingAgent({
           enabled: auraAgentEnabled,
           prompt,
-          shoppingContext: (referencedOutfit ?? selectedAgentOutfit ?? lastAgentOutfitForIntent)?.shoppingContext,
+          shoppingContext: previousShoppingContext,
           attachmentCount: uploadedAttachments.length,
           chatIntent,
           hasPreviousOutfit: !!lastAgentOutfitForIntent || !!lastLookForIntent,
@@ -2930,6 +2932,7 @@ function AIScreenContent() {
               chatIntent,
               previousAgentOutfit: referencedOutfit ?? selectedAgentOutfit ?? lastAgentOutfitForIntent,
               previousAuraLook: lastLookForIntent,
+              previousShoppingContext,
               selectedItemIds,
               conversationContext: buildAuraAgentConversationContext(
                 historyMessagesBeforeRequest.filter((entry) => entry.id !== userMessage.id),

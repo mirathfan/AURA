@@ -319,7 +319,7 @@ describe("runAuraStylingAgentGraph", () => {
       includeDiagnostics: true,
     }, harness.deps);
 
-    expect(harness.calls.some((call) => call.includes("Refinement request: make it less formal"))).toBe(true);
+    expect(harness.calls.some((call) => call.includes("make it less formal"))).toBe(true);
     expect(response.diagnostics?.steps).toEqual([
       "classify_intent",
       "resolve_refinement_context",
@@ -595,7 +595,7 @@ describe("runAuraStylingAgentGraph", () => {
     expect(seenInput?.weatherContext).toEqual({ tempF: 38, condition: "Clear" });
     expect(seenInput?.localDate).toBe("2026-11-14");
     expect(seenPreferences).toEqual({ preferredFit: "relaxed", avoidedColors: ["orange"] });
-    expect(response.message).toBe("White oxford with black trousers. Sharp without trying.");
+    expect(response.message).toBe("Sharp without trying."); // The final fixture card has no trousers.
     expect(response.messageSource).toBe("stylist");
   });
 

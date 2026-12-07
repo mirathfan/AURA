@@ -1,3 +1,4 @@
+import { groundLegacyAuraResponse } from "../../shared/auraGrounding";
 import { withoutFinancialTurns } from "../../shared/wardrobeFinancialIntent";
 import { runFinancialAgent } from "./ai/wardrobeIntelligence/agentFinancial";
 import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
@@ -1680,46 +1681,11 @@ export const askAuraStream = onRequest(
         attachmentCount: attachments.length,
       });
 
-      let streamedText = "";
-      const stream = client.responses.stream({
-        model: "gpt-5.4",
-        input: [
-          {
-            role: "developer",
-            content: AURA_STREAM_INSTRUCTIONS,
-          },
-          {
-            role: "user",
-            content: [
-              {
-                type: "input_text",
-                text: requestText,
-              },
-              ...buildAuraVisionImageInputs(attachments),
-            ],
-          },
-        ],
-      });
-
-      for await (const event of stream) {
-        if (event.type === "response.output_text.delta" && event.delta) {
-          streamedText += event.delta;
-          writeTextDelta(res, event.delta);
-        }
-      }
-
-      const finalReply = streamedText.trim();
-      logger.info("[AURA_STREAM] OpenAI stream finished", {
-        uidHash,
-        textLength: finalReply.length,
-      });
-
-      logger.info("[AURA_ROUTE] structured finalizer starting", {
-        uidHash,
-        path: "structured",
-        contextMode: "full",
-        secondModelCall: "used",
-        textLength: finalReply.length,
+      // Emit outfit prose only after card validation. The previous draft
+      // duplicated model work and exposed claims before final grounding.
+      const finalReply = "";
+      logger.info("[AURA_ROUTE] structured generation starting", {
+        uidHash, path: "structured", contextMode: "full", secondModelCall: "skipped",
       });
       const structured = await client.responses.create({
         model: "gpt-5.4",
@@ -1733,10 +1699,7 @@ export const askAuraStream = onRequest(
             content: [
               {
                 type: "input_text",
-                text:
-                  `${requestText}\n\n` +
-                  `Draft assistant reply already shown to the user:\n${finalReply}\n\n` +
-                  "Use that draft reply as the final reply unless a tiny cleanup is needed. Do not materially rewrite the response.",
+                text: requestText,
               },
               ...buildAuraVisionImageInputs(attachments),
             ],
@@ -1898,7 +1861,7 @@ export const askAuraStream = onRequest(
         rawOwnedPiecesCount: parsed.ownedPieces?.length ?? 0,
         rawOutfitItemsCount: parsed.outfitItems?.length ?? 0,
       });
-      parsed = normalizeAuraResponse(parsed, userMessage, auraContext, items, outfitDiversity);
+      parsed = groundLegacyAuraResponse(normalizeAuraResponse(parsed, userMessage, auraContext, items, outfitDiversity), items, userMessage);
       logger.info("[AURA_MULTI] stream structured response normalized", {
         uidHash,
         multiRequested: wantsMultipleLooks(userMessage),

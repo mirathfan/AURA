@@ -1,3 +1,4 @@
+import { groundLegacyAuraResponse } from "../../shared/auraGrounding";
 import { withoutFinancialTurns } from "../../shared/wardrobeFinancialIntent";
 import { runFinancialAgent } from "./ai/wardrobeIntelligence/agentFinancial";
 import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
@@ -1410,7 +1411,7 @@ export const askAura = onCall(
         rawOwnedPiecesCount: parsed.ownedPieces?.length ?? 0,
         rawOutfitItemsCount: parsed.outfitItems?.length ?? 0,
       });
-      const normalized = normalizeAuraResponse(parsed, userMessage, auraContext, items);
+      const normalized = groundLegacyAuraResponse(normalizeAuraResponse(parsed, userMessage, auraContext, items), items, userMessage);
       logger.info("[AURA_MULTI] structured response normalized", {
         uidHash,
         multiRequested: wantsMultipleLooks(userMessage),

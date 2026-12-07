@@ -1,3 +1,4 @@
+import { normalizeAuraSessionContext } from "../../../../shared/auraMemory";
 import { withoutFinancialTurns } from "../../../../shared/wardrobeFinancialIntent";
 import { assertAiConsent, setAiConsentUser } from "../../shared/aiConsent";
 import { channel3Secrets } from "../../shared/channel3";
@@ -84,6 +85,7 @@ function normalizeConversationContext(value: unknown): AuraStylingAgentRequest["
     return undefined;
   }
   return {
+    ...(normalizeAuraSessionContext(record.session) ? {session: normalizeAuraSessionContext(record.session)!} : {}),
     recentTurns: withoutFinancialTurns(recentTurns).slice(-8),
     priorOutfitRefs,
     ...(selectedOutfitId ? { selectedOutfitId } : {}),

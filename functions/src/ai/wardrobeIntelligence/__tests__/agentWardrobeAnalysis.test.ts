@@ -3,7 +3,7 @@ import type { AuraAgentDeps } from "../agentNodes";
 import { wardrobeAnalysisIntent } from "../../../../../shared/wardrobeAnalysisIntent";
 import { overridesUsualStylePreferences } from "../../../../../shared/auraConversationIntent";
 
-test.each(["Ignore my usual palette and style something orange.", "Style my navy jacket with a brighter color palette.", "For tonight, ignore my usual neutral palette and style something red."])("does not replace a styling instruction with a palette inventory: %s", query => {
+test.each(["Ignore my usual palette and style something orange.", "Style my navy jacket with a brighter color palette.", "For tonight, ignore my usual neutral palette and style something red.", "For this one evening, ignore my usual neutral palette. Use orange and keep the fit relaxed.", "Ignore my normal colors today; use that red jacket."])("does not replace a styling instruction with a palette inventory: %s", query => {
  expect(wardrobeAnalysisIntent(query)).toBeNull();
 });
 test("still answers palette analysis and recognizes temporary color overrides", () => {

@@ -45,6 +45,19 @@ test("permission to shop shoes does not authorize shopping another owned role du
 test("ordinary closet generation leaves the existing graph untouched and makes zero shopping calls",async()=>{
   expect(await runStylistShopping("owner",{query:"Give me three outfits for a date"},runner,deps)).toBeNull();expect(search).not.toHaveBeenCalled();
 });
+test("product-only discovery keeps a stricter follow-up budget without closet or model generation", async()=>{
+  pool=[product("brown",89,"brown")];
+  const first=await runStylistShopping("owner",{query:"Find brown loafers under $100."},runner,deps);
+  expect(first?.shoppingProducts).toHaveLength(1);
+  expect(first?.outfits).toEqual([]);
+  search.mockClear();
+  const next=await runStylistShopping("owner",{query:"Give me something under $80.",previousOutfit:{shoppingContext:first?.shoppingContext,items:[]}},runner,deps);
+  expect(next?.shoppingContext).toMatchObject({mode:"discover",targetRole:"footwear",budget:{currency:"USD",totalMinor:7999}});
+  expect(next?.shoppingProducts??[]).toEqual([]);
+  expect(next?.outfits).toEqual([]);
+  expect(search).toHaveBeenCalledWith(expect.objectContaining({maxPrice:79.99,currency:"USD"}),"owner");
+  expect(runner).not.toHaveBeenCalled();
+});
 test("explicit shopping reuses one closet generation and returns owned and grounded alternatives",async()=>{
   const result=await runStylistShopping("owner",{query:"An outfit for a date with a $100 shopping budget"},runner,deps);
   expect(runner).toHaveBeenCalledTimes(1);expect(search).toHaveBeenCalledTimes(1);

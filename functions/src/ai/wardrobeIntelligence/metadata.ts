@@ -259,7 +259,8 @@ function inferFormality(item: ClosetItemDocument, category: ClosetItemIntelligen
 function inferWarmth(item: ClosetItemDocument, category: ClosetItemIntelligenceCategory, text: string, indexedWarmth?: number): number {
   const numeric =
     (item.warmthScore == null ? null : toNumberRange(item.warmthScore, 1, 5)) ??
-    (item.warmthPreference == null ? null : toNumberRange(item.warmthPreference, 1, 5));
+    (item.warmthPreference == null ? null : toNumberRange(item.warmthPreference, 1, 5)) ??
+    (typeof item.warmth === "number" && Number.isInteger(item.warmth) && item.warmth >= 1 && item.warmth <= 5 ? item.warmth : null);
   if (numeric) return numeric;
 
   const warmth = normalizeText(item.warmth);

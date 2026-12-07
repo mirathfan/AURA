@@ -755,7 +755,18 @@ service cloud.firestore {
         }
 
         match /sessionContext/{docId} {
-          allow read, write: if (request.method in ['get', 'list', 'delete'] || mediaWriteAllowed(uid, 'aiChats' + '/' + chatId + '/' + 'sessionContext' + '/' + docId, /databases/$(database)/documents/users/$(uid)/aiChats/$(chatId)/sessionContext/$(docId)/mediaPermits/latest)) && isOwner(uid) && docId == "current";
+          allow read, delete: if isOwner(uid) && docId == "current";
+          allow create, update: if isOwner(uid) && docId == "current"
+            && mediaWriteAllowed(uid, 'aiChats' + '/' + chatId + '/' + 'sessionContext' + '/' + docId, /databases/$(database)/documents/users/$(uid)/aiChats/$(chatId)/sessionContext/$(docId)/mediaPermits/latest)
+            && request.resource.data.keys().hasOnly([
+              "updatedAt", "expiresAt", "currentOccasion", "currentConstraints", "selectedItems", "vibeForThisSession",
+              "objective", "eventDay", "location", "weather", "activity", "walkingMinutes", "environment", "formality", "preferredFit",
+              "colorConstraints", "rejectedTerms", "lockedItemIds", "rejectedItemIds", "recentItemIds", "activeOutfitKey", "outfitVersionKeys", "oneTurnOverride", "wardrobeScope"
+            ])
+            && request.resource.data.updatedAt is number
+            && (!("weather" in request.resource.data) || (request.resource.data.weather is map && request.resource.data.weather.keys().hasOnly(["tempF", "condition"])))
+            && (!("outfitVersionKeys" in request.resource.data) || (request.resource.data.outfitVersionKeys is list && request.resource.data.outfitVersionKeys.size() <= 12))
+            && (!("recentItemIds" in request.resource.data) || (request.resource.data.recentItemIds is list && request.resource.data.recentItemIds.size() <= 32));
         }
       }
 

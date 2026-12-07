@@ -1,3 +1,4 @@
+import { normalizeAuraSessionContext } from "../../shared/auraMemory";
 import { wardrobeFinancialIntent } from "../../shared/wardrobeFinancialIntent";
 import { AI_CONSENT_MESSAGE, AI_CONSENT_REQUIRED } from "../../shared/aiConsent";
 import { resolveOutfitTargetDay } from "../../shared/outfitTargetDay";
@@ -245,6 +246,7 @@ function cleanConversationContext(value: unknown): AuraAgentRequest["conversatio
     return undefined;
   }
   return {
+    ...(normalizeAuraSessionContext(record.session) ? {session: normalizeAuraSessionContext(record.session)!} : {}),
     recentTurns,
     priorOutfitRefs,
     ...(selectedOutfitId ? { selectedOutfitId } : {}),

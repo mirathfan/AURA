@@ -37,7 +37,7 @@ type AgentNode = (
   deps: AuraAgentDeps
 ) => Promise<AuraStylingAgentState> | AuraStylingAgentState;
 
-type AgentStateKey = Exclude<keyof AuraStylingAgentState, "uid" | "request" | "diagnostics">;
+type AgentStateKey = Exclude<keyof AuraStylingAgentState, "uid" | "diagnostics">;
 
 type AgentStateUpdate = Partial<AuraStylingAgentState>;
 
@@ -75,6 +75,7 @@ const NODE_REGISTRY: Record<AuraAgentNodeName, AgentNode> = {
 };
 
 const STATE_KEYS: AgentStateKey[] = [
+  "request",
   "intent",
   "input",
   "context",

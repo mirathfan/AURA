@@ -53,7 +53,7 @@ export function minorToMoney(amount: number, currency: string) { return amount /
 
 const NO_SHOPPING = /\b(?:only (?:clothes|clothing|items|garments|what|things) (?:i |that i )?own|(?:closet|wardrobe)[ -]only|use (?:only )?(?:my |the )?(?:own|owned)|no (?:shopping|purchases?|buying)|(?:don'?t|do not|never) (?:want to )?(?:buy|shop)|without (?:buying|purchases?))\b/i;
 const PERMISSION = /\b(?:shop(?:ping)?|buy|purchase|purchasable|spend|budget|cheaper|cheapest|affordable)\b|\bfind\b.*\b(?:similar|alternatives?|better|new|products?|shoes?|jackets?|accessories|belts?|bags?|trousers?|shirts?)\b|\b(?:find|search for|show me)\b.*[$£€]\s*\d/i;
-const FOLLOWUP = /\b(?:remove|unavailable|sold out|instead|same|keep|different|more formal|more casual|wider|replace|change|under|cheaper|brown|black|white|blue|red|green|navy|beige)\b/i;
+const FOLLOWUP = /\b(?:worth buying|worth purchasing)\b|\b(?:another (?:one|option|jacket)|other (?:color|colour)|this one|that one|with what i own)\b|\b(?:remove|unavailable|sold out|instead|same|keep|different|more formal|more casual|wider|replace|change|under|cheaper|brown|black|white|blue|red|green|navy|beige)\b/i;
 
 export function parseStylistShoppingIntent(query: string, previous?: StylistShoppingIntent, currency = 'USD'): StylistShoppingIntent {
   const text = cleanVisualInstruction(query).slice(0, 180);
@@ -64,9 +64,10 @@ export function parseStylistShoppingIntent(query: string, previous?: StylistShop
   const nextCurrency = explicitCurrency ?? prior?.budget.currency ?? currency;
   const budget: ShoppingBudget = prior && prior.budget.currency === nextCurrency
     ? { ...prior.budget, categoryMinor: { ...prior.budget.categoryMinor } } : { currency: nextCurrency, categoryMinor: {} };
-  const ownedOnly = NO_SHOPPING.test(text);
+  const ownedOnly = NO_SHOPPING.test(text) || /\b(?:forget shopping|with what i (?:already )?own|owned only|own similar|worth buying|worth purchasing)\b/i.test(text);
   const discover = /\b(?:find|search|shop|show)\b/i.test(text) && !/\b(?:outfit|look|complete)\b/i.test(text);
-  const permitted = !ownedOnly && (PERMISSION.test(text) || !!prior?.permitted);
+  const ambiguousCheaper = /\bcheaper\b/i.test(text) && !shoppingRole(text) && !prior?.targetRole;
+  const permitted = !ownedOnly && !ambiguousCheaper && (PERMISSION.test(text) || !!prior?.permitted);
   const keepRoles = [...new Set([...prior?.keepRoles ?? [], ...[...text.matchAll(/\bkeep (?:the |my )?([^,.]+?)(?=\s+and|,|\.|$)/gi)].flatMap(m => { const role = shoppingRole(m[1]); return role ? [role] : []; })])];
   const changeText = /\b(?:change|replace|swap|find|cheaper)\b([^.!]+)/i.exec(text)?.[1] ?? text;
   const targetRole = shoppingRole(changeText) ?? prior?.targetRole;
@@ -88,7 +89,9 @@ export function parseStylistShoppingIntent(query: string, previous?: StylistShop
   const excluded = /\b(?:avoid|not|exclude)\s+([a-z][a-z&'-]*(?:\s+[a-z][a-z&'-]*)?)(?=\s*(?:,|$))/i.exec(text)?.[1];
   const occasion = /\b(date|wedding|interview|office|work|formal|party|gym|casual)\b/i.exec(text)?.[1]?.toLowerCase() ?? prior?.occasion;
   const mode = !permitted ? 'closet' : /\bcheaper|cheapest\b/i.test(text) ? 'cheaper' : /\bsimilar\b/i.test(text) ? 'similar'
-    : /\bcomplete\b/i.test(text) ? 'complete' : prior?.permitted || /\b(?:replace|better|change|swap)\b/i.test(text) ? 'replace' : discover ? 'discover' : 'optional';
+    : /\bcomplete\b/i.test(text) ? 'complete'
+      : prior?.mode === 'discover' && !/\b(?:outfit|look)\b/i.test(text) ? 'discover'
+        : prior?.permitted || /\b(?:replace|better|change|swap)\b/i.test(text) ? 'replace' : discover ? 'discover' : 'optional';
   return { mode, permitted, onlyShopping: permitted && (/\b(?:only shopping|shopping only|only (?:new|purchasable) (?:items|products)|all new)\b/i.test(text) || (prior?.onlyShopping ?? false)),
     cheapest: /\bcheaper|cheapest\b/i.test(text) || !!prior?.cheapest, ...(targetRole ? { targetRole } : {}), ...(color ? {color} : {}), ...(brand ? {brand} : {}),
     ...(/\bwide(?:r)?(?:[ -]fit)?\b/i.test(text) ? {fit:'wide'} : prior?.fit ? {fit:prior.fit} : {}),

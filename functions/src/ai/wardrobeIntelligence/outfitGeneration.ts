@@ -1,3 +1,4 @@
+import { groundOutfitText } from "../../../../shared/auraGrounding";
 import OpenAI from "../../shared/consentedOpenAI";
 import { HttpsError } from "firebase-functions/v2/https";
 import { requireOpenAiApiKey } from "../../shared/env";
@@ -450,7 +451,7 @@ export async function generateValidatedOutfitsFromContext(
     repaired,
     ...(context.diagnostics.laundryNotices?.needsWarmReplacement
       ? { stylistMessage: outfits[0].explanation }
-      : stylistMessage ? { stylistMessage } : {}),
+      : stylistMessage ? { stylistMessage: groundOutfitText(stylistMessage, outfits[0].items, {candidates: flattenOutfitCandidates(context)}) || outfits[0].explanation } : {}),
   };
 }
 

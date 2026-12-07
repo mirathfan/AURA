@@ -63,6 +63,7 @@ export type AuraAgentConversationOutfitRef = {
 };
 
 export type AuraAgentConversationContext = {
+  session?: import("../../../../shared/auraMemory").AuraSessionContext;
   recentTurns: AuraAgentConversationTurn[];
   priorOutfitRefs: AuraAgentConversationOutfitRef[];
   selectedOutfitId?: string;

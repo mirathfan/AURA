@@ -95,7 +95,7 @@ describe("classifyAuraStylingAgentIntent", () => {
     const intent = classifyAuraStylingAgentIntent({ query: "streetwear outfit" });
 
     expect(intent.mode).toBe("generate_outfit");
-    expect(intent.constraints.occasion).toBe("streetwear");
+    expect(intent.constraints.occasion).toBeUndefined(); // aesthetic is not an occasion
     expect(intent.constraints.styleHints).toContain("streetwear");
     expect(intent.constraints.formality).toBe("casual");
   });

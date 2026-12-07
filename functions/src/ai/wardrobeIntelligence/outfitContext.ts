@@ -1,4 +1,5 @@
 import { parseFootwearSwap, matchesFootwearKind } from "./footwearSwap";
+import { outfitExclusionClauses } from "../../../../shared/auraConversationIntent";
 import { loadWardrobeForRetrieval, retrieveHybridCandidates } from "./hybridRetrieval";
 import {
   hasHardRotationRequest,
@@ -136,6 +137,8 @@ export function normalizeOutfitGenerationInput(value: unknown): NormalizedOutfit
     requiredCategories: normalizeRoles(data.requiredCategories),
     requiredItemIds: uniqueCleanStrings(data.requiredItemIds ?? data.selectedItemIds, 24),
     avoidItemIds: uniqueCleanStrings(data.avoidItemIds, 24),
+    recentItemIds: uniqueCleanStrings(data.recentItemIds, 32),
+    ...(data.preservedRoleItemIds && typeof data.preservedRoleItemIds === "object" ? {preservedRoleItemIds: Object.fromEntries(Object.entries(data.preservedRoleItemIds).filter(([role]) => OUTFIT_ROLES.includes(role as OutfitRole)).map(([role, ids]) => [role, uniqueCleanStrings(ids,12)]))} : {}),
     avoidTerms: uniqueNormalized(data.avoidTerms, 16),
     includeDiagnostics: data.includeDiagnostics === true,
     useStyleMemory: data.useStyleMemory !== false,
@@ -155,7 +158,7 @@ function intentFlags(input: WeatherAndStyleBrief) {
     liveHot: liveBand === "hot",
     liveWet: !typedWeather && live?.wet === true,
     office: isWorkOccasion(input.occasion || text),
-    date: /\b(date|dinner|night out|evening|restaurant)\b/.test(text),
+    date: /\b(date|dinner|night out|restaurant)\b/.test(text),
     streetwear: /\b(streetwear|street|sneaker|hoodie|cargo|graphic)\b/.test(text),
     summer: /\b(summer|hot|beach|vacation|resort|warm|pool)\b/.test(text),
     rain: /\b(rain|rainy|storm|wet|drizzle)\b/.test(text),
@@ -167,8 +170,7 @@ function inferredOccasion(input: NormalizedOutfitGenerationInput): string | unde
   const flags = intentFlags(input);
   if (flags.office) return "office";
   if (flags.date) return "dinner";
-  if (flags.streetwear) return "streetwear";
-  if (flags.summer) return "vacation";
+  if (/\b(beach|vacation|resort)\b/.test(normalizedText(input.userText ?? input.query))) return "vacation";
   return undefined;
 }
 
@@ -189,7 +191,9 @@ function inferredFormality(input: NormalizedOutfitGenerationInput): WardrobeRetr
 }
 
 function categoryColorConstraints(input: NormalizedOutfitGenerationInput): Partial<Record<OutfitRole, string[]>> {
-  const text = normalizedText(input.userText ?? input.query);
+  let text = normalizedText(input.userText ?? input.query);
+  // "Don't use black shoes" is an exclusion, not a black-footwear retrieval filter.
+  for (const clause of outfitExclusionClauses(text)) text = text.replace(clause, "");
   const constraints: Partial<Record<OutfitRole, string[]>> = {};
   const colorNames = ["black", "white", "blue", "navy", "gray", "grey", "brown", "tan", "beige", "cream", "green", "red"];
   const normalizedColor = (color: string) => color === "grey" ? "gray" : color;

@@ -1,3 +1,4 @@
+import { sessionFromConversation } from "../../shared/auraConversationState";
 import { withoutFinancialTurns } from '@/shared/wardrobeFinancialIntent';
 import { isShoppingItem, ownedOutfitItemIds } from '@/shared/stylistShopping';
 import type { AIMessage } from "@/src/components/ai/chatTypes";
@@ -216,6 +217,7 @@ export function buildAuraAgentConversationContext(
     outfitLimit?: number;
   },
 ): AuraAgentConversationContext | undefined {
+  const session = sessionFromConversation(withoutFinancialTurns(messages.filter(m => m.type === "user").map(m => ({role: "user", text: m.text ?? ""}))));
   const recentTurns = buildAuraConversationContext(messages, {
     limit: Math.max(1, Math.min(12, options?.turnLimit ?? DEFAULT_AGENT_TURN_LIMIT)),
   });
@@ -256,7 +258,14 @@ export function buildAuraAgentConversationContext(
   if (!recentTurns.length && !priorOutfitRefs.length && !selectedOutfitId && !selectedItemIds.length && !feedbackSignals.length) {
     return undefined;
   }
+  session.selectedItems = selectedItemIds;
+  session.lockedItemIds = options?.selectedItemIds ?? [];
+  session.recentItemIds = [...new Set(priorOutfitRefs.flatMap(ref => ref.itemIds))].slice(-32);
+  session.outfitVersionKeys = priorOutfitRefs.map(ref => `${ref.sourceMessageId}:${ref.outfitId}`);
+  const selectedRef = [...priorOutfitRefs].reverse().find(ref => ref.outfitId === selectedOutfitId && ref.itemIds.every(id => selectedItemIds.includes(id)));
+  if (selectedRef) session.activeOutfitKey = `${selectedRef.sourceMessageId}:${selectedRef.outfitId}`;
   return {
+    session,
     recentTurns,
     priorOutfitRefs,
     ...(selectedOutfitId ? { selectedOutfitId } : {}),
