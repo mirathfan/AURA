@@ -170,6 +170,13 @@ export function resolveReferencedOutfit(
   return current ?? (options.length === 1 ? options[0] : null);
 }
 
+// The caller already verified that every unaffected item ID matches. Restore the
+// historical card order while retaining the current metadata for those items.
+function restoreRoleItems(current: AuraAgentOutfit, previous: AuraAgentOutfit, matchesRole: (item: AuraAgentOutfit['items'][number]) => boolean) {
+  const unchanged = new Map(current.items.filter(item => !matchesRole(item)).map(item => [item.itemId, item]));
+  return previous.items.map(item => matchesRole(item) ? item : unchanged.get(item.itemId) ?? item);
+}
+
 /** Resolve an undo only from an earlier owned card with the same other pieces. */
 export function restorePreviousFootwear(
   prompt: string,
@@ -187,7 +194,7 @@ export function restorePreviousFootwear(
       !outfit.items.some(isShoppingItem) && otherIds(outfit) === otherIds(current) &&
       shoeIds(outfit) && shoeIds(outfit) !== shoeIds(current));
     if (matches.length > 1) return null; // Several earlier choices need explicit selection.
-    if (matches.length === 1) return { ...current, items: [...current.items.filter(item => !isShoe(item)), ...matches[0].items.filter(isShoe)] };
+    if (matches.length === 1) return { ...current, items: restoreRoleItems(current, matches[0], isShoe) };
   }
   return null;
 }
@@ -250,7 +257,7 @@ export function resolveLocalOutfitAction(
       const matches = batch.outfits?.filter(look => !look.items.some(isShoppingItem) && signature(look, role) === signature(current, role) && signature(look) !== signature(current)) ?? [];
       const versions = [...new Map(matches.map(look => [signature(look), look])).values()];
       if (versions.length > 1) break;
-      if (versions.length === 1) { outfit = {...current, items: [...current.items.filter(item => item.role !== role), ...versions[0].items.filter(item => item.role === role)]}; break; }
+      if (versions.length === 1) { outfit = {...current, items: restoreRoleItems(current, versions[0], item => item.role === role)}; break; }
     }
   }
   if (undo && current) {

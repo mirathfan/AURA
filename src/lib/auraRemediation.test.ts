@@ -142,7 +142,18 @@ it('other one with exactly two choices selects the distinct card',()=>{const b=b
 it('color ambiguity does not select the first match',()=>{const b=batch([two,{...three,items:two.items}]);expect(resolveLocalOutfitAction('The brown one.',b,one,[b])?.response).toBeNull();});
 it('unavailable ordinal clarifies without model work',()=>expect(resolveLocalOutfitAction('Choose option 5.',original,one,[original])?.response).toBeNull());
 it('combines first top with second outfit, including second accessories',()=>{const r=resolveLocalOutfitAction('Combine the first top with the second outfit.',original,two,[original])?.response?.outfits?.[0];expect(r?.items.find(i=>i.role==='top')?.itemId).toBe('one-top');expect(r?.items.filter(i=>i.role!=='top').map(i=>i.itemId)).toEqual(two.items.filter(i=>i.role!=='top').map(i=>i.itemId));});
-it.each([['footwear','Bring the previous shoes back.'],['bottom','Use the earlier trousers.'],['outerwear','Restore the previous jacket.'],['top','Bring the original shirt back.']])('role-specific exact restoration: %s',(role,prompt)=>{const changed={...two,items:two.items.map(i=>i.role===role?{...i,itemId:'changed'}:i)};const before=batch([two]),latest=batch([changed]);const result=resolveLocalOutfitAction(prompt,latest,changed,[before,latest]);expect(result?.response?.outfits?.[0].items.map(i=>i.itemId).sort()).toEqual(two.items.map(i=>i.itemId).sort());});
+it.each([['footwear','Bring the previous shoes back.'],['bottom','Use the earlier trousers.'],['outerwear','Restore the previous jacket.'],['top','Bring the original shirt back.']])('role-specific exact restoration: %s',(role,prompt)=>{const changed={...two,items:two.items.map(i=>i.role===role?{...i,itemId:'changed'}:i)};const before=batch([two]),latest=batch([changed]);const result=resolveLocalOutfitAction(prompt,latest,changed,[before,latest]);expect(result?.response?.outfits?.[0].items.map(i=>i.itemId)).toEqual(two.items.map(i=>i.itemId));});
+it('restores the footwear slot and keeps the latest metadata on unaffected garments', () => {
+  const edited = {...two, items: two.items.map(item => item.role === 'footwear'
+    ? {...item, itemId: 'replacement'}
+    : {...item, reason: 'Updated since selection'})};
+  const before = batch([two]), latest = batch([edited]);
+  const result = resolveLocalOutfitAction('Bring the original shoes back.', latest, edited, [before, latest]);
+  const restored = result?.response?.outfits?.[0].items;
+  expect(restored?.map(item => item.itemId)).toEqual(two.items.map(item => item.itemId));
+  expect(restored?.filter(item => item.role !== 'footwear').map(item => item.reason))
+    .toEqual(edited.items.filter(item => item.role !== 'footwear').map(item => item.reason));
+});
 it('undo restores one prior complete version',()=>{const old=batch([one]),latest=batch([two]);expect(resolveLocalOutfitAction('Undo.',latest,two,[old,latest])?.response?.outfits?.[0].items).toEqual(one.items);});
 it('undo with only ambiguous earlier batch clarifies',()=>{const latest=batch([three]);expect(resolveLocalOutfitAction('Go back.',latest,three,[batch([one,two]),latest])?.response).toBeNull();});
 it('JSON save/reopen retains exact undo IDs despite reused outfit ID',()=>{const changed={...two,items:two.items.map(i=>i.role==='footwear'?{...i,itemId:'new'}:i)};const h=JSON.parse(JSON.stringify([batch([two]),batch([changed])]));expect(resolveLocalOutfitAction('Bring the previous shoes back.',h[1],h[1].outfits[0],h)?.response?.outfits?.[0].items.find(i=>i.role==='footwear')?.itemId).toBe('shoes');});
