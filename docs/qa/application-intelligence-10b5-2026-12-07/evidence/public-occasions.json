@@ -1,0 +1,98 @@
+[
+  {
+    "model": "gpt-6.2-sol",
+    "query": "I have work during the day and dinner afterwards. Give me something suitable for both.",
+    "proposalOccasion": "office to dinner",
+    "formality": "smart_casual",
+    "expectedDelivery": true,
+    "cardCount": 1,
+    "schema": true,
+    "firstAttempt": true,
+    "repairAttempt": false,
+    "failure": null
+  },
+  {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "query": "I have work during the day and dinner afterwards. Give me something suitable for both.",
+    "proposalOccasion": "office to dinner",
+    "formality": "smart_casual",
+    "expectedDelivery": true,
+    "cardCount": 1,
+    "schema": true,
+    "firstAttempt": true,
+    "repairAttempt": false,
+    "failure": null
+  },
+  {
+    "model": "gpt-6-luna",
+    "query": "I have work during the day and dinner afterwards. Give me something suitable for both.",
+    "proposalOccasion": "office to dinner",
+    "formality": "smart_casual",
+    "expectedDelivery": true,
+    "cardCount": 1,
+    "schema": true,
+    "firstAttempt": true,
+    "repairAttempt": false,
+    "failure": null
+  },
+  {
+    "model": "gpt-6.2-astra",
+    "query": "I have work during the day and dinner afterwards. Give me something suitable for both.",
+    "proposalOccasion": "office to dinner",
+    "formality": "smart_casual",
+    "expectedDelivery": true,
+    "cardCount": 1,
+    "schema": true,
+    "firstAttempt": true,
+    "repairAttempt": false,
+    "failure": null
+  },
+  {
+    "model": "mutated negative control",
+    "query": "Give me a weekday office outfit.",
+    "proposalOccasion": "nightclub",
+    "formality": "smart_casual",
+    "expectedDelivery": false,
+    "cardCount": 0,
+    "schema": true,
+    "firstAttempt": true,
+    "repairAttempt": true,
+    "failure": "AURA could not finish this request. Please try again."
+  },
+  {
+    "model": "mutated negative control",
+    "query": "Give me a look for a job interview.",
+    "proposalOccasion": "interview",
+    "formality": "casual",
+    "expectedDelivery": false,
+    "cardCount": 0,
+    "schema": true,
+    "firstAttempt": true,
+    "repairAttempt": true,
+    "failure": "AURA could not finish this request. Please try again."
+  },
+  {
+    "model": "mutated negative control",
+    "query": "I have work during the day and dinner afterwards. Give me something suitable for both.",
+    "proposalOccasion": "office",
+    "formality": "smart_casual",
+    "expectedDelivery": false,
+    "cardCount": 0,
+    "schema": true,
+    "firstAttempt": true,
+    "repairAttempt": true,
+    "failure": "AURA could not finish this request. Please try again."
+  },
+  {
+    "model": "mutated negative control",
+    "query": "I have work during the day and dinner afterwards. Give me something suitable for both.",
+    "proposalOccasion": "office to dinner to nightclub",
+    "formality": "smart_casual",
+    "expectedDelivery": false,
+    "cardCount": 0,
+    "schema": true,
+    "firstAttempt": true,
+    "repairAttempt": true,
+    "failure": "AURA could not finish this request. Please try again."
+  }
+]

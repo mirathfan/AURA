@@ -1,0 +1,126 @@
+{
+  "prior": [
+    {
+      "profile": "A",
+      "items": 31,
+      "activeCallbacks": 17,
+      "maxIdenticalCallback": 7,
+      "duplicateInventory": 6,
+      "duplicateDaily": 1,
+      "foreignScopedCallbacks": 0,
+      "balanced": true
+    },
+    {
+      "profile": "G",
+      "items": 320,
+      "activeCallbacks": 10,
+      "maxIdenticalCallback": 3,
+      "duplicateInventory": 2,
+      "duplicateDaily": 1,
+      "foreignScopedCallbacks": 0,
+      "balanced": true
+    },
+    {
+      "profile": "B",
+      "items": 10,
+      "activeCallbacks": 10,
+      "maxIdenticalCallback": 3,
+      "duplicateInventory": 2,
+      "duplicateDaily": 1,
+      "foreignScopedCallbacks": 0,
+      "balanced": true
+    },
+    {
+      "profile": "A",
+      "items": 31,
+      "activeCallbacks": 17,
+      "maxIdenticalCallback": 7,
+      "duplicateInventory": 6,
+      "duplicateDaily": 1,
+      "foreignScopedCallbacks": 0,
+      "balanced": true
+    },
+    {
+      "profile": "G",
+      "items": 320,
+      "activeCallbacks": 10,
+      "maxIdenticalCallback": 3,
+      "duplicateInventory": 2,
+      "duplicateDaily": 1,
+      "foreignScopedCallbacks": 0,
+      "balanced": true
+    },
+    {
+      "profile": "A",
+      "items": 31,
+      "activeCallbacks": 17,
+      "maxIdenticalCallback": 7,
+      "duplicateInventory": 6,
+      "duplicateDaily": 1,
+      "foreignScopedCallbacks": 0,
+      "balanced": true
+    }
+  ],
+  "final": [
+    {
+      "profile": "A",
+      "items": 31,
+      "activeCallbacks": 10,
+      "maxIdenticalCallback": 1,
+      "duplicateInventory": 0,
+      "duplicateDaily": 0,
+      "foreignScopedCallbacks": 0,
+      "balanced": true
+    },
+    {
+      "profile": "G",
+      "items": 320,
+      "activeCallbacks": 7,
+      "maxIdenticalCallback": 1,
+      "duplicateInventory": 0,
+      "duplicateDaily": 0,
+      "foreignScopedCallbacks": 0,
+      "balanced": true
+    },
+    {
+      "profile": "B",
+      "items": 10,
+      "activeCallbacks": 7,
+      "maxIdenticalCallback": 1,
+      "duplicateInventory": 0,
+      "duplicateDaily": 0,
+      "foreignScopedCallbacks": 0,
+      "balanced": true
+    },
+    {
+      "profile": "A",
+      "items": 31,
+      "activeCallbacks": 10,
+      "maxIdenticalCallback": 1,
+      "duplicateInventory": 0,
+      "duplicateDaily": 0,
+      "foreignScopedCallbacks": 0,
+      "balanced": true
+    },
+    {
+      "profile": "G",
+      "items": 320,
+      "activeCallbacks": 7,
+      "maxIdenticalCallback": 1,
+      "duplicateInventory": 0,
+      "duplicateDaily": 0,
+      "foreignScopedCallbacks": 0,
+      "balanced": true
+    },
+    {
+      "profile": "A",
+      "items": 31,
+      "activeCallbacks": 10,
+      "maxIdenticalCallback": 1,
+      "duplicateInventory": 0,
+      "duplicateDaily": 0,
+      "foreignScopedCallbacks": 0,
+      "balanced": true
+    }
+  ]
+}
