@@ -1,3 +1,4 @@
+import { analyzeWardrobe } from "../../shared/wardrobeAnalysis";
 import type { ClosetItem } from "../../src/lib/items";
 
 export type InsightCandidate = {
@@ -14,61 +15,14 @@ type Context = {
   calendar?: { eventTitle?: string; eventTime?: string } | null;
 };
 
-function toMillis(value: unknown): number | null {
-  if (!value) return null;
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (value instanceof Date) return value.getTime();
-  if (typeof (value as { toDate?: () => Date }).toDate === "function") {
-    const date = (value as { toDate: () => Date }).toDate();
-    const ms = date?.getTime?.();
-    return Number.isFinite(ms) ? ms : null;
-  }
-  return null;
-}
-
 export function buildInsightCandidates(context: Context): InsightCandidate[] {
   const { items, weather, calendar } = context;
-  const now = Date.now();
-  const dayMs = 24 * 60 * 60 * 1000;
+  const analysis = analyzeWardrobe({ items });
   const candidates: InsightCandidate[] = [];
-
-  const unworn = items
-    .filter((item) => Number(item.wearCountSinceWash ?? 0) === 0)
-    .sort((a, b) => Number((b.createdAt as number) ?? 0) - Number((a.createdAt as number) ?? 0));
-
-  if (unworn.length > 0) {
-    const pick = unworn[0];
-    candidates.push({
-      id: "new-item",
-      title: "New item ready",
-      body: `${pick.name || "A new piece"} is fresh in your closet and hasn't been worn yet.`,
-      reasons: [
-        "This item has 0 wears so far.",
-        "Rotating new pieces improves closet usage.",
-      ],
-      priority: 100,
-    });
-  }
-
-  // TODO(wardrobe-ai): if schema switches to lastWornAt, update this lookup.
-  const stale = items
-    .map((item) => ({ item, lastWornMs: toMillis(item.lastWornDate) }))
-    .filter((entry) => entry.lastWornMs && now - (entry.lastWornMs as number) >= 30 * dayMs)
-    .sort((a, b) => (a.lastWornMs as number) - (b.lastWornMs as number));
-
-  if (stale.length > 0) {
-    const pick = stale[0].item;
-    candidates.push({
-      id: "underused",
-      title: "Underused item spotted",
-      body: `${pick.name || "This piece"} has been idle for 30+ days. Rotate it in today.`,
-      reasons: [
-        "It has not been worn recently.",
-        "Reintroducing underused items improves variety.",
-      ],
-      priority: 90,
-    });
-  }
+  const recent = analysis.items.find((i) => analysis.inventory.recent.includes(i.id) && !i.laundry);
+  if (recent) candidates.push({ id: "new-item", title: "A recent addition", body: `${recent.name} was recently added to your closet. Try styling it with your owned pieces.`, reasons: ["Based on the recorded acquisition or added date; wear history may be incomplete."], priority: 100 });
+  const rediscover = analysis.wear.rediscover[0];
+  if (rediscover) candidates.push({ id: "underused", title: "Rediscover a piece", body: `${analysis.items.find((i) => i.id === rediscover.itemId)?.name}. ${rediscover.reason}`, reasons: ["Based on recorded wear; recent, off-season and laundry pieces are excluded."], priority: 90 });
 
   if (weather && typeof weather.tempC === "number") {
     const temp = Math.round(weather.tempC);

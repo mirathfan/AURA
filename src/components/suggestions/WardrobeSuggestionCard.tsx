@@ -34,7 +34,7 @@ function priorityLabel(priority: WardrobeSuggestion["priority"]) {
 
 function outfitEstimateLabel(value: number) {
   const count = Math.max(0, Math.round(value));
-  return `${count} outfit${count === 1 ? "" : "s"} unlocked`;
+  return count ? `${count} potential combinations` : "Benefit not yet verified";
 }
 
 export default function WardrobeSuggestionCard({
