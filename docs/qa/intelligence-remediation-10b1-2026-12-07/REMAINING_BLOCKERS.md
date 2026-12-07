@@ -1,0 +1,15 @@
+> Historical QA summary. Private captures, raw service records and workstation artifacts remain local.
+
+# Remaining blockers — December 7, 2026
+
+**External beta readiness: FAIL.** Completion of this $0 remediation phase does not imply release readiness or improved live quality. All achievable local implementation, regression, native replay and documentation tasks are complete; the following evidence still requires a separately authorized scope.
+
+1. **Fresh model evaluation.** Run the frozen held-out set across all ten profiles, including sparse/large/feminine/professional inventories, criticism, ambiguous references, preference restoration and practical weather. Original scores remain 3.40 fashion, 3.89 coherence and 2.65 language. No replacement score exists.
+2. **Semantic grounding and fashion judgment.** Lexical claim checks cover preserved failures and tested paraphrases, not every possible assurance or card/text contradiction. Actual drape, fit, fabric performance and footwear traction cannot be proven by fixture names. Test ordinary-weather fluency as well as adverse-weather limitations.
+3. **Longer conversational histories.** All original 36 historical turns remain UNVERIFIED because exact generated alternatives/version histories were not captured. Current deterministic resolution is exact when structured evidence exists. Unseen long-range references, asynchronous chat/account races beyond tested guards, and forecast freshness after long reopened histories need further evaluation.
+4. **Native performance/device gates.** Phase 10A R01 retains observed 2–3-second bulk JS hitches; M01 long-session memory growth remains unattributed. This phase did not produce a new plateau, frame-budget or signed physical-device performance pass. Actual keyboard composition was not established in the controlled native run. See [10A findings](../release-hardening-10a-2026-12-06/REMAINING_FINDINGS.md).
+5. **Cloud operational release gates.** Production Auth expiry/federated login, deployed rules/indexes/IAM/Secrets, schedulers, retry/deletion/media operations, monitoring and recovery require an isolated authorized rehearsal. Local emulators cannot close those gates.
+6. **Production spending controls.** The historical evaluation ledger is not a production-wide dollar circuit breaker. Verify global provider reservations, entitlements, kill switches and complete charge accounting before external testers. The proposed future dry-plan limits are not implemented as new authorization.
+7. **Provider and legal readiness.** Permanent provider-image retention stays disabled while permission is unresolved. Optional AI photo polishing stays disabled. Real catalog identity/availability, public privacy/provider disclosures, signed-app declarations, dependency advisories and relevant Android/device validation retain their earlier gates. This phase adds no provider permission or paid feature.
+
+The 10B.2 set and $1/$3/$5 plans are prepared only; current authorization remains zero. The prior paid ledger remains intact. Do not reinterpret this report as approval to deploy, push, distribute, invite testers or start provider calls.
