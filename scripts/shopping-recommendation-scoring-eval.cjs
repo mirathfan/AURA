@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+require('./lib/offline-shopping-boundary.cjs');
+
 const assert = require("assert");
 const fs = require("fs");
 const Module = require("module");
