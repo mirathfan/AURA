@@ -9,7 +9,7 @@ let mockUser: { uid: string } | null = { uid: "one" };
 const mockErrors: ((error: { code: string }) => void)[] = [];
 const mockCallbacks: ((snapshot: unknown) => void)[] = [];
 jest.mock("../contexts/AuthContext", () => ({ useAuth: () => ({ user: mockUser }) }));
-jest.mock("../lib/firebase", () => ({ db: {}, auth: { get currentUser() { return mockUser; } } }));
+jest.mock("../lib/firebase", () => ({ db: {}, isUsingLocalEmulators: () => false, auth: { get currentUser() { return mockUser; } } }));
 jest.mock("../hooks/useAppTheme", () => ({ useAppTheme: () => ({ colors: {} }) }));
 jest.mock("firebase/firestore", () => ({ doc: jest.fn(), onSnapshot: (_ref: unknown, _options: unknown, callback: (snapshot: unknown) => void, error: (error: { code: string }) => void) => {
   mockErrors.push(error); mockCallbacks.push(callback); return jest.fn();
@@ -101,6 +101,18 @@ it("does not reuse consent during account switching or from a stale listener", (
   expect(view.getByTestId("approved").props.children).toBe("false");
   emit(accepted, true);
   expect(view.getByTestId("approved").props.children).toBe("false");
+  emit(accepted);
+  expect(view.getByTestId("approved").props.children).toBe("true");
+});
+
+it("lets a signed-in user retry an unconfirmed cached setting without writing consent", () => {
+  const view = render(tree());
+  emit(accepted, true);
+  fireEvent.press(view.getByText("Manage"));
+  fireEvent.press(view.getByText("Retry privacy settings"));
+  expect(mockCallbacks).toHaveLength(2);
+  expect(view.getByTestId("approved").props.children).toBe("false");
+  expect(saveAiConsent).not.toHaveBeenCalled();
   emit(accepted);
   expect(view.getByTestId("approved").props.children).toBe("true");
 });
