@@ -1291,8 +1291,7 @@ function auraTagForContext(params: {
   return "CASUAL";
 }
 
-function titleForAuraTag(tag: AuraCardTag, quality: AuraOutfitQualityScore) {
-  const hasSneakerSignal = quality.signals.some((signal) => signal.includes("footwear"));
+function titleForAuraTag(tag: AuraCardTag) {
   switch (tag) {
     case "FIRST DATE":
       return "Easy First Date Fit";
@@ -1321,7 +1320,7 @@ function titleForAuraTag(tag: AuraCardTag, quality: AuraOutfitQualityScore) {
     case "POLISHED":
       return "Polished Dinner Fit";
     case "MINIMAL":
-      return hasSneakerSignal ? "Minimal Sneaker Fit" : "Minimal Casual Fit";
+      return "Minimal Casual Fit";
     case "CLEAN":
       return "Clean Casual Fit";
     case "WARM WEATHER":
@@ -1464,7 +1463,7 @@ export function normalizeAuraLookCardMetadata<T extends AuraLookCardMetadataLike
     incomplete,
   });
   const quality = scoreAuraOutfitQuality(look.pieces ?? [], { occasion, vibe: rawVibe ?? tag });
-  const generatedTitle = titleForAuraTag(tag, quality);
+  const generatedTitle = titleForAuraTag(tag);
   const title = titleLooksGenericOrRaw(look.lookTitle) || tagConflictsWithText(tag, look.lookTitle)
     ? generatedTitle
     : titleCaseWords(clean(look.lookTitle));

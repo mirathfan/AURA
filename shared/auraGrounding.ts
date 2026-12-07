@@ -1,16 +1,22 @@
 /** Final-output grounding. Applies after ownership, role, laundry and ranking
  * repairs. Tags/material/appearance never establish technical performance. */
 export type GroundingItem = {itemId?: string; id?: string; name?: string; itemName?: string; role?: string; colors?: string[]; aiMetadata?: Record<string, unknown>; sourceType?: string; source?: string; productRef?: unknown};
-type GroundingOptions = {query?: string; occasion?: string; candidates?: GroundingItem[]};
+type GroundingOptions = {hasEditBase?: boolean; requiredIds?: string[]; query?: string; occasion?: string; candidates?: GroundingItem[]};
 const record = (v: unknown): Record<string, unknown> => v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {};
 const text = (v: unknown) => typeof v === 'string' ? v.trim() : '';
 const name = (item: GroundingItem) => text(item.name ?? item.itemName);
 const WORDS = /\b(?:waterproof|water[- ]resistant|snow[- ]ready|snow[- ]safe|snow protection|all[- ]day comfort|all[- ]day comfortable|warm enough|properly warm|safest|slip[- ]proof|non[- ]slip|traction|grip|breathable|breathability|handles? (?:the )?rain|keep(?:s)? (?:you|your feet) (?:dry|warm)|protect(?:s|ion)? (?:you )?(?:from|against) (?:rain|snow))\b/i;
-const QUALIFIED = /\b(?:unknown (?:waterproofing|traction|performance)|not (?:known|recorded|verified|confirmed|rated|guaranteed)|can(?:not|'t) (?:verify|confirm|guarantee)|unverified|check|if (?:it|they)|need|missing|without (?:verified|known)|no (?:verified|recorded|known))\b/i;
+const INFERRED = /\b(?:most weather[- ]ready|best wet[- ]weather|weather[- ]credible|enough coverage for|rainproof protection|windproofing|guaranteed warmth|block(?:s|ing)? (?:the )?(?:wind|cold)|wind(?:proof| protection| resistant)|warmer (?:option|substitute|alternative|replacement)|(?:handle|handles|ready for|built for|protects? (?:you )?(?:from|against)) (?:the )?(?:walk|rain|wind|wet|cold|snow|ice)|rain protection|comfortable (?:both )?(?:inside|indoors|outdoors|for|through|on)|(?:keep|keeps|stay|stays) (?:it |you |your feet )?(?:comfortable|cozy|toasty|snug|dry|warm)|(?:easy|perfect|ideal|fine|good|suited|suitable) (?:for|at) (?:the )?\d+|(?:safe|secure|steady|solid footing) (?:on|in|for) (?:the )?(?:ice|snow|wet)|sure[- ]footed|weatherproof|rain[- ]ready|cuts? (?:the )?wind)\b/i;
+const QUALIFIED = /\b(?:unknown (?:waterproofing|traction|performance)|not (?:known|recorded|verified|confirmed|rated|guaranteed)|can(?:not|'t) (?:verify|confirm|guarantee)|unverified|check (?:the )?(?:label|rating|sole)|if (?:it is|they are) rated|missing|without (?:verified|known)|no (?:verified|recorded|known))\b/i;
 
 export function unsupportedOutfitClaim(sentence: string, items: GroundingItem[]): boolean {
-  if (!WORDS.test(sentence) && !/\b(?:built for (?:a )?long walk|work well for a cold walk)\b/i.test(sentence) && !/\b(?:comfortable|warm|safe|easy)\b.{0,45}\b(?:\d+[ -]*(?:minutes?|hours?|°|degrees)|all day)\b/i.test(sentence)) return false;
-  if (QUALIFIED.test(sentence)) return false;
+  // A recorded outdoor temperature is context, never a garment rating.
+  const temperature = /(?:-?\d+(?:\.\d+)?\s*(?:°|degrees?\b|[FC]\b))/i;
+  const suitability = /\b(?:works?|makes? (?:it|this|that) work|needed warmth|enough (?:warmth|insulation)|right (?:for|amount of warmth)|will do|can cope|can handle|sufficient|suitable|ideal|perfect|rated)\b/i;
+  if (temperature.test(sentence) && suitability.test(sentence) && !QUALIFIED.test(sentence)) return true;
+  if (!INFERRED.test(sentence) && !WORDS.test(sentence) && !/\b(?:built for (?:a )?long walk|work well for a cold walk)\b/i.test(sentence) && !/\b(?:comfortable|warm|safe|easy)\b.{0,45}\b(?:\d+[ -]*(?:minutes?|hours?|°|degrees)|all day)\b/i.test(sentence)) return false;
+  if (QUALIFIED.test(sentence) && !/\b(?:but|though|yet|however|will|guarantees?)\b/i.test(sentence)) return false;
+  if (INFERRED.test(sentence)) return true;
   // Technical statements require explicit verified properties on each piece
   // named in the sentence; a broad outfit claim requires every relevant piece.
   const named = items.filter(item => name(item) && sentence.toLowerCase().includes(name(item).toLowerCase()));
@@ -24,14 +30,42 @@ export function unsupportedOutfitClaim(sentence: string, items: GroundingItem[])
   return !required || relevant.some(item => record(item.aiMetadata?.verifiedPerformance)[required] !== true);
 }
 
+const garmentTypes = [
+  /\bsneakers?\b/i, /\bboots?\b/i, /\boxfords?\b/i, /\bflats?\b/i, /\bloafers?\b/i,
+  /\bsandals?\b/i, /\bheels?\b/i, /\bskirt\b/i, /\bjeans\b/i, /\bblazer\b/i, /\bpuffer\b/i,
+  /\bdenim\b/i, /\bcashmere\b/i, /\bleather\b/i, /\blinen\b/i, /\bsilk\b/i, /\bwool\b/i,
+];
+function mismatchedDetail(value: string, items: GroundingItem[]) {
+  return garmentTypes.some((pattern,index) => pattern.test(value) && !items.some(item =>
+    (index >= 7 || !item.role || /^(?:shoes?|footwear)$/.test(item.role)) &&
+    pattern.test([name(item),item.aiMetadata?.material].join(" "))));
+}
+
+export function groundedLookTitle(value: string, items: GroundingItem[], occasion = "") {
+  const facts = items.map(item => [name(item),item.colors,item.aiMetadata?.material].join(" ")).join(" ").toLowerCase().replace(/grey/g,"gray");
+  const colors = value.toLowerCase().replace(/grey/g,"gray").match(/\b(?:navy|olive|blue|orange|red|green|cream|white|black|brown|gray|pink|camel|burgundy|purple|yellow)\b/g) ?? [];
+  const event = value.match(/\b(?:office|interview|wedding|dinner|date|vacation|beach|gym)\b/i)?.[0];
+  if (value.trim() && !mismatchedDetail(value,items) && !unsupportedOutfitClaim(value,items) &&
+      !colors.some(color => !facts.split(/\W+/).includes(color)) &&
+      (!event || occasion.toLowerCase().includes(event.toLowerCase()))) return value;
+  const anchor = facts.match(/\b(?:denim|blazer|skirt|knit|dress|chinos|trousers|overshirt|polo|cardigan|jacket)\b/)?.[0];
+  if (anchor) return anchor[0].toUpperCase()+anchor.slice(1)+" Look";
+  return items.some(i=>i.role==="outerwear") ? "Layered Look" : "Closet Look";
+}
+
 export function groundOutfitText(value: string, items: GroundingItem[], options: GroundingOptions = {}): string {
   const removed = (options.candidates ?? []).filter(candidate => !items.some(item => (item.itemId ?? item.id) === (candidate.itemId ?? candidate.id)));
   const pieces = value.split(/(?<=[.!?;])\s+|\n+/).filter(Boolean);
   return pieces.filter(sentence => {
+    if (/\b(?:than (?:the )?(?:first|second|third)|(?:first|second|third) (?:option|look|outfit) (?:is|was))\b/i.test(sentence)) return false;
+    if (options.query && /\boffice\b/i.test(sentence) && !/\b(?:office|workwear|professional|business|at work|to work|work outfit)\b/i.test(options.query+" "+(options.occasion ?? ""))) return false;
+    if (options.hasEditBase === false && /\b(?:adjusted|replaced|changed|swapped|restored|previous (?:version|look|outfit)|kept (?:the|your) (?:same|original)|stays? in place as requested)\b/i.test(sentence)) return false;
+    if (options.requiredIds?.length === 0 && /\b(?:the|your) required\b/i.test(sentence)) return false;
     if (unsupportedOutfitClaim(sentence, items)) return false;
+    if (mismatchedDetail(sentence, items) && !/\b(?:add|avoid|instead of|replaced|missing|without|rather than|no longer|unavailable|not verified|swap out)\b/i.test(sentence)) return false;
     if (removed.some(item => name(item).length > 5 && sentence.toLowerCase().includes(name(item).toLowerCase()))) return false;
     const roleWords: Record<string, RegExp> = {top:/\b(?:top|shirt|knit|tee|polo|sweater)\b/i,bottom:/\b(?:trousers|pants|jeans|skirt)\b/i,footwear:/\b(?:shoes|boots|sneakers|loafers)\b/i,outerwear:/\b(?:coat|jacket|puffer|shell|blazer)\b/i};
-    for (const match of sentence.matchAll(/\b(black|white|brown|navy|blue|red|green|orange|pink|purple|grey|gray|stone|cream|camel)\s+((?:[\w-]+\s+){0,2}(?:top|shirt|knit|tee|polo|sweater|trousers|pants|jeans|skirt|shoes|boots|sneakers|loafers|coat|jacket|puffer|shell|blazer))\b/gi)) {
+    for (const match of sentence.matchAll(/\b(black|white|brown|navy|blue|red|green|orange|pink|purple|grey|gray|stone|cream|camel|olive|burgundy)\s+((?:[\w-]+\s+){0,2}(?:top|shirt|knit|tee|polo|sweater|trousers|pants|jeans|skirt|shoes|boots|sneakers|loafers|coat|jacket|puffer|shell|blazer))\b/gi)) {
       const role = Object.keys(roleWords).find(key => roleWords[key].test(match[2]));
       const color = match[1].toLowerCase().replace('grey','gray');
       const matching = items.filter(item => (item.role === 'shoes' ? 'footwear' : item.role) === role);
@@ -40,7 +74,7 @@ export function groundOutfitText(value: string, items: GroundingItem[], options:
     // Faux leather must not become genuine leather in the explanation.
     if (/\b(?:genuine|real) leather\b/i.test(sentence) && items.some(item => /faux|polyurethane|vegan/i.test(`${name(item)} ${item.aiMetadata?.material ?? ''}`)) && !items.some(item => /^(?:leather|genuine leather)$/i.test(text(item.aiMetadata?.material)))) return false;
     return true;
-  }).join(' ').trim();
+  }).join(' ').trim().replace(/[;,:]$/,'.');
 }
 
 export function outfitEvidenceLimit(items: GroundingItem[], query = ''): string {
@@ -66,10 +100,9 @@ export function groundOutfitSurface<T>(outfit: T, options: GroundingOptions = {}
   const walk = (value: unknown, key = ''): unknown => {
     if (typeof value === 'string') {
       if (!TEXT_FIELDS.has(key)) return value;
-      let cleaned = groundOutfitText(value, items, options);
+      const cleaned = groundOutfitText(value, items, options);
       if (key === 'title' || key === 'lookTitle') {
-        const colors = value.match(/\b(?:navy|blue|orange|red|green|cream|white|black|brown)\b/gi) ?? [];
-        if (colors.some(color => !items.some(item => [...item.colors ?? [], name(item)].some(v => v.toLowerCase().includes(color.toLowerCase()))))) cleaned = '';
+        return groundedLookTitle(cleaned, items, options.occasion ?? (options.query || text(source.occasion)));
       }
       return cleaned || (key === 'title' || key === 'lookTitle' ? `${options.occasion || 'Outfit'} layers` : key === 'explanation' || key === 'shortExplanation' ? factual : '');
     }

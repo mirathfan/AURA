@@ -8,6 +8,7 @@ import {
   normalizeOutfitGenerationInput,
 } from "../outfitContext";
 import {
+  boundOutfitRequest,
   generateValidatedOutfitsFromContext,
   type OutfitOpenAIClient,
 } from "../outfitGeneration";
@@ -455,4 +456,24 @@ describe("outfit callable handlers", () => {
 
     expect(calledMemory).toBe(false);
   });
+});
+
+test("bounds the full UTF-8 envelope without dropping hard references or a repair",()=>{
+  const part={text:""};
+  const body={schema:"s".repeat(4000),input:[part]};
+  const brief={userQuery:"Keep this layer. 雨",requestedOutfitCount:2,weatherNow:"cold",
+    hardConstraints:{requiredItemIds:["locked"],preservedRoleItemIds:{top:["pinned"]},warmLayerItemIds:["warm"]},
+    candidatesByRole:{top:[...Array.from({length:90},(_,i)=>({itemId:String(i),name:"雨".repeat(180),reason:"duplicate"})),
+      ...["locked","pinned","warm"].map(itemId=>({itemId}))]}};
+  const repair="\n\nRepair instruction:\nPreserve locks";
+  part.text=JSON.stringify(brief)+repair;
+  expect(Buffer.byteLength(JSON.stringify(body))).toBeGreaterThan(35904);
+  boundOutfitRequest(body,part);
+  expect(Buffer.byteLength(JSON.stringify(body))).toBeLessThanOrEqual(35400);
+  expect(part.text.endsWith(repair)).toBe(true);
+  const bounded=JSON.parse(part.text.slice(0,-repair.length));
+  expect(bounded.userQuery).toBe(brief.userQuery);
+  expect(bounded.candidatesByRole.top.map((i:{itemId:string})=>i.itemId)).toEqual(expect.arrayContaining(["0","1","locked","pinned","warm"]));
+  body.schema="S".repeat(36000);
+  expect(()=>boundOutfitRequest(body,part)).toThrow(/too large/);
 });

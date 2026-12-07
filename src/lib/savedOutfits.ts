@@ -1,3 +1,4 @@
+import { groundedLookTitle } from "../../shared/auraGrounding";
 import { isShoppingItem, cleanProductReference, ownedOutfitItemIds, stripShoppingSnapshots, readShoppingContext, type ShoppingItemSource, type StylistShoppingIntent } from '@/shared/stylistShopping';
 import {
   collection,
@@ -139,7 +140,8 @@ export function normalizeSavedOutfit(id: string, data: Record<string, unknown>):
   const itemIds = cleanTextList(data.itemIds, 32);
   const mergedItemIds = items.some(isShoppingItem) ? ownedOutfitItemIds(items) : Array.from(new Set([...itemIds, ...ownedOutfitItemIds(items)]));
   if (!mergedItemIds.length && !items.length) return null;
-  const title = cleanText(data.title, "AURA outfit");
+  const rawTitle = cleanText(data.title, "AURA outfit");
+  const title = items.length && data.source === "aura_agent" ? groundedLookTitle(rawTitle, items, cleanText(data.occasion)) : rawTitle;
   return {
     id,
     purchaseState: items.some(isShoppingItem) ? "idea" : "owned",

@@ -236,6 +236,42 @@ function resolveColdLaundryOutfits(
   return { outfits, stylistMessage: outfits[0]?.explanation };
 }
 
+/** Count the entire wire shape, leaving space for the pinned model, consent
+ * wrapper and transport options. Avoid clipping the brief or the JSON schema. */
+export function boundOutfitRequest(body: unknown, part: {text: string}) {
+  const fits = () => Buffer.byteLength(JSON.stringify(body), "utf8") <= 35_400;
+  if (fits()) return;
+  const [json, ...repair] = part.text.split("\n\nRepair instruction:\n");
+  const data = JSON.parse(json);
+  const update = () => {
+    part.text = [JSON.stringify(data), ...repair].join("\n\nRepair instruction:\n");
+    return fits();
+  };
+  delete data.outputSchema; // Already supplied as Responses text.format.schema.
+  type Row = {itemId: string; [key: string]: unknown};
+  const roles = Object.values(data.candidatesByRole) as Row[][];
+  for (const item of roles.flat()) {
+    delete item.reason;
+    for (const [key,value] of Object.entries(item)) {
+      if (value == null || (Array.isArray(value) && !value.length)) delete item[key];
+    }
+  }
+  if (update()) return;
+  const locks = data.hardConstraints;
+  const pinned = new Set([...(locks.requiredItemIds ?? []), ...Object.values(locks.preservedRoleItemIds ?? {}).flat(),
+    ...(locks.warmLayerItemIds ?? []), ...(data.batchAlternatives?.bottomItemIds ?? [])]);
+  // Retain the highest ranked choices per role and all explicitly bound IDs.
+  for (;;) {
+    const pool = roles.slice().sort((a,b) => b.length-a.length)
+      .find(list => list.some((item,i) => i >= Math.max(1,data.requestedOutfitCount) && !pinned.has(item.itemId)));
+    if (!pool) throw new HttpsError("resource-exhausted", "This request is too large. Please narrow the selection.");
+    let i = pool.length - 1;
+    while (pinned.has(pool[i].itemId)) i--;
+    pool.splice(i,1);
+    if (update()) return;
+  }
+}
+
 async function requestOutfitJson(args: {
   client: OutfitOpenAIClient;
   input: NormalizedOutfitGenerationInput;
@@ -244,7 +280,7 @@ async function requestOutfitJson(args: {
   batch?: BatchAlternatives;
 }): Promise<GeneratedOutfitPayload> {
   const config = outfitGenerationConfig();
-  const response = await args.client.responses.create({
+  const body = {
     model: config.model,
     input: [
       {
@@ -270,7 +306,11 @@ async function requestOutfitJson(args: {
         schema: outfitSchema(args.batch?.draftCount ?? args.input.count),
       },
     },
-  });
+  };
+  const part = body.input[1].content;
+  if (!Array.isArray(part)) throw new Error("Missing styling brief");
+  boundOutfitRequest(body, part[0]);
+  const response = await args.client.responses.create(body);
   return resolveColdLaundryOutfits(parseGeneratedOutfitPayload(String(response.output_text || "{}")), args.input, args.context);
 }
 

@@ -806,6 +806,19 @@ export async function retrieveOutfitGenerationContext(
       : OUTFIT_ROLES.flatMap((role) => laundryFiltered.buckets[role].map((entry) => entry.subcategory ?? "")),
   });
   const canonicalCandidates = rotationFiltered.buckets;
+  // Protect an explicit choice. For an exposed cold/wet trip prefer available
+  // closed shoes without treating coverage as proof of warmth or waterproofing.
+  const brief = normalizedText(normalized.userText || normalized.query);
+  const exposure = /\b(?:walk|walking|outside|outdoors?|platform|commute|riverfront|hike)\b/.test(brief);
+  const flags = intentFlags(normalized);
+  const inclement = flags.cold || flags.rain || flags.liveWet || (normalized.weatherContext?.tempF ?? 70) <= 42;
+  if (exposure && inclement && !/\b(?:indoor[s]? only|sandals?|slides?|open toe|flip flops?)\b/.test(brief)) {
+    const shoes = canonicalCandidates.footwear;
+    const closed = shoes.filter(item => !/\b(?:sandals?|slides?|open[ -]toe|flip[ -]flops?)\b/i.test([item.name,item.subcategory].join(" ")));
+    if (closed.length && !shoes.some(item => normalized.requiredItemIds.includes(item.itemId))) {
+      canonicalCandidates.footwear = closed;
+    }
+  }
 
   return {
     retrievalPlan: plan,

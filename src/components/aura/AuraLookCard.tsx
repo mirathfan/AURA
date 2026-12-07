@@ -1,3 +1,4 @@
+import { groundedLookTitle } from "../../../shared/auraGrounding";
 import AppImage from "@/src/components/common/AppImage";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -335,6 +336,10 @@ function looksLikeGenericAuraTitle(value?: string | null) {
 }
 
 function deriveEditorialLookTitle(look: AuraLook) {
+  return groundedLookTitle(editorialTitle(look), (look.pieces ?? []).map(({role,itemName}) => ({role,itemName})), look.occasion ?? "");
+}
+
+function editorialTitle(look: AuraLook) {
   const explicit = (look.lookTitle ?? "").trim();
   if (explicit && !looksLikeRawOutfitTitle(explicit) && !looksLikeGenericAuraTitle(explicit)) {
     return titleCase(explicit);
@@ -348,7 +353,7 @@ function deriveEditorialLookTitle(look: AuraLook) {
   if (/vacation|warm weather/i.test(base)) return "Warm Weather Casual";
   if (/streetwear/i.test(base)) return "Soft Streetwear Reset";
   if (/elevated/i.test(base)) return "Elevated Off-Duty Look";
-  if (/minimal/i.test(base)) return "Minimal Sneaker Fit";
+  if (/minimal/i.test(base)) return "Minimal Casual Fit";
   if (/clean|casual/i.test(base)) return "Clean Casual Fit";
   if (/formal/i.test(base)) return "Polished Formal Fit";
   if (/interview/i.test(base)) return "Clean Interview Fit";

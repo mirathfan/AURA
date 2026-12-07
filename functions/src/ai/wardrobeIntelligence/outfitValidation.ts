@@ -635,7 +635,7 @@ export function unavailableRefinementConstraints(
     eligibleForEdit(item, input) && (!target || matchesFootwearKind(target, item)))) {
     missing.push(target ? `a pair of ${target} for the swap` : "another eligible pair of shoes to replace the original pair");
   }
-  if (warmLayerItemIds(input, context)?.length === 0) missing.push("a warm layer for the cold walk");
+  if (warmLayerItemIds(input, context)?.length === 0) missing.push(/\bwalk(?:ing)?\b/i.test(input.userText ?? input.query) ? "a warm layer for the cold walk" : "a warm layer for the cold conditions");
   return missing;
 }
 
@@ -1060,6 +1060,16 @@ export function scoreGeneratedOutfit(
     }
   }
 
+  const has = (role: string, re: RegExp) => candidates.some(c => itemRole(c) === role && re.test(candidateText(c)));
+  if (!isStreetwearRequest(input) && !/\b(?:oversized|voluminous|baggy|boxy)\b/.test(occasionText) &&
+      has("top", /oversized|bulky|chunky/) && has("outerwear", /slim|fitted|tailored/) &&
+      has("bottom", /wide|oversized|baggy/)) penalties.push("bulky underlayer with close-cut outerwear");
+  const outside = /\b(?:outdoors?|walking|outside|platform|riverfront|cold|freezing|winter)\b/.test(occasionText);
+  const temp = input.weatherContext?.tempF;
+  if (outside && typeof temp === "number" && temp <= 42 && has("bottom", /\blinen\b/) &&
+      !has("bottom", /\blined\b|\binsulated\b/)) penalties.push("light trousers for cold exposure");
+  if (outside && /\b(?:wet|rain|raining|snow|ice|icy)\b/.test(occasionText) &&
+      has("footwear", /\b(?:sandals?|slides?|open toe|espadrilles?)\b/)) penalties.push("exposed footwear in precipitation");
   const recent = new Set(input.recentItemIds ?? []);
   const unlocked = candidates.filter(item => !input.requiredItemIds.includes(item.itemId));
   const repetitionPenalty = unlocked.length && !input.requiredItemIds.length
