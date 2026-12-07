@@ -22,3 +22,13 @@ it("separates ice from office and describes only missing footwear evidence",()=>
   expect(outfitEvidenceLimit([shoes],"ice on the path")).toMatch(/traction/i);
   expect(outfitEvidenceLimit([{...shoes,aiMetadata:{verifiedPerformance:{traction:true}}}],"snow")).not.toMatch(/traction/i);
 });
+
+it("keeps explicit optional-item language without permitting an unrelated garment",()=>{
+  expect(groundOutfitText("These boots finish the look, no sandals needed.", pieces)).toBe("These boots finish the look, no sandals needed.");
+  expect(groundOutfitText("The heels finish the look, no sandals needed.", pieces)).toBe("");
+});
+it("requires evidence for every positive technical property mentioned",()=>{
+  const shoe={name:"Field boots",role:"footwear",aiMetadata:{verifiedPerformance:{waterproof:true}}};
+  expect(unsupportedOutfitClaim("Field boots are waterproof and have good traction.",[shoe])).toBe(true);
+  expect(unsupportedOutfitClaim("Field boots are waterproof and have good traction.",[{...shoe,aiMetadata:{verifiedPerformance:{waterproof:true,traction:true}}}])).toBe(false);
+});

@@ -26,12 +26,14 @@ export function unsupportedOutfitClaim(sentence: string, items: GroundingItem[])
   const named = items.filter(item => name(item) && sentence.toLowerCase().includes(name(item).toLowerCase()));
   const relevant = named.length ? named : items.filter(item => ['footwear','shoes','outerwear'].includes(item.role ?? ''));
   if (!relevant.length) return true;
-  const required = /waterproof|handles? (?:the )?rain|keep.*dry/i.test(sentence) ? 'waterproof'
-    : /water[- ]resistant/i.test(sentence) ? 'waterResistant'
-      : /traction|grip|slip/i.test(sentence) ? 'traction'
-        : /breathab/i.test(sentence) ? 'breathable' : null;
-  // Temperature/duration/snow safety are not inferred even from waterproofing.
-  return !required || relevant.some(item => record(item.aiMetadata?.verifiedPerformance)[required] !== true);
+  const properties: [string, RegExp][] = [
+    ['waterproof', /waterproof|handles? (?:the )?rain|keep.*dry/i],
+    ['waterResistant', /water[- ]resistant/i], ['traction', /traction|grip|slip/i],
+    ['breathable', /breathab/i],
+  ];
+  const required = properties.filter(([,pattern]) => pattern.test(sentence));
+  return !required.length || relevant.some(item =>
+    required.some(([key]) => record(item.aiMetadata?.verifiedPerformance)[key] !== true));
 }
 
 const garmentTypes = [
@@ -73,7 +75,9 @@ export function groundOutfitText(value: string, items: GroundingItem[], options:
     if (options.hasEditBase === false && /\b(?:adjusted|replaced|changed|swapped|restored|previous (?:version|look|outfit)|kept (?:the|your) (?:same|original)|stays? in place as requested)\b/i.test(sentence)) return false;
     if (options.requiredIds?.length === 0 && /\b(?:the|your) required\b/i.test(sentence)) return false;
     if (unsupportedOutfitClaim(sentence, items)) return false;
-    if (mismatchedDetail(sentence, reference) && !/\b(?:add|avoid|instead of|replaced|missing|without|rather than|no longer|unavailable|not verified|swap out)\b/i.test(sentence)) return false;
+    // An explicitly optional article is not an assertion that it is on the card.
+    const wearing = sentence.replace(/\bno (?:[a-z-]+ ){1,3}(?:needed|required)\b/gi, '');
+    if (mismatchedDetail(wearing, reference) && !/\b(?:add|avoid|instead of|replaced|missing|without|rather than|no longer|unavailable|not verified|swap out)\b/i.test(sentence)) return false;
     if (removed.some(item => !(observation && observed.includes(item)) && name(item).length > 5 && sentence.toLowerCase().includes(name(item).toLowerCase()))) return false;
     const roleWords: Record<string, RegExp> = {top:/\b(?:top|shirt|knit|tee|polo|sweater)\b/i,bottom:/\b(?:trousers|pants|jeans|skirt)\b/i,footwear:/\b(?:shoes|boots|sneakers|loafers)\b/i,outerwear:/\b(?:coat|jacket|puffer|shell|blazer)\b/i};
     for (const match of sentence.matchAll(/\b(black|white|brown|navy|blue|red|green|orange|pink|purple|grey|gray|stone|cream|camel|olive|burgundy)\s+((?:[\w-]+\s+){0,2}(?:top|shirt|knit|tee|polo|sweater|trousers|pants|jeans|skirt|shoes|boots|sneakers|loafers|coat|jacket|puffer|shell|blazer))\b/gi)) {
