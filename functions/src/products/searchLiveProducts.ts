@@ -2,6 +2,8 @@ import { assertAiConsent, setAiConsentUser } from "../shared/aiConsent";
 import { logger, setLogContext, tracedHandler } from "../shared/logger";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 
+import { channel3Secrets } from "../shared/channel3";
+import { channel3ShoppingEnabled, getChannel3ShoppingProduct, searchChannel3Products } from "./channel3Provider";
 import { buildAffiliateUrl } from "../affiliate/affiliateLinks";
 import {
   buildProductSearchCacheKey,
@@ -66,6 +68,8 @@ function stripControlCharacters(value: string) {
 
 function sanitizeText(value: unknown, max = 80) {
   return stripControlCharacters(String(value ?? ""))
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "")
+    .replace(/[a-f0-9]{8}-[a-f0-9-]{27,}/gi, "")
     .replace(/https?:\/\/\S+/gi, "")
     .replace(/[^a-zA-Z0-9\s'&.-]+/g, " ")
     .replace(/\s+/g, " ")
@@ -123,8 +127,14 @@ function buildSearchQuery(request: {
     .slice(0, 140);
 }
 
-function normalizeRequest(data: unknown): NormalizedSearchRequest {
+export function normalizeShoppingRequest(data: unknown): NormalizedSearchRequest {
   const raw = (data ?? {}) as Partial<SearchLiveProductsRequest>;
+  if (raw.maxPrice !== undefined && (typeof raw.maxPrice !== "number" || !Number.isFinite(raw.maxPrice) || raw.maxPrice <= 0 || raw.maxPrice > 100000)) {
+    throw new HttpsError("invalid-argument", "A positive maximum price is required.");
+  }
+  if (raw.pageToken !== undefined && (typeof raw.pageToken !== "string" || raw.pageToken.length > 16000)) {
+    throw new HttpsError("invalid-argument", "This page is invalid. Refresh the search.");
+  }
   const itemType = sanitizeText(raw.itemType, 80);
   if (!itemType) {
     throw new HttpsError("invalid-argument", "A wardrobe suggestion item type is required.");
@@ -141,7 +151,7 @@ function normalizeRequest(data: unknown): NormalizedSearchRequest {
   const maxResults = Math.max(
     1,
     Math.min(
-      envNumber("MAX_LIVE_SEARCH_RESULTS", 3, 1, 6),
+      envNumber("MAX_LIVE_SEARCH_RESULTS", 12, 1, 20),
       typeof raw.maxResults === "number" && Number.isFinite(raw.maxResults)
         ? Math.round(raw.maxResults)
         : 3,
@@ -157,7 +167,13 @@ function normalizeRequest(data: unknown): NormalizedSearchRequest {
     genderPresentation,
     sourceScreen: normalizeEnum(raw.sourceScreen, SOURCE_SCREENS),
     maxResults,
-    country: envString("PRODUCT_SEARCH_COUNTRY", "us").toLowerCase().slice(0, 2) || "us",
+    country: /^[a-z]{2}$/i.test(String(raw.country ?? "")) ? String(raw.country).toLowerCase() : envString("PRODUCT_SEARCH_COUNTRY", "us").toLowerCase(),
+    currency: /^[A-Z]{3}$/.test(String(raw.currency ?? "")) ? String(raw.currency) : envString("PRODUCT_SEARCH_CURRENCY", "USD"),
+    preferredBrands: normalizeList(raw.preferredBrands, 2, 40),
+    maxPrice: typeof raw.maxPrice === "number" && Number.isFinite(raw.maxPrice) && raw.maxPrice > 0 ? Math.min(raw.maxPrice, 100000) : undefined,
+    condition: (raw.condition === "used" || raw.condition === "either" ? raw.condition : "new") as "used" | "either" | "new",
+    pageToken: typeof raw.pageToken === "string" && raw.pageToken.length <= 16000 ? raw.pageToken : undefined,
+    cacheOnly: raw.cacheOnly === true,
     language: envString("PRODUCT_SEARCH_LANGUAGE", "en").toLowerCase().slice(0, 5) || "en",
   };
 
@@ -176,75 +192,67 @@ function emptyResponse(cacheHit = false): SearchLiveProductsResponse {
   };
 }
 
-export const searchLiveProducts = onCall(
+export async function runShoppingSearch(normalized: NormalizedSearchRequest, uid: string): Promise<SearchLiveProductsResponse> {
+  const provider = envString("PRODUCT_SEARCH_PROVIDER", "channel3").toLowerCase();
+  if (!productSearchEnabled()) return { ...emptyResponse(), disabled: true };
+  const started = Date.now();
+  const cacheKey = buildProductSearchCacheKey(normalized);
+  const cached = await getCachedProductSearch(cacheKey, uid);
+  if (cached) return { ok: true, ...cached, products: cached.products.slice(0, normalized.maxResults), cacheHit: true };
+  let failed = false;
+  if (provider === "channel3" && channel3ShoppingEnabled()) {
+    try {
+      const result = await searchChannel3Products(normalized, () => assertFunctionRateLimit(uid, "productSearch", RATE_LIMITS.productSearch));
+      logger.info("shopping_search_completed", { provider: "channel3", cacheHit: !!result.cacheHit,
+        resultCount: result.products.length, latencyMs: Date.now() - started, openaiRequests: 0 });
+      if (result.products.length || normalized.pageToken || normalized.cacheOnly) return { ok: true, ...result };
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "unknown";
+      if (code === "invalid_page_token") throw new HttpsError("invalid-argument", "This page has expired. Refresh the search.");
+      logger.warn("shopping_primary_failed", { code: /^channel3_[a-z_0-9]+$/.test(code) ? code : "unavailable" });
+      failed = true;
+    }
+  }
+  if (normalized.cacheOnly || normalized.pageToken || !productSearchConfigured() || process.env.PRODUCT_SEARCH_SERPAPI_FALLBACK === "false") {
+    return { ...emptyResponse(), provider: provider === "channel3" ? "channel3" : "serpapi", status: failed ? "unavailable" : "empty" };
+  }
+  await assertFunctionRateLimit(uid, "productSearch", RATE_LIMITS.productSearch);
+  try {
+    const raw = await searchSerpApiProducts(normalized);
+    const products = rankAndFilterProducts(raw, normalized).map((p) => ({ ...p, sourceProvider: "serpapi" as const,
+      affiliateUrl: p.affiliateEligible ? buildAffiliateUrl(p.productUrl) : p.productUrl }));
+    await setCachedProductSearch({ uid, key: cacheKey, request: normalized, products,
+      ttlHours: envNumber("PRODUCT_SEARCH_CACHE_TTL_HOURS", 24, 1, 168) });
+    logger.info("shopping_search_completed", { provider: "serpapi", cacheHit: false, resultCount: products.length,
+      latencyMs: Date.now() - started, openaiRequests: 0 });
+    return { ok: true, provider: "serpapi", products, cacheHit: false, status: products.length ? "ready" : "empty" };
+  } catch {
+    logger.warn("shopping_fallback_failed");
+    return { ...emptyResponse(), status: "unavailable" };
+  }
+}
+
+export const searchLiveProducts = onCall({ secrets: channel3Secrets, timeoutSeconds: 60 },
   tracedHandler(async (request): Promise<SearchLiveProductsResponse> => {
     const uid = request.auth?.uid;
-    if (!uid) {
-      throw new HttpsError("unauthenticated", "Please sign in first.");
-    }
+    if (!uid) throw new HttpsError("unauthenticated", "Please sign in first.");
     setLogContext({ uidHash: redactUid(uid) });
     setAiConsentUser(uid);
     await assertAiConsent(uid);
-
-    const provider = envString("PRODUCT_SEARCH_PROVIDER", "serpapi").toLowerCase();
-    const normalized = normalizeRequest(request.data);
-    if (!productSearchEnabled() || provider !== "serpapi") {
-      return {
-        ...emptyResponse(false),
-        disabled: true,
-      };
-    }
-    if (!productSearchConfigured()) {
-      logger.warn("[PRODUCT_SEARCH] SERPAPI_API_KEY missing while product search is enabled");
-      throw new HttpsError("failed-precondition", "Live product search is not configured.");
-    }
-
-    const cacheKey = buildProductSearchCacheKey(normalized);
-    const cached = await getCachedProductSearch(cacheKey, uid);
-    if (cached) {
-      return {
-        ok: true,
-        products: cached.products.slice(0, normalized.maxResults),
-        provider: "serpapi",
-        cacheHit: true,
-      };
-    }
-
-    await assertFunctionRateLimit(uid, "productSearch", RATE_LIMITS.productSearch);
-
-    try {
-      const rawProducts = await searchSerpApiProducts(normalized);
-      const ranked = rankAndFilterProducts(rawProducts, normalized)
-        .slice(0, normalized.maxResults)
-        .map((product) => ({
-          ...product,
-          affiliateUrl: product.affiliateEligible
-            ? buildAffiliateUrl(product.productUrl)
-            : product.productUrl,
-        }));
-
-      await setCachedProductSearch({
-        uid,
-        key: cacheKey,
-        request: normalized,
-        products: ranked,
-        ttlHours: envNumber("PRODUCT_SEARCH_CACHE_TTL_HOURS", 24, 1, 168),
-      });
-
-      return {
-        ok: true,
-        products: ranked,
-        provider: "serpapi",
-        cacheHit: false,
-      };
-    } catch (error) {
-      logger.warn("[PRODUCT_SEARCH] live provider failed", {
-        itemTypeLength: normalized.itemType.length,
-        category: normalized.category ?? null,
-        sourceScreen: normalized.sourceScreen ?? null,
-        code: error instanceof Error ? error.message : "unknown",
-      });
-      throw new HttpsError("unavailable", "Live product search is unavailable right now.");
-    }
+    return runShoppingSearch(normalizeShoppingRequest(request.data), uid);
   }),
 );
+
+// Free refresh keeps the offer's current destination and attribution.
+export const refreshShoppingProduct = onCall({ secrets: channel3Secrets, timeoutSeconds: 30 }, tracedHandler(async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "Please sign in first.");
+  setAiConsentUser(uid);
+  await assertAiConsent(uid);
+  const normalized = normalizeShoppingRequest({ ...request.data, itemType: "clothing" });
+  await assertFunctionRateLimit(uid, "refreshShoppingProduct", RATE_LIMITS.refreshShoppingProduct);
+  const selection = request.data?.selectedOptions;
+  if (selection !== undefined && (!Array.isArray(selection) || selection.some((s: unknown) => !s || typeof s !== "object" || typeof (s as {name?: unknown}).name !== "string" || typeof (s as {label?: unknown}).label !== "string"))) throw new HttpsError("invalid-argument", "Invalid variant selection.");
+  const product = await getChannel3ShoppingProduct(String(request.data?.productId ?? ""), normalized, String(request.data?.merchant ?? ""), selection || []);
+  return { product };
+}));

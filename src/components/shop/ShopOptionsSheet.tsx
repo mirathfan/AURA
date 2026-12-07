@@ -1,3 +1,9 @@
+import { useWishlist, savedWishlistProduct, toggleWishlistProduct } from "@/src/lib/wishlist";
+import { productAvailabilityLabel, productPriceLabel as offerPriceLabel } from "@/shared/productOffer";
+import { router } from "expo-router";
+import { setVisualSource, visualSourceForProduct, visualSearchEnabled } from "@/src/lib/visualSearch";
+import { currentShoppingProductUrl } from "@/src/lib/shoppingDiscovery";
+import { Image as ExpoImage } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -24,8 +30,9 @@ import { AuraSkeletonLine } from "@/src/components/ui/AuraSkeleton";
 import { useAppTheme } from "@/src/hooks/useAppTheme";
 import { formatMoney } from "@/src/lib/currency";
 import {
-  getProductRecommendationsForSuggestion,
+  getProductRecommendationPageForSuggestion,
   productOptionToShoppingProduct,
+  shoppingProductToOption,
   type ProductOption,
 } from "@/src/lib/productRecommendations";
 import { recordShoppingRecommendationFeedback } from "@/src/lib/shoppingRecommendationFeedback";
@@ -46,11 +53,14 @@ import type {
 
 type ShopOptionsSheetProps = {
   visible: boolean;
+  allowSearchRetry?: boolean;
   suggestion: WardrobeSuggestion | null;
   userId?: string | null;
   sourceScreen: SuggestionSourceScreen;
   onDismiss: () => void;
   shoppingRecommendations?: ShoppingRecommendationCandidate[] | null;
+  nextPageToken?: string;
+  onLoadNextPage?: (token: string, signal: AbortSignal) => Promise<{ recommendations: ShoppingRecommendationCandidate[]; nextPageToken?: string; status?: string }>;
   savedShoppingProductIds?: string[] | null;
   dismissedShoppingProductIds?: string[] | null;
   onShoppingFeedbackRecorded?: (record: ShoppingFeedbackRecord) => void;
@@ -87,8 +97,11 @@ const REASON_LABELS: Record<ShoppingRecommendationReason, string> = {
   preferred_brand: "Brand match",
   preferred_style: "Style match",
   seasonally_relevant: "Seasonal",
+  weather_appropriate: "Weather fit",
   avoids_duplicate: "Fresh option",
   matches_occasion: "Occasion fit",
+  matches_wardrobe: "Matches your closet",
+  preferred_fit: "Preferred fit",
   matches_saved_preference: "Saved preference",
 };
 
@@ -100,39 +113,15 @@ function tierLabel(tier: ProductOption["tier"]) {
 
 function productPrice(product: ProductOption) {
   if (typeof product.price !== "number") return null;
-  return formatMoney(product.price, product.currency);
+  return offerPriceLabel(product, formatMoney(product.price, product.currency));
 }
 
 function sourceLabel(product: ProductOption) {
-  return product.source === "live" ? "Live pick" : "Curated pick";
-}
-
-function tierFromPrice(price: unknown): ProductOption["tier"] {
-  if (typeof price !== "number" || !Number.isFinite(price)) return "mid";
-  if (price <= 75) return "budget";
-  if (price >= 200) return "premium";
-  return "mid";
+  return product.source === "live" ? "Catalog pick" : "Curated pick";
 }
 
 function candidateToProductOption(candidate: ShoppingRecommendationCandidate): ProductOption {
-  const product = candidate.product;
-  const source = String(product.source ?? "").toLowerCase().includes("curated")
-    ? "curated"
-    : "live";
-  return {
-    id: product.id,
-    title: product.title,
-    brand: product.brand ?? product.retailer ?? "",
-    merchant: product.retailer ?? product.source ?? "Shop",
-    price: product.price,
-    currency: product.currency,
-    imageUrl: product.imageUrl,
-    productUrl: product.url,
-    tier: tierFromPrice(product.price),
-    source,
-    affiliateEligible: false,
-    confidenceScore: candidate.normalizedScore ?? candidate.score,
-  };
+  return shoppingProductToOption(candidate.product);
 }
 
 function shoppingRecommendationKey(recommendation: ShoppingRecommendationCandidate) {
@@ -243,14 +232,26 @@ export default function ShopOptionsSheet({
   sourceScreen,
   onDismiss,
   shoppingRecommendations,
+  allowSearchRetry = true,
+  nextPageToken: initialNextPageToken,
+  onLoadNextPage,
   savedShoppingProductIds,
   dismissedShoppingProductIds,
   onShoppingFeedbackRecorded,
 }: ShopOptionsSheetProps) {
   const { colors } = useAppTheme();
+  const wishlist = useWishlist();
   const insets = useSafeAreaInsets();
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(4);
+  const [nextPageToken, setNextPageToken] = useState<string>();
+  const [pageLoading, setPageLoading] = useState(false);
+  const [pageError, setPageError] = useState(false);
+  const pageControllerRef = useRef<AbortController | null>(null);
+  const [loadedRecommendations, setLoadedRecommendations] = useState<ShoppingRecommendationCandidate[]>([]);
+  const [retryKey, setRetryKey] = useState(0);
+  const previousRetryRef = useRef(0);
   const [savedProductIds, setSavedProductIds] = useState<Set<string>>(new Set());
   const [dismissedProductIds, setDismissedProductIds] = useState<Set<string>>(new Set());
   const [pendingFeedbackIds, setPendingFeedbackIds] = useState<Set<string>>(new Set());
@@ -264,8 +265,8 @@ export default function ShopOptionsSheet({
     [shoppingRecommendations],
   );
   const recommendationsByKey = useMemo(
-    () => indexRecommendations(dedupedShoppingRecommendations),
-    [dedupedShoppingRecommendations],
+    () => indexRecommendations([...dedupedShoppingRecommendations, ...loadedRecommendations]),
+    [dedupedShoppingRecommendations, loadedRecommendations],
   );
   const visibleProducts = useMemo(
     () =>
@@ -275,7 +276,7 @@ export default function ShopOptionsSheet({
       }),
     [dismissedProductIds, products, recommendationsByKey, suggestion],
   );
-  const hasAffiliateLinks = visibleProducts.some((product) => product.affiliateEligible);
+  const hasAffiliateLinks = visibleProducts.some((product) => product.affiliateEligible || product.sourceProvider === "channel3");
   const recordFeedbackForProduct = useCallback(
     async (
       product: ProductOption,
@@ -310,29 +311,44 @@ export default function ShopOptionsSheet({
   }, [dismissedShoppingProductIds, savedShoppingProductIds, suggestion?.id, visible]);
 
   useEffect(() => {
+    pageControllerRef.current?.abort();
+    pageControllerRef.current = null;
+    setPageLoading(false);
+    setPageError(false);
+    setLoadedRecommendations([]);
+    setVisibleCount(4);
+    setNextPageToken(initialNextPageToken);
     if (!visible || !suggestion) {
       setProducts([]);
       setLoadingProducts(false);
       return;
     }
 
-    if (dedupedShoppingRecommendations.length) {
-      setProducts(dedupedShoppingRecommendations.slice(0, 4).map(candidateToProductOption));
+    const explicitRetry = retryKey !== previousRetryRef.current;
+    previousRetryRef.current = retryKey;
+    if (shoppingRecommendations != null && (!explicitRetry || !allowSearchRetry)) {
+      setProducts(dedupedShoppingRecommendations.map(candidateToProductOption));
       setLoadingProducts(false);
       return;
     }
 
     setProducts([]);
+    setVisibleCount(4);
     setLoadingProducts(true);
     let active = true;
-    void getProductRecommendationsForSuggestion(suggestion, {
+    const controller = new AbortController();
+    void getProductRecommendationPageForSuggestion(suggestion, {
       userId,
       sourceScreen,
-      maxResults: 3,
+      maxResults: 12,
+      refresh: explicitRetry,
+      signal: controller.signal,
     })
-      .then((nextProducts) => {
+      .then((page) => {
         if (!active) return;
-        setProducts(dedupeProductOptions(nextProducts));
+        setProducts(dedupeProductOptions(page.products));
+        setLoadedRecommendations(page.recommendations);
+        setNextPageToken(page.nextPageToken);
       })
       .catch((error) => {
         if (!active) return;
@@ -345,8 +361,32 @@ export default function ShopOptionsSheet({
 
     return () => {
       active = false;
+      controller.abort();
+      pageControllerRef.current?.abort();
     };
-  }, [dedupedShoppingRecommendations, sourceScreen, suggestion, userId, visible]);
+  }, [dedupedShoppingRecommendations, shoppingRecommendations, initialNextPageToken, sourceScreen, suggestion, userId, visible, retryKey, allowSearchRetry]);
+
+  const loadNextPage = async () => {
+    if (!nextPageToken || !suggestion || pageControllerRef.current) return;
+    const controller = new AbortController();
+    pageControllerRef.current = controller;
+    setPageLoading(true);
+    setPageError(false);
+    try {
+      const page = onLoadNextPage ? await onLoadNextPage(nextPageToken, controller.signal) :
+        await getProductRecommendationPageForSuggestion(suggestion, { userId, sourceScreen, maxResults: 12, pageToken: nextPageToken, signal: controller.signal });
+      if (controller.signal.aborted) return;
+      if (page.status === "unavailable") throw new Error("shopping_page_unavailable");
+      setLoadedRecommendations((current) => [...current, ...page.recommendations]);
+      setProducts((current) => dedupeProductOptions([...current, ...page.recommendations.map(candidateToProductOption)]));
+      setNextPageToken(page.nextPageToken);
+      setVisibleCount((current) => current + 4);
+    } catch {
+      if (!controller.signal.aborted) setPageError(true);
+    } finally {
+      if (pageControllerRef.current === controller) { pageControllerRef.current = null; setPageLoading(false); }
+    }
+  };
 
   useEffect(() => {
     if (!visible || !suggestion) return;
@@ -382,7 +422,7 @@ export default function ShopOptionsSheet({
 
   useEffect(() => {
     if (!visible || !suggestion) return;
-    visibleProducts.forEach((product) => {
+    visibleProducts.slice(0, visibleCount).forEach((product) => {
       const recommendation = recommendationForProduct(product, recommendationsByKey);
       const feedbackProductId = productFeedbackId(product, suggestion, recommendation);
       const key = `${suggestion.id}:${feedbackProductId}:viewed`;
@@ -390,7 +430,7 @@ export default function ShopOptionsSheet({
       viewedProductKeysRef.current.add(key);
       void recordFeedbackForProduct(product, "viewed", undefined, recommendation).catch(() => undefined);
     });
-  }, [recommendationsByKey, recordFeedbackForProduct, suggestion, visible, visibleProducts]);
+  }, [recommendationsByKey, recordFeedbackForProduct, suggestion, visible, visibleCount, visibleProducts]);
 
   function setProductPending(productId: string, pending: boolean) {
     if (pending) pendingFeedbackIdsRef.current.add(productId);
@@ -407,39 +447,13 @@ export default function ShopOptionsSheet({
     product: ProductOption,
     recommendation?: ShoppingRecommendationCandidate | null,
   ) {
-    if (!suggestion) return;
     const feedbackProductId = productFeedbackId(product, suggestion, recommendation);
-    if (pendingFeedbackIdsRef.current.has(feedbackProductId) || savedProductIds.has(feedbackProductId)) return;
-
+    if (pendingFeedbackIdsRef.current.has(feedbackProductId)) return;
     setProductPending(feedbackProductId, true);
-    setSavedProductIds((current) => {
-      const next = new Set(current);
-      next.add(feedbackProductId);
-      return next;
-    });
-
-    void trackSuggestionEvent({
-      userId,
-      eventName: "suggestion_saved",
-      suggestion,
-      sourceScreen,
-      merchant: product.merchant,
-      productSource: product.source,
-      affiliateEligible: product.affiliateEligible,
-    });
-
     try {
-      await recordFeedbackForProduct(product, "saved", undefined, recommendation);
-    } catch {
-      setSavedProductIds((current) => {
-        const next = new Set(current);
-        next.delete(feedbackProductId);
-        return next;
-      });
-      Alert.alert("AURA", "That item could not be saved right now.");
-    } finally {
-      setProductPending(feedbackProductId, false);
-    }
+      await toggleWishlistProduct(wishlist.items, product);
+    } catch { Alert.alert("AURA", "Your wishlist could not be updated. Please try again."); }
+    finally { setProductPending(feedbackProductId, false); }
   }
 
   async function dismissProduct(reason: ShoppingRecommendationFeedbackReason) {
@@ -492,8 +506,10 @@ export default function ShopOptionsSheet({
       productSource: product.source,
       affiliateEligible: product.affiliateEligible,
     });
-    const url = product.affiliateUrl || product.productUrl;
     try {
+      const url = await currentShoppingProductUrl(product, (fresh) => {
+        setProducts((current) => current.map((entry) => entry.id === product.id ? fresh : entry));
+      });
       const canOpen = await Linking.canOpenURL(url);
       if (!canOpen) {
         Alert.alert("AURA", "That item link could not be opened on this device.");
@@ -534,7 +550,7 @@ export default function ShopOptionsSheet({
           <View style={styles.header}>
             <View style={{ flex: 1, gap: 5 }}>
               <Text style={[auraTypography.eyebrow, { color: colors.textSecondary, letterSpacing: 1.2 }]} numberOfLines={1}>
-                {products.some((product) => product.source === "live") ? "Live options" : "Curated options"}
+                {products.some((product) => product.source === "live") ? "Product options" : "Curated options"}
               </Text>
               <Text
                 style={[auraTypography.sectionTitle, { color: colors.text }]}
@@ -609,13 +625,14 @@ export default function ShopOptionsSheet({
                 </View>
               </View>
             ) : null}
-            {visibleProducts.map((product) => {
+            {visibleProducts.slice(0, visibleCount).map((product) => {
               const recommendation = recommendationForProduct(product, recommendationsByKey);
               const feedbackProductId = productFeedbackId(product, suggestion, recommendation);
-              const isSaved = savedProductIds.has(feedbackProductId);
+              const isSaved = !!savedWishlistProduct(wishlist.items, product) || (wishlist.loading && savedProductIds.has(feedbackProductId));
               const isPending = pendingFeedbackIds.has(feedbackProductId);
               const price = productPrice(product);
               const rating = ratingLabel(product);
+              const freshness = product.lastUpdatedAt && Number.isFinite(Date.parse(product.lastUpdatedAt)) ? new Date(product.lastUpdatedAt).toLocaleDateString() : null;
               const reasonChips = recommendation?.reasons.slice(0, 2) ?? [];
               return (
                 <View
@@ -641,7 +658,9 @@ export default function ShopOptionsSheet({
                       borderColor: colors.border,
                     }}
                   >
-                    {product.imageUrl ? (
+                    {product.imageUrl ? product.sourceProvider === "channel3" ? (
+                      <ExpoImage source={{ uri: product.imageUrl }} cachePolicy="memory" contentFit="contain" style={{ width: "100%", height: "100%" }} />
+                    ) : (
                       <AppImage
                         source={{ uri: product.imageUrl }}
                         resizeMode="cover"
@@ -653,6 +672,8 @@ export default function ShopOptionsSheet({
                   </View>
 
                   <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                    {visualSearchEnabled() && product.imageUrl ? <AuraPressable accessibilityRole="button" accessibilityLabel={`Find products similar to ${product.title}`} onPress={() => { setVisualSource(visualSourceForProduct(product)); onDismiss(); router.push("/visual-search"); }} style={{ minHeight: 36, justifyContent: "center" }}><Text style={{ color: colors.ctaCream, fontWeight: "600", fontSize: 12 }}>Similar products</Text></AuraPressable> : null}
+                    {freshness ? <Text style={{ color: colors.textMuted, fontSize: 10 }}>Listing retrieved {freshness} · {productAvailabilityLabel(product)}</Text> : null}
                     <Text
                       style={{
                         color: colors.text,
@@ -825,9 +846,9 @@ export default function ShopOptionsSheet({
                     </AuraPressable>
                     <View style={styles.feedbackActions}>
                       <AuraPressable
-                        accessibilityLabel={isSaved ? "Saved shopping recommendation" : "Save shopping recommendation"}
+                        accessibilityLabel={isSaved ? "Remove saved shopping recommendation" : "Save shopping recommendation"}
                         onPress={() => void saveProduct(product, recommendation)}
-                        disabled={isSaved || isPending}
+                        disabled={isPending}
                         haptic="selection"
                         hapticTrigger="press"
                         pressedScale={0.95}
@@ -899,6 +920,21 @@ export default function ShopOptionsSheet({
                 </View>
               );
             })}
+            {!loadingProducts && visibleProducts.length > visibleCount ? (
+              <AuraPressable accessibilityLabel="Show more shopping options" onPress={() => setVisibleCount((count) => count + 4)} style={{ padding: 14 }}>
+                <Text style={{ color: colors.ctaCream }}>Show more options</Text>
+              </AuraPressable>
+            ) : null}
+            {!loadingProducts && visibleProducts.length <= visibleCount && nextPageToken ? (
+              <AuraPressable accessibilityLabel="Find more shopping options" disabled={pageLoading} onPress={() => void loadNextPage()} style={{ padding: 14 }}>
+                <Text style={{ color: colors.ctaCream }}>{pageLoading ? "Finding more options…" : pageError ? "Try loading more again" : "Find more options"}</Text>
+              </AuraPressable>
+            ) : null}
+            {!loadingProducts && !visibleProducts.length ? (
+              <AuraPressable disabled={!allowSearchRetry} onPress={() => setRetryKey((key) => key + 1)} style={{ padding: 14 }}>
+                <Text style={{ color: colors.ctaCream }}>Try again</Text>
+              </AuraPressable>
+            ) : null}
             {!loadingProducts && !visibleProducts.length ? (
               <View
                 style={[
@@ -910,7 +946,7 @@ export default function ShopOptionsSheet({
                 ]}
               >
                 <Text style={{ color: colors.textSecondary, fontSize: 12, lineHeight: 16, fontWeight: "500" }}>
-                  No more options in this set.
+                  No matching options right now. Try again or adjust your shopping preferences.
                 </Text>
               </View>
             ) : null}
@@ -926,7 +962,7 @@ export default function ShopOptionsSheet({
                 textAlign: "center",
               }}
             >
-              Some shopping links may earn AURA a commission.
+              We may earn a commission when you buy through these links. Prices and availability may change; confirm with the retailer.
             </Text>
           ) : null}
         </View>

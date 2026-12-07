@@ -1,3 +1,5 @@
+import { analyzeWardrobe, evaluateWardrobePurchase, compareWardrobeItems } from "../../shared/wardrobeAnalysis";
+import { isAnalysisOwnedItem, normalizeWardrobeItem } from "../../shared/wardrobeEvidence";
 import type { ClothingItem } from "../types/ClothingItem";
 import type {
   BudgetPreference,
@@ -22,6 +24,7 @@ export type GenerateShoppingRecommendationsInput = {
   context?: ShoppingRecommendationContext | null;
   wardrobeGaps?: WardrobeGap[] | null;
   includeDebug?: boolean;
+  weights?: Partial<typeof SHOPPING_RANKING_WEIGHTS>;
 };
 
 export type ShoppingScoreDetail = {
@@ -39,6 +42,10 @@ export type FeedbackScoreDetail = ShoppingScoreDetail & {
   exclude: boolean;
 };
 
+export const SHOPPING_RANKING_WEIGHTS = {
+  budget: 1, size: 1, colour: 1, preference: 1, wardrobe: 1,
+  fit: 1, gap: 1, duplicate: 1, context: 1, feedback: 1, quality: 1,
+};
 const BASE_SCORE = 50;
 const BUDGET_TIER_ORDER: BudgetPreference[] = ["budget", "mid", "premium"];
 const BUDGET_PRICE_CEILINGS: Record<BudgetPreference, number> = {
@@ -147,17 +154,19 @@ function normalizeCategory(value: unknown) {
 }
 
 function getProductCategory(product: Partial<ShoppingProduct>) {
-  return normalizeCategory([product.category, product.subcategory, product.title].filter(Boolean).join(" "));
+  return normalizeCategory(product.category) || normalizeCategory([product.subcategory, product.title].filter(Boolean).join(" "));
 }
 
-function getItemCategory(item: Partial<ClothingItem>) {
-  return normalizeCategory([item.category, item.subCategory, item.type, item.name].filter(Boolean).join(" "));
+export function getItemCategory(item: Partial<ClothingItem>) {
+  return normalizeCategory(item.category) || normalizeCategory([item.subCategory, item.type, item.name].filter(Boolean).join(" "));
 }
 
 function getProductStyleTokens(product: Partial<ShoppingProduct>) {
   return uniqueTokens([
     product.category,
     product.subcategory,
+    product.title,
+    product.fit,
     product.styleTags,
     product.occasionTags,
     product.seasonTags,
@@ -234,6 +243,10 @@ export function scoreBudgetFit(
   product: Partial<ShoppingProduct>,
   profilePreferences?: Partial<UserProfilePreferences> | null
 ): ShoppingScoreDetail {
+  const maximum = profilePreferences?.shoppingMaxPrice;
+  if (typeof maximum === "number" && typeof product.price === "number" && Number.isFinite(product.price)) {
+    return product.price <= maximum ? { score: 10, reasons: ["within_budget"] } : { score: -30, reasons: [] };
+  }
   const preferredTier = getBudgetPreference(profilePreferences);
   const productTier = inferPriceTier(product.price);
   if (!preferredTier || !productTier) return { score: 0, reasons: [] };
@@ -253,8 +266,8 @@ function normalizeSizeToken(value: unknown) {
     .replace(/\bextra small\b/g, "xs")
     .replace(/\bsmall\b/g, "s")
     .replace(/\bmedium\b/g, "m")
-    .replace(/\blarge\b/g, "l")
     .replace(/\bextra large\b/g, "xl")
+    .replace(/\blarge\b/g, "l")
     .replace(/\s+/g, "");
   return token;
 }
@@ -308,9 +321,9 @@ export function scoreSizeFit(
   const matches = preferredSizes.some((preferredSize) =>
     availableSizes.some(
       (availableSize) =>
-        preferredSize === availableSize ||
-        availableSize.includes(preferredSize) ||
-        preferredSize.includes(availableSize)
+        preferredSize === availableSize &&
+        (!/\d/.test(preferredSize) || !!product.sizeRegion && product.sizeRegion ===
+          (category === "footwear" ? profilePreferences?.units?.shoeRegion : profilePreferences?.units?.clothingRegion))
     )
   );
   return matches
@@ -398,6 +411,7 @@ function getExtendedPreferenceLists(profilePreferences?: Partial<UserProfilePref
 }
 
 function productLooksSecondhand(product: Partial<ShoppingProduct>) {
+  if (product.condition) return product.condition === "used";
   const text = normalizeTextToken([
     product.title,
     product.source,
@@ -493,25 +507,15 @@ export function scoreDuplicatePenalty(
   product: Partial<ShoppingProduct>,
   wardrobeItems?: Partial<ClothingItem>[] | null
 ): ShoppingScoreDetail {
-  const productCategory = getProductCategory(product);
-  const productColours = getProductColours(product);
-  const productStyles = getProductStyleTokens(product);
-  let strongestPenalty = 0;
-
-  (wardrobeItems ?? []).forEach((item) => {
-    const sameCategory = productCategory && productCategory === getItemCategory(item);
-    if (!sameCategory) return;
-
-    const colourMatch = hasTokenOverlap(productColours, getItemColours(item));
-    const styleMatch = hasTokenOverlap(productStyles, getItemStyleTokens(item));
-    let penalty = -3;
-    if (colourMatch && styleMatch) penalty = -14;
-    else if (colourMatch) penalty = -10;
-    else if (styleMatch) penalty = -8;
-    strongestPenalty = Math.min(strongestPenalty, penalty);
-  });
-
-  return { score: strongestPenalty, reasons: [] };
+  const candidate = normalizeWardrobeItem({ ...product, id: "product", name: product.title, colors: product.colours, subCategory: product.subcategory });
+  let penalty = 0;
+  for (const raw of (wardrobeItems || []).filter((i) => isAnalysisOwnedItem(i))) {
+    const item = normalizeWardrobeItem(raw); const comparison = compareWardrobeItems(item, candidate);
+    if (comparison.kind === "exact" || comparison.kind === "very_similar") penalty = Math.min(penalty, -14);
+    // Uncertain overlap is a ranking signal, never an asserted duplicate or purchase benefit.
+    else if (item.role === candidate.role && item.colorFamilies.some((c) => candidate.colorFamilies.includes(c))) penalty = Math.min(penalty, -10);
+  }
+  return { score: penalty, reasons: [] };
 }
 
 function timestampValue(value: unknown) {
@@ -655,9 +659,13 @@ function scoreOutfitContextFit(
     if (hasTokenOverlap(productColours, NEUTRAL_COLOURS)) {
       score += 2;
     }
-  } else if (context.outfitId) {
-    score += 3;
-    reasons.add("completes_outfit");
+  }
+
+  const selected = wardrobeItems.filter(item => context.outfitItemIds?.includes(String(item.id)));
+  if (selected.length) {
+    const selectedColours = selected.flatMap(getItemColours);
+    if (hasTokenOverlap(productColours, selectedColours.concat(NEUTRAL_COLOURS))) {score += 6; reasons.add("completes_outfit");}
+    if (selected.some(item => hasTokenOverlap(productStyles, getItemStyleTokens(item)))) {score += 4; reasons.add("completes_outfit");}
   }
 
   if (context.occasion && hasTokenOverlap(productOccasions.concat(productStyles), [context.occasion])) {
@@ -667,6 +675,14 @@ function scoreOutfitContextFit(
   if (context.season && hasTokenOverlap(productSeasons, [context.season])) {
     score += 4;
     reasons.add("seasonally_relevant");
+  }
+  if (typeof context.temperatureC === "number" && Number.isFinite(context.temperatureC)) {
+    const cold = context.temperatureC < 12;
+    const warm = context.temperatureC > 24;
+    const suitable = cold ? ["winter", "cold"] : warm ? ["summer", "warm", "hot"] : [];
+    const unsuitable = cold ? ["summer", "hot"] : warm ? ["winter", "cold"] : [];
+    if (hasTokenOverlap(productSeasons, suitable)) { score += 4; reasons.add("weather_appropriate"); }
+    else if (hasTokenOverlap(productSeasons, unsuitable)) score -= 4;
   }
 
   return { score, reasons: Array.from(reasons) };
@@ -729,13 +745,16 @@ export function buildRecommendationExplanation(params: {
     preferred_brand: "comes from a preferred brand",
     preferred_style: "matches your style preferences",
     seasonally_relevant: "fits the season",
+    weather_appropriate: "suits the current weather",
     avoids_duplicate: "adds variety without duplicating your closet",
     matches_occasion: "fits the occasion",
     matches_saved_preference: "matches saved shopping signals",
+    matches_wardrobe: "complements colours in your closet",
+    preferred_fit: "matches your preferred fit",
   };
   const labels = params.reasons.slice(0, 3).map((reason) => labelByReason[reason]);
   if (!labels.length) {
-    return `${params.product.title ?? "This product"} is ranked from your wardrobe and preference signals.`;
+    return `${params.product.title ?? "This product"} is a product to explore. Check the retailer for current details.`;
   }
   const finalLabel =
     labels.length === 1
@@ -755,14 +774,28 @@ function clampScore(value: number) {
 export function generateShoppingRecommendations(
   input: GenerateShoppingRecommendationsInput
 ): ShoppingRecommendationCandidate[] {
-  const wardrobeItems = input.wardrobeItems ?? [];
+  const wardrobeItems = (input.wardrobeItems ?? []).filter((i) => isAnalysisOwnedItem(i));
   const feedback = input.feedback ?? [];
   const products = input.shoppingProducts ?? [];
   const limit = input.context?.limit;
 
+  const wardrobeInput = { items: wardrobeItems, preferences: input.profilePreferences, context: { occasion: input.context?.occasion, temperatureC: input.context?.temperatureC } };
+  const wardrobeAnalysis = analyzeWardrobe(wardrobeInput);
+  if (!wardrobeAnalysis.shoppingAllowed) return [];
+  const rankingScores = new Map<string, number>();
   const candidates = products.flatMap((product) => {
-    if (product.inStock === false) return [];
+    if (!passesShoppingConstraints(product, input.profilePreferences, input.context)) return [];
+    if (!input.context?.allowOwnedDuplicates && similarOwnedCountForDiscovery(product, wardrobeItems) >= 2) return [];
 
+    const wardrobeBenefit = evaluateWardrobePurchase(wardrobeInput, product, wardrobeAnalysis, 128);
+    const wardrobe = scoreWardrobeCompatibility(product, wardrobeItems);
+    const fit = scoreFitCompatibility(product, input.profilePreferences);
+    const quality = (product.imageUrl ? 2 + (product.imageQuality ?? 0) * 2 : 0) +
+      (typeof product.price === "number" && product.currency ? 2 : 0) + (product.brand ? 1 : 0);
+    const weight = (key: keyof typeof SHOPPING_RANKING_WEIGHTS) => {
+      const value = input.weights?.[key] ?? SHOPPING_RANKING_WEIGHTS[key];
+      return Number.isFinite(value) ? Math.max(0, Math.min(3, value)) : 1;
+    };
     const budget = scoreBudgetFit(product, input.profilePreferences);
     const size = scoreSizeFit(product, input.profilePreferences);
     const colour = scoreColourFit(product, input.profilePreferences, wardrobeItems);
@@ -775,19 +808,15 @@ export function generateShoppingRecommendations(
 
     if (feedbackFit.exclude) return [];
 
-    const rawScore =
-      BASE_SCORE +
-      budget.score +
-      size.score +
-      colour.score +
-      preference.score +
-      gap.score +
-      duplicate.score +
-      context.score +
-      feedbackFit.score +
-      similarToWornFavouriteScore;
+    const rawScore = BASE_SCORE + budget.score * weight("budget") + size.score * weight("size") +
+      colour.score * weight("colour") + preference.score * weight("preference") + gap.score * weight("gap") +
+      duplicate.score * weight("duplicate") + context.score * weight("context") + feedbackFit.score * weight("feedback") +
+      (wardrobe.score + (wardrobeBenefit.additionalCombinations > 0 ? 4 : 0)) * weight("wardrobe") + fit.score * weight("fit") + quality * weight("quality") + similarToWornFavouriteScore;
+    rankingScores.set(product.id, rawScore);
     const finalScore = roundScore(clampScore(rawScore));
     const reasons = uniqueReasons([
+      ...fit.reasons,
+      ...wardrobe.reasons,
       ...gap.reasons,
       ...context.reasons,
       ...budget.reasons,
@@ -801,6 +830,9 @@ export function generateShoppingRecommendations(
         : []),
     ]);
     const debug: ShoppingRecommendationDebugBreakdown = {
+      wardrobeCompatibilityScore: wardrobe.score,
+      fitScore: fit.score,
+      qualityScore: quality,
       budgetScore: roundScore(budget.score),
       sizeScore: roundScore(size.score),
       colourScore: roundScore(colour.score),
@@ -828,21 +860,99 @@ export function generateShoppingRecommendations(
         normalizedScore: roundScore(finalScore / 100),
         purpose,
         reasons,
-        explanation: buildRecommendationExplanation({ product, reasons }),
+        explanation: `${buildRecommendationExplanation({ product, reasons })} ${wardrobeBenefit.reason}`,
+        wardrobeBenefit,
         context: input.context ?? undefined,
         ...(input.includeDebug ? { debug } : {}),
       } satisfies ShoppingRecommendationCandidate,
     ];
   });
 
-  const sorted = candidates.sort(
+  const sorted = diversifyShoppingRecommendations(candidates.sort(
     (left, right) =>
-      right.score - left.score ||
+      (rankingScores.get(right.product.id) ?? right.score) - (rankingScores.get(left.product.id) ?? left.score) ||
       normalizeTextToken(left.product.title).localeCompare(normalizeTextToken(right.product.title)) ||
       normalizeTextToken(left.product.id).localeCompare(normalizeTextToken(right.product.id))
-  );
+  ), rankingScores);
 
   return typeof limit === "number" && Number.isFinite(limit) && limit > 0
     ? sorted.slice(0, Math.floor(limit))
     : sorted;
+}
+
+export function passesShoppingConstraints(product: Partial<ShoppingProduct>, profile?: Partial<UserProfilePreferences> | null, context?: ShoppingRecommendationContext | null) {
+  if (product.inStock === false || profile?.shoppingMaxPrice === 0) return false;
+  const preferences = getExtendedPreferenceLists(profile);
+  if (preferences.avoidedBrands.includes(normalizeTextToken(product.brand))) return false;
+  if (hasTokenOverlap([product.material], preferences.avoidedMaterials)) return false;
+  if (hasTokenOverlap(getProductStyleTokens(product), preferences.avoidedStyles)) return false;
+  const currency = context?.currency ?? profile?.preferredCurrency ?? profile?.detectedCurrency;
+  if (currency && product.currency && product.currency.toUpperCase() !== currency.toUpperCase()) return false;
+  const maximum = profile?.shoppingMaxPrice;
+  if (typeof maximum === "number" && maximum > 0 &&
+    (typeof product.price !== "number" || !Number.isFinite(product.price) || product.price < 0 || product.price > maximum || !product.currency)) return false;
+  return true;
+}
+
+export function scoreFitCompatibility(product: Partial<ShoppingProduct>, profile?: Partial<UserProfilePreferences> | null): ShoppingScoreDetail {
+  const category = getProductCategory(product);
+  const fit = category === "bottoms" ? profile?.fitPreferences?.bottomsLeg :
+    category === "outerwear" ? profile?.fitPreferences?.outerwear ?? profile?.preferredFit :
+      category === "tops" ? profile?.fitPreferences?.tops ?? profile?.preferredFit : null;
+  if (!fit) return { score: 0, reasons: [] };
+  const tokens = normalizeTextToken([product.fit, product.title, product.styleTags].flat().join(" "));
+  if (new RegExp(`\\b${fit}\\b`).test(tokens)) return { score: 12, reasons: ["preferred_fit"] };
+  const conflicting = category === "bottoms" ? ["skinny", "slim", "straight", "tapered", "wide"] : ["slim", "regular", "relaxed", "oversized"];
+  return { score: conflicting.some((f) => f !== fit && new RegExp(`\\b${f}\\b`).test(tokens)) ? -12 : 0, reasons: [] };
+}
+
+export function scoreWardrobeCompatibility(product: Partial<ShoppingProduct>, wardrobe: Partial<ClothingItem>[]): ShoppingScoreDetail {
+  const category = getProductCategory(product), colours = getProductColours(product);
+  if (!category || !colours.length) return { score: 0, reasons: [] };
+  let best = 0;
+  for (const item of wardrobe) {
+    const itemCategory = getItemCategory(item), itemColours = getItemColours(item);
+    if (!itemCategory || itemCategory === category || !itemColours.length) continue;
+    const compatible = hasTokenOverlap(colours, itemColours) ||
+      hasTokenOverlap(colours, NEUTRAL_COLOURS) && hasTokenOverlap(itemColours, NEUTRAL_COLOURS);
+    if (!compatible) continue;
+    const stylesMatch = hasTokenOverlap(getProductStyleTokens(product), getItemStyleTokens(item));
+    const materialMatch = hasTokenOverlap([product.material], [item.material]);
+    best = Math.max(best, 6 + (stylesMatch ? 3 : 0) + (materialMatch ? 1 : 0) + (item.isFavorite ? 2 : 0));
+  }
+  return { score: best, reasons: best ? ["matches_wardrobe"] : [] };
+}
+
+/** Existing discovery suppression is conservative and can be explicitly bypassed for repeated basics.
+ * It does not establish a duplicate identity; the evidence engine keeps incomplete matches uncertain. */
+function similarOwnedCountForDiscovery(product: Partial<ShoppingProduct>, wardrobe: Partial<ClothingItem>[]) {
+  return wardrobe.filter((i) => isAnalysisOwnedItem(i)).filter((item) => getProductCategory(product) === getItemCategory(item) &&
+    hasTokenOverlap(getProductColours(product), getItemColours(item)) &&
+    (hasTokenOverlap(getProductStyleTokens(product), getItemStyleTokens(item)) ||
+      normalizeTextToken(product.subcategory) && normalizeTextToken(product.subcategory) === normalizeTextToken(item.subCategory) ||
+      hasTokenOverlap([product.title], [item.type, item.name]))).length;
+}
+
+function diversifyShoppingRecommendations(candidates: ShoppingRecommendationCandidate[], ranks: Map<string, number>) {
+  const unique: ShoppingRecommendationCandidate[] = [];
+  const ids = new Set<string>(), identities = new Set<string>();
+  for (const candidate of candidates) {
+    const p = candidate.product;
+    const id = p.providerProductId ?? p.id;
+    const identity = [p.brand, p.title, getProductColours(p).sort().join(" ")].map(normalizeTextToken).join(":");
+    if (ids.has(id) || identities.has(identity)) continue;
+    ids.add(id); identities.add(identity); unique.push(candidate);
+  }
+  const result: ShoppingRecommendationCandidate[] = [];
+  while (unique.length) {
+    let best = 0, bestScore = -Infinity;
+    unique.forEach((candidate, i) => {
+      const repeats = result.filter((r) => r.product.brand && r.product.brand === candidate.product.brand).length;
+      const categories = result.filter((r) => getProductCategory(r.product) === getProductCategory(candidate.product)).length;
+      const score = (ranks.get(candidate.product.id) ?? candidate.score) - repeats * 6 - categories * 2;
+      if (score > bestScore) { best = i; bestScore = score; }
+    });
+    result.push(unique.splice(best, 1)[0]);
+  }
+  return result;
 }

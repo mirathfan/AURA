@@ -43,6 +43,7 @@ const DEFAULT_FEEDBACK_LIMIT = 100;
 const MAX_FEEDBACK_LIMIT = 250;
 const MEANINGFUL_FEEDBACK_ACTIONS = new Set<ShoppingRecommendationFeedbackAction>([
   "saved",
+  "unsaved",
   "dismissed",
   "purchased",
 ]);
@@ -87,6 +88,9 @@ function cleanProductSnapshot(
 ): Partial<ShoppingProduct> | undefined {
   if (!value || typeof value !== "object") return undefined;
 
+  if (value.sourceProvider === "channel3" || value.source === "channel3" || fallbackProductId.startsWith("channel3-")) {
+    return { id: fallbackProductId, ...(value.providerProductId ? { providerProductId: cleanString(value.providerProductId, 160)! } : {}), source: "channel3" };
+  }
   const snapshot: Partial<ShoppingProduct> = {
     id: cleanString(value.id, 160) ?? fallbackProductId,
   };
