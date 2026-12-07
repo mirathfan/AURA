@@ -31,3 +31,7 @@ it("keeps the single professional dress code and rejects unrelated late-night se
   expect(occasionConflict("business casual","nightclub")).toBe(true);
   expect(occasionConflict("professional meeting","cocktails")).toBe(true);
 });
+
+it("carries the interview dress code to validation without collapsing it into generic office wear",()=>{
+  expect(classifyAuraStylingAgentIntent({query:"Give me a look for a job interview."}).constraints.occasion).toBe("interview");
+});

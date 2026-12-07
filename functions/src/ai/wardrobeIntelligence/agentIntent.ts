@@ -187,6 +187,7 @@ function inferOccasion(request: AuraStylingAgentRequest, text: string): string |
   const explicit = cleanText(request.occasion);
   const combined = compoundOccasion(explicit) ?? compoundOccasion(text);
   if (combined || explicit) return combined || explicit;
+  if (/\binterview\b/i.test(text)) return "interview";
   if (isWorkOccasion(text)) return "office";
   if (/\b(date|date night|dinner|night out|restaurant)\b/.test(text)) return "dinner";
   // Aesthetic is independent of occasion; "more streetwear" preserves dinner.
