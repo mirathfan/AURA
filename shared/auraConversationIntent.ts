@@ -19,7 +19,7 @@ export function isExplicitOutfitRequest(value: string): boolean {
   if (compoundOccasion(text)) {
     if (/\b(?:give me|put together|make me|suggest|dress|wear|style|outfit|look)\b/.test(text)) return true;
     // A requested pairing is a styling brief even when neither "outfit" nor "wear" appears.
-    const garmentPair = /\bi (?:want|need|would like) (?:an? |my )?(?:[\w-]+ ){0,3}(?:skirt|jeans|trousers|pants|shirt|blouse|sweater) (?:with|and) (?:an? |my )?(?:[\w-]+ ){0,3}(?:shoes?|flats?|boots?|loafers?|sneakers?)\b/;
+    const garmentPair = /\bi (?:want|need|would like) (?:(?:an?|my|some|the) (?:[\w-]+ ){0,3})?(?:skirt|jeans|trousers|pants|shirt|blouse|sweater) (?:with|and) (?:an? |my )?(?:[\w-]+ ){0,3}(?:shoes?|flats?|boots?|loafers?|sneakers?)\b/;
     if (garmentPair.test(text)) return true;
   }
   return /\b(?:dress|skirt|trouser|denim|outfit|layering) ideas?\b|\bcomplete (?:version|combination|look)\b.*\b(?:own|closet|wardrobe)\b|\b(?:want|need|like)\b.*\b(?:tee|shirt|jeans|skirt|jacket)\b.*\b(?:lead|anchor|focus|proportions)\b|\b(?:two|three|four|five) (?:\w+ ){0,3}(?:looks|outfits|directions)\b/.test(text) ||
