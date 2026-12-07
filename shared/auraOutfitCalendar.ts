@@ -157,13 +157,16 @@ function dateKeyFromMonthDay(monthIndex: number, day: number, year: number, toda
 }
 
 function inferDateIntent(text: string): OutfitDateInstructionIntent {
-  if (/\b(wore|worn|worn this|marked? worn|log(?:ged)?(?: this)?(?: outfit)?(?: as worn)?|i wore)\b/.test(text)) {
+  // A date mention or a reference to past wear is context, not authorization
+  // to mutate the selected card. Require an explicit action at the start.
+  const action = text.replace(/[’‘]/g, "'").replace(/^(?:please\s+|(?:can|could|would) you\s+)+/, "");
+  if (/^(?:(?:i\s+(?:(?:have|had)\s+)?)?(?:wore|worn)\b|(?:mark|log|record)\b)/.test(action)) {
     return "wore";
   }
   if (
-    /\b(plan|planned|schedule|scheduled)\b/.test(text) ||
-    /\bsave\b.{0,64}\bfor\b/.test(text) ||
-    /\bwear\b.{0,64}\b(?:on|next|this|tomorrow|today|in|for|sunday|monday|tuesday|wednesday|thursday|friday|saturday|\d{1,2}\/\d{1,2}|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/.test(text)
+    /^(?:plan|schedule)\b/.test(action) ||
+    /^save\b.{0,64}\bfor\b/.test(action) ||
+    /^(?:(?:i want to|i will|i'll|let's)\s+)?wear\s+(?:this|that|it|outfit|look|the (?:first|second|third|last))\b/.test(action)
   ) {
     return "plan";
   }

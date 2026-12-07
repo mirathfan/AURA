@@ -1,0 +1,28 @@
+/** Shared recognition for short follow-ups after an outfit has been selected. */
+function normalized(value: string): string {
+  return String(value ?? "").toLowerCase().replace(/[’‘]/g, "'").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+}
+
+export function isNegativeOutfitFeedback(value: string): boolean {
+  return /\b(?:do not|don't|did not|didn't|never)\s+(?:really\s+)?(?:liked?|loved?)\b|\b(?:dislike|disliked|hate|hated|not my vibe)\b/.test(normalized(value));
+}
+
+export function overridesUsualStylePreferences(value: string): boolean {
+  return /\bignore (?:my )?(?:usual|normal|saved|regular) (?:style|preferences?)\b/.test(normalized(value));
+}
+
+export function isContextualStylingFollowup(value: string): boolean {
+  const text = normalized(value);
+  return overridesUsualStylePreferences(text) || /\b(?:keep|retain|preserve|remove|leave out|ditch|swap|replace|change|switch)\b.*\b(?:everything|else|top|shirt|tee|sweater|hoodie|pants|trousers|jeans|skirt|dress|shoes?|sneakers?|boots?|loafers?|jacket|coat|overshirt|layer|accessor(?:y|ies))\b/.test(text) ||
+    /\b(?:make (?:it|this|that)|something|a bit|slightly|too|less|more)\s+(?:a bit |slightly |more |less )?(?:warm(?:er)?|cool(?:er)?|clean(?:er)?|mature|basic|relaxed|formal|casual|bold|simple|polished)\b/.test(text) ||
+    /\b(?:i(?:'ll| will| am|'m)?|we(?:'ll| will| are|'re)?)\b.*\b(?:walk(?:ing)?|outdoors?|outside)\b|\b(?:restaurant|dinner|event|concert)\b.*\b(?:indoors?|outdoors?|outside|inside)\b/.test(text) ||
+    /\b(?:don't|do not) want to (?:carry|wear)\b.*\b(?:jacket|coat|layer|shoes?|boots?|sneakers?)\b/.test(text) ||
+    /\b(?:avoid|without|no|don't use|do not use|stop recommending)\b.*\b(?:black|white|blue|navy|gray|grey|brown|tan|beige|cream|green|red|orange|yellow|pink|purple|wool|leather|skinny|slim|sneakers?|boots?|shoes?|jacket|coat)\b/.test(text);
+}
+
+/** Keep the object of a negative instruction scoped to its own clause. */
+export function outfitExclusionClauses(value: string): string[] {
+  const text = normalized(value);
+  return [...text.matchAll(/\b(?:don't use|do not use|avoid|without|no|stop recommending)\s+([^.!?;]+)/g)]
+    .map(match => match[1].split(/\b(?:but|instead|however|with)\b/)[0].trim());
+}
