@@ -6,7 +6,8 @@ import type {
   AuraStylingAgentResponse,
   AuraStylingAgentState,
 } from "./agentTypes";
-import type { OutfitLaundryNotices } from "./outfitTypes";
+import { normalizeOutfitRoleAlias } from "./outfitRole";
+import type { OutfitLaundryNotices, ValidatedOutfitItem } from "./outfitTypes";
 import { warmLayerItemIds } from "./outfitValidation";
 import type { StyleMemoryContextResponse } from "./styleMemoryTypes";
 
@@ -230,6 +231,35 @@ function suggestedActions(state: AuraStylingAgentState) {
   ];
 }
 
+// A mixed sentence about the old and new shoes may be removed during grounding.
+// Only reconstruct the change when the two cards prove an exact one-pair swap.
+function replacementShoe(previous: Record<string, unknown>[], current: ValidatedOutfitItem[]): string {
+  const isShoe = (item: {role?: unknown}) => normalizeOutfitRoleAlias(item.role) === "footwear";
+  const before = previous.filter(isShoe);
+  const after = current.filter(isShoe);
+  if (before.length !== 1 || after.length !== 1 || !text(before[0].itemId) ||
+      !after[0].itemId || before[0].itemId === after[0].itemId) return "";
+  const rest = (items: {role?: unknown; itemId?: unknown}[]) =>
+    items.filter(item => !isShoe(item)).map(item => text(item.itemId)).sort();
+  const left = rest(previous);
+  const right = rest(current);
+  if (!left.length || left.length !== right.length || left.some((id, i) => !id || id !== right[i])) return "";
+  return text(after[0].name).split(/\s+[—–]\s+/)[0];
+}
+
+function alreadyNamedShoe(message: string, shoe: string): boolean {
+  if (message.toLowerCase().includes(shoe.toLowerCase())) return true;
+  // "Brown leather boots" can describe "Brown Leather Chelsea Boots".
+  const words: string[] = shoe.toLowerCase().match(/[a-z]+/g) ?? [];
+  const kind = words.at(-1);
+  if (!kind || !/^(?:boots|flats|loafers|sneakers|heels|sandals|oxfords|shoes)$/.test(kind)) return false;
+  return message.toLowerCase().split(/[.!?,;]/).some(clause => {
+    const terms: string[] = clause.match(/[a-z]+/g) ?? [];
+    const at = terms.indexOf(kind);
+    return at > 0 && terms.slice(Math.max(0, at - 3), at).some(term => words.slice(0, -1).includes(term));
+  });
+}
+
 export function buildAgentResponse(state: AuraStylingAgentState): AuraStylingAgentResponse {
   if (!state.intent) {
     throw new Error("Cannot build agent response before intent classification.");
@@ -269,6 +299,16 @@ export function buildAgentResponse(state: AuraStylingAgentState): AuraStylingAge
   if (response.outfits?.[0]) {
     const items = response.outfits[0].items;
     response.message = groundOutfitText(response.message, items, evidence) || response.outfits[0].explanation;
+    if (evidence.hasEditBase && response.outfits.length === 1) {
+      const shoe = replacementShoe(evidence.previousItems, items);
+      if (shoe && !alreadyNamedShoe(response.message, shoe)) {
+        const note = `I switched to ${shoe}.`;
+        if (groundOutfitText(note, items, evidence) === note) {
+          response.message = [response.message, note].filter(Boolean).join(" ");
+          response.messageSource = "stylist";
+        }
+      }
+    }
     // Keep the caution once in chat and keep rendered cards from repeating it.
     const warnings = new Set<string>();
     for (const outfit of response.outfits) {

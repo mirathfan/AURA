@@ -225,3 +225,45 @@ describe("agent response helpers", () => {
     expect(summary?.warnings).toEqual(["Style memory unavailable"]);
   });
 });
+
+describe("final shoe edit introduction", () => {
+  function edit() {
+    const s = state();
+    const shirt = outfit().items[0];
+    const boots = {...shirt, itemId:"boot", name:"Brown ankle boots", colors:["brown"], role:"footwear" as const, category:"footwear"};
+    s.request = {query:"Change only the shoes", previousOutfit:{items:[shirt,{...boots,itemId:"old",name:"Tan loafers"}]}};
+    s.intent = classifyAuraStylingAgentIntent(s.request);
+    const outfits = [{...outfit(), items:[{...shirt}, boots]}];
+    s.stylistMessage = "The shirt stays. The tan loafers were replaced by boots that are waterproof.";
+    return {...s, outfits};
+  }
+  it("names the actual replacement when the original description was filtered", () => {
+    const response = buildAgentResponse(edit());
+    expect(response.message).toContain("Brown ankle boots");
+    expect(response.message).toContain("The shirt stays.");
+    expect(response.message).not.toMatch(/waterproof|loafers/i);
+    expect(response.messageSource).toBe("stylist");
+  });
+  it("keeps a shorter grounded name without repeating the shoe or a metadata suffix", () => {
+    const s = edit();
+    s.outfits[0].items[1].name = "Brown Leather Chelsea Boots — Sole Specification Unknown";
+    s.stylistMessage = "Swap in the brown leather boots.";
+    expect(buildAgentResponse(s).message).toBe(s.stylistMessage);
+    s.stylistMessage = "The shirt stays.";
+    expect(buildAgentResponse(s).message).toBe("The shirt stays. I switched to Brown Leather Chelsea Boots.");
+  });
+  it("avoids inferring a shoe-only change after a second garment changes", () => {
+    const s = edit();
+    s.outfits[0].items[0].itemId = "new-shirt";
+    s.stylistMessage = "Try this combination.";
+    expect(buildAgentResponse(s).message).toBe(s.stylistMessage);
+  });
+  it("does not repeat the name or claim an unchanged shoe was swapped", () => {
+    const s = edit();
+    s.stylistMessage = "Try the brown ankle boots.";
+    expect(buildAgentResponse(s).message).toBe(s.stylistMessage);
+    s.stylistMessage = "The shirt stays.";
+    s.outfits[0].items[1].itemId = "old";
+    expect(buildAgentResponse(s).message).toBe(s.stylistMessage);
+  });
+});
