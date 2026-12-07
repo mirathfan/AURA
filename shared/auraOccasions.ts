@@ -10,7 +10,7 @@ const settings: [string, RegExp][] = [
   ["drinks", /\b(?:drinks|cocktails)\b/gi],
   ["concert", /\bconcert\b/gi],
   ["nightclub", /\b(?:nightclub|clubbing|night club)\b/gi],
-  ["daytime event", /\bdaytime (?:event|plans)\b/gi],
+  ["daytime event", /\bdaytime (?:event|plans|exhibition)\b/gi],
   ["evening event", /\bevening (?:event|plans)\b/gi],
   ["indoor event", /\bindoor (?:event|celebration)\b/gi],
   ["outdoor walk", /\b(?:outdoor walk(?:ing)?|walking outside|walk outdoors)\b/gi],
@@ -39,8 +39,14 @@ export function compoundOccasion(value: string): string | undefined {
 
 export function occasionConflict(request: string, proposed: string): boolean {
   const wanted = mentions(request).map(m=>m.label);
-  const actual = mentions(proposed).map(m=>m.label);
   const compound = compoundOccasion(request);
+  // Short card labels can omit "daytime" and "event" for this specific transition.
+  // Do not infer a second stop for a standalone exhibition or an evening alone.
+  const label = compound === "daytime event to evening event"
+    ? proposed.replace(/\b(?:daytime )?(?:gallery )?exhibition\b(?:\s*(?:-to-|→)\s*|\s+(?:to|then|through|into|followed by|and(?: then)?)\s+)(?:(?:a|an|the) )?(?:relaxed )?evening\b(?: (?:event|plans|reception))?/i,
+      "daytime event to evening event")
+    : proposed;
+  const actual = mentions(label).map(m=>m.label);
   if (compound) return compound.split(" to ").some(stop=>!actual.includes(stop)) ||
     actual.some(stop=>!wanted.includes(stop));
   const work = (s: string) => ["office","interview"].includes(s);

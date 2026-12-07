@@ -35,3 +35,17 @@ it("keeps the single professional dress code and rejects unrelated late-night se
 it("carries the interview dress code to validation without collapsing it into generic office wear",()=>{
   expect(classifyAuraStylingAgentIntent({query:"Give me a look for a job interview."}).constraints.occasion).toBe("interview");
 });
+
+it("recognizes an exhibition through evening without accepting unrelated settings", () => {
+  const query = "I have a daytime exhibition and then a relaxed evening event. I want a skirt with an easy flat shoe.";
+  expect(classifyAuraStylingAgentIntent({query}).constraints.occasion).toBe("daytime event to evening event");
+  expect(reduceAuraSessionContext(undefined, query).currentOccasion).toBe("daytime event to evening event");
+  for (const label of ["exhibition to evening", "daytime exhibition to relaxed evening event", "gallery exhibition → evening reception"]) {
+    expect(occasionConflict("daytime event to evening event", label)).toBe(false);
+  }
+  for (const label of ["evening event", "exhibition", "office to evening", "exhibition to nightclub", "exhibition to evening to interview"]) {
+    expect(occasionConflict("daytime event to evening event", label)).toBe(true);
+  }
+  expect(compoundOccasion("a daytime exhibition or an evening event")).toBeUndefined();
+  expect(compoundOccasion("an evening exhibition")).toBeUndefined();
+});
