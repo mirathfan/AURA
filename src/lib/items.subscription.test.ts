@@ -2,6 +2,7 @@
 const mockCacheRead = jest.fn();
 const mockCacheWrite = jest.fn();
 const mockStop = jest.fn();
+const mockAttach = jest.fn();
 let mockNext: (snapshot: unknown) => void;
 let mockError: (error: unknown) => void;
 jest.mock('./firebase', () => ({ db: {} }));
@@ -12,7 +13,7 @@ jest.mock('./localCache', () => ({
 jest.mock('./mediaFirestore', () => ({
   collection: jest.fn(), query: jest.fn(), orderBy: jest.fn(), limit: jest.fn(),
   onSnapshot: (_q: unknown, _options: unknown, next: typeof mockNext, error: typeof mockError) => {
-    mockNext = next; mockError = error; return mockStop;
+    mockAttach(); mockNext = next; mockError = error; return mockStop;
   },
 }));
 import { listenToItems } from './items';
@@ -149,4 +150,26 @@ it('still displays an optimistic deletion while the server acknowledgement is pe
   expect(receive.mock.calls.at(-1)[0]).toEqual([]);
   expect(mockCacheWrite).not.toHaveBeenCalled();
   stop();
+});
+
+it('shares an identical user query, replays the latest snapshot, and releases the underlying watch once',()=>{
+  mockCacheRead.mockResolvedValue(null);
+  const a=jest.fn(),b=jest.fn(), stopA=listenToItems('shared-owner',a);
+  deliver(snapshot('first'));
+  const stopB=listenToItems('shared-owner',b,{includeDrafts:true});
+  jest.runOnlyPendingTimers();
+  expect(mockAttach).toHaveBeenCalledTimes(1);
+  expect(b.mock.calls[0][0][0].id).toBe('first');
+  stopA();expect(mockStop).not.toHaveBeenCalled();
+  deliver(snapshot('next'));expect(a).toHaveBeenCalledTimes(1);expect(b).toHaveBeenCalledTimes(2);
+  stopB();stopB();expect(mockStop).toHaveBeenCalledTimes(1);
+});
+it('never shares a subscription across users or query limits and can resubscribe after an error',()=>{
+  mockCacheRead.mockResolvedValue(null);
+  const cleanups=[listenToItems('first-profile',jest.fn()),listenToItems('other-profile',jest.fn()),listenToItems('other-profile',jest.fn(),{maxItems:3})];
+  expect(mockAttach).toHaveBeenCalledTimes(3);
+  mockError(new Error('unavailable'));
+  cleanups.push(listenToItems('other-profile',jest.fn(),{maxItems:3}));
+  expect(mockAttach).toHaveBeenCalledTimes(4);
+  cleanups.forEach(stop=>stop());
 });
