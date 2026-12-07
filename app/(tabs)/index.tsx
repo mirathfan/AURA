@@ -2,6 +2,7 @@ import { useWishlist, savedWishlistProduct } from "@/src/lib/wishlist";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
+import { useIsFocused } from "@react-navigation/native";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -337,6 +338,7 @@ function HomeLoadingSkeleton() {
 }
 
 export default function HomeScreen() {
+  const isScreenFocused = useIsFocused();
   const wishlist = useWishlist();
   const { user } = useAuth();
   const { colors } = useAppTheme();
@@ -658,7 +660,7 @@ export default function HomeScreen() {
   const hasMinimalWardrobe = availableCount < 4;
   const minimumClosetProgress = useMemo(() => getMinimumClosetProgress(items), [items]);
   const wardrobeSuggestions = useMemo(
-    () =>
+    () => isScreenFocused && inventoryComplete ?
       buildWardrobeSuggestions({
         userId: uid || undefined,
         items,
@@ -679,8 +681,8 @@ export default function HomeScreen() {
             ? [{ addToComplete: latestSavedLook.look.addToComplete }]
             : []),
         ],
-      }),
-    [uid, items, latestAuraLookResponse, latestSavedLook?.look, profilePreferences],
+      }) : [],
+    [isScreenFocused, inventoryComplete, uid, items, latestAuraLookResponse, latestSavedLook?.look, profilePreferences],
   );
   const shoppingLookSignals = useMemo(
     () => [
@@ -889,7 +891,7 @@ export default function HomeScreen() {
         secondaryPrompt: "Show a sharper version using only my closet.",
       };
     }
-    if (hasMinimalWardrobe) {
+    if (inventoryComplete && hasMinimalWardrobe) {
       return {
         eyebrow: "COMPLETE THE LOOK",
         fallbackTitle: "Unlock stronger outfits",
@@ -934,6 +936,7 @@ export default function HomeScreen() {
     };
   }, [
     hasMinimalWardrobe,
+    inventoryComplete,
     latestAuraLook,
     latestSavedLook?.title,
     latestSavedLookForHome,

@@ -429,10 +429,12 @@ const ClosetLoadingSkeleton = React.memo(function ClosetLoadingSkeleton() {
 
 const ClosetEmptyState = React.memo(function ClosetEmptyState({
   filtered,
+  incomplete,
   onAddItem,
   onClearFilters,
 }: {
   filtered: boolean;
+  incomplete: boolean;
   onAddItem: () => void;
   onClearFilters: () => void;
 }) {
@@ -464,12 +466,12 @@ const ClosetEmptyState = React.memo(function ClosetEmptyState({
       </View>
       <View style={{ gap: 7 }}>
         <Text style={[auraTypography.sectionTitle, { color: colors.text }]}>
-          {filtered ? "No pieces match" : "Start your closet"}
+          {filtered ? "No pieces match" : incomplete ? "Your closet isn’t loaded" : "Start your closet"}
         </Text>
         <Text style={[auraTypography.bodySecondary, { color: colors.textSecondary }]}>
           {filtered
             ? "Clear the filters to return to your full wardrobe."
-            : "Add a few clean photos so AURA can build from what you own."}
+            : incomplete ? "Reconnect to load your wardrobe." : "Add a few clean photos so AURA can build from what you own."}
         </Text>
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
@@ -864,7 +866,7 @@ export default function ClosetScreen() {
   );
   const normalizedSearch = useMemo(() => normalizeText(search), [search]);
   const isSearchMode = normalizedSearch.length > 0;
-  const showMinimumClosetCard = !loading && !minimumClosetProgress.isUnlocked && !isSearchMode;
+  const showMinimumClosetCard = !loading && !inventoryTruncated && !minimumClosetProgress.isUnlocked && !isSearchMode;
 
   useEffect(() => {
     setShowAllSearchResults(false);
@@ -1873,11 +1875,12 @@ export default function ClosetScreen() {
     return (
       <ClosetEmptyState
         filtered={visibleItems.length > 0}
+        incomplete={inventoryTruncated}
         onAddItem={openQuickAdd}
         onClearFilters={clearFilters}
       />
     );
-  }, [clearFilters, isSearchMode, loading, openQuickAdd, visibleItems.length]);
+  }, [clearFilters, inventoryTruncated, isSearchMode, loading, openQuickAdd, visibleItems.length]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>

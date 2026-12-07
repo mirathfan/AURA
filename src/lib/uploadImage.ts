@@ -1,6 +1,7 @@
 import { ensureUploadItem } from "./itemUploadLifecycle";
 import { randomUUID } from "expo-crypto";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { ref } from "firebase/storage";
+import { getDownloadURLBounded as getDownloadURL, uploadBytesBounded as uploadBytes } from "./storageRetryBounds";
 import { storage } from "./firebase";
 import { optimizeImageForUpload } from "./imageOptimization";
 import { analyticsErrorProperties, trackLaunchEvent } from "./analytics";

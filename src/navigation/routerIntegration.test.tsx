@@ -1,9 +1,10 @@
 import React from "react";
-import { Linking, Text } from "react-native";
-import { Stack } from "expo-router";
+import { Button, Linking, Text } from "react-native";
+import { router, Stack, Tabs } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 
-import { act, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, waitFor } from "@testing-library/react-native";
+import { returnToShopping } from "./returnToShopping";
 import * as ExpoLinking from "expo-linking";
 import { onAuthStateChanged } from "firebase/auth";
 import { AuthProvider } from "../contexts/AuthContext";
@@ -120,6 +121,30 @@ it("fresh ordinary launch sends a signed-out user to Welcome", async () => {
   await waitFor(() => expect(authChanged).toBeDefined());
   act(() => authChanged!(null));
   await waitFor(() => expect(ui.getByText("Welcome destination")).toBeTruthy());
+});
+
+it("repeated wishlist returns preserve one mounted Home and its existing filter", async () => {
+  let homeMounts = 0;
+  function Home() {
+    const [filter, setFilter] = React.useState(0);
+    React.useEffect(() => { homeMounts++; }, []);
+    return <><Text>Home filter {filter}</Text><Button title="Select filter" onPress={() => setFilter(1)} /></>;
+  }
+  const ui = renderRouter({
+    _layout: () => <Stack screenOptions={{ headerShown: false }} />,
+    "(tabs)/_layout": () => <Tabs screenOptions={{ headerShown: false }} />,
+    "(tabs)/index": Home,
+    wishlist: () => <Button title="Explore shopping" onPress={returnToShopping} />,
+  }, { initialUrl: "/" });
+  fireEvent.press(await ui.findByText("Select filter"));
+  for (let cycle = 0; cycle < 3; cycle++) {
+    act(() => router.push("/wishlist"));
+    fireEvent.press(await ui.findByText("Explore shopping"));
+    await waitFor(() => expect(ui.getPathname()).toBe("/"));
+    expect(ui.getByText("Home filter 1")).toBeTruthy();
+    expect(homeMounts).toBe(1);
+    expect(ui.getRouterState()?.routes).toHaveLength(1);
+  }
 });
 it.each([null, { uid: "restored" }])("cold unsolicited OAuth safely resolves restored state: %s", async (user) => {
   jest.mocked(Linking.getInitialURL).mockResolvedValue("com.googleusercontent.apps.123:/oauthredirect?error=access_denied&state=private");

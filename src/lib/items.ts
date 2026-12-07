@@ -6,6 +6,7 @@ import {
   orderBy,
   query,
   QueryConstraint,
+  type QuerySnapshot,
   serverTimestamp,
   updateDoc,
   where,
@@ -18,6 +19,7 @@ import { getFriendlyErrorMessage } from "./errors";
 import { getCachedClosetItems, setCachedClosetItems } from "./localCache";
 import type { ClothingItem, ClothingStatus, LaundryStatus } from "../types/ClothingItem";
 import { Category } from "../shared/wardrobeTaxonomy";
+import { SUPPORTED_WARDROBE_ITEMS } from "../../shared/wardrobeLimits";
 
 export type { ClothingItem, ClothingStatus, LaundryStatus } from "../types/ClothingItem";
 
@@ -72,7 +74,7 @@ const CATEGORY_MAP: Record<Exclude<CategoryFilter, "ALL">, string[]> = {
   OUTERWEAR: ["outerwear"],
   ACCESSORY: ["accessory"],
 };
-const LISTEN_TO_ITEMS_LIMIT = 300;
+const LISTEN_TO_ITEMS_LIMIT = SUPPORTED_WARDROBE_ITEMS;
 
 function alertItemMutationError(error: unknown) {
   if (__DEV__) console.log("[callable error]", error);
@@ -494,10 +496,39 @@ export function listenToItems(
   const itemsRef = collection(db, "users", uid, "items");
   // One extra document distinguishes an exact full inventory from a truncated one.
   // Pagination beyond the supported bound remains a separate release requirement.
-  const maxItems = Math.max(1, Math.min(1000, options?.maxItems ?? LISTEN_TO_ITEMS_LIMIT));
+  const maxItems = Math.max(1, Math.min(SUPPORTED_WARDROBE_ITEMS, options?.maxItems ?? LISTEN_TO_ITEMS_LIMIT));
   const q = query(itemsRef, ...constraints, limit(maxItems + 1));
   let active = true;
   let receivedSnapshot = false;
+  let hasDisplayedItems = false;
+  let pendingSnapshot: QuerySnapshot | null = null;
+  let scheduled: ReturnType<typeof setTimeout> | null = null;
+
+  // Watch can deliver hundreds of complete snapshots in one event-loop turn.
+  // Consumers need the latest state, not a serialization/render of every
+  // intermediate full inventory. One queued flush never postpones itself.
+  const flushSnapshot = () => {
+    scheduled = null;
+    const snap = pendingSnapshot;
+    pendingSnapshot = null;
+    if (!active || !snap) return;
+    const cached = snap.metadata.fromCache;
+    // The memory-only SDK starts offline with an empty, incomplete snapshot.
+    // It is not evidence that the user's durable inventory was deleted.
+    if (cached && snap.size === 0 && !snap.metadata.hasPendingWrites) {
+      if (!hasDisplayedItems) cb([], { source: "cache", truncated: true });
+      return;
+    }
+    const next: ClosetItem[] = snap.docs.slice(0, maxItems).map((d) => ({
+      ...(d.data() as any), id: d.id,
+    }));
+    hasDisplayedItems = next.length > 0;
+    // A filtered/limited query must not replace the user's whole-closet cache.
+    if (!cached && status === "ALL" && maxItems === SUPPORTED_WARDROBE_ITEMS) {
+      void setCachedClosetItems(uid, next);
+    }
+    cb(applyItemOptions(next, options), { source: cached ? "cache" : "firestore", truncated: cached || snap.size > maxItems });
+  };
 
   if (options?.hydrateFromCache !== false) {
     void getCachedClosetItems(uid).then((cached) => {
@@ -508,6 +539,7 @@ export function listenToItems(
         stale: cached.stale,
         updatedAt: cached.updatedAt,
       };
+      hasDisplayedItems = true;
       options?.onCacheStatus?.(meta);
       cb(applyItemOptions(cached.data as ClosetItem[], options), meta);
     });
@@ -515,15 +547,12 @@ export function listenToItems(
 
   const unsubscribe = onSnapshot(
     q,
+    { includeMetadataChanges: true },
     (snap) => {
       if (!active) return;
-      receivedSnapshot = true;
-      const next: ClosetItem[] = snap.docs.slice(0, maxItems).map((d) => ({
-        ...(d.data() as any),
-        id: d.id,
-      }));
-      void setCachedClosetItems(uid, next);
-      cb(applyItemOptions(next, options), { source: "firestore", truncated: snap.size > maxItems });
+      if (!snap.metadata.fromCache || snap.size > 0 || snap.metadata.hasPendingWrites) receivedSnapshot = true;
+      pendingSnapshot = snap;
+      if (scheduled === null) scheduled = setTimeout(flushSnapshot, 0);
     },
     (err) => {
       if (!active) return;
@@ -536,6 +565,8 @@ export function listenToItems(
 
   return () => {
     active = false;
+    if (scheduled !== null) clearTimeout(scheduled);
+    pendingSnapshot = null;
     unsubscribe();
   };
 }

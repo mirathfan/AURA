@@ -7,10 +7,11 @@ import { createTextEmbedding } from "./embeddings";
 import { buildClosetItemIntelligenceInput } from "./indexClosetItem";
 import { VECTOR_DISTANCE_FIELD, type WardrobeVectorCandidate } from "./retrieval";
 import type { ClosetItemDocument } from "./types";
+import { SUPPORTED_WARDROBE_ITEMS } from "../../../../shared/wardrobeLimits";
 
 // Bounded owner-only scan supplies unindexed items even when some vectors exist.
 // Above this documented bound fail explicitly, never infer absence from truncation.
-export const STRUCTURED_RETRIEVAL_LIMIT = 500;
+export const STRUCTURED_RETRIEVAL_LIMIT = SUPPORTED_WARDROBE_ITEMS;
 export function mergeStructuredCandidates(vectors: WardrobeVectorCandidate[], wardrobe: WardrobeVectorCandidate[]) {
   const byId = new Map(vectors.map((candidate) => [candidate.itemId, candidate]));
   return wardrobe.map((current) => {
@@ -25,7 +26,7 @@ export function mergeStructuredCandidates(vectors: WardrobeVectorCandidate[], wa
 // for the same request load it once and pass it to each query.
 export async function loadWardrobeForRetrieval(uid: string): Promise<WardrobeVectorCandidate[]> {
   const snapshot = await getFirestore().collection(`users/${uid}/items`).limit(STRUCTURED_RETRIEVAL_LIMIT + 1).get();
-  if (snapshot.size > STRUCTURED_RETRIEVAL_LIMIT) throw new HttpsError("failed-precondition", "This wardrobe exceeds the current 500-item styling retrieval limit.");
+  if (snapshot.size > STRUCTURED_RETRIEVAL_LIMIT) throw new HttpsError("failed-precondition", `This wardrobe exceeds the current ${STRUCTURED_RETRIEVAL_LIMIT}-item styling retrieval limit.`);
   return snapshot.docs.filter(doc => doc.get("financialReturned") !== true).map((doc) => ({ itemId: doc.id, item: doc.data() as ClosetItemDocument, distance: null }));
 }
 export async function retrieveHybridCandidates(

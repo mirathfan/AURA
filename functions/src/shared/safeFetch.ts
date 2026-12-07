@@ -51,6 +51,27 @@ const MAX_BYTES_BY_KIND: Record<SafeFetchExpectedKind, number> = {
   json: 2 * 1024 * 1024,
 };
 
+// A single budget covers DNS, every redirect and the complete response body.
+// DNS lookup itself is not cancellable, but its late result can never start a
+// connection after this operation has expired.
+function fetchDeadline(timeoutMs: number) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const expired = () => new SafeFetchError("URL request timed out.", "fetch_failed");
+  const run = <T>(operation: () => Promise<T>): Promise<T> => {
+    if (controller.signal.aborted) return Promise.reject(expired());
+    return new Promise<T>((resolve, reject) => {
+      const abort = () => reject(expired());
+      controller.signal.addEventListener("abort", abort, { once: true });
+      Promise.resolve().then(operation).then(resolve, reject).finally(() => {
+        controller.signal.removeEventListener("abort", abort);
+      });
+    });
+  };
+  return { signal: controller.signal, run, dispose: () => clearTimeout(timer) };
+}
+type FetchDeadline = ReturnType<typeof fetchDeadline>;
+
 function isPrivateIpv4(address: string) {
   const parts = address.split(".").map((part) => Number(part));
   if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) {
@@ -157,10 +178,15 @@ async function resolveSafeUrlForFetch(rawUrl: string | URL): Promise<{ url: URL;
 }
 
 export async function validateSafeUrlForFetch(rawUrl: string | URL): Promise<URL> {
-  return (await resolveSafeUrlForFetch(rawUrl)).url;
+  const deadline = fetchDeadline(DEFAULT_TIMEOUT_MS);
+  try {
+    return (await deadline.run(() => resolveSafeUrlForFetch(rawUrl))).url;
+  } finally {
+    deadline.dispose();
+  }
 }
 
-async function readResponseBytes(response: Response, maxBytes: number) {
+async function readResponseBytes(response: Response, maxBytes: number, deadline: FetchDeadline) {
   const contentLength = Number(response.headers.get("content-length") ?? 0);
   if (Number.isFinite(contentLength) && contentLength > maxBytes) {
     throw new SafeFetchError("Response is too large.", "too_large");
@@ -173,7 +199,7 @@ async function readResponseBytes(response: Response, maxBytes: number) {
   try {
     let doneReading = false;
     while (!doneReading) {
-      const { done, value } = await reader.read();
+      const { done, value } = await deadline.run(() => reader.read());
       if (done) {
         doneReading = true;
         continue;
@@ -186,6 +212,8 @@ async function readResponseBytes(response: Response, maxBytes: number) {
       chunks.push(chunk);
     }
   } finally {
+    // Do not await an uncooperative stream's cancellation after the deadline.
+    void reader.cancel().catch(() => undefined);
     reader.releaseLock();
   }
   return Buffer.concat(chunks);
@@ -193,73 +221,87 @@ async function readResponseBytes(response: Response, maxBytes: number) {
 
 export async function safeFetch(rawUrl: string | URL, options: SafeFetchOptions): Promise<SafeFetchResult> {
   const maxRedirects = options.method === "POST" ? 0 : options.maxRedirects ?? DEFAULT_MAX_REDIRECTS;
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const requestedTimeout = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const timeoutMs = Number.isFinite(requestedTimeout) ? Math.max(1, requestedTimeout) : DEFAULT_TIMEOUT_MS;
   const maxBytes = options.maxBytes ?? MAX_BYTES_BY_KIND[options.expectedKind];
-  let resolved = await resolveSafeUrlForFetch(rawUrl);
+  const deadline = fetchDeadline(timeoutMs);
+  try {
+    let resolved = await deadline.run(() => resolveSafeUrlForFetch(rawUrl));
 
-  for (let redirectCount = 0; redirectCount <= maxRedirects; redirectCount += 1) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), timeoutMs);
-    const currentUrl = resolved.url;
-    // Pin the actual connection to the checked addresses. A second DNS lookup
-    // could return a private address after the public-address preflight.
-    const addresses = resolved.addresses;
-    const dispatcher = new Agent({ connect: { lookup: (_hostname, opts, callback) => {
-      if (opts.all) callback(null, addresses);
-      else callback(null, addresses[0].address, addresses[0].family);
-    } } });
-    let response: Response | undefined;
-    try {
-      const requestOptions: RequestInit & { dispatcher: Agent } = {
-        method: options.method ?? "GET",
-        headers: options.headers,
-        body: options.body,
-        redirect: "manual",
-        signal: controller.signal,
-        dispatcher,
-      };
-      response = await (options.transport ?? fetch)(currentUrl.toString(), requestOptions);
+    for (let redirectCount = 0; redirectCount <= maxRedirects; redirectCount += 1) {
+      const controller = new AbortController();
+      const abort = () => controller.abort();
+      deadline.signal.addEventListener("abort", abort, { once: true });
+      const currentUrl = resolved.url;
+      // Pin the actual connection to the checked addresses. A second DNS lookup
+      // could return a private address after the public-address preflight.
+      const addresses = resolved.addresses;
+      const dispatcher = new Agent({ connect: { lookup: (_hostname, opts, callback) => {
+        if (opts.all) callback(null, addresses);
+        else callback(null, addresses[0].address, addresses[0].family);
+      } } });
+      let response: Response | undefined;
+      try {
+        const requestOptions: RequestInit & { dispatcher: Agent } = {
+          method: options.method ?? "GET",
+          headers: options.headers,
+          body: options.body,
+          redirect: "manual",
+          signal: controller.signal,
+          dispatcher,
+        };
+        response = await deadline.run(async () => {
+          const result = await (options.transport ?? fetch)(currentUrl.toString(), requestOptions);
+          // A custom/SDK transport can ignore AbortSignal and finish late.
+          if (deadline.signal.aborted && result.body && !result.body.locked) {
+            void result.body.cancel().catch(() => undefined);
+          }
+          return result;
+        });
 
-      if (response.status >= 300 && response.status < 400) {
-        const location = response.headers.get("location");
-        if (!location) {
-          throw new SafeFetchError("Redirect response did not include a location.", "fetch_failed");
+        if (response.status >= 300 && response.status < 400) {
+          const location = response.headers.get("location");
+          if (!location) {
+            throw new SafeFetchError("Redirect response did not include a location.", "fetch_failed");
+          }
+          if (redirectCount >= maxRedirects) {
+            throw new SafeFetchError("URL redirected too many times.", "too_many_redirects");
+          }
+          resolved = await deadline.run(() => resolveSafeUrlForFetch(new URL(location, currentUrl)));
+          continue;
         }
-        if (redirectCount >= maxRedirects) {
-          throw new SafeFetchError("URL redirected too many times.", "too_many_redirects");
+
+        const contentType = response.headers.get("content-type") ?? "";
+        if (response.ok && !isAllowedContentType(contentType, options.expectedKind)) {
+          throw new SafeFetchError("URL returned an unsupported content type.", "unsupported_format");
         }
-        resolved = await resolveSafeUrlForFetch(new URL(location, currentUrl));
-        continue;
-      }
 
-      const contentType = response.headers.get("content-type") ?? "";
-      if (response.ok && !isAllowedContentType(contentType, options.expectedKind)) {
-        throw new SafeFetchError("URL returned an unsupported content type.", "unsupported_format");
+        const bytes = options.method === "HEAD"
+          ? Buffer.alloc(0)
+          : await readResponseBytes(response, maxBytes, deadline);
+        return {
+          finalUrl: currentUrl,
+          status: response.status,
+          ok: response.ok,
+          headers: response.headers,
+          contentType,
+          bytes,
+          text: bytes.toString("utf8"),
+        };
+      } catch (error) {
+        if (error instanceof SafeFetchError) throw error;
+        throw new SafeFetchError("Could not fetch URL.", "fetch_failed");
+      } finally {
+        deadline.signal.removeEventListener("abort", abort);
+        controller.abort();
+        // Includes redirects, rejected content types/lengths and partial reads.
+        if (response?.body && !response.body.locked) void response.body.cancel().catch(() => undefined);
+        void dispatcher.destroy().catch(() => undefined);
       }
-
-      const bytes = options.method === "HEAD"
-        ? Buffer.alloc(0)
-        : await readResponseBytes(response, maxBytes);
-      return {
-        finalUrl: currentUrl,
-        status: response.status,
-        ok: response.ok,
-        headers: response.headers,
-        contentType,
-        bytes,
-        text: bytes.toString("utf8"),
-      };
-    } catch (error) {
-      if (error instanceof SafeFetchError) throw error;
-      throw new SafeFetchError("Could not fetch URL.", "fetch_failed");
-    } finally {
-      clearTimeout(timeout);
-      controller.abort();
-      // Includes redirects, rejected content types/lengths and partial reads.
-      if (response?.body && !response.body.locked) await response.body.cancel().catch(() => undefined);
-      await dispatcher.destroy();
     }
-  }
 
-  throw new SafeFetchError("URL redirected too many times.", "too_many_redirects");
+    throw new SafeFetchError("URL redirected too many times.", "too_many_redirects");
+  } finally {
+    deadline.dispose();
+  }
 }

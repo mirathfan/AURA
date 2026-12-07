@@ -1,7 +1,8 @@
 import { requireClientAiConsent } from "../privacy/consentClient";
 import { doc, writeBatch } from "@/src/lib/mediaFirestore";
 import { getFunctions, httpsCallable } from "firebase/functions";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { ref } from "firebase/storage";
+import { getDownloadURLBounded as getDownloadURL, uploadBytesBounded as uploadBytes } from "./storageRetryBounds";
 
 import { app, db, storage } from "@/src/lib/firebase";
 import { earlyAccessErrorMessage, isEarlyAccessError } from "@/src/lib/earlyAccess";

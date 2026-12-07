@@ -7,6 +7,12 @@ export const WARDROBE_ANALYSIS_VERSION = 1;
 const DAY = 86400000;
 const cache = new Map<string, { inputKey: string; value: WardrobeAnalysis }>();
 export function clearWardrobeAnalysisCache(userId?: string) { if (userId) cache.delete(userId); else cache.clear(); }
+/** Checking a shopping preference must not enumerate wardrobe combinations. */
+export function isWardrobeShoppingAllowed(preferences?: unknown, context?: WardrobeAnalysisInput["context"]) {
+  const pref = record(preferences);
+  return !context?.noShopping && pref.shoppingMaxPrice !== 0 && !strings([...strings(pref.goals), ...strings(pref.shoppingGoals)])
+    .some((value) => /no shopping|no buying|buy nothing|do not shop/.test(value));
+}
 function count(values: string[]) { return values.reduce<Record<string, number>>((out, value) => { out[value] = (out[value] || 0) + 1; return out; }, {}); }
 function known(values: string[]) { return values.length ? values : ["unknown"]; }
 function outfitIds(value: unknown) {
@@ -103,14 +109,17 @@ export function analyzeWardrobe(input: WardrobeAnalysisInput): WardrobeAnalysis 
   const gaps = allGaps.filter((g) => !dismissed.some((d) => d.id === g.id && d.evidenceKey === g.evidenceKey));
   const wear = wearEvidence(items, history, now, input.context?.season);
   const similarities: WardrobeAnalysis["similarities"] = []; let similarityPairsEvaluated = 0;
-  for (let a = 0; a < items.length; a++) for (let b = a + 1; b < items.length; b++) {
+  // Only the first 20 matches are exposed. Preserve their exact ordering and
+  // stop comparing once that existing result bound is full.
+  similaritySearch: for (let a = 0; a < items.length; a++) for (let b = a + 1; b < items.length; b++) {
     if (items[a].role !== items[b].role) continue;
     similarityPairsEvaluated++;
     const pair = compareWardrobeItems(items[a], items[b]);
-    if ((pair.kind === "exact" || pair.kind === "very_similar") && similarities.length < 20) similarities.push(pair);
+    if (pair.kind === "exact" || pair.kind === "very_similar") similarities.push(pair);
+    if (similarities.length === 20) break similaritySearch;
   }
   const observedStyles = wear.frequent.flatMap((w) => Array.from({ length: Math.min(w.recordedWears, 366) }, () => items.find((i) => i.id === w.itemId)?.styles || []).flat());
-  const shoppingAllowed = !input.context?.noShopping && pref.shoppingMaxPrice !== 0 && !strings([...(strings(pref.goals)), ...strings(pref.shoppingGoals)]).some((s) => /no shopping|no buying|buy nothing|do not shop/.test(s));
+  const shoppingAllowed = isWardrobeShoppingAllowed(pref, input.context);
   const value: WardrobeAnalysis = { version: WARDROBE_ANALYSIS_VERSION, fingerprint: evidenceHash(inputKey), inventoryComplete: input.inventoryComplete !== false, items,
     inventory: { total: items.length, ready: items.filter((i) => !i.laundry).length, unknownRole: items.filter((i) => i.role === "unknown").length, distributions, favorites: items.filter((i) => i.favorite).map((i) => i.id), recent: items.filter((i) => i.acquiredAt && now >= i.acquiredAt && now - i.acquiredAt < 30 * DAY).map((i) => i.id) }, combinations, gaps, suppressedGapCount: allGaps.length - gaps.length,
     conclusion: !items.length ? "empty" : input.inventoryComplete === false || items.length < 3 || items.some((i) => i.role === "unknown") ? "insufficient_evidence" : gaps.length ? "meaningful_gaps" : "no_meaningful_gap",

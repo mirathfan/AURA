@@ -2,7 +2,8 @@
 // Bounded authenticated emulator traffic only. Run with the external-denying provider fixture preload.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{performance}=require('node:perf_hooks');
 const {createRequire}=require('node:module');
-const root='/tmp/aura-engineering-audit-2026-12-06';
+const root=process.env.AURA_AUDIT_ROOT||'/tmp/aura-engineering-audit-2026-12-06';
+assert.match(root,/^\/tmp\/aura-(?:engineering-audit|release-hardening-10a)-\d{4}-\d{2}-\d{2}$/);
 assert.equal(process.env.GCLOUD_PROJECT,'demo-aura-local');assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18899');
 assert.equal(process.env.FIREBASE_AUTH_EMULATOR_HOST,'127.0.0.1:19298');
 const req=createRequire(path.resolve(__dirname,'../functions/package.json'));
@@ -23,7 +24,7 @@ async function scenario(name,mode,key,extra){
  try {response=await call(key,'runAuraStylingAgent',{query:'Give me a casual outfit for today.',count:1,useStyleMemory:false});}
  catch(error){response={status:'transport-error',ms:performance.now()-start,value:{error:{status:error.name}}};}
  const result={name,status:response.status,latencyMs:response.ms,error:response.value.error?.status,outfits:response.value.result?.outfits?.length??0,fixtureEvents:counts(events().slice(prior))};
- result.pass=result.outfits===0 && response.status!==200;
+ result.pass=result.outfits===0 && response.status!==200 && (result.fixtureEvents.model_failure_fixture||0)>0;
  summaries.push(result);fs.writeFileSync(root+'/failures-progress.json',JSON.stringify(summaries,null,2));return result;
 }
 (async()=>{
@@ -45,6 +46,8 @@ async function scenario(name,mode,key,extra){
  assert(++calls<=50,'Hard local request bound');
  const response=await fetch('http://127.0.0.1:15811/demo-aura-local/us-central1/runAuraStylingAgent',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+parts.join('.')},body:JSON.stringify({data:{query:'Give me a casual outfit.'}})});
  summaries.push({name:'expired-auth',status:response.status,pass:response.status===401});
+ const restored=await call('n10','runAuraStylingAgent',{query:'How many items do I own?',useStyleMemory:false});
+ summaries.push({name:'authenticated-recovery-after-expired-token',status:restored.status,pass:restored.status===200});
  const out={environment:'Local authenticated emulators and controlled fixtures; zero live providers',calls,rows:summaries,pass:summaries.every(r=>r.pass)};
- fs.writeFileSync(path.resolve('docs/qa/engineering-audit-2026-12-06/evidence/failures.json'),JSON.stringify(out,null,2)+'\n');console.log(JSON.stringify(out));if(!out.pass)process.exitCode=1;
+ fs.writeFileSync(path.resolve(process.argv[2]||'docs/qa/engineering-audit-2026-12-06/evidence/failures.json'),JSON.stringify(out,null,2)+'\n');console.log(JSON.stringify(out));if(!out.pass)process.exitCode=1;
 })().catch(e=>{console.error(e.message);process.exitCode=1;}).finally(async()=>{fs.rmSync(faultFile,{force:true});await db.terminate();await deleteApp(app);});

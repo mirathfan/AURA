@@ -30,7 +30,7 @@ const rows = [
     const user = db.doc(`users/${uid}`);
     await user.set({ displayName: `Engineering QA ${count}`, profileComplete: true, onboardingComplete: true,
       onboardingCompleted: true, createdAt: Timestamp.fromMillis(now), profilePreferences: {
-        onboardingCompleted: true, preferredCurrency: 'USD', gender: 'male', styleAesthetics: ['minimalist'],
+        onboardingCompleted: true, preferredCurrency: 'USD', wardrobeMode: 'masculine', styleAesthetics: ['minimalist'],
         favoriteColors: ['black', 'navy'], shoppingMaxPrice: 150, occasionPriority: ['everyday'],
       } });
     await user.collection('privacy').doc('aiConsent').set({ status: 'accepted', policyVersion: AI_CONSENT_VERSION, revision: 1, updatedAt: Timestamp.now() });

@@ -1,4 +1,5 @@
 import HypotheticalWearCost from "@/src/components/financial/HypotheticalWearCost";
+import { returnToShopping } from "@/src/navigation/returnToShopping";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -905,7 +906,7 @@ export default function WishlistScreen() {
                 <AuraButton
                   label="Explore shopping"
                   variant="secondary"
-                  onPress={() => router.replace("/(tabs)")}
+                  onPress={returnToShopping}
                 />
               </AuraCard>
             ) : null}

@@ -1,5 +1,5 @@
 import { useAccountProfileState, useProfilePreferencesState } from './useProfileState';
-import { updateBodyMeasurement } from './profileMeasurements';
+import { updateBodyMeasurement, updateMeasurementUnits } from './profileMeasurements';
 import { enableWishlistPush, revokeWishlistPush, wishlistPushAvailable } from "../lib/wishlistPush";
 import { AURA_PUBLIC_DETAILS } from "@/shared/privacyPolicy";
 import { router } from "expo-router";
@@ -8,7 +8,8 @@ import Constants from "expo-constants";
 import * as ImagePicker from "expo-image-picker";
 import { sendEmailVerification, sendPasswordResetEmail, signOut, updateProfile } from "firebase/auth";
 import { collection, doc, getDoc, getDocs, limit, orderBy, query } from "firebase/firestore";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { ref } from "firebase/storage";
+import { getDownloadURLBounded as getDownloadURL, uploadBytesBounded as uploadBytes } from "../lib/storageRetryBounds";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -131,7 +132,7 @@ function parseCommaText(value: string) {
 }
 
 function toInputNumber(value: number | null | undefined) {
-  return value == null ? "" : String(value);
+  return value == null ? "" : String(Math.round(value * 100) / 100);
 }
 
 function parseInputNumber(value: string) {
@@ -155,8 +156,8 @@ function firstSupportedPreferredFit(
 
 export function formatBodyFitSummary(profile: UserProfilePreferences) {
   const parts = [
-    profile.body.height != null ? `${profile.body.height} ${profile.units.length}` : "",
-    profile.body.weight != null ? `${profile.body.weight} ${profile.units.weight}` : "",
+    profile.body.height != null ? `${toInputNumber(profile.body.height)} ${profile.units.length}` : "",
+    profile.body.weight != null ? `${toInputNumber(profile.body.weight)} ${profile.units.weight}` : "",
     profile.fitPreferences.tops ? humanize(profile.fitPreferences.tops) : "",
   ].filter(Boolean);
   return parts.join(" • ") || "Not set";
@@ -1159,7 +1160,7 @@ export function UnitsRegionScreen() {
   return (
     <ProfileSectionScreen
       title="Units & Region"
-      subtitle="Measurement labels, size regions, and money display."
+      subtitle="Measurement units, size regions, and money display."
       onSave={save}
       saving={saving}
     >
@@ -1172,7 +1173,7 @@ export function UnitsRegionScreen() {
             value={profile.units.length}
             options={LENGTH_UNIT_OPTIONS}
             onSelect={(value) =>
-              setProfile((prev) => ({ ...prev, units: { ...prev.units, length: value } }))
+              setProfile((prev) => updateMeasurementUnits(prev, { length: value }))
             }
           />
           <ProfilePillField
@@ -1180,7 +1181,7 @@ export function UnitsRegionScreen() {
             value={profile.units.weight}
             options={WEIGHT_UNIT_OPTIONS}
             onSelect={(value) =>
-              setProfile((prev) => ({ ...prev, units: { ...prev.units, weight: value } }))
+              setProfile((prev) => updateMeasurementUnits(prev, { weight: value }))
             }
           />
           <ProfilePillField

@@ -1,4 +1,4 @@
-import { analyzeWardrobe } from "../../shared/wardrobeAnalysis";
+import { isWardrobeShoppingAllowed } from "../../shared/wardrobeAnalysis";
 import { collection, getDocs, limit as firestoreLimit, query } from "firebase/firestore";
 import { loadUserProfilePreferences } from "./userProfile";
 import { buildShoppingSearchInput, discoverShoppingProducts } from "./shoppingDiscovery";
@@ -637,7 +637,7 @@ export function buildPersonalizedShoppingRecommendations(
 export async function getPersonalizedShoppingRecommendationBundle(
   input: GetPersonalizedShoppingRecommendationsInput,
 ): Promise<PersonalizedShoppingRecommendationsResult> {
-  if (!analyzeWardrobe({ items: input.wardrobeItems || [], preferences: input.profilePreferences }).shoppingAllowed) return { recommendations: [], feedback: [], savedProductIds: [], dismissedProductIds: [], purchasedProductIds: [] };
+  if (!isWardrobeShoppingAllowed(input.profilePreferences)) return { recommendations: [], feedback: [], savedProductIds: [], dismissedProductIds: [], purchasedProductIds: [] };
   const request = buildShoppingSearchInput(input.profilePreferences, input.wardrobeItems ?? [], input.suggestion);
   if (input.pageToken) request.pageToken = input.pageToken;
   const [feedback, discovery] = await Promise.all([

@@ -51,3 +51,60 @@ test.each(["unsupported", "length", "stream", "redirect"])("cancels the unused b
 test("rejects credentials in an untrusted URL before transport", async () => {
   await expect(validateSafeUrlForFetch("https://user:password@products.example/item")).rejects.toMatchObject({ code: "unsafe_url" });
 });
+
+describe("one deadline includes DNS, redirects and body consumption", () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  test("a stalled DNS lookup cannot hold the caller beyond its budget", async () => {
+    let resolveDns!: (value: any) => void;
+    jest.mocked(lookup).mockReturnValue(new Promise(resolve => { resolveDns = resolve; }) as any);
+    const transport = jest.fn(async () => new Response("{}", { headers: { "content-type": "application/json" } }));
+    let outcome: unknown;
+    const request = safeFetch("https://products.example/item", { expectedKind: "json", timeoutMs: 50, transport })
+      .then(value => { outcome = value; }, error => { outcome = error; });
+    await jest.advanceTimersByTimeAsync(51);
+    const atDeadline = outcome;
+    resolveDns([{ address: "93.184.216.34", family: 4 }]);
+    await request;
+    expect(atDeadline).toMatchObject({ code: "fetch_failed" });
+    expect(transport).not.toHaveBeenCalled();
+  });
+
+  test("redirects share the original deadline instead of renewing it", async () => {
+    let count = 0;
+    const transport = jest.fn(async () => {
+      await new Promise(resolve => setTimeout(resolve, 30));
+      return ++count === 1
+        ? new Response(null, { status: 302, headers: { location: "/second" } })
+        : new Response("{}", { headers: { "content-type": "application/json" } });
+    });
+    let outcome: unknown;
+    const request = safeFetch("https://products.example/item", { expectedKind: "json", timeoutMs: 50, transport })
+      .then(value => { outcome = value; }, error => { outcome = error; });
+    await jest.advanceTimersByTimeAsync(51);
+    const atDeadline = outcome;
+    await jest.advanceTimersByTimeAsync(100);
+    await request;
+    expect(atDeadline).toMatchObject({ code: "fetch_failed" });
+    expect(transport).toHaveBeenCalledTimes(2);
+  });
+
+  test("a stalled response reader is cancelled at the overall deadline", async () => {
+    let body!: ReadableStreamDefaultController<Uint8Array>;
+    const cancel = jest.fn();
+    const transport = jest.fn(async () => new Response(new ReadableStream<Uint8Array>({
+      start(controller) { body = controller; }, cancel,
+    }), { headers: { "content-type": "application/json" } }));
+    let outcome: unknown;
+    const request = safeFetch("https://products.example/item", { expectedKind: "json", timeoutMs: 50, transport })
+      .then(value => { outcome = value; }, error => { outcome = error; });
+    await jest.advanceTimersByTimeAsync(51);
+    const atDeadline = outcome;
+    if (!outcome) body.close();
+    await request;
+    expect(atDeadline).toMatchObject({ code: "fetch_failed" });
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(agents.every(agent => agent.destroy.mock.calls.length === 1)).toBe(true);
+  });
+});
