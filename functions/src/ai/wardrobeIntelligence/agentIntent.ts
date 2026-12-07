@@ -1,3 +1,4 @@
+import { compoundOccasion } from "../../../../shared/auraOccasions";
 import { parseFootwearSwap } from "./footwearSwap";
 import { isContextualStylingFollowup, isNegativeOutfitFeedback, outfitExclusionClauses } from "../../../../shared/auraConversationIntent";
 import { normalizeOutfitRoleAlias } from "./outfitRole";
@@ -184,7 +185,8 @@ function normalizedFormality(value: unknown, text: string): WardrobeRetrievalFor
 
 function inferOccasion(request: AuraStylingAgentRequest, text: string): string | undefined {
   const explicit = cleanText(request.occasion);
-  if (explicit) return explicit;
+  const combined = compoundOccasion(explicit) ?? compoundOccasion(text);
+  if (combined || explicit) return combined || explicit;
   if (isWorkOccasion(text)) return "office";
   if (/\b(date|date night|dinner|night out|restaurant)\b/.test(text)) return "dinner";
   // Aesthetic is independent of occasion; "more streetwear" preserves dinner.

@@ -1,0 +1,28 @@
+import { compoundOccasion, occasionConflict } from "../../../../../shared/auraOccasions";
+import { classifyAuraStylingAgentIntent } from "../agentIntent";
+import { reduceAuraSessionContext } from "../../../../../shared/auraConversationState";
+
+describe("compound occasion brief", () => {
+  test.each([
+    ["I have work during the day and dinner afterwards. Give me something suitable for both.", "office to dinner"],
+    ["work followed by drinks", "office to drinks"],
+    ["university followed by dinner", "campus to dinner"],
+    ["business meeting followed by a date", "office to date"],
+    ["dinner followed by a concert", "dinner to concert"],
+    ["daytime event followed by an evening event", "daytime event to evening event"],
+    ["casual lunch and evening plans", "lunch to evening event"],
+    ["indoor event with outdoor walking", "indoor event to outdoor walk"],
+  ])("%s", (query, expected) => {
+    expect(classifyAuraStylingAgentIntent({query}).constraints.occasion).toBe(expected);
+    expect(reduceAuraSessionContext(undefined, query).currentOccasion).toBe(expected);
+  });
+});
+
+it("retains unrelated-occasion controls and does not combine alternative plans", () => {
+  expect(occasionConflict("office", "nightclub")).toBe(true);
+  expect(occasionConflict("dinner", "office")).toBe(true);
+  expect(occasionConflict("office to dinner", "office")).toBe(true);
+  expect(occasionConflict("work to dinner", "office to dinner")).toBe(false);
+  expect(compoundOccasion("work or dinner")).toBeUndefined();
+  expect(compoundOccasion("dinner, not an office event")).toBeUndefined();
+});

@@ -1,3 +1,4 @@
+import { compoundOccasion } from "../../../../shared/auraOccasions";
 import { parseFootwearSwap, matchesFootwearKind } from "./footwearSwap";
 import { outfitExclusionClauses } from "../../../../shared/auraConversationIntent";
 import { loadWardrobeForRetrieval, retrieveHybridCandidates } from "./hybridRetrieval";
@@ -107,7 +108,7 @@ export function normalizeOutfitGenerationInput(value: unknown): NormalizedOutfit
   const query = cleanText(data.query).slice(0, 2000);
   if (!query) throw new HttpsError("invalid-argument", "A non-empty outfit query is required.");
   const count = Number(data.count ?? DEFAULT_OUTFIT_COUNT);
-  const occasion = cleanText(data.occasion).slice(0, 200);
+  const occasion = compoundOccasion(cleanText(data.occasion)) ?? compoundOccasion(cleanText(data.userText ?? data.query).split(". Recent chat/card context:")[0]) ?? cleanText(data.occasion).slice(0, 200);
   const weather = cleanText(data.weather).slice(0, 200);
   const localDate = normalizeOutfitLocalDate(data.localDate);
   const userText = cleanText(data.userText).slice(0, 2000) || query;

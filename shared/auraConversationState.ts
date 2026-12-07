@@ -1,3 +1,4 @@
+import { compoundOccasion } from "./auraOccasions";
 import { availabilityExclusions } from "./auraAvailability";
 import { catalogDirective } from "./stylistShopping";
 import { normalizeAuraSessionContext, type AuraSessionContext } from './auraMemory';
@@ -12,7 +13,9 @@ export function reduceAuraSessionContext(current: AuraSessionContext | null | un
   delete next.oneTurnOverride;
   if (/\bforget that\b/.test(text)) return next;
   const occasion = /\b(dinner|supper|matinee|breakfast|exhibition|gallery|date|office|work(?! (?:my|it|that|this|with|into|out|for)\b)|wedding|interview|gym|concert|museum|travel|vacation|brunch|party|campus)\b/.exec(text)?.[1];
-  if (occasion) next.currentOccasion = occasion === 'date' ? 'dinner' : occasion === 'work' ? 'office' : occasion;
+  const combined = compoundOccasion(text);
+  if (combined) next.currentOccasion = combined;
+  else if (occasion) next.currentOccasion = occasion === 'date' ? 'dinner' : occasion === 'work' ? 'office' : occasion;
   if (/\b(?:outfit|look|style|wear|dress)\b/.test(text)) next.objective = 'style an outfit';
   const day = /\b(today|tonight|tomorrow|this weekend)\b|\b\d{4}-\d{2}-\d{2}\b/.exec(text)?.[0];
   if (day) { next.eventDay = day; if (current?.eventDay && current.eventDay !== day) delete next.weather; }

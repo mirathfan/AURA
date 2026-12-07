@@ -1,3 +1,4 @@
+import { occasionConflict } from "../../../../shared/auraOccasions";
 import { groundOutfitSurface } from "../../../../shared/auraGrounding";
 import { matchesFootwearKind } from "./footwearSwap";
 import type {
@@ -736,9 +737,8 @@ export function validateGeneratedOutfits(
     if (warmIds && !acknowledgedGap && !warmIds.some((id) => seen.has(id))) {
       errors.push(`${prefix}: cold outdoor request requires a warm layer from the eligible closet items.`);
     }
-    const dinner = /\b(date|dinner|restaurant|evening)\b/;
-    if ((dinner.test(normalizedText(input.occasion)) && isWorkOccasion(normalizedText(outfit.occasion))) ||
-        (isOfficeLike(input) && dinner.test(normalizedText(outfit.occasion)))) {
+    if (occasionConflict(input.occasion || (isOfficeLike(input) ? "office" : ""), outfit.occasion ?? "") ||
+        (/\binterview\b/i.test(input.occasion ?? "") && outfit.formality === "casual")) {
       errors.push(`${prefix}: outfit occasion must match the requested occasion ${input.occasion}.`);
     }
     for (const [role, ids] of Object.entries(input.preservedRoleItemIds ?? {})) {
