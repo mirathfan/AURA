@@ -8,7 +8,7 @@ import {
   type Auth,
   type Persistence,
 } from "firebase/auth";
-import { connectFirestoreEmulator, getFirestore, type Firestore } from "firebase/firestore";
+import { connectFirestoreEmulator, initializeFirestore, getFirestore, type Firestore } from "firebase/firestore";
 import { connectFunctionsEmulator, getFunctions } from "firebase/functions";
 import { connectStorageEmulator, getStorage, type FirebaseStorage } from "firebase/storage";
 
@@ -156,7 +156,9 @@ function initializeFirebaseServices(): FirebaseServices | null {
     const services: FirebaseServices = {
       app,
       auth,
-      db: getFirestore(app),
+      // The RN emulator transport can stall when the auth token changes on an open listen stream.
+      // Use short-lived polling connections only for isolated local emulator sessions.
+      db: isUsingLocalEmulators() ? initializeFirestore(app, {experimentalForceLongPolling:true}) : getFirestore(app),
       storage: getStorage(app),
     };
     configureStorageRetryBounds(services.storage);
