@@ -182,3 +182,14 @@ it("cancellation releases the provider body, timer and ownership listeners", asy
   expect(cancel).toHaveBeenCalledTimes(1);
   expect(jest.mocked(fetch).mock.calls[0][1]?.signal?.aborted).toBe(true);
 });
+
+it.each([providerUrl, "https://api.trychannel3.com/search", "https://serpapi.com/search"])(
+  "blocks real transport during internal Luna rehearsal even with consent at %s", async url => {
+    const before = process.env;
+    try {
+      process.env = {...before, AURA_INTERNAL_STYLIST:"luna-low", FUNCTIONS_EMULATOR:"true", GCLOUD_PROJECT:"demo-aura-beta"};
+      seed();
+      await expect(scoped(() => consentedProviderFetch(url))).rejects.toMatchObject({details:{code:"INTERNAL_OFFLINE"}});
+      expect(fetch).not.toHaveBeenCalled();
+    } finally { process.env = before; }
+  });

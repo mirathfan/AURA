@@ -102,6 +102,10 @@ export async function updateAiConsent(uid: string, input: {
 // All external AI/search transmissions, including SDK retries, enter here.
 // Watch consent until the response body is consumed; discard/abort on revocation.
 export const consentedProviderFetch: typeof fetch = async (input, init) => {
+  // Never let a missing fixture fall through to a paid provider, even on a consented account.
+  if (process.env.AURA_INTERNAL_STYLIST) {
+    throw new HttpsError("failed-precondition", "Internal stylist rehearsal is offline.", { code: "INTERNAL_OFFLINE" });
+  }
   const context = scope.getStore();
   if (!context?.uid) throw consentRequired();
   const owner = context.uid;

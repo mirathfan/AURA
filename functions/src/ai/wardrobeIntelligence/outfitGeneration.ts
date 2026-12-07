@@ -282,6 +282,12 @@ async function requestOutfitJson(args: {
   const config = outfitGenerationConfig();
   const body = {
     model: config.model,
+    ...(config.internalLunaLow ? {
+      reasoning: { effort: "low" },
+      service_tier: "default",
+      store: false,
+      max_output_tokens: args.input.count >= 3 ? 4096 : 3072,
+    } : {}),
     input: [
       {
         role: "developer",

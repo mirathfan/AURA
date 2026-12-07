@@ -477,3 +477,55 @@ test("bounds the full UTF-8 envelope without dropping hard references or a repai
   body.schema="S".repeat(36000);
   expect(()=>boundOutfitRequest(body,part)).toThrow(/too large/);
 });
+
+describe("internal Luna rehearsal", () => {
+  const base = process.env;
+  beforeEach(() => {
+    process.env = {...base, FUNCTIONS_EMULATOR: "true", GCLOUD_PROJECT: "demo-aura-beta",
+      AURA_INTERNAL_STYLIST: "luna-low"};
+    delete process.env.GOOGLE_CLOUD_PROJECT;
+    delete process.env.FIREBASE_CONFIG;
+    delete process.env.AURA_OUTFIT_GENERATION_MODEL;
+  });
+  afterEach(() => { process.env = base; });
+  const input = normalizeOutfitGenerationInput({query: "office outfit", occasion: "office", count: 1});
+
+  it("pins the first and repair request to the same bounded non-storing configuration", async () => {
+    const client = openAiClient([invalidPayload(), validPayload()]);
+    const result = await generateValidatedOutfitsFromContext(input, context(), {client, repair:true});
+    expect(result.repaired).toBe(true);
+    expect(client.calls).toHaveLength(2);
+    for (const request of client.calls) {
+      expect(request).toMatchObject({model:"gpt-6-luna", reasoning:{effort:"low"}, store:false,
+        service_tier:"default", max_output_tokens:3072,
+        text:{format:{type:"json_schema",name:"aura_outfit_recommendations"}}});
+    }
+  });
+
+  it("applies the larger reviewed cap to three requested looks", async () => {
+    const client = openAiClient([validPayload()]);
+    await generateValidatedOutfitsFromContext({...input, count: 3}, context(), {client});
+    expect(client.calls[0]).toMatchObject({max_output_tokens: 4096});
+  });
+
+  it.each([
+    {FUNCTIONS_EMULATOR:"false"}, {GCLOUD_PROJECT:"other"}, {GOOGLE_CLOUD_PROJECT:"other"},
+    {FIREBASE_CONFIG:JSON.stringify({projectId:"other"})}, {FIREBASE_CONFIG:"broken"}, {AURA_INTERNAL_STYLIST:"auto"},
+  ])("refuses unsafe or unknown opt-in settings %j", async values => {
+    Object.assign(process.env, values);
+    const client = openAiClient([validPayload()]);
+    await expect(generateValidatedOutfitsFromContext(input, context(), {client})).rejects.toThrow(/internal stylist/i);
+    expect(client.calls).toHaveLength(0);
+  });
+
+  it("leaves ordinary defaults and explicit existing model overrides intact", async () => {
+    delete process.env.AURA_INTERNAL_STYLIST;
+    const client = openAiClient([validPayload()]);
+    await generateValidatedOutfitsFromContext(input, context(), {client});
+    process.env.AURA_OUTFIT_GENERATION_MODEL = "existing-override";
+    await generateValidatedOutfitsFromContext(input, context(), {client});
+    expect(client.calls[0]).toMatchObject({model:"gpt-5.4-mini"});
+    expect(client.calls[1]).toMatchObject({model:"existing-override"});
+    for (const request of client.calls) expect(request).not.toHaveProperty("reasoning");
+  });
+});
