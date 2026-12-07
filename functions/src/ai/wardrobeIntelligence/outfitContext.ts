@@ -372,7 +372,7 @@ function annotateCandidate(candidate: OutfitCandidate, sourceRole: OutfitRole): 
   };
 }
 
-function retrievalResultToOutfitCandidate(result: ReturnType<typeof buildWardrobeRetrievalResults>[number], sourceRole?: OutfitRole): OutfitCandidate | null {
+export function retrievalResultToOutfitCandidate(result: ReturnType<typeof buildWardrobeRetrievalResults>[number], sourceRole?: OutfitRole): OutfitCandidate | null {
   if (result.category === "unknown") return null;
   const role = result.category as OutfitRole;
   const effectiveRole = sourceRole ?? role;

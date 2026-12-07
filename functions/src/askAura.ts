@@ -1,3 +1,5 @@
+import { withoutFinancialTurns } from "../../shared/wardrobeFinancialIntent";
+import { runFinancialAgent } from "./ai/wardrobeIntelligence/agentFinancial";
 import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { logger, setLogContext, tracedHandler } from "./shared/logger";
@@ -943,7 +945,7 @@ export const askAura = onCall(
         uriHost: safeUrlHost(attachment.uri),
       })),
     });
-    const history: { role: "user" | "assistant"; text: string }[] = Array.isArray(request.data?.history)
+    const rawHistory: { role: "user" | "assistant"; text: string }[] = Array.isArray(request.data?.history)
       ? request.data.history
           .map((entry: unknown) => {
             if (!entry || typeof entry !== "object") return null;
@@ -957,8 +959,9 @@ export const askAura = onCall(
             (entry: { role: "user" | "assistant"; text: string } | null): entry is { role: "user" | "assistant"; text: string } =>
               !!entry
           )
-          .slice(-12)
+
       : [];
+    const history = withoutFinancialTurns(rawHistory).slice(-12);
     logger.info("[AURA_CONTEXT] callable conversation context parsed", {
       uidHash,
       historyCount: history.length,
@@ -970,6 +973,9 @@ export const askAura = onCall(
     if (!userMessage && attachments.length === 0) {
       throw new HttpsError("invalid-argument", "Message or attachment is required.");
     }
+
+    const financial = await runFinancialAgent(uid, { query: userMessage, mode: "auto" }, {});
+    if (financial) return { data: fallbackAuraResponse(financial.message) };
 
     const client = new OpenAI({
       apiKey: requireOpenAiApiKey(),

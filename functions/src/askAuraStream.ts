@@ -1,3 +1,5 @@
+import { withoutFinancialTurns } from "../../shared/wardrobeFinancialIntent";
+import { runFinancialAgent } from "./ai/wardrobeIntelligence/agentFinancial";
 import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
@@ -1203,7 +1205,7 @@ export const askAuraStream = onRequest(
           uriHost: safeUrlHost(attachment.uri),
         })),
       });
-      const history: { role: "user" | "assistant"; text: string }[] = Array.isArray(req.body?.history)
+      const rawHistory: { role: "user" | "assistant"; text: string }[] = Array.isArray(req.body?.history)
         ? req.body.history
             .map((entry: unknown) => {
               if (!entry || typeof entry !== "object") return null;
@@ -1222,8 +1224,9 @@ export const askAuraStream = onRequest(
               (entry: { role: "user" | "assistant"; text: string } | null): entry is { role: "user" | "assistant"; text: string } =>
                 !!entry
             )
-            .slice(-12)
+
         : [];
+      const history = withoutFinancialTurns(rawHistory).slice(-12);
       logger.info("[AURA_CONTEXT] stream conversation context parsed", {
         uidHash,
         historyCount: history.length,
@@ -1232,6 +1235,15 @@ export const askAuraStream = onRequest(
 
       if (!userMessage && attachments.length === 0) {
         res.status(400).json({ error: "Message or attachment is required." });
+        return;
+      }
+
+      const financial = await runFinancialAgent(uid, { query: userMessage, mode: "auto" }, {});
+      if (financial) {
+        const data = fallbackAuraResponse(financial.message);
+        writeTextDelta(res, data.reply);
+        writeFinal(res, data);
+        res.end();
         return;
       }
 

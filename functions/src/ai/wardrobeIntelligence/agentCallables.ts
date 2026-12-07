@@ -1,4 +1,6 @@
+import { withoutFinancialTurns } from "../../../../shared/wardrobeFinancialIntent";
 import { assertAiConsent, setAiConsentUser } from "../../shared/aiConsent";
+import { channel3Secrets } from "../../shared/channel3";
 import { normalizeOutfitLocalDate, normalizeOutfitWeatherContext } from "./outfitSignals";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { logger, setLogContext, tracedHandler } from "../../shared/logger";
@@ -52,7 +54,7 @@ function normalizeConversationContext(value: unknown): AuraStylingAgentRequest["
       const text = cleanText(turn.text).slice(0, 1200);
       if ((role !== "user" && role !== "assistant") || !text) return [];
       return [{ role: role as "user" | "assistant", text }];
-    }).slice(-8)
+    })
     : [];
   const priorOutfitRefs = Array.isArray(record.priorOutfitRefs)
     ? record.priorOutfitRefs.flatMap((entry) => {
@@ -82,7 +84,7 @@ function normalizeConversationContext(value: unknown): AuraStylingAgentRequest["
     return undefined;
   }
   return {
-    recentTurns,
+    recentTurns: withoutFinancialTurns(recentTurns).slice(-8),
     priorOutfitRefs,
     ...(selectedOutfitId ? { selectedOutfitId } : {}),
     selectedItemIds,
@@ -148,7 +150,7 @@ export async function handleRunAuraStylingAgent(
 }
 
 export const runAuraStylingAgent = onCall(
-  { secrets: ["OPENAI_API_KEY"], timeoutSeconds: 240, memory: "1GiB", concurrency: 4 },
+  { secrets: ["OPENAI_API_KEY", ...channel3Secrets], timeoutSeconds: 240, memory: "1GiB", concurrency: 4 },
   tracedHandler(async (request) => {
     const uid = requireAuthUid(request.auth?.uid);
     setLogContext({ uidHash: redactUid(uid) });

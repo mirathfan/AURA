@@ -16,29 +16,28 @@ service cloud.firestore {
     }
     function mediaSafeFields() { return ["status", "laundryStatus", "isFavorite", "wearCountSinceWash", "laundryUpdatedAt", "lastWornAt", "lastWornDate", "lastWashedAt", "lastWashedDate", "createdAt", "updatedAt", "deletedAt", "savedAt", "messageCount"]; }
 
+    // Wear timestamps are server-owned on garments; preserve immutable legacy values.
     function mediaSafeScalars(data) {
-      return (!data.keys().hasAny(['status']) || data.status in ['AVAILABLE', 'WORN', 'IN_LAUNDRY'])
-        && (!data.keys().hasAny(['laundryStatus']) || data.laundryStatus in ['clean', 'needs_wash', 'in_laundry'])
-        && (!data.keys().hasAny(['isFavorite']) || data.isFavorite is bool)
-        && (!data.keys().hasAny(['wearCountSinceWash']) || data['wearCountSinceWash'] == null || data['wearCountSinceWash'] is number || data['wearCountSinceWash'] is timestamp)
-        && (!data.keys().hasAny(['laundryUpdatedAt']) || data['laundryUpdatedAt'] == null || data['laundryUpdatedAt'] is number || data['laundryUpdatedAt'] is timestamp)
-        && (!data.keys().hasAny(['lastWornAt']) || data['lastWornAt'] == null || data['lastWornAt'] is number || data['lastWornAt'] is timestamp)
-        && (!data.keys().hasAny(['lastWornDate']) || data['lastWornDate'] == null || data['lastWornDate'] is number || data['lastWornDate'] is timestamp || (data['lastWornDate'] is string && data['lastWornDate'].matches('[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9:.Z+-]+)?')))
-        && (!data.keys().hasAny(['lastWashedAt']) || data['lastWashedAt'] == null || data['lastWashedAt'] is number || data['lastWashedAt'] is timestamp)
-        && (!data.keys().hasAny(['lastWashedDate']) || data['lastWashedDate'] == null || data['lastWashedDate'] is number || data['lastWashedDate'] is timestamp || (data['lastWashedDate'] is string && data['lastWashedDate'].matches('[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9:.Z+-]+)?')))
-        && (!data.keys().hasAny(['createdAt']) || data['createdAt'] == null || data['createdAt'] is number || data['createdAt'] is timestamp)
-        && (!data.keys().hasAny(['updatedAt']) || data['updatedAt'] == null || data['updatedAt'] is number || data['updatedAt'] is timestamp)
-        && (!data.keys().hasAny(['deletedAt']) || data['deletedAt'] == null || data['deletedAt'] is number || data['deletedAt'] is timestamp)
-        && (!data.keys().hasAny(['savedAt']) || data['savedAt'] == null || data['savedAt'] is number || data['savedAt'] is timestamp)
-        && (!data.keys().hasAny(['messageCount']) || data['messageCount'] == null || data['messageCount'] is number || data['messageCount'] is timestamp);
+      return (data.get('status', 'AVAILABLE') in ['AVAILABLE', 'WORN', 'IN_LAUNDRY'])
+        && (data.get('laundryStatus', 'clean') in ['clean', 'needs_wash', 'in_laundry'])
+        && (data.get('isFavorite', false) is bool)
+        && (data.get('wearCountSinceWash', null) == null || data['wearCountSinceWash'] is number || data['wearCountSinceWash'] is timestamp)
+        && (data.get('laundryUpdatedAt', null) == null || data['laundryUpdatedAt'] is number || data['laundryUpdatedAt'] is timestamp)
+        && (data.get('lastWashedAt', null) == null || data['lastWashedAt'] is number || data['lastWashedAt'] is timestamp)
+        && (data.get('lastWashedDate', null) == null || data['lastWashedDate'] is number || data['lastWashedDate'] is timestamp || (data['lastWashedDate'] is string && data['lastWashedDate'].matches('[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9:.Z+-]+)?')))
+        && (data.get('createdAt', null) == null || data['createdAt'] is number || data['createdAt'] is timestamp)
+        && (data.get('updatedAt', null) == null || data['updatedAt'] is number || data['updatedAt'] is timestamp)
+        && (data.get('deletedAt', null) == null || data['deletedAt'] is number || data['deletedAt'] is timestamp)
+        && (data.get('savedAt', null) == null || data['savedAt'] is number || data['savedAt'] is timestamp)
+        && (data.get('messageCount', null) == null || data['messageCount'] is number || data['messageCount'] is timestamp);
     }
     function mediaWriteAllowed(uid, target, permitPath) {
       return mediaUnlocked(uid) && mediaSafeScalars(request.resource.data) && (
-        (resource == null && request.resource.data.keys().hasOnly(mediaSafeFields()))
-        || (resource != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(mediaSafeFields()))
-        || (exists(permitPath) && get(permitPath).data.target == target
+        (exists(permitPath) && get(permitPath).data.target == target
           && get(permitPath).data.until > request.time
           && request.resource.data.diff(get(permitPath).data.projection).affectedKeys().hasOnly(mediaSafeFields()))
+        || (resource == null && request.resource.data.keys().hasOnly(mediaSafeFields()))
+        || (resource != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(mediaSafeFields()))
       );
     }
 
@@ -154,6 +153,7 @@ service cloud.firestore {
         "avoidedStyles",
         "body",
         "budgetPreference",
+        "shoppingMaxPrice",
         "closetPreferences",
         "createdAt",
         "currencyMode",
@@ -192,6 +192,7 @@ service cloud.firestore {
         "unitsPreference",
         "updatedAt",
         "wardrobeMode",
+        "wardrobeInsightDismissals",
         "weight"
       ];
     }
@@ -206,6 +207,7 @@ service cloud.firestore {
         "avoidedStyles",
         "body",
         "budgetPreference",
+        "shoppingMaxPrice",
         "closetPreferences",
         "createdAt",
         "currencyMode",
@@ -236,6 +238,7 @@ service cloud.firestore {
         "unitsPreference",
         "updatedAt",
         "wardrobeMode",
+        "wardrobeInsightDismissals",
         "weight"
       ];
     }
@@ -245,6 +248,9 @@ service cloud.firestore {
         value is map
         && value.size() <= 80
         && value.keys().hasOnly(allowedProfilePreferenceFields())
+        && (!('shoppingMaxPrice' in value) || value.shoppingMaxPrice == null ||
+          (value.shoppingMaxPrice is number && value.shoppingMaxPrice >= 0 && value.shoppingMaxPrice <= 100000))
+        && (!('wardrobeInsightDismissals' in value) || (value.wardrobeInsightDismissals is list && value.wardrobeInsightDismissals.size() <= 50))
         && !value.keys().hasAny(protectedAccessFields())
       );
     }
@@ -304,14 +310,14 @@ service cloud.firestore {
 
     function validPhotosMap(value) {
       return value is map
-        && (!("primaryUrl" in value) || validOptionalString(value.primaryUrl))
-        && (!("croppedUrl" in value) || validOptionalString(value.croppedUrl))
-        && (!("thumbUrl" in value) || validOptionalString(value.thumbUrl))
-        && (!("cleanedUrl" in value) || validOptionalString(value.cleanedUrl))
-        && (!("cleanedPhotoUrl" in value) || validOptionalString(value.cleanedPhotoUrl))
-        && (!("cleanedThumbUrl" in value) || validOptionalString(value.cleanedThumbUrl))
+        && (value.get("primaryUrl", null) == null || value.primaryUrl is string)
+        && (value.get("croppedUrl", null) == null || value.croppedUrl is string)
+        && (value.get("thumbUrl", null) == null || value.thumbUrl is string)
+        && (value.get("cleanedUrl", null) == null || value.cleanedUrl is string)
+        && (value.get("cleanedPhotoUrl", null) == null || value.cleanedPhotoUrl is string)
+        && (value.get("cleanedThumbUrl", null) == null || value.cleanedThumbUrl is string)
         && (!("cleanedSource" in value) || value.cleanedSource in ["placeholder", "onnx", "vision"])
-        && (!("cleanedFromHash" in value) || validOptionalString(value.cleanedFromHash))
+        && (value.get("cleanedFromHash", null) == null || value.cleanedFromHash is string)
         && (!("urls" in value) || value.urls is list);
     }
 
@@ -319,8 +325,24 @@ service cloud.firestore {
       return !("uid" in data) || data.uid == uid;
     }
 
+    // Product evidence is user-owned display metadata, never authorization to
+    // bypass consent, provider verification, or the existing media permit.
+    function validProductImportMetadata(data) {
+      return (data.get("selectedSize", null) == null || data.selectedSize is string)
+        && (data.get("colorFamily", null) == null || data.colorFamily is string)
+        && (data.get("availability", null) == null || data.availability is string)
+        && (!("productIdentity" in data) || (data.productIdentity is map
+          && data.productIdentity.provider == "channel3"
+          && data.productIdentity.providerProductId is string
+          && data.productIdentity.merchantUrl is string
+          && (!("imageRetentionAllowed" in data.productIdentity) || data.productIdentity.imageRetentionAllowed is bool)));
+    }
+
     function validItemCreate(data, uid) {
       return data is map
+        && validProductImportMetadata(data)
+        && data.get('lastWornAt', null) == null && data.get('lastWornDate', null) == null
+        && data.get('financialReturned', false) == false
         && data.keys().hasAll(["status", "category", "wearCountSinceWash"])
         && validStatus(data.status)
         && validCategory(data.category)
@@ -329,65 +351,62 @@ service cloud.firestore {
     }
 
     function validItemUpdate(data, uid) {
+      // Status, laundry, wear dates and ownership are validated by the shared
+      // media boundary and noForeignUidField; repeating them exhausts large updates.
       let changed = data.diff(resource.data).affectedKeys();
-      return data is map
-        && (!changed.hasAny(["status"]) || validStatus(data.status))
-        && (!changed.hasAny(["laundryStatus"]) || validLaundryStatus(data.laundryStatus))
-        && (!changed.hasAny(["laundryUpdatedAt"]) || data.laundryUpdatedAt is timestamp || data.laundryUpdatedAt is number)
-        && (!changed.hasAny(["lastWornAt"]) || data.lastWornAt is timestamp || data.lastWornAt is number || data.lastWornAt == null)
-        && (!changed.hasAny(["category"]) || validCategory(data.category))
-        && (!changed.hasAny(["subCategory"]) || validOptionalString(data.subCategory))
-        && (!changed.hasAny(["brand"]) || validOptionalString(data.brand))
-        && (!changed.hasAny(["name"]) || validOptionalString(data.name))
-        && (!changed.hasAny(["wearCountSinceWash"]) || validWearCount(data.wearCountSinceWash))
-        && (!changed.hasAny(["colorSource"]) || validColorSource(data.colorSource))
-        && (!changed.hasAny(["colorUpdatedAt"]) || data.colorUpdatedAt is number)
-        && (!changed.hasAny(["colorLabel"]) || validOptionalString(data.colorLabel))
-        && (!changed.hasAny(["primaryColor"]) || validOptionalString(data.primaryColor))
-        && (!changed.hasAny(["colors"]) || data.colors is list)
-        && (!changed.hasAny(["aiColorLabel"]) || validOptionalString(data.aiColorLabel))
-        && (!changed.hasAny(["aiColors"]) || data.aiColors is list)
-        && (!changed.hasAny(["pixelColors"]) || data.pixelColors is list)
-        && (!changed.hasAny(["pixelColorHex"]) || validOptionalString(data.pixelColorHex))
-        && (!changed.hasAny(["colorConfidence"]) || validOptionalNumber(data.colorConfidence))
-        && (!changed.hasAny(["colorNeedsReview"]) || validOptionalBool(data.colorNeedsReview))
-        && (!changed.hasAny(["crop"]) || validCrop(data.crop))
-        && (!changed.hasAny(["cleanedUpdatedAt"]) || data.cleanedUpdatedAt is number)
-        && (!changed.hasAny(["priceAmount"]) || validOptionalNumber(data.priceAmount))
-        && (!changed.hasAny(["priceCurrency"]) || validOptionalString(data.priceCurrency))
-        && (!changed.hasAny(["purchaseDate"]) || validOptionalString(data.purchaseDate))
-        && (!changed.hasAny(["size"]) || validOptionalString(data.size))
-        && (!changed.hasAny(["notes"]) || validOptionalString(data.notes))
-        && (!changed.hasAny(["careTags"]) || data.careTags == null || data.careTags is list)
-        && (!changed.hasAny(["lastWashedAt"]) || data.lastWashedAt is timestamp || data.lastWashedAt is number || data.lastWashedAt == null)
-        && (!changed.hasAny(["lastWornDate"]) || data.lastWornDate is timestamp || data.lastWornDate is number || data.lastWornDate is string || data.lastWornDate == null)
-        && (!changed.hasAny(["lastWashedDate"]) || data.lastWashedDate is timestamp || data.lastWashedDate is number || data.lastWashedDate is string || data.lastWashedDate == null)
-        && (!changed.hasAny(["pattern"]) || validOptionalString(data.pattern))
-        && (!changed.hasAny(["material"]) || validOptionalString(data.material))
-        && (!changed.hasAny(["occasionTags"]) || data.occasionTags == null || data.occasionTags is list)
-        && (!changed.hasAny(["seasonTags"]) || data.seasonTags == null || data.seasonTags is list)
-        && (!changed.hasAny(["fit"]) || validOptionalString(data.fit))
-        && (!changed.hasAny(["rise"]) || validOptionalString(data.rise))
-        && (!changed.hasAny(["legShape"]) || validOptionalString(data.legShape))
-        && (!changed.hasAny(["warmthPreference"]) || validOptionalNumber(data.warmthPreference))
-        && (!changed.hasAny(["photoUrl"]) || validOptionalString(data.photoUrl))
-        && (!changed.hasAny(["photoUri"]) || validOptionalString(data.photoUri))
-        && (!changed.hasAny(["createdAt"]) || validOptionalNumber(data.createdAt))
-        && (!changed.hasAny(["isDraft"]) || validOptionalBool(data.isDraft))
-        && (!changed.hasAny(["draftState"]) || data.draftState == null || validDraftState(data.draftState))
-        && (!changed.hasAny(["wearSlot"]) || validOptionalString(data.wearSlot))
-        && (!changed.hasAny(["brandConfidence"]) || validOptionalNumber(data.brandConfidence))
-        && (!changed.hasAny(["brandEvidence"]) || validOptionalString(data.brandEvidence))
-        && (!changed.hasAny(["brandCandidates"]) || data.brandCandidates == null || data.brandCandidates is list)
-        && (!changed.hasAny(["brandSource"]) || validOptionalString(data.brandSource))
-        && (!changed.hasAny(["brandUpdatedAt"]) || validOptionalNumber(data.brandUpdatedAt))
-        && (!changed.hasAny(["ingestionStatus"]) || validOptionalString(data.ingestionStatus))
-        && (!changed.hasAny(["ingestion"]) || validOptionalMap(data.ingestion))
-        && (!changed.hasAny(["ingestionSource"]) || validOptionalMap(data.ingestionSource))
-        && (!changed.hasAny(["cleanedFromHash"]) || validOptionalString(data.cleanedFromHash))
-        && (!changed.hasAny(["updatedAt"]) || data.updatedAt is number)
-        && (!changed.hasAny(["photos"]) || validPhotosMap(data.photos))
-        && (!changed.hasAny(["uid"]) || data.uid == uid)
+      return (!changed.hasAny(["lastWornAt", "lastWornDate"]) || (data.get('lastWornAt', null) == resource.data.get('lastWornAt', null) && data.get('lastWornDate', null) == resource.data.get('lastWornDate', null)))
+        && data.get('financialReturned', false) == resource.data.get('financialReturned', false)
+        && (!changed.hasAny(["selectedSize", "colorFamily", "availability", "productIdentity"]) || validProductImportMetadata(data))
+        && (!("laundryUpdatedAt" in changed) || data.laundryUpdatedAt is timestamp || data.laundryUpdatedAt is number)
+        && (!("category" in changed) || data.category in ["top", "bottom", "outerwear", "footwear", "one_piece", "accessory", "shoes"])
+        && (!("subCategory" in changed) || (data.subCategory == null || data.subCategory is string))
+        && (!("brand" in changed) || (data.brand == null || data.brand is string))
+        && (!("name" in changed) || (data.name == null || data.name is string))
+        && (!("wearCountSinceWash" in changed) || (data.wearCountSinceWash is number && data.wearCountSinceWash >= 0))
+        && (!("colorSource" in changed) || validColorSource(data.colorSource))
+        && (!("colorUpdatedAt" in changed) || data.colorUpdatedAt is number)
+        && (!("colorLabel" in changed) || (data.colorLabel == null || data.colorLabel is string))
+        && (!("primaryColor" in changed) || (data.primaryColor == null || data.primaryColor is string))
+        && (!("colors" in changed) || data.colors is list)
+        && (!("aiColorLabel" in changed) || (data.aiColorLabel == null || data.aiColorLabel is string))
+        && (!("aiColors" in changed) || data.aiColors is list)
+        && (!("pixelColors" in changed) || data.pixelColors is list)
+        && (!("pixelColorHex" in changed) || (data.pixelColorHex == null || data.pixelColorHex is string))
+        && (!("colorConfidence" in changed) || (data.colorConfidence == null || data.colorConfidence is number))
+        && (!("colorNeedsReview" in changed) || (data.colorNeedsReview == null || data.colorNeedsReview is bool))
+        && (!("crop" in changed) || validCrop(data.crop))
+        && (!("cleanedUpdatedAt" in changed) || data.cleanedUpdatedAt is number)
+        && (!("priceAmount" in changed) || (data.priceAmount == null || data.priceAmount is number))
+        && (!("priceCurrency" in changed) || (data.priceCurrency == null || data.priceCurrency is string))
+        && (!("purchaseDate" in changed) || (data.purchaseDate == null || data.purchaseDate is string))
+        && (!("size" in changed) || (data.size == null || data.size is string))
+        && (!("notes" in changed) || (data.notes == null || data.notes is string))
+        && (!("careTags" in changed) || data.careTags == null || data.careTags is list)
+        && (!("pattern" in changed) || (data.pattern == null || data.pattern is string))
+        && (!("material" in changed) || (data.material == null || data.material is string))
+        && (!("occasionTags" in changed) || data.occasionTags == null || data.occasionTags is list)
+        && (!("seasonTags" in changed) || data.seasonTags == null || data.seasonTags is list)
+        && (!("fit" in changed) || (data.fit == null || data.fit is string))
+        && (!("rise" in changed) || (data.rise == null || data.rise is string))
+        && (!("legShape" in changed) || (data.legShape == null || data.legShape is string))
+        && (!("warmthPreference" in changed) || (data.warmthPreference == null || data.warmthPreference is number))
+        && (!("photoUrl" in changed) || (data.photoUrl == null || data.photoUrl is string))
+        && (!("photoUri" in changed) || (data.photoUri == null || data.photoUri is string))
+        && (!("createdAt" in changed) || (data.createdAt == null || data.createdAt is number))
+        && (!("isDraft" in changed) || (data.isDraft == null || data.isDraft is bool))
+        && (!("draftState" in changed) || data.draftState == null || validDraftState(data.draftState))
+        && (!("wearSlot" in changed) || (data.wearSlot == null || data.wearSlot is string))
+        && (!("brandConfidence" in changed) || (data.brandConfidence == null || data.brandConfidence is number))
+        && (!("brandEvidence" in changed) || (data.brandEvidence == null || data.brandEvidence is string))
+        && (!("brandCandidates" in changed) || data.brandCandidates == null || data.brandCandidates is list)
+        && (!("brandSource" in changed) || (data.brandSource == null || data.brandSource is string))
+        && (!("brandUpdatedAt" in changed) || (data.brandUpdatedAt == null || data.brandUpdatedAt is number))
+        && (!("ingestionStatus" in changed) || (data.ingestionStatus == null || data.ingestionStatus is string))
+        && (!("ingestion" in changed) || (data.ingestion == null || data.ingestion is map))
+        && (!("ingestionSource" in changed) || (data.ingestionSource == null || data.ingestionSource is map))
+        && (!("cleanedFromHash" in changed) || (data.cleanedFromHash == null || data.cleanedFromHash is string))
+        && (!("updatedAt" in changed) || data.updatedAt is number)
+        && (!("photos" in changed) || validPhotosMap(data.photos))
         && noForeignUidField(data, uid);
     }
 
@@ -458,6 +477,15 @@ service cloud.firestore {
         && (!("updatedAt" in data) || data.updatedAt is number || data.updatedAt is timestamp);
     }
 
+    // Mixed ideas are written by the validated action callable. Clients may only
+    // archive an existing idea, preserving its references and ownership state.
+    function validSavedOutfitClientWrite() {
+      return (!("purchaseState" in request.resource.data) || request.resource.data.purchaseState != 'idea')
+        ? (resource == null || !("purchaseState" in resource.data) || resource.data.purchaseState != 'idea')
+        : resource != null && resource.data.purchaseState == 'idea'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active', 'deletedAt', 'updatedAt']);
+    }
+
     function validCommerceEventDoc(data, uid) {
       return data is map
         && data.size() <= 40
@@ -475,7 +503,7 @@ service cloud.firestore {
     }
 
     function validShoppingRecommendationFeedbackAction(action) {
-      return action in ["viewed", "clicked", "saved", "dismissed", "purchased"];
+      return action in ["viewed", "clicked", "saved", "unsaved", "dismissed", "purchased"];
     }
 
     function validShoppingRecommendationFeedbackReason(reason) {
@@ -497,6 +525,8 @@ service cloud.firestore {
 
     function validShoppingProductSnapshot(data) {
       return data is map
+        && (!("source" in data) || data.source != "channel3" || data.keys().hasOnly(["id", "providerProductId", "source"]))
+        && (!("imageUrl" in data) || data.imageUrl == null || !data.imageUrl.matches('.*cdn[.]trychannel3[.]com.*'))
         && data.size() <= 20
         && data.keys().hasOnly([
           "id",
@@ -625,6 +655,8 @@ service cloud.firestore {
     match /releaseControl/{id} { allow read: if true; allow write: if false; }
 
     match /users/{uid} {
+      // Server-only, account-scoped temporary visual search IDs/leases.
+      match /visualSearchCache/{entry} { allow read, write: if false; }
       allow read: if isOwner(uid);
       allow create: if mediaWriteAllowed(uid, '', /databases/$(database)/documents/users/$(uid)/mediaPermits/latest) && isOwner(uid) && validUserRootCreate(request.resource.data, uid);
       allow update: if mediaWriteAllowed(uid, '', /databases/$(database)/documents/users/$(uid)/mediaPermits/latest) && isOwner(uid) && validUserRootUpdate(request.resource.data, uid);
@@ -662,10 +694,16 @@ service cloud.firestore {
       }
 
       match /outfits/{dateKey} {
+        function safeClientWearCreate() {
+          return request.resource.data.get('wearEventId', null) == null && (request.resource.data.get('wornOutfit', null) == null || (request.resource.data.get('itemIds', []).size() == 0 && request.resource.data.wornOutfit.get('itemsByCategory', {}).size() == 0));
+        }
+        function safeClientWearUpdate() {
+          return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['wornOutfit', 'wornAtMs', 'wearEventId']) || (resource.data.get('wearEventId', null) == null && safeClientWearCreate());
+        }
         allow read: if isOwner(uid);
-        allow create: if mediaWriteAllowed(uid, 'outfits' + '/' + dateKey, /databases/$(database)/documents/users/$(uid)/outfits/$(dateKey)/mediaPermits/latest) && isOwner(uid) && validOutfitCreate(request.resource.data, uid);
-        allow update: if mediaWriteAllowed(uid, 'outfits' + '/' + dateKey, /databases/$(database)/documents/users/$(uid)/outfits/$(dateKey)/mediaPermits/latest) && isOwner(uid) && validOutfitUpdate(request.resource.data, uid);
-        allow delete: if isOwner(uid);
+        allow create: if mediaWriteAllowed(uid, 'outfits' + '/' + dateKey, /databases/$(database)/documents/users/$(uid)/outfits/$(dateKey)/mediaPermits/latest) && isOwner(uid) && safeClientWearCreate() && validOutfitCreate(request.resource.data, uid);
+        allow update: if mediaWriteAllowed(uid, 'outfits' + '/' + dateKey, /databases/$(database)/documents/users/$(uid)/outfits/$(dateKey)/mediaPermits/latest) && isOwner(uid) && safeClientWearUpdate() && validOutfitUpdate(request.resource.data, uid);
+        allow delete: if isOwner(uid) && resource.data.get('wearEventId', null) == null;
       }
 
       match /threads/{threadId} {
@@ -738,7 +776,7 @@ service cloud.firestore {
 
       match /savedOutfits/{lookId} {
         allow read: if isOwner(uid);
-        allow create, update: if mediaWriteAllowed(uid, 'savedOutfits' + '/' + lookId, /databases/$(database)/documents/users/$(uid)/savedOutfits/$(lookId)/mediaPermits/latest) && isOwner(uid) && validOwnedSmallDoc(request.resource.data, uid);
+        allow create, update: if mediaWriteAllowed(uid, 'savedOutfits' + '/' + lookId, /databases/$(database)/documents/users/$(uid)/savedOutfits/$(lookId)/mediaPermits/latest) && isOwner(uid) && validOwnedSmallDoc(request.resource.data, uid) && validSavedOutfitClientWrite();
         allow delete: if isOwner(uid);
       }
 
@@ -758,6 +796,42 @@ service cloud.firestore {
         allow read: if isOwner(uid);
         allow create, update: if mediaWriteAllowed(uid, 'shoppingRecommendationFeedback' + '/' + feedbackId, /databases/$(database)/documents/users/$(uid)/shoppingRecommendationFeedback/$(feedbackId)/mediaPermits/latest) && isOwner(uid) && validShoppingRecommendationFeedbackDoc(request.resource.data, uid);
         allow delete: if isOwner(uid);
+      }
+
+      // Canonical saved state, official observations and events are server-authored.
+      match /wishlist/{itemId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+      match /purchases/{purchaseId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+      match /wearEvents/{eventId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+      match /wearSummaries/{itemId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+      match /financialState/{stateId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+      match /purchaseDeletions/{purchaseId} {
+        allow read, write: if false;
+      }
+      match /wishlistEvents/{eventId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+      match /wishlistState/{stateId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+      match /wishlistDevices/{deviceId} {
+        allow read, write: if false;
       }
 
       match /launchEvents/{eventId} {

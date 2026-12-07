@@ -588,6 +588,11 @@ function avoidTermMatches(candidate: OutfitCandidate | undefined, avoidTerms: st
     const normalized = normalizedText(term);
     if (!normalized) return false;
     const singular = normalized.replace(/s$/, "");
+    const tokens = normalized.split(/\s+/);
+    if (tokens.length > 1) return tokens.every(token => {
+      const stem = token.replace(/s$/, "");
+      return new RegExp(`\\b${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\\b`).test(text);
+    });
     return text.includes(normalized) || (singular.length > 2 && text.includes(singular));
   });
 }

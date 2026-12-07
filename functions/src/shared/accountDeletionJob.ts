@@ -1,3 +1,4 @@
+import { cleanupWishlistSubscriptions } from "../products/wishlistNotifications";
 import { createHash, randomUUID } from "node:crypto";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
@@ -53,7 +54,7 @@ async function deleteRateLimits(uid: string) {
 }
 export type CleanupOperations = Record<DeletionStage, (uid: string) => Promise<unknown>>;
 export const cleanupOperations: CleanupOperations = {
-  firestore: (uid) => deleteDocumentTree(getFirestore().doc(`users/${uid}`)),
+  firestore: async (uid) => { await cleanupWishlistSubscriptions(uid); await deleteDocumentTree(getFirestore().doc(`users/${uid}`)); },
   storage: deleteUserStorageFiles,
   rate_limits: deleteRateLimits,
   settle: async () => undefined,
@@ -63,6 +64,7 @@ export const cleanupOperations: CleanupOperations = {
     }
   },
   verify: async (uid) => {
+    await cleanupWishlistSubscriptions(uid);
     // Final sweep also covers an object completing during the earlier pass.
     await deleteUserStorageFiles(uid);
     await deleteDocumentTree(getFirestore().doc(`users/${uid}`));

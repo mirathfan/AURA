@@ -26,7 +26,7 @@ export function mergeStructuredCandidates(vectors: WardrobeVectorCandidate[], wa
 export async function loadWardrobeForRetrieval(uid: string): Promise<WardrobeVectorCandidate[]> {
   const snapshot = await getFirestore().collection(`users/${uid}/items`).limit(STRUCTURED_RETRIEVAL_LIMIT + 1).get();
   if (snapshot.size > STRUCTURED_RETRIEVAL_LIMIT) throw new HttpsError("failed-precondition", "This wardrobe exceeds the current 500-item styling retrieval limit.");
-  return snapshot.docs.map((doc) => ({ itemId: doc.id, item: doc.data() as ClosetItemDocument, distance: null }));
+  return snapshot.docs.filter(doc => doc.get("financialReturned") !== true).map((doc) => ({ itemId: doc.id, item: doc.data() as ClosetItemDocument, distance: null }));
 }
 export async function retrieveHybridCandidates(
   uid: string,

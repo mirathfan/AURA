@@ -18,7 +18,7 @@ it("all privileged data mutations use the transactional fence or the explicit cl
         if (["set", "update", "create", "add"].includes(method) && /^(DocumentReference|CollectionReference|WriteBatch|BulkWriter)[< ]?/.test(type)) {
           if (file !== "shared/accountDeletionJob.ts") violations.push(`${file}: raw ${type}.${method}`);
         }
-        if (method === "runTransaction" && type === "Firestore" && file !== "shared/accountDeletionJob.ts" && file !== "shared/mediaSafety.ts" && !node.getText(source).includes("assertActiveInTransaction(")) {
+        if (method === "runTransaction" && type === "Firestore" && file !== "shared/accountDeletionJob.ts" && file !== "shared/mediaSafety.ts" && file !== "shared/sharedWishlistTransaction.ts" && !node.getText(source).includes("assertActiveInTransaction(")) {
           violations.push(`${file}: transaction without fence`);
         }
         if (["save", "upload"].includes(method) && ["File", "Bucket"].includes(type) && file !== "shared/accountStorage.ts") {

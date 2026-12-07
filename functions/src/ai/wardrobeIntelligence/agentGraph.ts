@@ -1,6 +1,10 @@
+import { runFinancialAgent } from "./agentFinancial";
+import { runWishlistAgent } from "./agentWishlist";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { HttpsError } from "firebase-functions/v2/https";
 import { classifyAuraStylingAgentIntent } from "./agentIntent";
+import { runWardrobeAnalysisAgent } from "./agentWardrobeAnalysis";
+import { runStylistShopping } from "./agentShopping";
 import {
   buildAgentResponseNode,
   buildExplanationResponseNode,
@@ -125,6 +129,11 @@ function errorDetails(error: unknown): Record<string, unknown> {
 function selectedItemConstraintMessage(error: unknown): string | null {
   if (!(error instanceof HttpsError) || error.code !== "failed-precondition") return null;
   const details = errorDetails(error);
+  const roleLabels: Record<string, string> = {top: "a top", bottom: "bottoms", footwear: "shoes", outerwear: "a layer", one_piece: "a one-piece outfit", accessory: "an accessory"};
+  const missingRoles = [...new Set(stringList(details.missingRequiredRoles))].filter(role => Object.prototype.hasOwnProperty.call(roleLabels, role));
+  if (missingRoles.length) {
+    return `There are not enough ready pieces in your closet for a complete outfit yet. Add or finish processing ${missingRoles.map(role => roleLabels[role]).join(", ")}, then try again.`;
+  }
   const unavailableRefinements = stringList(details.unavailableRefinements);
   if (unavailableRefinements.length) {
     return `I couldn't edit that look because I couldn't find ${unavailableRefinements.join(" or ")} in your ready closet items.`;
@@ -159,7 +168,7 @@ function selectedItemConstraintResponse(
     mode: intent.mode,
     intent,
     message,
-    suggestedActions: [
+    suggestedActions: stringList(errorDetails(error).missingRequiredRoles).length ? [] : [
       {
         id: "try-another-item",
         label: "Try another item",
@@ -173,7 +182,7 @@ function selectedItemConstraintResponse(
         mode: intent.mode,
         steps: ["classify_intent"],
         nodesExecuted: ["classify_intent"],
-        errors: [errorMessage(error)],
+        errors: ["The selected closet items could not satisfy this request."],
       },
     } : {}),
   });
@@ -241,7 +250,8 @@ function timedLangGraphNode(node: AuraAgentNodeName, deps: AuraAgentDeps) {
         error,
       );
       current.diagnostics = failedDiagnostics;
-      throw error;
+      if (error instanceof HttpsError) throw error;
+      throw new HttpsError("internal", "AURA could not finish this request. Please try again.");
     }
   };
 }
@@ -400,7 +410,7 @@ export async function runAuraStylingAgentLangGraph(
   return state.response;
 }
 
-export async function runAuraStylingAgentGraph(
+async function runClosetStylingGraph(
   uid: string,
   request: AuraStylingAgentRequest,
   deps: AuraAgentDeps = {},
@@ -411,7 +421,8 @@ export async function runAuraStylingAgentGraph(
     } catch (error) {
       const selectedItemResponse = selectedItemConstraintResponse(request, error);
       if (selectedItemResponse) return selectedItemResponse;
-      throw error;
+      if (error instanceof HttpsError) throw error;
+      throw new HttpsError("internal", "AURA could not finish this request. Please try again.");
     }
   }
   try {
@@ -420,6 +431,10 @@ export async function runAuraStylingAgentGraph(
     const selectedItemResponse = selectedItemConstraintResponse(request, error);
     if (selectedItemResponse) return selectedItemResponse;
     if (error instanceof HttpsError) throw error;
-    throw new HttpsError("internal", `AURA LangGraph styling agent failed: ${errorMessage(error)}`);
+    throw new HttpsError("internal", "AURA could not finish this request. Please try again.");
   }
+}
+
+export async function runAuraStylingAgentGraph(uid: string, request: AuraStylingAgentRequest, deps: AuraAgentDeps = {}): Promise<AuraStylingAgentResponse> {
+  return await runFinancialAgent(uid, request, deps) ?? await runWishlistAgent(uid, request, deps) ?? await runWardrobeAnalysisAgent(uid, request, deps) ?? await runStylistShopping(uid, request, runClosetStylingGraph, deps) ?? runClosetStylingGraph(uid, request, deps);
 }

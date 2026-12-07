@@ -1,4 +1,5 @@
 import { HttpsError } from "firebase-functions/v2/https";
+import { overridesUsualStylePreferences } from "../../../../shared/auraConversationIntent";
 import { loadAuraUserProfile } from "../../shared/loadAuraUserProfile";
 import { pickOutfitUserPreferences, type OutfitUserPreferences } from "./outfitSignals";
 import { classifyAuraStylingAgentIntent, resolveRequestedOutfitCount } from "./agentIntent";
@@ -38,6 +39,10 @@ import type {
 } from "./agentTypes";
 
 export type AuraAgentDeps = RetrieveOutfitContextDeps & RetrieveStyleMemoryDeps & RecordStyleMemoryDeps & {
+  financial?: import("./agentFinancial").FinancialAgentDeps;
+  wishlist?: import("./agentWishlist").WishlistAgentDeps;
+  wardrobeAnalysis?: import("./agentWardrobeAnalysis").WardrobeAnalysisDeps;
+  shopping?: import("./agentShopping").StylistShoppingDeps;
   retrieveStyleMemory?: (
     uid: string,
     input: NormalizedOutfitGenerationInput,
@@ -172,10 +177,10 @@ function styleMemoryIndexWarning(error: unknown): string | null {
     : "{}";
   const combined = `${message} ${details}`;
   if (code === "failed-precondition" && /\b(index|vector|embedding)\b/i.test(combined)) {
-    return `Style memory unavailable: ${message}`;
+    return "Style memory unavailable: its index is not ready.";
   }
   if (/\b(style memory|memory).*\b(index|vector)\b/i.test(combined)) {
-    return `Style memory unavailable: ${message}`;
+    return "Style memory unavailable: its index is not ready.";
   }
   return null;
 }
@@ -237,7 +242,7 @@ function outfitInputFromState(state: AuraStylingAgentState): NormalizedOutfitGen
     avoidItemIds: state.intent.constraints.avoidItemIds,
     avoidTerms: state.intent.constraints.avoidTerms,
     includeDiagnostics: state.request.includeDiagnostics === true,
-    useStyleMemory: state.request.useStyleMemory !== false,
+    useStyleMemory: state.request.useStyleMemory !== false && !overridesUsualStylePreferences(cleanText(state.request.query)),
   });
 }
 
@@ -327,6 +332,8 @@ export const retrieveOutfitContextNode: AgentNode = async (state, deps) => {
     ...context,
     ...(state.styleMemory ? { styleMemory: outfitStyleMemoryContextFromResponse(state.styleMemory) } : {}),
     ...(userPreferences ? { userPreferences } : {}),
+    ...(overridesUsualStylePreferences(cleanText(state.request.query)) ? { styleMemory: undefined,
+      userPreferences: userPreferences?.wardrobeMode ? { wardrobeMode: userPreferences.wardrobeMode } : undefined } : {}),
   };
   if (state.intent?.mode === "refine_outfit") {
     const previous = state.request.previousOutfit?.items;

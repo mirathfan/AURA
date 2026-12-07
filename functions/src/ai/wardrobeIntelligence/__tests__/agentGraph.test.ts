@@ -456,6 +456,23 @@ describe("runAuraStylingAgentGraph", () => {
     expect(response.diagnostics?.errors.join(" ")).toContain("selected closet items");
   });
 
+  it.each([["top", "bottom", "footwear"], ["footwear"]])("explains missing ready closet categories without an endless retry: %s", async (...roles) => {
+    const generate = jest.fn();
+    const harness = deps({
+      retrieveOutfitContext: async () => {
+        throw new HttpsError("failed-precondition", "Not enough ready closet items to generate a complete outfit.", {missingRequiredRoles: roles});
+      },
+      generateOutfits: generate,
+    });
+    const response = await runAuraStylingAgentGraph("uid", {query: "Style me today"}, harness.deps);
+    expect(response.message).toMatch(/not enough ready pieces/i);
+    expect(response.message).toMatch(/closet/i);
+    expect(response.message).toContain("shoes");
+    expect(response.outfits?.length ?? 0).toBe(0);
+    expect(response.suggestedActions).toEqual([]);
+    expect(generate).not.toHaveBeenCalled();
+  });
+
   it("includes selected outfit/card context in follow-up generation queries", async () => {
     const generatedQueries: string[] = [];
     const harness = deps({
@@ -593,4 +610,26 @@ describe("runAuraStylingAgentGraph", () => {
     expect(response.messageSource).toBe("template");
     expect(response.message).toMatch(/closet-based option/);
   });
+});
+
+test.each(["true", "false"])("provider exception detail never crosses the public graph boundary (LangGraph=%s)", async flag => {
+ const h = deps({ generateOutfits: async () => { throw new Error("PRIVATE_AUDIT_SENTINEL provider credential and account detail"); } });
+ const previous = process.env.AURA_AGENT_USE_LANGGRAPH;
+ process.env.AURA_AGENT_USE_LANGGRAPH = flag;
+ try {
+  await expect(runAuraStylingAgentGraph("uid", { query: "Give me an office outfit" }, h.deps)).rejects.toMatchObject({code: "internal", message: "AURA could not finish this request. Please try again."});
+ } finally {
+  if (previous === undefined) delete process.env.AURA_AGENT_USE_LANGGRAPH;
+  else process.env.AURA_AGENT_USE_LANGGRAPH = previous;
+ }
+});
+
+test("a one-turn preference override omits stored taste without mutating it", async () => {
+ let seen: OutfitGenerationContext | undefined;
+ const h=deps({loadUserPreferences:async()=>({preferredFit:"slim",avoidedColors:["white"]}),generateOutfits:async ({context: c})=>{seen=c;return {outfits:[outfit()],validationErrors:[],validationWarnings:[],repaired:false};}});
+ await runAuraStylingAgentGraph("uid",{query:"Ignore my usual preference today",previousOutfit:outfit()},h.deps);
+ expect(seen).toBeDefined();
+ expect(h.calls).not.toContain("memory");
+ expect(seen?.userPreferences?.preferredFit).toBeUndefined();
+ expect(seen?.styleMemory).toBeUndefined();
 });
