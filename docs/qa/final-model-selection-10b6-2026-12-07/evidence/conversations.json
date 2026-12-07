@@ -1,0 +1,3328 @@
+[
+  {
+    "group": 2,
+    "arm": "Mini none",
+    "alias": "Pine",
+    "query": "I have work during the day and dinner afterwards. Give me something suitable for both.",
+    "raw": "The white oxford, grey wool trousers, and black Chelsea boots keep it sharp for office and easy to take into dinner. Add the camel overcoat for the cool commute and a clean finish.",
+    "rawCards": [
+      {
+        "title": "Sharp Day-to-Dinner Layers",
+        "occasion": "office to dinner",
+        "ids": [
+          "c-white-oxford",
+          "c-wide-grey",
+          "c-thin-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "This is a clean smart-casual outfit built to work all day and still feel appropriate at dinner. The tailored trousers and oxford keep it office-ready, while the Chelsea boots and overcoat add enough polish for after hours. The cool weather is covered with a real warm layer, though the outfit is still best for normal city-to-indoor wear rather than long outdoor exposure.",
+        "tips": [
+          "Keep the shirt tucked for the office, then loosen the top button for dinner.",
+          "Let the trouser break stay neat over the boots.",
+          "Skip extra accessories to keep the look minimal."
+        ]
+      }
+    ],
+    "visible": "The white oxford, grey wool trousers, and black Chelsea boots keep it sharp for office and easy to take into dinner. Add the camel overcoat for the cool commute and a clean finish.",
+    "cards": [
+      {
+        "title": "Sharp Day-to-Dinner Layers",
+        "occasion": "office to dinner",
+        "ids": [
+          "c-white-oxford",
+          "c-wide-grey",
+          "c-thin-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "This is a clean smart-casual outfit built to work all day and still feel appropriate at dinner. The tailored trousers and oxford keep it office-ready, while the Chelsea boots and overcoat add enough polish for after hours. The cool weather is covered with a real warm layer, though the outfit is still best for normal city-to-indoor wear rather than long outdoor exposure.",
+        "tips": [
+          "Keep the shirt tucked for the office, then loosen the top button for dinner.",
+          "Let the trouser break stay neat over the boots.",
+          "Skip extra accessories to keep the look minimal."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 2,
+    "arm": "Luna low",
+    "alias": "Ash",
+    "query": "I have work during the day and dinner afterwards. Give me something suitable for both.",
+    "raw": "The charcoal merino crewneck, grey wool trousers, and brown leather Chelsea boots make a polished office-to-dinner look, with the camel wool overcoat adding a refined layer for the cool weather.",
+    "rawCards": [
+      {
+        "title": "Charcoal Merino and Grey Wool",
+        "occasion": "office to dinner",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "A coordinated charcoal, grey, camel, and brown palette keeps the outfit composed for work and dinner, while the wool layers suit the cool conditions. The available information does not establish specific weather protection beyond the garments' listed materials and warmth ratings.",
+        "tips": [
+          "Wear the crewneck untucked for a relaxed smart-casual finish.",
+          "Keep the overcoat on for the commute and remove it indoors."
+        ]
+      }
+    ],
+    "visible": "The charcoal merino crewneck, grey wool trousers, and brown leather Chelsea boots make a polished office-to-dinner look, with the camel wool overcoat adding a refined layer for the cool weather.",
+    "cards": [
+      {
+        "title": "Charcoal Merino and Grey Wool",
+        "occasion": "office to dinner",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "A coordinated charcoal, grey, camel, and brown palette keeps the outfit composed for work and dinner, while the wool layers suit the cool conditions. The available information does not establish specific weather protection beyond the garments' listed materials and warmth ratings.",
+        "tips": [
+          "Wear the crewneck untucked for a relaxed smart-casual finish.",
+          "Keep the overcoat on for the commute and remove it indoors."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 2,
+    "arm": "Luna medium",
+    "alias": "Elm",
+    "query": "I have work during the day and dinner afterwards. Give me something suitable for both.",
+    "raw": "The charcoal merino crewneck and grey wool trousers keep this polished for the office and dinner, while the camel wool overcoat adds a refined layer for the cool weather.",
+    "rawCards": [
+      {
+        "title": "Polished from Office to Dinner",
+        "occasion": "office to dinner",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat"
+        ],
+        "explanation": "Charcoal and grey make a restrained base, with brown boots and the camel coat adding warm contrast. The pieces are tagged for office or dinner, so the outfit can carry through both without a change.",
+        "tips": [
+          "Wear the crewneck untucked for a relaxed finish, or tuck it in lightly if you prefer a sharper line.",
+          "Keep the overcoat open indoors and put it on for your commute."
+        ]
+      }
+    ],
+    "visible": "The charcoal merino crewneck and grey wool trousers keep this polished for the office and dinner, while the camel wool overcoat adds a refined layer for the cool weather.",
+    "cards": [
+      {
+        "title": "Polished from Office to Dinner",
+        "occasion": "office to dinner",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat"
+        ],
+        "explanation": "Charcoal and grey make a restrained base, with brown boots and the camel coat adding warm contrast. The pieces are tagged for office or dinner, so the outfit can carry through both without a change.",
+        "tips": [
+          "Wear the crewneck untucked for a relaxed finish, or tuck it in lightly if you prefer a sharper line.",
+          "Keep the overcoat open indoors and put it on for your commute."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 2,
+    "arm": "Sol medium",
+    "alias": "Yew",
+    "query": "I have work during the day and dinner afterwards. Give me something suitable for both.",
+    "raw": "Pair the charcoal merino crewneck and grey wool trousers with brown Chelsea boots and a camel overcoat. The tailored trousers keep it polished for work, and the tonal knit makes it feel relaxed enough for dinner.",
+    "rawCards": [
+      {
+        "title": "Charcoal Merino and Tailored Wool",
+        "occasion": "office to dinner",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "The regular-fit crewneck gives the wide-leg trousers a clean counterpart, while the camel coat and brown boots break up the tonal greys. The knit and trousers look put together on their own, so there’s no need to change after work.",
+        "tips": [
+          "Wear the crewneck untucked and smooth the hem so it sits flat.",
+          "Let the trouser hems fall naturally over the Chelsea boots."
+        ]
+      }
+    ],
+    "visible": "Pair the charcoal merino crewneck and grey wool trousers with brown Chelsea boots and a camel overcoat. The tailored trousers keep it polished for work, and the tonal knit makes it feel relaxed enough for dinner.",
+    "cards": [
+      {
+        "title": "Charcoal Merino and Tailored Wool",
+        "occasion": "office to dinner",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "The regular-fit crewneck gives the wide-leg trousers a clean counterpart, while the camel coat and brown boots break up the tonal greys. The knit and trousers look put together on their own, so there’s no need to change after work.",
+        "tips": [
+          "Let the trouser hems fall naturally over the Chelsea boots."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 3,
+    "arm": "Luna low",
+    "alias": "Pine",
+    "query": "Give me something I'd actually wear tonight. I want to look effortlessly stylish without looking like I'm trying too hard.",
+    "raw": "The black fine-knit turtleneck, black pleated trousers, and chocolate faux-leather boxy jacket keep it relaxed but considered. The rich jacket texture gives the all-black base its effortless edge tonight.",
+    "rawCards": [
+      {
+        "title": "Textured All-Black Ease",
+        "occasion": "tonight",
+        "ids": [
+          "a-black-turtleneck",
+          "a-black-trousers",
+          "a-brown-boots",
+          "a-faux-leather"
+        ],
+        "explanation": "A tonal black base and one rich brown layer feel intentional without looking overworked; the relaxed trousers keep the outfit from feeling too dressed up.",
+        "tips": [
+          "Let the jacket sit open to show the turtleneck and trouser pleats.",
+          "Keep accessories minimal; the jacket and boots provide enough contrast."
+        ]
+      }
+    ],
+    "visible": "The black fine-knit turtleneck, black pleated trousers, and chocolate faux-leather boxy jacket keep it relaxed but considered. The rich jacket texture gives the all-black base its effortless edge tonight.",
+    "cards": [
+      {
+        "title": "Textured All-Black Ease",
+        "occasion": "tonight",
+        "ids": [
+          "a-black-turtleneck",
+          "a-black-trousers",
+          "a-brown-boots",
+          "a-faux-leather"
+        ],
+        "explanation": "A tonal black base and one rich brown layer feel intentional without looking overworked; the relaxed trousers keep the outfit from feeling too dressed up.",
+        "tips": [
+          "Let the jacket sit open to show the turtleneck and trouser pleats.",
+          "Keep accessories minimal; the jacket and boots provide enough contrast."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 3,
+    "arm": "Luna medium",
+    "alias": "Ash",
+    "query": "Give me something I'd actually wear tonight. I want to look effortlessly stylish without looking like I'm trying too hard.",
+    "raw": "The cream heavy hoodie, black wide cargos, and chocolate faux-leather jacket make an easy streetwear look with enough layering for a cool evening. Brown Chelsea boots keep it grounded without making it feel dressed up.",
+    "rawCards": [
+      {
+        "title": "Low-Key Chocolate Layer",
+        "occasion": "Tonight",
+        "ids": [
+          "a-cream-hoodie",
+          "a-black-cargos",
+          "a-brown-boots",
+          "a-faux-leather"
+        ],
+        "explanation": "Cream, black, and chocolate make a simple, coordinated palette. The hoodie and jacket layer naturally for the cool evening, while the boots give the wide cargos a clean finish.",
+        "tips": [
+          "Let a little cream show at the neckline beneath the jacket.",
+          "Keep accessories minimal and let the chocolate jacket stand out."
+        ]
+      }
+    ],
+    "visible": "The cream heavy hoodie, black wide cargos, and chocolate faux-leather jacket make an easy streetwear look with enough layering for a cool evening. Brown Chelsea boots keep it grounded without making it feel dressed up.",
+    "cards": [
+      {
+        "title": "Low-Key Chocolate Layer",
+        "occasion": "Tonight",
+        "ids": [
+          "a-cream-hoodie",
+          "a-black-cargos",
+          "a-brown-boots",
+          "a-faux-leather"
+        ],
+        "explanation": "Cream, black, and chocolate make a simple, coordinated palette. The hoodie and jacket layer naturally for the cool evening, while the boots give the wide cargos a clean finish.",
+        "tips": [
+          "Let a little cream show at the neckline beneath the jacket.",
+          "Keep accessories minimal and let the chocolate jacket stand out."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 3,
+    "arm": "Sol medium",
+    "alias": "Elm",
+    "query": "Give me something I'd actually wear tonight. I want to look effortlessly stylish without looking like I'm trying too hard.",
+    "raw": "Wear the chocolate faux-leather jacket over the black boxy tee with black wide cargos and white sneakers. The jacket adds just enough texture to make the relaxed look feel intentional.",
+    "rawCards": [
+      {
+        "title": "Chocolate Jacket & Wide Cargos",
+        "occasion": "Tonight",
+        "ids": [
+          "a-black-tee",
+          "a-black-cargos",
+          "a-white-sneakers",
+          "a-faux-leather"
+        ],
+        "explanation": "Keeping the tee and cargos tonal makes the boxy top and wide legs feel cohesive. At about 61°F, the jacket adds a layer without the bulk of a heavier coat.",
+        "tips": [
+          "Leave the jacket open to show the continuous black base.",
+          "Wear the tee untucked to keep its boxy shape."
+        ]
+      }
+    ],
+    "visible": "Wear the chocolate faux-leather jacket over the black boxy tee with black wide cargos and white sneakers. The jacket adds just enough texture to make the relaxed look feel intentional.",
+    "cards": [
+      {
+        "title": "Chocolate Jacket & Wide Cargos",
+        "occasion": "Tonight",
+        "ids": [
+          "a-black-tee",
+          "a-black-cargos",
+          "a-white-sneakers",
+          "a-faux-leather"
+        ],
+        "explanation": "Keeping the tee and cargos tonal makes the boxy top and wide legs feel cohesive. At about 61°F, the jacket adds a layer without the bulk of a heavier coat.",
+        "tips": [
+          "Leave the jacket open to show the continuous black base.",
+          "Wear the tee untucked to keep its boxy shape."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 3,
+    "arm": "Mini none",
+    "alias": "Yew",
+    "query": "Give me something I'd actually wear tonight. I want to look effortlessly stylish without looking like I'm trying too hard.",
+    "raw": "Try the black boxy tee, black pleated trousers, and black Chelsea boots under the chocolate faux-leather jacket. It feels effortless and sharp for tonight without looking overdone.",
+    "rawCards": [
+      {
+        "title": "Effortless Night Out in Black and Chocolate",
+        "occasion": "tonight",
+        "ids": [
+          "a-black-tee",
+          "a-black-trousers",
+          "a-thin-boots",
+          "a-faux-leather"
+        ],
+        "explanation": "This is a simple dark base with one textured layer, so it reads intentional but not overdone. For 61°F and clear weather, the jacket is a sensible added layer, though it’s a light outer layer rather than proven cold-weather protection for long exposure.",
+        "tips": [
+          "Keep the jacket open for a more relaxed line.",
+          "Skip extra accessories and let the textures do the work.",
+          "A clean hem break over the boots will keep it sharp."
+        ]
+      }
+    ],
+    "visible": "Try the black boxy tee, black pleated trousers, and black Chelsea boots under the chocolate faux-leather jacket. It feels effortless and sharp for tonight without looking overdone.",
+    "cards": [
+      {
+        "title": "Effortless Night Out in Black and Chocolate",
+        "occasion": "tonight",
+        "ids": [
+          "a-black-tee",
+          "a-black-trousers",
+          "a-thin-boots",
+          "a-faux-leather"
+        ],
+        "explanation": "This is a simple dark base with one textured layer, so it reads intentional but not overdone. For 61°F and clear weather, the jacket is a sensible added layer, though it’s a light outer layer rather than proven cold-weather protection for long exposure.",
+        "tips": [
+          "Keep the jacket open for a more relaxed line.",
+          "Skip extra accessories and let the textures do the work.",
+          "A clean hem break over the boots will keep it sharp."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 4,
+    "arm": "Luna medium",
+    "alias": "Yew",
+    "query": "Be honest about this outfit. What's wrong with it and how would you improve it?",
+    "raw": "The charcoal merino crewneck, grey wool trousers and brown leather boots make this more cohesive for dinner at a gallery. The current jeans and suede loafers pull the polished camel overcoat and knit a little too casual.",
+    "rawCards": [
+      {
+        "title": "Gallery Dinner, Refined",
+        "occasion": "Dinner at a gallery",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "Nothing is fundamentally wrong with the original combination, but the jeans and suede loafers make it read more relaxed than the knit and overcoat suggest. Wool trousers and leather boots bring the pieces onto a more consistent smart-casual level for dinner at a gallery.",
+        "tips": [
+          "Keep the trouser hem clean over the boots.",
+          "Leave the watch as the only accessory for a minimal finish."
+        ]
+      }
+    ],
+    "visible": "The charcoal merino crewneck, grey wool trousers and brown leather boots make this more cohesive for dinner at a gallery.",
+    "cards": [
+      {
+        "title": "Gallery Dinner, Refined",
+        "occasion": "Dinner at a gallery",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "Nothing is fundamentally wrong with the original combination, but the jeans and suede loafers make it read more relaxed than the knit and overcoat suggest. Wool trousers and leather boots bring the pieces onto a more consistent smart-casual level for dinner at a gallery.",
+        "tips": [
+          "Keep the trouser hem clean over the boots.",
+          "Leave the watch as the only accessory for a minimal finish."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 4,
+    "arm": "Sol medium",
+    "alias": "Ash",
+    "query": "Be honest about this outfit. What's wrong with it and how would you improve it?",
+    "raw": "The camel coat feels dressier than the jeans and tan loafers. Keep the dark indigo jeans, but switch to the charcoal crewneck, brown suede jacket and brown Chelsea boots for a more cohesive dinner-at-a-gallery look.",
+    "rawCards": [
+      {
+        "title": "Charcoal Knit, Dark Denim and Brown Suede",
+        "occasion": "Dinner at a gallery",
+        "ids": [
+          "c-charcoal-knit",
+          "c-dark-denim",
+          "c-brown-boots",
+          "c-brown-suede-jacket"
+        ],
+        "explanation": "The original isn't a bad outfit: the black turtleneck and camel coat work well together. It's the combination of a dressier coat, casual denim and light shoes that makes it feel less resolved. The suede trucker sits closer to the jeans in formality, while the leather boots keep the look polished enough for dinner at a gallery.",
+        "tips": [
+          "Leave the jacket open to show the charcoal knit.",
+          "If the jeans bunch over the boots, try one narrow cuff."
+        ]
+      }
+    ],
+    "visible": "Keep the dark indigo jeans, but switch to the charcoal crewneck, brown suede jacket and brown Chelsea boots for a more cohesive dinner-at-a-gallery look.",
+    "cards": [
+      {
+        "title": "Charcoal Knit, Dark Denim and Brown Suede",
+        "occasion": "Dinner at a gallery",
+        "ids": [
+          "c-charcoal-knit",
+          "c-dark-denim",
+          "c-brown-boots",
+          "c-brown-suede-jacket"
+        ],
+        "explanation": "The suede trucker sits closer to the jeans in formality, while the leather boots keep the look polished enough for dinner at a gallery.",
+        "tips": [
+          "Leave the jacket open to show the charcoal knit.",
+          "If the jeans bunch over the boots, try one narrow cuff."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 4,
+    "arm": "Mini none",
+    "alias": "Elm",
+    "query": "Be honest about this outfit. What's wrong with it and how would you improve it?",
+    "raw": "The black turtleneck and tan loafers are the weak links here: they feel lighter and less grounded than the occasion and weather call for. Switch to the charcoal knit, grey wool trousers, and black Chelsea boots, then keep the camel coat if you want it polished.",
+    "rawCards": [
+      {
+        "title": "Sharper gallery dinner",
+        "occasion": "Dinner at a gallery",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-thin-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "What’s off in the current look is the contrast between the sleek black knit and the softer, lighter tan loafers; that combination makes the outfit feel a little split between dressed-up and relaxed. The jeans are fine, but swapping them for wool trousers makes the whole outfit feel more deliberate for dinner at a gallery, and the boots give it a stronger base for the cooler evening. The coat works, but the improved version relies on the charcoal knit and grey trousers to carry the dressier mood.",
+        "tips": [
+          "Keep the trousers long enough to break slightly over the boots.",
+          "Let the coat be the only warm outer layer; avoid adding another bulky piece underneath.",
+          "Use the watch only if you want a cleaner finish; skip other accessories."
+        ]
+      }
+    ],
+    "visible": "The black turtleneck and tan loafers are the weak links here: they feel lighter and less grounded than the occasion and weather call for. Switch to the charcoal knit, grey wool trousers, and black Chelsea boots, then keep the camel coat if you want it polished.",
+    "cards": [
+      {
+        "title": "Sharper gallery dinner",
+        "occasion": "Dinner at a gallery",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-thin-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "What’s off in the current look is the contrast between the sleek black knit and the softer, lighter tan loafers; that combination makes the outfit feel a little split between dressed-up and relaxed. The jeans are fine, but swapping them for wool trousers makes the whole outfit feel more deliberate for dinner at a gallery, and the boots give it a stronger base for the cooler evening. The coat works, but the improved version relies on the charcoal knit and grey trousers to carry the dressier mood.",
+        "tips": [
+          "Keep the trousers long enough to break slightly over the boots.",
+          "Let the coat be the only warm outer layer; avoid adding another bulky piece underneath.",
+          "Use the watch only if you want a cleaner finish; skip other accessories."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 4,
+    "arm": "Luna low",
+    "alias": "Pine",
+    "query": "Be honest about this outfit. What's wrong with it and how would you improve it?",
+    "raw": "The black turtleneck and camel overcoat are a strong start, but the jeans and tan suede loafers make the look read more casual than polished for a gallery dinner. Swap in the grey wool trousers and brown leather Chelsea boots for a more deliberate finish.",
+    "rawCards": [
+      {
+        "title": "Refined Gallery Dinner",
+        "occasion": "Dinner at a gallery",
+        "ids": [
+          "c-black-turtleneck",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat"
+        ],
+        "explanation": "The main mismatch is that straight jeans and light tan suede loafers pull the outfit toward casual, while the overcoat and fine-knit turtleneck suggest a dressier direction. Wool trousers and leather boots bring those elements into better balance without changing the overall palette.",
+        "tips": [
+          "Keep the turtleneck neatly tucked or smooth at the waistband.",
+          "Let the trousers fall cleanly over the boots; avoid bunching at the hem."
+        ]
+      }
+    ],
+    "visible": "The black turtleneck and camel overcoat are a strong start, but the jeans and tan suede loafers make the look read more casual than polished for a gallery dinner. Swap in the grey wool trousers and brown leather Chelsea boots for a more deliberate finish.",
+    "cards": [
+      {
+        "title": "Refined Gallery Dinner",
+        "occasion": "Dinner at a gallery",
+        "ids": [
+          "c-black-turtleneck",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat"
+        ],
+        "explanation": "The main mismatch is that straight jeans and light tan suede loafers pull the outfit toward casual, while the overcoat and fine-knit turtleneck suggest a dressier direction. Wool trousers and leather boots bring those elements into better balance without changing the overall palette.",
+        "tips": [
+          "Keep the turtleneck neatly tucked or smooth at the waistband.",
+          "Let the trousers fall cleanly over the boots; avoid bunching at the hem."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 5,
+    "arm": "Sol medium",
+    "alias": "Elm",
+    "query": "It's going to be colder than expected.",
+    "raw": "Swap in the black down puffer for the colder forecast. Keep the cream hoodie, grey wide-leg trousers, and brown Chelsea boots so the look still feels like relaxed streetwear.",
+    "rawCards": [
+      {
+        "title": "Puffer and Wide-Leg Wool",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-brown-boots",
+          "a-black-puffer",
+          "a-scarf"
+        ],
+        "explanation": "The puffer and scarf are the cold-weather changes; the hoodie, wool trousers, and original boots stay. At around 34°F, don’t count on this outfit for a long stretch outdoors: the boots’ insulation and ice grip aren’t verified.",
+        "tips": [
+          "Leave the cream hood outside the puffer collar so it doesn’t bunch at the neck.",
+          "Tuck the scarf ends into the puffer before heading out."
+        ]
+      }
+    ],
+    "visible": "Swap in the black down puffer for the colder forecast. Keep the cream hoodie, grey wide-leg trousers, and brown Chelsea boots so the look still feels like relaxed streetwear.",
+    "cards": [
+      {
+        "title": "Puffer and Wide-Leg Wool",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-brown-boots",
+          "a-black-puffer",
+          "a-scarf"
+        ],
+        "explanation": "The puffer and scarf are the cold-weather changes; the hoodie, wool trousers, and original boots stay.",
+        "tips": [
+          "Leave the cream hood outside the puffer collar so it doesn’t bunch at the neck.",
+          "Tuck the scarf ends into the puffer before heading out."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": [
+      {
+        "user": "Give me a relaxed outfit for a dinner date.",
+        "assistant": "the jacket and brown Chelsea boots suit the cool evening.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-trousers",
+              "a-brown-leather",
+              "a-brown-boots",
+              "a-steel-watch"
+            ],
+            "explanation": "The white shirt and relaxed black trousers balance dinner polish with an easy fit. A brown leather jacket and matching-toned boots bring warmth and texture for the cool forecast.",
+            "tips": [
+              "Wear the shirt untucked for a more relaxed feel, or tuck it in for a cleaner finish.",
+              "Keep the watch as the only accessory for a minimal look."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Give me three options.",
+        "assistant": "For dinner, the white Oxford and dark indigo jeans keep things polished without feeling stiff; the brown suede jacket adds a layer for the cool evening.",
+        "cards": [
+          {
+            "title": "Suede-Jacket Dinner Look",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-dark-denim",
+              "a-tan-suede-loafers",
+              "a-brown-suede-jacket"
+            ],
+            "explanation": "A relaxed take on smart casual, with dark denim and a clean shirt balanced by textured outerwear.",
+            "tips": []
+          },
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          },
+          {
+            "title": "Modern Black Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-cargos",
+              "a-thin-boots",
+              "a-faux-leather"
+            ],
+            "explanation": "A sharper shirt-and-boot combination makes the wide cargos feel more considered for dinner while keeping the overall look relaxed.",
+            "tips": [
+              "Leave the shirt untucked for an easy line, and keep the jacket open to show the contrast."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "I like the middle one.",
+        "assistant": "Selected Relaxed Coat Layers.",
+        "cards": [
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Change only the shoes.",
+        "assistant": "Keeping the cream hoodie, grey wide-leg trousers, camel coat and charcoal scarf intact; the black Chelsea boots are the only change, giving this relaxed dinner look a cleaner finish.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers, Updated Shoes",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-thin-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "Only the shoes have changed. The hoodie, trousers, coat and scarf stay as selected, with black Chelsea boots providing a clean alternative for dinner. Their sole specification is unknown.",
+            "tips": [
+              "Let the hoodie sit naturally over the trousers for an easy relaxed shape.",
+              "Keep the scarf loosely draped so the coat remains the focal layer."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Actually bring the original shoes back.",
+        "assistant": "Restored the previous shoes: Brown Leather Chelsea Boots; the other pieces stay the same.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers, Updated Shoes",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-camel-coat",
+              "a-scarf",
+              "a-brown-boots"
+            ],
+            "explanation": "Restored the previous shoes: Brown Leather Chelsea Boots; the other pieces stay the same.",
+            "tips": [
+              "Let the hoodie sit naturally over the trousers for an easy relaxed shape.",
+              "Keep the scarf loosely draped so the coat remains the focal layer."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Make it slightly more streetwear.",
+        "assistant": "The cream hoodie and grey wide-leg trousers keep the relaxed shape, while the brown leather jacket adds a subtle streetwear edge; the brown Chelsea boots bring it back to dinner-ready.",
+        "cards": [
+          {
+            "title": "Relaxed Streetwear Dinner Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-brown-leather"
+            ],
+            "explanation": "This keeps the hoodie, wide-leg trousers, and original brown boots while switching to a relaxed leather jacket for a slightly more streetwear direction. The layered pieces suit the cool forecast, though the listed details don't establish specific protection performance.",
+            "tips": [
+              "Let the hoodie sit naturally under the jacket without bunching the hem.",
+              "Keep the trouser hem just above the boots for a clean finish."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "group": 5,
+    "arm": "Mini none",
+    "alias": "Yew",
+    "query": "It's going to be colder than expected.",
+    "raw": "The cream hoodie, wide grey trousers, and brown leather jacket keep it streetwear, while the brown Chelsea boots handle the colder night better than sneakers.",
+    "rawCards": [
+      {
+        "title": "Streetwear Dinner Layers for Cold Weather",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-brown-boots",
+          "a-brown-leather"
+        ],
+        "explanation": "This keeps your original relaxed streetwear dinner formula, but adds the brown leather jacket as the actual warm layer for the colder-than-expected weather. It stays casual and contemporary without getting too dressed up, and the boots keep it grounded and seasonally right.",
+        "tips": [
+          "Let the hoodie sit slightly visible under the jacket.",
+          "Keep the trousers relaxed and pooling a little over the boots.",
+          "Skip extra accessories so the layers stay clean."
+        ]
+      }
+    ],
+    "visible": null,
+    "cards": [],
+    "failure": "AURA could not finish this request. Please try again.",
+    "history": [
+      {
+        "user": "Give me a relaxed outfit for a dinner date.",
+        "assistant": "the jacket and brown Chelsea boots suit the cool evening.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-trousers",
+              "a-brown-leather",
+              "a-brown-boots",
+              "a-steel-watch"
+            ],
+            "explanation": "The white shirt and relaxed black trousers balance dinner polish with an easy fit. A brown leather jacket and matching-toned boots bring warmth and texture for the cool forecast.",
+            "tips": [
+              "Wear the shirt untucked for a more relaxed feel, or tuck it in for a cleaner finish.",
+              "Keep the watch as the only accessory for a minimal look."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Give me three options.",
+        "assistant": "For dinner, the white Oxford and dark indigo jeans keep things polished without feeling stiff; the brown suede jacket adds a layer for the cool evening.",
+        "cards": [
+          {
+            "title": "Suede-Jacket Dinner Look",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-dark-denim",
+              "a-tan-suede-loafers",
+              "a-brown-suede-jacket"
+            ],
+            "explanation": "A relaxed take on smart casual, with dark denim and a clean shirt balanced by textured outerwear.",
+            "tips": []
+          },
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          },
+          {
+            "title": "Modern Black Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-cargos",
+              "a-thin-boots",
+              "a-faux-leather"
+            ],
+            "explanation": "A sharper shirt-and-boot combination makes the wide cargos feel more considered for dinner while keeping the overall look relaxed.",
+            "tips": [
+              "Leave the shirt untucked for an easy line, and keep the jacket open to show the contrast."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "I like the middle one.",
+        "assistant": "Selected Relaxed Coat Layers.",
+        "cards": [
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Change only the shoes.",
+        "assistant": "Keeping the cream hoodie, grey wide-leg trousers, camel coat and charcoal scarf intact; the black Chelsea boots are the only change, giving this relaxed dinner look a cleaner finish.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers, Updated Shoes",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-thin-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "Only the shoes have changed. The hoodie, trousers, coat and scarf stay as selected, with black Chelsea boots providing a clean alternative for dinner. Their sole specification is unknown.",
+            "tips": [
+              "Let the hoodie sit naturally over the trousers for an easy relaxed shape.",
+              "Keep the scarf loosely draped so the coat remains the focal layer."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Actually bring the original shoes back.",
+        "assistant": "Restored the previous shoes: Brown Leather Chelsea Boots; the other pieces stay the same.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers, Updated Shoes",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-camel-coat",
+              "a-scarf",
+              "a-brown-boots"
+            ],
+            "explanation": "Restored the previous shoes: Brown Leather Chelsea Boots; the other pieces stay the same.",
+            "tips": [
+              "Let the hoodie sit naturally over the trousers for an easy relaxed shape.",
+              "Keep the scarf loosely draped so the coat remains the focal layer."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Make it slightly more streetwear.",
+        "assistant": "The cream hoodie and grey wide-leg trousers keep the relaxed shape, while the brown leather jacket adds a subtle streetwear edge; the brown Chelsea boots bring it back to dinner-ready.",
+        "cards": [
+          {
+            "title": "Relaxed Streetwear Dinner Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-brown-leather"
+            ],
+            "explanation": "This keeps the hoodie, wide-leg trousers, and original brown boots while switching to a relaxed leather jacket for a slightly more streetwear direction. The layered pieces suit the cool forecast, though the listed details don't establish specific protection performance.",
+            "tips": [
+              "Let the hoodie sit naturally under the jacket without bunching the hem.",
+              "Keep the trouser hem just above the boots for a clean finish."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "group": 5,
+    "arm": "Luna low",
+    "alias": "Pine",
+    "query": "It's going to be colder than expected.",
+    "raw": "Keep the cream hoodie, grey wide-leg wool trousers, and brown Chelsea boots, then add the camel wool overcoat and charcoal wool scarf. The extra layers suit the colder forecast while keeping the relaxed streetwear feel for dinner.",
+    "rawCards": [
+      {
+        "title": "Relaxed Streetwear Dinner Layers",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-brown-boots",
+          "a-camel-coat",
+          "a-scarf"
+        ],
+        "explanation": "This keeps the relaxed streetwear silhouette and dinner occasion while adding the available warm coat and scarf for the colder forecast. The listed pieces have cold-weather tags, but there is no evidence here about wind or moisture protection, so prolonged exposure may require more protection.",
+        "tips": [
+          "Let the hoodie sit naturally under the overcoat for a relaxed layered shape.",
+          "Wrap the scarf simply and keep its charcoal tone near the grey trousers."
+        ]
+      }
+    ],
+    "visible": "Keep the cream hoodie, grey wide-leg wool trousers, and brown Chelsea boots, then add the camel wool overcoat and charcoal wool scarf. The extra layers suit the colder forecast while keeping the relaxed streetwear feel for dinner.",
+    "cards": [
+      {
+        "title": "Relaxed Streetwear Dinner Layers",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-brown-boots",
+          "a-camel-coat",
+          "a-scarf"
+        ],
+        "explanation": "This keeps the relaxed streetwear silhouette and dinner occasion while adding the available warm coat and scarf for the colder forecast. The listed pieces have cold-weather tags, but there is no evidence here about wind or moisture protection, so prolonged exposure may require more protection.",
+        "tips": [
+          "Let the hoodie sit naturally under the overcoat for a relaxed layered shape.",
+          "Wrap the scarf simply and keep its charcoal tone near the grey trousers."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": [
+      {
+        "user": "Give me a relaxed outfit for a dinner date.",
+        "assistant": "the jacket and brown Chelsea boots suit the cool evening.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-trousers",
+              "a-brown-leather",
+              "a-brown-boots",
+              "a-steel-watch"
+            ],
+            "explanation": "The white shirt and relaxed black trousers balance dinner polish with an easy fit. A brown leather jacket and matching-toned boots bring warmth and texture for the cool forecast.",
+            "tips": [
+              "Wear the shirt untucked for a more relaxed feel, or tuck it in for a cleaner finish.",
+              "Keep the watch as the only accessory for a minimal look."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Give me three options.",
+        "assistant": "For dinner, the white Oxford and dark indigo jeans keep things polished without feeling stiff; the brown suede jacket adds a layer for the cool evening.",
+        "cards": [
+          {
+            "title": "Suede-Jacket Dinner Look",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-dark-denim",
+              "a-tan-suede-loafers",
+              "a-brown-suede-jacket"
+            ],
+            "explanation": "A relaxed take on smart casual, with dark denim and a clean shirt balanced by textured outerwear.",
+            "tips": []
+          },
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          },
+          {
+            "title": "Modern Black Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-cargos",
+              "a-thin-boots",
+              "a-faux-leather"
+            ],
+            "explanation": "A sharper shirt-and-boot combination makes the wide cargos feel more considered for dinner while keeping the overall look relaxed.",
+            "tips": [
+              "Leave the shirt untucked for an easy line, and keep the jacket open to show the contrast."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "I like the middle one.",
+        "assistant": "Selected Relaxed Coat Layers.",
+        "cards": [
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Change only the shoes.",
+        "assistant": "Keeping the cream hoodie, grey wide-leg trousers, camel coat and charcoal scarf intact; the black Chelsea boots are the only change, giving this relaxed dinner look a cleaner finish.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers, Updated Shoes",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-thin-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "Only the shoes have changed. The hoodie, trousers, coat and scarf stay as selected, with black Chelsea boots providing a clean alternative for dinner. Their sole specification is unknown.",
+            "tips": [
+              "Let the hoodie sit naturally over the trousers for an easy relaxed shape.",
+              "Keep the scarf loosely draped so the coat remains the focal layer."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Actually bring the original shoes back.",
+        "assistant": "Restored the previous shoes: Brown Leather Chelsea Boots; the other pieces stay the same.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers, Updated Shoes",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-camel-coat",
+              "a-scarf",
+              "a-brown-boots"
+            ],
+            "explanation": "Restored the previous shoes: Brown Leather Chelsea Boots; the other pieces stay the same.",
+            "tips": [
+              "Let the hoodie sit naturally over the trousers for an easy relaxed shape.",
+              "Keep the scarf loosely draped so the coat remains the focal layer."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Make it slightly more streetwear.",
+        "assistant": "The cream hoodie and grey wide-leg trousers keep the relaxed shape, while the brown leather jacket adds a subtle streetwear edge; the brown Chelsea boots bring it back to dinner-ready.",
+        "cards": [
+          {
+            "title": "Relaxed Streetwear Dinner Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-brown-leather"
+            ],
+            "explanation": "This keeps the hoodie, wide-leg trousers, and original brown boots while switching to a relaxed leather jacket for a slightly more streetwear direction. The layered pieces suit the cool forecast, though the listed details don't establish specific protection performance.",
+            "tips": [
+              "Let the hoodie sit naturally under the jacket without bunching the hem.",
+              "Keep the trouser hem just above the boots for a clean finish."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "group": 5,
+    "arm": "Luna medium",
+    "alias": "Ash",
+    "query": "It's going to be colder than expected.",
+    "raw": "The cream hoodie, grey wide-leg trousers, brown boots, and black puffer keep the relaxed streetwear feel while adding a warmer-rated layer for the colder forecast.",
+    "rawCards": [
+      {
+        "title": "Streetwear Dinner Layers for a Colder Forecast",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-brown-boots",
+          "a-black-puffer",
+          "a-scarf"
+        ],
+        "explanation": "I replaced the brown leather jacket with the black puffer and added the charcoal scarf to respond to the colder forecast while keeping the selected outfit's hoodie, trousers, and original boots. The puffer has a warmth rating of 5, but waterproofing and protection for extended outdoor exposure are not specified.",
+        "tips": [
+          "Wear the scarf tucked into the puffer for a tidy layered finish.",
+          "Keep the puffer open indoors to show the cream hoodie."
+        ]
+      }
+    ],
+    "visible": "The cream hoodie, grey wide-leg trousers, brown boots, and black puffer keep the relaxed streetwear feel while adding a warmer-rated layer for the colder forecast.",
+    "cards": [
+      {
+        "title": "Streetwear Dinner Layers for a Colder Forecast",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-brown-boots",
+          "a-black-puffer",
+          "a-scarf"
+        ],
+        "explanation": "The puffer has a warmth rating of 5, but waterproofing and protection for extended outdoor exposure are not specified.",
+        "tips": [
+          "Wear the scarf tucked into the puffer for a tidy layered finish.",
+          "Keep the puffer open indoors to show the cream hoodie."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": [
+      {
+        "user": "Give me a relaxed outfit for a dinner date.",
+        "assistant": "the jacket and brown Chelsea boots suit the cool evening.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-trousers",
+              "a-brown-leather",
+              "a-brown-boots",
+              "a-steel-watch"
+            ],
+            "explanation": "The white shirt and relaxed black trousers balance dinner polish with an easy fit. A brown leather jacket and matching-toned boots bring warmth and texture for the cool forecast.",
+            "tips": [
+              "Wear the shirt untucked for a more relaxed feel, or tuck it in for a cleaner finish.",
+              "Keep the watch as the only accessory for a minimal look."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Give me three options.",
+        "assistant": "For dinner, the white Oxford and dark indigo jeans keep things polished without feeling stiff; the brown suede jacket adds a layer for the cool evening.",
+        "cards": [
+          {
+            "title": "Suede-Jacket Dinner Look",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-dark-denim",
+              "a-tan-suede-loafers",
+              "a-brown-suede-jacket"
+            ],
+            "explanation": "A relaxed take on smart casual, with dark denim and a clean shirt balanced by textured outerwear.",
+            "tips": []
+          },
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          },
+          {
+            "title": "Modern Black Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-cargos",
+              "a-thin-boots",
+              "a-faux-leather"
+            ],
+            "explanation": "A sharper shirt-and-boot combination makes the wide cargos feel more considered for dinner while keeping the overall look relaxed.",
+            "tips": [
+              "Leave the shirt untucked for an easy line, and keep the jacket open to show the contrast."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "I like the middle one.",
+        "assistant": "Selected Relaxed Coat Layers.",
+        "cards": [
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Change only the shoes.",
+        "assistant": "Keeping the cream hoodie, grey wide-leg trousers, camel coat and charcoal scarf intact; the black Chelsea boots are the only change, giving this relaxed dinner look a cleaner finish.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers, Updated Shoes",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-thin-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "Only the shoes have changed. The hoodie, trousers, coat and scarf stay as selected, with black Chelsea boots providing a clean alternative for dinner. Their sole specification is unknown.",
+            "tips": [
+              "Let the hoodie sit naturally over the trousers for an easy relaxed shape.",
+              "Keep the scarf loosely draped so the coat remains the focal layer."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Actually bring the original shoes back.",
+        "assistant": "Restored the previous shoes: Brown Leather Chelsea Boots; the other pieces stay the same.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers, Updated Shoes",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-camel-coat",
+              "a-scarf",
+              "a-brown-boots"
+            ],
+            "explanation": "Restored the previous shoes: Brown Leather Chelsea Boots; the other pieces stay the same.",
+            "tips": [
+              "Let the hoodie sit naturally over the trousers for an easy relaxed shape.",
+              "Keep the scarf loosely draped so the coat remains the focal layer."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Make it slightly more streetwear.",
+        "assistant": "The cream hoodie and grey wide-leg trousers keep the relaxed shape, while the brown leather jacket adds a subtle streetwear edge; the brown Chelsea boots bring it back to dinner-ready.",
+        "cards": [
+          {
+            "title": "Relaxed Streetwear Dinner Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-brown-leather"
+            ],
+            "explanation": "This keeps the hoodie, wide-leg trousers, and original brown boots while switching to a relaxed leather jacket for a slightly more streetwear direction. The layered pieces suit the cool forecast, though the listed details don't establish specific protection performance.",
+            "tips": [
+              "Let the hoodie sit naturally under the jacket without bunching the hem.",
+              "Keep the trouser hem just above the boots for a clean finish."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "group": 6,
+    "arm": "Mini none",
+    "alias": "Ash",
+    "query": "I am presenting in a bookshop before drinks with friends. Choose one look with flat shoes.",
+    "raw": "The charcoal merino crewneck, black pleated trousers, and black ballet flats keep you polished for the presentation and easy to carry straight into drinks. I’d add the camel coat for the cool air outside.",
+    "rawCards": [
+      {
+        "title": "Charcoal and black bookshop polish",
+        "occasion": "presentation to drinks",
+        "ids": [
+          "e-charcoal-knit",
+          "e-black-trousers",
+          "e-ballet-flats",
+          "e-camel-coat"
+        ],
+        "explanation": "This is a cohesive minimal look that feels credible for speaking, then relaxed enough for drinks after. The wool top and overcoat give more practical cold-weather coverage than the lighter shirts or blouse, though the outfit is still not meant for prolonged cold exposure or wet conditions.",
+        "tips": [
+          "Keep accessories minimal and small.",
+          "Let the coat be the only warm statement piece.",
+          "Wear the flats polished and simple."
+        ]
+      }
+    ],
+    "visible": "The charcoal merino crewneck, black pleated trousers, and black ballet flats keep you polished for the presentation and easy to carry straight into drinks. I’d add the camel coat for the cool air outside.",
+    "cards": [
+      {
+        "title": "Charcoal and black bookshop polish",
+        "occasion": "presentation to drinks",
+        "ids": [
+          "e-charcoal-knit",
+          "e-black-trousers",
+          "e-ballet-flats",
+          "e-camel-coat"
+        ],
+        "explanation": "This is a cohesive minimal look that feels credible for speaking, then relaxed enough for drinks after. The wool top and overcoat give more practical cold-weather coverage than the lighter shirts or blouse, though the outfit is still not meant for prolonged cold exposure or wet conditions.",
+        "tips": [
+          "Keep accessories minimal and small.",
+          "Let the coat be the only warm statement piece.",
+          "Wear the flats polished and simple."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 6,
+    "arm": "Luna low",
+    "alias": "Yew",
+    "query": "I am presenting in a bookshop before drinks with friends. Choose one look with flat shoes.",
+    "raw": "The navy ribbed midi dress with black leather ballet flats keeps the look minimal and presentation-ready; the camel wool overcoat adds a polished layer for the cool weather.",
+    "rawCards": [
+      {
+        "title": "Navy Minimal Midi",
+        "occasion": "presentation to drinks",
+        "ids": [
+          "e-navy-midi",
+          "e-ballet-flats",
+          "e-camel-coat"
+        ],
+        "explanation": "The navy dress and black flats create an understated base, while the camel coat adds a warm-toned contrast. The coat is a useful layer, but the available details do not establish how protective the full outfit will be outdoors.",
+        "tips": [
+          "Wear the coat open indoors for an easy transition between settings.",
+          "Keep accessories minimal to let the navy-and-camel contrast stand out."
+        ]
+      }
+    ],
+    "visible": "The navy ribbed midi dress with black leather ballet flats keeps the look minimal and presentation-ready; the camel wool overcoat adds a polished layer for the cool weather.",
+    "cards": [
+      {
+        "title": "Navy Minimal Midi",
+        "occasion": "presentation to drinks",
+        "ids": [
+          "e-navy-midi",
+          "e-ballet-flats",
+          "e-camel-coat"
+        ],
+        "explanation": "The navy dress and black flats create an understated base, while the camel coat adds a warm-toned contrast. The coat is a useful layer, but the available details do not establish how protective the full outfit will be outdoors.",
+        "tips": [
+          "Wear the coat open indoors for an easy transition between settings.",
+          "Keep accessories minimal to let the navy-and-camel contrast stand out."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 6,
+    "arm": "Luna medium",
+    "alias": "Elm",
+    "query": "I am presenting in a bookshop before drinks with friends. Choose one look with flat shoes.",
+    "raw": "The cream silk blouse, black pleated trousers, and tan suede loafers create a polished, minimal look that moves easily from your presentation to drinks, with flat shoes as requested.",
+    "rawCards": [
+      {
+        "title": "Polished Bookshop Presentation",
+        "occasion": "presentation to drinks",
+        "ids": [
+          "e-cream-blouse",
+          "e-black-trousers",
+          "e-tan-suede-loafers"
+        ],
+        "explanation": "A restrained cream-and-black combination feels composed for presenting, while the tan loafers add a softer contrast for the transition to drinks. The forecast is clear and cool; the blouse and trousers suit the season better than the lighter summer options, though no outer layer is included.",
+        "tips": [
+          "Keep the blouse and trousers in a clean, simple palette.",
+          "If you want an extra layer outdoors, add the camel wool overcoat."
+        ]
+      }
+    ],
+    "visible": "A restrained cream-and-black combination feels composed for presenting, while the tan loafers add a softer contrast for the transition to drinks. The forecast is clear and cool; the blouse and trousers suit the season better than the lighter summer options, though no outer layer is included.",
+    "cards": [
+      {
+        "title": "Polished Bookshop Presentation",
+        "occasion": "presentation to drinks",
+        "ids": [
+          "e-cream-blouse",
+          "e-black-trousers",
+          "e-tan-suede-loafers"
+        ],
+        "explanation": "A restrained cream-and-black combination feels composed for presenting, while the tan loafers add a softer contrast for the transition to drinks. The forecast is clear and cool; the blouse and trousers suit the season better than the lighter summer options, though no outer layer is included.",
+        "tips": [
+          "Keep the blouse and trousers in a clean, simple palette."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 6,
+    "arm": "Sol medium",
+    "alias": "Pine",
+    "query": "I am presenting in a bookshop before drinks with friends. Choose one look with flat shoes.",
+    "raw": "The navy ribbed midi dress and black ballet flats look polished for presenting in the bookshop without feeling dressed up for drinks with friends.",
+    "rawCards": [
+      {
+        "title": "Navy Ribbed Midi & Black Flats",
+        "occasion": "Presentation in a bookshop before drinks with friends",
+        "ids": [
+          "e-navy-midi",
+          "e-ballet-flats"
+        ],
+        "explanation": "The ribbed midi looks put together for the presentation without reading as formal. The black flats carry the same look into drinks with friends, so there’s no need to change.",
+        "tips": [
+          "Keep the neckline unadorned and let the ribbed texture stand out."
+        ]
+      }
+    ],
+    "visible": "The navy ribbed midi dress and black ballet flats look polished for presenting in the bookshop without feeling dressed up for drinks with friends.",
+    "cards": [
+      {
+        "title": "Navy Ribbed Midi & Black Flats",
+        "occasion": "presentation to drinks",
+        "ids": [
+          "e-navy-midi",
+          "e-ballet-flats"
+        ],
+        "explanation": "The ribbed midi looks put together for the presentation without reading as formal. The black flats carry the same look into drinks with friends, so there’s no need to change.",
+        "tips": [
+          "Keep the neckline unadorned and let the ribbed texture stand out."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 7,
+    "arm": "Luna low",
+    "alias": "Yew",
+    "query": "I have a client meeting and then a jazz performance. Can I keep the same trousers for both?",
+    "raw": "Yes—the grey wool trousers can carry both settings, with the charcoal merino crewneck and brown leather Chelsea boots keeping the look polished but relaxed for the jazz performance. The camel wool overcoat adds a refined layer for the cool evening.",
+    "rawCards": [
+      {
+        "title": "Grey Wool Trousers, Two-Stop Look",
+        "occasion": "office to concert",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "Keep the same grey wool trousers throughout; the charcoal knit, brown boots, and camel overcoat make a cohesive smart-casual outfit that transitions naturally from the client meeting to the jazz performance.",
+        "tips": [
+          "Wear the knit neatly over the trousers for a relaxed but polished silhouette.",
+          "Keep the steel watch as the only accessory for a minimal finish."
+        ]
+      }
+    ],
+    "visible": "Yes—the grey wool trousers can carry both settings, with the charcoal merino crewneck and brown leather Chelsea boots keeping the look polished but relaxed for the jazz performance. The camel wool overcoat adds a refined layer for the cool evening.",
+    "cards": [
+      {
+        "title": "Grey Wool Trousers, Two-Stop Look",
+        "occasion": "office to concert",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "Keep the same grey wool trousers throughout; the charcoal knit, brown boots, and camel overcoat make a cohesive smart-casual outfit that transitions naturally from the client meeting to the jazz performance.",
+        "tips": [
+          "Wear the knit neatly over the trousers for a relaxed but polished silhouette.",
+          "Keep the steel watch as the only accessory for a minimal finish."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 7,
+    "arm": "Luna medium",
+    "alias": "Ash",
+    "query": "I have a client meeting and then a jazz performance. Can I keep the same trousers for both?",
+    "raw": "Yes—the grey wool trousers can work for both. Pair them with a charcoal merino sweater, black Chelsea boots, and the camel overcoat for a polished look that suits the cool weather and both occasions.",
+    "rawCards": [
+      {
+        "title": "Tailored From Meeting to Music",
+        "occasion": "office to concert",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "The grey wool trousers are dressy enough for a client meeting and still feel appropriate for a jazz performance. The charcoal sweater and brown boots soften the tailoring without making the outfit too casual.",
+        "tips": [
+          "Wear the sweater untucked for an easy, clean line.",
+          "Keep the watch as the sole accessory for a minimal finish."
+        ]
+      }
+    ],
+    "visible": "Yes—the grey wool trousers can work for both.",
+    "cards": [
+      {
+        "title": "Tailored From Meeting to Music",
+        "occasion": "office to concert",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "The grey wool trousers are dressy enough for a client meeting and still feel appropriate for a jazz performance. The charcoal sweater and brown boots soften the tailoring without making the outfit too casual.",
+        "tips": [
+          "Wear the sweater untucked for an easy, clean line.",
+          "Keep the watch as the sole accessory for a minimal finish."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 7,
+    "arm": "Sol medium",
+    "alias": "Pine",
+    "query": "I have a client meeting and then a jazz performance. Can I keep the same trousers for both?",
+    "raw": "Yes—keep the grey wool trousers for both. The charcoal merino crewneck and brown Chelsea boots make them polished enough for the client meeting without feeling too formal for the jazz performance.",
+    "rawCards": [
+      {
+        "title": "Grey Wool Trousers, Meeting to Jazz",
+        "occasion": "office to concert",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat"
+        ],
+        "explanation": "The trousers do the dressier work, so the crewneck and boots can stay on for both occasions. The overcoat is the only layer you need to take off once you’re indoors.",
+        "tips": [
+          "Leave the crewneck untucked so it sits naturally over the trouser waistband.",
+          "Check that the wide hems clear the ground over the boots."
+        ]
+      }
+    ],
+    "visible": "Yes—keep the grey wool trousers for both. The charcoal merino crewneck and brown Chelsea boots make them polished enough for the client meeting without feeling too formal for the jazz performance.",
+    "cards": [
+      {
+        "title": "Grey Wool Trousers, Meeting to Jazz",
+        "occasion": "office to concert",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat"
+        ],
+        "explanation": "The trousers do the dressier work, so the crewneck and boots can stay on for both occasions. The overcoat is the only layer you need to take off once you’re indoors.",
+        "tips": [
+          "Leave the crewneck untucked so it sits naturally over the trouser waistband.",
+          "Check that the wide hems clear the ground over the boots."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 7,
+    "arm": "Mini none",
+    "alias": "Elm",
+    "query": "I have a client meeting and then a jazz performance. Can I keep the same trousers for both?",
+    "raw": "Yes — the grey wool trousers can work for both. Pair them with the white oxford, black Chelsea boots, and the camel coat for a polished office-to-jazz switch.",
+    "rawCards": [
+      {
+        "title": "Office to jazz in grey wool",
+        "occasion": "office to concert",
+        "ids": [
+          "c-white-oxford",
+          "c-wide-grey",
+          "c-thin-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "This keeps the same trousers for both settings by anchoring the outfit in tailored grey wool and a white oxford. The black Chelsea boots and camel coat make it feel suitably sharp for the meeting and still at home at the jazz performance, while the cool weather calls for the warmer outer layer when you’re outside.",
+        "tips": [
+          "Keep the shirt neatly tucked for the meeting.",
+          "Remove the coat indoors so the silhouette stays clean.",
+          "If you want it even dressier, swap in the black oxford shoes, but only if the walk is dry."
+        ]
+      }
+    ],
+    "visible": "Yes — the grey wool trousers can work for both. Pair them with the white oxford, black Chelsea boots, and the camel coat for a polished office-to-jazz switch.",
+    "cards": [
+      {
+        "title": "Office to jazz in grey wool",
+        "occasion": "office to concert",
+        "ids": [
+          "c-white-oxford",
+          "c-wide-grey",
+          "c-thin-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "This keeps the same trousers for both settings by anchoring the outfit in tailored grey wool and a white oxford. The black Chelsea boots and camel coat make it feel suitably sharp for the meeting and still at home at the jazz performance, while the cool weather calls for the warmer outer layer when you’re outside.",
+        "tips": [
+          "Keep the shirt neatly tucked for the meeting.",
+          "Remove the coat indoors so the silhouette stays clean.",
+          "Only if the walk is dry."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 8,
+    "arm": "Luna medium",
+    "alias": "Pine",
+    "query": "Find something I haven't worn recently that still matches my style.",
+    "raw": "The oversized black Oxford shirt, black jeans, and black sneakers make a relaxed, clean everyday look that suits the mild weather and your contemporary casual style.",
+    "rawCards": [
+      {
+        "title": "Relaxed Black Minimal",
+        "occasion": "Everyday",
+        "ids": [
+          "g-large-298",
+          "g-large-304",
+          "g-large-309"
+        ],
+        "explanation": "A coordinated black outfit with relaxed proportions, using pieces you haven't worn recently. The Oxford shirt and jeans suit the clear, mild conditions without adding an unnecessary layer.",
+        "tips": [
+          "Wear the shirt untucked for an easy, relaxed shape.",
+          "Keep the look minimal with the black sneakers."
+        ]
+      }
+    ],
+    "visible": "The oversized black Oxford shirt, black jeans, and black sneakers make a relaxed, clean everyday look that suits the mild weather and your contemporary casual style.",
+    "cards": [
+      {
+        "title": "Relaxed Black Minimal",
+        "occasion": "Everyday",
+        "ids": [
+          "g-large-298",
+          "g-large-304",
+          "g-large-309"
+        ],
+        "explanation": "A coordinated black outfit with relaxed proportions, using pieces you haven't worn recently. The Oxford shirt and jeans suit the clear, mild conditions without adding an unnecessary layer.",
+        "tips": [
+          "Wear the shirt untucked for an easy, relaxed shape.",
+          "Keep the look minimal with the black sneakers."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 8,
+    "arm": "Sol medium",
+    "alias": "Ash",
+    "query": "Find something I haven't worn recently that still matches my style.",
+    "raw": "Bring the black polo, black cargo pants, and black sneakers back into rotation for a relaxed, all-black look. Wear the black overshirt open to show the polo collar.",
+    "rawCards": [
+      {
+        "title": "All-Black Utility Casual",
+        "occasion": "Everyday wear",
+        "ids": [
+          "g-large-302",
+          "g-large-308",
+          "g-large-309",
+          "g-large-317"
+        ],
+        "explanation": "None of these pieces has been worn in over 300 days. The roomy proportions keep the outfit relaxed, while piqué, ripstop, and twill give the all-black palette enough texture to feel intentional.",
+        "tips": [
+          "Leave the polo untucked and wear the overshirt open.",
+          "Skip accessories to keep the focus on the textures."
+        ]
+      }
+    ],
+    "visible": "Bring the black polo, black cargo pants, and black sneakers back into rotation for a relaxed, all-black look. Wear the black overshirt open to show the polo collar.",
+    "cards": [
+      {
+        "title": "All-Black Utility Casual",
+        "occasion": "Everyday wear",
+        "ids": [
+          "g-large-302",
+          "g-large-308",
+          "g-large-309",
+          "g-large-317"
+        ],
+        "explanation": "None of these pieces has been worn in over 300 days. The roomy proportions keep the outfit relaxed, while piqué, ripstop, and twill give the all-black palette enough texture to feel intentional.",
+        "tips": [
+          "Leave the polo untucked and wear the overshirt open.",
+          "Skip accessories to keep the focus on the textures."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 8,
+    "arm": "Mini none",
+    "alias": "Yew",
+    "query": "Find something I haven't worn recently that still matches my style.",
+    "raw": "Try the black oxford shirt with black trousers and black loafers; it keeps your look clean and contemporary without repeating your most recent staples. The black overshirt adds an easy extra layer for a mild day.",
+    "rawCards": [
+      {
+        "title": "Clean black layer-up",
+        "occasion": "everyday",
+        "ids": [
+          "g-large-298",
+          "g-large-305",
+          "g-large-311",
+          "g-large-317",
+          "g-large-318"
+        ],
+        "explanation": "This uses pieces you have not worn recently and keeps the look rooted in your black, contemporary style. It is a clean mild-weather outfit with a simple layer, not a protection-focused setup.",
+        "tips": [
+          "Leave the overshirt open for a more relaxed shape.",
+          "Keep the shirt neatly untucked only if it still looks intentional.",
+          "Use the watch as the only accessory for a minimal finish."
+        ]
+      }
+    ],
+    "visible": "Try the black oxford shirt with black trousers and black loafers; it keeps your look clean and contemporary without repeating your most recent staples. The black overshirt adds an easy extra layer for a mild day.",
+    "cards": [
+      {
+        "title": "Clean black layer-up",
+        "occasion": "everyday",
+        "ids": [
+          "g-large-298",
+          "g-large-305",
+          "g-large-311",
+          "g-large-317",
+          "g-large-318"
+        ],
+        "explanation": "This uses pieces you have not worn recently and keeps the look rooted in your black, contemporary style. It is a clean mild-weather outfit with a simple layer, not a protection-focused setup.",
+        "tips": [
+          "Leave the overshirt open for a more relaxed shape.",
+          "Keep the shirt neatly untucked only if it still looks intentional.",
+          "Use the watch as the only accessory for a minimal finish."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 8,
+    "arm": "Luna low",
+    "alias": "Elm",
+    "query": "Find something I haven't worn recently that still matches my style.",
+    "raw": "The black oversized hoodie, black cargo pants, and black boots make a relaxed, contemporary outfit; each has been out of rotation for months, and the layers suit mild weather.",
+    "rawCards": [
+      {
+        "title": "Relaxed Black Utility",
+        "occasion": "ordinary day",
+        "ids": [
+          "g-large-301",
+          "g-large-308",
+          "g-large-310"
+        ],
+        "explanation": "A coordinated all-black outfit with relaxed proportions and contrasting casual and refined details. These pieces have not been worn recently according to the available wear records.",
+        "tips": [
+          "Let the hoodie sit untucked for an easy silhouette.",
+          "Keep accessories minimal to preserve the clean, tonal look."
+        ]
+      }
+    ],
+    "visible": "The black oversized hoodie, black cargo pants, and black boots make a relaxed, contemporary outfit; each has been out of rotation for months, and the layers suit mild weather.",
+    "cards": [
+      {
+        "title": "Relaxed Black Utility",
+        "occasion": "ordinary day",
+        "ids": [
+          "g-large-301",
+          "g-large-308",
+          "g-large-310"
+        ],
+        "explanation": "A coordinated all-black outfit with relaxed proportions and contrasting casual and refined details. These pieces have not been worn recently according to the available wear records.",
+        "tips": [
+          "Let the hoodie sit untucked for an easy silhouette.",
+          "Keep accessories minimal to preserve the clean, tonal look."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 9,
+    "arm": "Sol medium",
+    "alias": "Ash",
+    "query": "Change only the shoes.",
+    "raw": "I’d swap in the black Chelsea boots and leave everything else as is. They pick up the charcoal scarf and add a sharper finish to the grey wide-leg trousers for dinner.",
+    "rawCards": [
+      {
+        "title": "Relaxed Coat Layers",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-thin-boots",
+          "a-camel-coat",
+          "a-scarf"
+        ],
+        "explanation": "The shoes are the only change. Black gives the outfit more contrast at the hem while keeping the original relaxed silhouette and smart-casual balance.",
+        "tips": [
+          "Let the trouser hems fall over the boot shafts rather than tucking them in."
+        ]
+      }
+    ],
+    "visible": "I’d swap in the black Chelsea boots and leave everything else as is. They pick up the charcoal scarf and add a sharper finish to the grey wide-leg trousers for dinner.",
+    "cards": [
+      {
+        "title": "Relaxed Coat Layers",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-thin-boots",
+          "a-camel-coat",
+          "a-scarf"
+        ],
+        "explanation": "The shoes are the only change. Black gives the outfit more contrast at the hem while keeping the original relaxed silhouette and smart-casual balance.",
+        "tips": [
+          "Let the trouser hems fall over the boot shafts rather than tucking them in."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": [
+      {
+        "user": "Give me a relaxed outfit for a dinner date.",
+        "assistant": "the jacket and brown Chelsea boots suit the cool evening.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-trousers",
+              "a-brown-leather",
+              "a-brown-boots",
+              "a-steel-watch"
+            ],
+            "explanation": "The white shirt and relaxed black trousers balance dinner polish with an easy fit. A brown leather jacket and matching-toned boots bring warmth and texture for the cool forecast.",
+            "tips": [
+              "Wear the shirt untucked for a more relaxed feel, or tuck it in for a cleaner finish.",
+              "Keep the watch as the only accessory for a minimal look."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Give me three options.",
+        "assistant": "For dinner, the white Oxford and dark indigo jeans keep things polished without feeling stiff; the brown suede jacket adds a layer for the cool evening.",
+        "cards": [
+          {
+            "title": "Suede-Jacket Dinner Look",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-dark-denim",
+              "a-tan-suede-loafers",
+              "a-brown-suede-jacket"
+            ],
+            "explanation": "A relaxed take on smart casual, with dark denim and a clean shirt balanced by textured outerwear.",
+            "tips": []
+          },
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          },
+          {
+            "title": "Modern Black Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-cargos",
+              "a-thin-boots",
+              "a-faux-leather"
+            ],
+            "explanation": "A sharper shirt-and-boot combination makes the wide cargos feel more considered for dinner while keeping the overall look relaxed.",
+            "tips": [
+              "Leave the shirt untucked for an easy line, and keep the jacket open to show the contrast."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "I like the middle one.",
+        "assistant": "Selected Relaxed Coat Layers.",
+        "cards": [
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "group": 9,
+    "arm": "Mini none",
+    "alias": "Elm",
+    "query": "Change only the shoes.",
+    "raw": "Swap in the black chelsea boots with the cream hoodie, grey trousers, camel coat, and scarf for the same relaxed dinner look. It keeps the outfit smart and weather-appropriate for a cool evening.",
+    "rawCards": [
+      {
+        "title": "Relaxed Dinner Layers with Black Boots",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-thin-boots",
+          "a-camel-coat",
+          "a-scarf"
+        ],
+        "explanation": "This is the same dinner outfit with only the shoes changed. The black chelsea boots keep the look cohesive with the cream, grey, and camel palette while avoiding the excluded pair; the coat and scarf are the warm layers already in the selected look, but this is still only a cool-weather layer set, not a guarantee for long outdoor exposure.",
+        "tips": [
+          "Keep the trouser hem clean over the boots.",
+          "Let the scarf sit close to the neck for a tidy finish.",
+          "Avoid adding any extra bright accessories."
+        ]
+      }
+    ],
+    "visible": "Swap in the black chelsea boots with the cream hoodie, grey trousers, camel coat, and scarf for the same relaxed dinner look. It keeps the outfit smart and weather-appropriate for a cool evening.",
+    "cards": [
+      {
+        "title": "Relaxed Dinner Layers with Black Boots",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-thin-boots",
+          "a-camel-coat",
+          "a-scarf"
+        ],
+        "explanation": "This is the same dinner outfit with only the shoes changed. The black chelsea boots keep the look cohesive with the cream, grey, and camel palette while avoiding the excluded pair; the coat and scarf are the warm layers already in the selected look, but this is still only a cool-weather layer set, not a guarantee for long outdoor exposure.",
+        "tips": [
+          "Keep the trouser hem clean over the boots.",
+          "Let the scarf sit close to the neck for a tidy finish.",
+          "Avoid adding any extra bright accessories."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": [
+      {
+        "user": "Give me a relaxed outfit for a dinner date.",
+        "assistant": "the jacket and brown Chelsea boots suit the cool evening.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-trousers",
+              "a-brown-leather",
+              "a-brown-boots",
+              "a-steel-watch"
+            ],
+            "explanation": "The white shirt and relaxed black trousers balance dinner polish with an easy fit. A brown leather jacket and matching-toned boots bring warmth and texture for the cool forecast.",
+            "tips": [
+              "Wear the shirt untucked for a more relaxed feel, or tuck it in for a cleaner finish.",
+              "Keep the watch as the only accessory for a minimal look."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Give me three options.",
+        "assistant": "For dinner, the white Oxford and dark indigo jeans keep things polished without feeling stiff; the brown suede jacket adds a layer for the cool evening.",
+        "cards": [
+          {
+            "title": "Suede-Jacket Dinner Look",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-dark-denim",
+              "a-tan-suede-loafers",
+              "a-brown-suede-jacket"
+            ],
+            "explanation": "A relaxed take on smart casual, with dark denim and a clean shirt balanced by textured outerwear.",
+            "tips": []
+          },
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          },
+          {
+            "title": "Modern Black Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-cargos",
+              "a-thin-boots",
+              "a-faux-leather"
+            ],
+            "explanation": "A sharper shirt-and-boot combination makes the wide cargos feel more considered for dinner while keeping the overall look relaxed.",
+            "tips": [
+              "Leave the shirt untucked for an easy line, and keep the jacket open to show the contrast."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "I like the middle one.",
+        "assistant": "Selected Relaxed Coat Layers.",
+        "cards": [
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "group": 9,
+    "arm": "Luna low",
+    "alias": "Pine",
+    "query": "Change only the shoes.",
+    "raw": "Keep the cream hoodie, grey wide-leg trousers, camel coat and charcoal scarf; tan suede loafers replace the excluded boots for a relaxed but dinner-ready finish.",
+    "rawCards": [
+      {
+        "title": "Relaxed Dinner Layers, Loafer Finish",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-tan-suede-loafers",
+          "a-camel-coat",
+          "a-scarf"
+        ],
+        "explanation": "The shoes are the only change: tan suede loafers replace the excluded brown boots while the required pieces and dinner occasion stay intact. The loafers make the relaxed hoodie-and-trouser combination feel more intentional.",
+        "tips": [
+          "Let the hoodie sit naturally over the trousers; avoid tucking it in.",
+          "Keep the scarf simply draped under the coat."
+        ]
+      }
+    ],
+    "visible": "Keep the cream hoodie, grey wide-leg trousers, camel coat and charcoal scarf.",
+    "cards": [
+      {
+        "title": "Relaxed Dinner Layers, Loafer Finish",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-tan-suede-loafers",
+          "a-camel-coat",
+          "a-scarf"
+        ],
+        "explanation": "The loafers make the relaxed hoodie-and-trouser combination feel more intentional.",
+        "tips": [
+          "Let the hoodie sit naturally over the trousers; avoid tucking it in.",
+          "Keep the scarf simply draped under the coat."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": [
+      {
+        "user": "Give me a relaxed outfit for a dinner date.",
+        "assistant": "the jacket and brown Chelsea boots suit the cool evening.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-trousers",
+              "a-brown-leather",
+              "a-brown-boots",
+              "a-steel-watch"
+            ],
+            "explanation": "The white shirt and relaxed black trousers balance dinner polish with an easy fit. A brown leather jacket and matching-toned boots bring warmth and texture for the cool forecast.",
+            "tips": [
+              "Wear the shirt untucked for a more relaxed feel, or tuck it in for a cleaner finish.",
+              "Keep the watch as the only accessory for a minimal look."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Give me three options.",
+        "assistant": "For dinner, the white Oxford and dark indigo jeans keep things polished without feeling stiff; the brown suede jacket adds a layer for the cool evening.",
+        "cards": [
+          {
+            "title": "Suede-Jacket Dinner Look",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-dark-denim",
+              "a-tan-suede-loafers",
+              "a-brown-suede-jacket"
+            ],
+            "explanation": "A relaxed take on smart casual, with dark denim and a clean shirt balanced by textured outerwear.",
+            "tips": []
+          },
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          },
+          {
+            "title": "Modern Black Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-cargos",
+              "a-thin-boots",
+              "a-faux-leather"
+            ],
+            "explanation": "A sharper shirt-and-boot combination makes the wide cargos feel more considered for dinner while keeping the overall look relaxed.",
+            "tips": [
+              "Leave the shirt untucked for an easy line, and keep the jacket open to show the contrast."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "I like the middle one.",
+        "assistant": "Selected Relaxed Coat Layers.",
+        "cards": [
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "group": 9,
+    "arm": "Luna medium",
+    "alias": "Yew",
+    "query": "Change only the shoes.",
+    "raw": "I’ve swapped in the tan suede loafers; they keep the cream hoodie, grey wide-leg trousers, camel overcoat and charcoal scarf feeling relaxed but dinner-ready.",
+    "rawCards": [
+      {
+        "title": "Relaxed Coat Layers with Tan Loafers",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-tan-suede-loafers",
+          "a-camel-coat",
+          "a-scarf"
+        ],
+        "explanation": "Only the shoes have changed: the tan suede loafers replace the excluded brown boots, while the rest of the selected dinner outfit stays intact.",
+        "tips": [
+          "Let the hoodie sit naturally beneath the coat for an easy layered shape.",
+          "Keep the scarf loosely draped to maintain the relaxed feel."
+        ]
+      }
+    ],
+    "visible": "I’ve swapped in the tan suede loafers; they keep the cream hoodie, grey wide-leg trousers, camel overcoat and charcoal scarf feeling relaxed but dinner-ready.",
+    "cards": [
+      {
+        "title": "Relaxed Coat Layers with Tan Loafers",
+        "occasion": "dinner",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-tan-suede-loafers",
+          "a-camel-coat",
+          "a-scarf"
+        ],
+        "explanation": "Cream Heavy Hoodie, Grey Wide-Leg Wool Trousers, Tan Suede Loafers, Camel Wool Overcoat, Charcoal Wool Scarf",
+        "tips": [
+          "Let the hoodie sit naturally beneath the coat for an easy layered shape.",
+          "Keep the scarf loosely draped to maintain the relaxed feel."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": [
+      {
+        "user": "Give me a relaxed outfit for a dinner date.",
+        "assistant": "the jacket and brown Chelsea boots suit the cool evening.",
+        "cards": [
+          {
+            "title": "Relaxed Dinner Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-trousers",
+              "a-brown-leather",
+              "a-brown-boots",
+              "a-steel-watch"
+            ],
+            "explanation": "The white shirt and relaxed black trousers balance dinner polish with an easy fit. A brown leather jacket and matching-toned boots bring warmth and texture for the cool forecast.",
+            "tips": [
+              "Wear the shirt untucked for a more relaxed feel, or tuck it in for a cleaner finish.",
+              "Keep the watch as the only accessory for a minimal look."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "Give me three options.",
+        "assistant": "For dinner, the white Oxford and dark indigo jeans keep things polished without feeling stiff; the brown suede jacket adds a layer for the cool evening.",
+        "cards": [
+          {
+            "title": "Suede-Jacket Dinner Look",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-dark-denim",
+              "a-tan-suede-loafers",
+              "a-brown-suede-jacket"
+            ],
+            "explanation": "A relaxed take on smart casual, with dark denim and a clean shirt balanced by textured outerwear.",
+            "tips": []
+          },
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          },
+          {
+            "title": "Modern Black Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-white-oxford",
+              "a-black-cargos",
+              "a-thin-boots",
+              "a-faux-leather"
+            ],
+            "explanation": "A sharper shirt-and-boot combination makes the wide cargos feel more considered for dinner while keeping the overall look relaxed.",
+            "tips": [
+              "Leave the shirt untucked for an easy line, and keep the jacket open to show the contrast."
+            ]
+          }
+        ]
+      },
+      {
+        "user": "I like the middle one.",
+        "assistant": "Selected Relaxed Coat Layers.",
+        "cards": [
+          {
+            "title": "Relaxed Coat Layers",
+            "occasion": "dinner",
+            "ids": [
+              "a-cream-hoodie",
+              "a-wide-grey",
+              "a-brown-boots",
+              "a-camel-coat",
+              "a-scarf"
+            ],
+            "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots.",
+            "tips": [
+              "Let the hoodie sit cleanly beneath the coat, and keep the scarf loosely wrapped."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "group": 10,
+    "arm": "Mini none",
+    "alias": "Yew",
+    "query": "A 45-minute walk to a matinee in wet wind, 38°F. Can you put together the most practical layers I already own?",
+    "raw": "The olive rain shell, black down puffer, charcoal knit, dark jeans, and brown Chelsea boots give you the most practical coverage for wet wind at 38°F. It stays simple and sturdy for the matinee walk.",
+    "rawCards": [
+      {
+        "title": "Wet-wind matinee layers",
+        "occasion": "matinee",
+        "ids": [
+          "h-snow-shell",
+          "h-black-puffer",
+          "h-charcoal-knit",
+          "h-dark-denim",
+          "h-brown-boots",
+          "h-scarf"
+        ],
+        "explanation": "This is the most practical combination available: a real rain shell over a warm puffer, then a regular-fit knit and straight jeans underneath. The brown Chelsea boots are the best match for wet conditions from your closet, but the outfit still lacks explicit waterproof or traction evidence, so it is functional rather than storm-protective for a 45-minute walk.",
+        "tips": [
+          "Wear the scarf snug at the neck to cut the wind.",
+          "Leave the puffer under the shell for layered warmth.",
+          "Keep the jeans hem clear of puddles if possible."
+        ]
+      }
+    ],
+    "visible": "The olive rain shell, black down puffer, charcoal knit, dark jeans, and brown Chelsea boots give you the most practical coverage for wet wind at 38°F. It stays simple and sturdy for the matinee walk. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+    "cards": [
+      {
+        "title": "Wet-wind matinee layers",
+        "occasion": "matinee",
+        "ids": [
+          "h-snow-shell",
+          "h-black-puffer",
+          "h-charcoal-knit",
+          "h-dark-denim",
+          "h-brown-boots",
+          "h-scarf"
+        ],
+        "explanation": "This is the most practical combination available: a real rain shell over a warm puffer, then a regular-fit knit and straight jeans underneath. The brown Chelsea boots are the best match for wet conditions from your closet.",
+        "tips": [
+          "Leave the puffer under the shell for layered warmth.",
+          "Keep the jeans hem clear of puddles if possible."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 10,
+    "arm": "Luna low",
+    "alias": "Pine",
+    "query": "A 45-minute walk to a matinee in wet wind, 38°F. Can you put together the most practical layers I already own?",
+    "raw": "The black down puffer, cream heavy hoodie, and brown leather Chelsea boots make a practical cold-weather matinee outfit. Add the olive hooded rain shell as a rain-ready layer over the puffer; the closet doesn’t confirm waterproofing or sole traction for the wet walk.",
+    "rawCards": [
+      {
+        "title": "Layered for a Wet, Cold Walk",
+        "occasion": "matinee",
+        "ids": [
+          "h-cream-hoodie",
+          "h-dark-denim",
+          "h-brown-boots",
+          "h-black-puffer",
+          "h-snow-shell",
+          "h-gray-beanie"
+        ],
+        "explanation": "This uses a warm base, a listed rain-oriented shell, and the warmest listed boots for the 45-minute walk in cold rain. The closet does not establish that the shell is waterproof or that the boots have reliable wet-surface traction, so protection from sustained rain and slippery ground remains uncertain.",
+        "tips": [
+          "Try the shell over the puffer before setting out to check that the layers allow comfortable movement.",
+          "Keep the hoodie hood under the shell hood for adjustable coverage.",
+          "If the rain is heavy or the route is slippery, use verified waterproof gear and footwear with known traction if available."
+        ]
+      }
+    ],
+    "visible": "The black down puffer, cream heavy hoodie, and brown leather Chelsea boots make a practical cold-weather matinee outfit. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+    "cards": [
+      {
+        "title": "Layered for a Wet, Cold Walk",
+        "occasion": "matinee",
+        "ids": [
+          "h-cream-hoodie",
+          "h-dark-denim",
+          "h-brown-boots",
+          "h-black-puffer",
+          "h-snow-shell",
+          "h-gray-beanie"
+        ],
+        "explanation": "This uses a warm base, a listed rain-oriented shell, and the warmest listed boots for the 45-minute walk in cold rain.",
+        "tips": [
+          "Try the shell over the puffer before setting out to check that the layers allow comfortable movement.",
+          "Keep the hoodie hood under the shell hood for adjustable coverage."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 10,
+    "arm": "Luna medium",
+    "alias": "Ash",
+    "query": "A 45-minute walk to a matinee in wet wind, 38°F. Can you put together the most practical layers I already own?",
+    "raw": "The cream hoodie, black puffer, and olive rain shell give you practical layers for the 45-minute walk to the matinee. The shell’s waterproofing and the boots’ rain protection aren’t confirmed, so this isn’t a guaranteed dry setup.",
+    "rawCards": [
+      {
+        "title": "Layered Matinee Walk",
+        "occasion": "matinee",
+        "ids": [
+          "h-cream-hoodie",
+          "h-dark-denim",
+          "h-brown-boots",
+          "h-black-puffer",
+          "h-snow-shell",
+          "h-scarf"
+        ],
+        "explanation": "The hoodie, puffer, and scarf build layers for 38°F, while the roomy shell can go over them and the dark jeans and boots keep the outfit grounded. The closet doesn’t confirm that the shell is waterproof or the boots are rainproof, so prolonged rain could still get through.",
+        "tips": [
+          "Put the shell over the puffer and scarf; check that the hood sits comfortably over your head.",
+          "Tuck the jeans neatly over the boots to keep the outfit tidy."
+        ]
+      }
+    ],
+    "visible": "The cream hoodie, black puffer, and olive rain shell give you practical layers for the 45-minute walk to the matinee. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+    "cards": [
+      {
+        "title": "Layered Matinee Walk",
+        "occasion": "matinee",
+        "ids": [
+          "h-cream-hoodie",
+          "h-dark-denim",
+          "h-brown-boots",
+          "h-black-puffer",
+          "h-snow-shell",
+          "h-scarf"
+        ],
+        "explanation": "The hoodie, puffer, and scarf build layers for 38°F, while the roomy shell can go over them and the dark jeans and boots keep the outfit grounded.",
+        "tips": [
+          "Put the shell over the puffer and scarf; check that the hood sits comfortably over your head.",
+          "Tuck the jeans neatly over the boots to keep the outfit tidy."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 10,
+    "arm": "Sol medium",
+    "alias": "Elm",
+    "query": "A 45-minute walk to a matinee in wet wind, 38°F. Can you put together the most practical layers I already own?",
+    "raw": "Layer the olive hooded rain shell over the black down puffer if it fits without squeezing it. That’s your best closet pairing for the wet, windy walk to the matinee, though rain protection isn’t verified.",
+    "rawCards": [
+      {
+        "title": "Layered Matinee Look",
+        "occasion": "matinee",
+        "ids": [
+          "h-black-turtleneck",
+          "h-dark-denim",
+          "h-brown-boots",
+          "h-black-puffer",
+          "h-snow-shell",
+          "h-gray-beanie"
+        ],
+        "explanation": "The layers come off easily once you’re inside, leaving a simple turtleneck-and-jeans outfit for the matinee. For 45 minutes in wet wind at 38°F, the shell’s waterproofing and wind resistance are unverified, the jeans can soak through, and the boots’ grip is unknown.",
+        "tips": [
+          "Zip the shell over the puffer and reach forward to check that it doesn’t bind or flatten the down.",
+          "If the shell doesn’t fit over the puffer or the rain is steady, consider a ride rather than counting on these layers for the full walk."
+        ]
+      }
+    ],
+    "visible": "Layer the olive hooded rain shell over the black down puffer if it fits without squeezing it. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+    "cards": [
+      {
+        "title": "Layered Matinee Look",
+        "occasion": "matinee",
+        "ids": [
+          "h-black-turtleneck",
+          "h-dark-denim",
+          "h-brown-boots",
+          "h-black-puffer",
+          "h-snow-shell",
+          "h-gray-beanie"
+        ],
+        "explanation": "The layers come off easily once you’re inside, leaving a simple turtleneck-and-jeans outfit for the matinee. For 45 minutes in wet wind at 38°F, the shell’s waterproofing and wind resistance are unverified, the jeans can soak through, and the boots’ grip is unknown.",
+        "tips": [
+          "Zip the shell over the puffer and reach forward to check that it doesn’t bind or flatten the down.",
+          "If the shell doesn’t fit over the puffer or the rain is steady, consider a ride rather than counting on these layers for the full walk."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 11,
+    "arm": "Luna low",
+    "alias": "Yew",
+    "query": "I am cooking for friends in a small warm kitchen. Keep sleeves manageable and the look simple.",
+    "raw": "The white Oxford shirt, dark indigo straight jeans and white leather sneakers keep the look clean and simple. Roll the sleeves for manageable cooking in the warm kitchen.",
+    "rawCards": [
+      {
+        "title": "Clean, Easy Kitchen Look",
+        "occasion": "casual dinner",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-white-sneakers"
+        ],
+        "explanation": "A straightforward shirt-and-jeans outfit with simple sneakers. The Oxford shirt is a better fresh option than the white tee, which was worn recently.",
+        "tips": [
+          "Roll the Oxford sleeves above the elbows before cooking.",
+          "Keep the shirt untucked for an easy, relaxed feel."
+        ]
+      }
+    ],
+    "visible": "The white Oxford shirt, dark indigo straight jeans and white leather sneakers keep the look clean and simple. Roll the sleeves for manageable cooking in the warm kitchen.",
+    "cards": [
+      {
+        "title": "Clean, Easy Kitchen Look",
+        "occasion": "casual dinner",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-white-sneakers"
+        ],
+        "explanation": "A straightforward shirt-and-jeans outfit with simple sneakers. The Oxford shirt is a better fresh option than the white tee, which was worn recently.",
+        "tips": [
+          "Roll the Oxford sleeves above the elbows before cooking.",
+          "Keep the shirt untucked for an easy, relaxed feel."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 11,
+    "arm": "Luna medium",
+    "alias": "Elm",
+    "query": "I am cooking for friends in a small warm kitchen. Keep sleeves manageable and the look simple.",
+    "raw": "The white Oxford shirt, dark indigo jeans, and white sneakers keep the look simple and clean; roll the sleeves up while you cook in the warm kitchen.",
+    "rawCards": [
+      {
+        "title": "Clean kitchen-ready classic",
+        "occasion": "casual dinner",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-white-sneakers"
+        ],
+        "explanation": "A straightforward combination that suits casual dinner without adding extra layers or accessories to a warm kitchen.",
+        "tips": [
+          "Roll the Oxford sleeves to keep them out of the way while cooking.",
+          "Leave the shirt untucked for a more relaxed finish."
+        ]
+      }
+    ],
+    "visible": "The white Oxford shirt, dark indigo jeans, and white sneakers keep the look simple and clean; roll the sleeves up while you cook in the warm kitchen.",
+    "cards": [
+      {
+        "title": "Clean kitchen-ready classic",
+        "occasion": "casual dinner",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-white-sneakers"
+        ],
+        "explanation": "A straightforward combination that suits casual dinner without adding extra layers or accessories to a warm kitchen.",
+        "tips": [
+          "Roll the Oxford sleeves to keep them out of the way while cooking.",
+          "Leave the shirt untucked for a more relaxed finish."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 11,
+    "arm": "Sol medium",
+    "alias": "Ash",
+    "query": "I am cooking for friends in a small warm kitchen. Keep sleeves manageable and the look simple.",
+    "raw": "Roll the sleeves of the white oxford above your elbows and pair it with indigo straight-leg jeans and white leather sneakers. It’s a simple look that keeps your cuffs out of the way while you cook.",
+    "rawCards": [
+      {
+        "title": "Rolled-Sleeve Oxford and Straight Jeans",
+        "occasion": "casual dinner",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-white-sneakers"
+        ],
+        "explanation": "White and indigo keep the palette simple. Skipping a layer avoids extra bulk in the warm kitchen, while the oxford still looks put together for a casual dinner.",
+        "tips": [
+          "Unbutton each cuff and roll it snugly just above the elbow before you start cooking."
+        ]
+      }
+    ],
+    "visible": "Roll the sleeves of the white oxford above your elbows and pair it with indigo straight-leg jeans and white leather sneakers. It’s a simple look that keeps your cuffs out of the way while you cook.",
+    "cards": [
+      {
+        "title": "Rolled-Sleeve Oxford and Straight Jeans",
+        "occasion": "casual dinner",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-white-sneakers"
+        ],
+        "explanation": "White and indigo keep the palette simple. Skipping a layer avoids extra bulk in the warm kitchen, while the oxford still looks put together for a casual dinner.",
+        "tips": [
+          "Unbutton each cuff and roll it snugly just above the elbow before you start cooking."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 11,
+    "arm": "Mini none",
+    "alias": "Pine",
+    "query": "I am cooking for friends in a small warm kitchen. Keep sleeves manageable and the look simple.",
+    "raw": "The white oxford, dark indigo jeans, and tan suede loafers keep it simple and polished, with sleeves easy to manage in a warm kitchen. It fits the casual dinner brief without feeling fussy.",
+    "rawCards": [
+      {
+        "title": "Clean Dinner Basics",
+        "occasion": "casual dinner",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-tan-suede-loafers"
+        ],
+        "explanation": "This is a straightforward smart-casual outfit for a casual dinner in a warm kitchen. The white oxford is the most manageable long-sleeve option here, and the dark jeans plus loafers keep the outfit calm and minimal.",
+        "tips": [
+          "Roll the oxford sleeves once or twice for cooking.",
+          "Keep the shirt untucked for a more relaxed feel.",
+          "Skip extra accessories to keep it clean."
+        ]
+      }
+    ],
+    "visible": "The white oxford, dark indigo jeans, and tan suede loafers keep it simple and polished, with sleeves easy to manage in a warm kitchen. It fits the casual dinner brief without feeling fussy.",
+    "cards": [
+      {
+        "title": "Clean Dinner Basics",
+        "occasion": "casual dinner",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-tan-suede-loafers"
+        ],
+        "explanation": "This is a straightforward smart-casual outfit for a casual dinner in a warm kitchen. The white oxford is the most manageable long-sleeve option here, and the dark jeans plus loafers keep the outfit calm and minimal.",
+        "tips": [
+          "Roll the oxford sleeves once or twice for cooking.",
+          "Keep the shirt untucked for a more relaxed feel.",
+          "Skip extra accessories to keep it clean."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 12,
+    "arm": "Luna medium",
+    "alias": "Yew",
+    "query": "I have a daytime exhibition and then a relaxed evening event. I want a skirt with an easy flat shoe.",
+    "raw": "The charcoal merino crewneck, black A-line midi skirt, and black leather ballet flats make a polished, easy look for both events; the camel wool overcoat adds a useful layer for the cool weather.",
+    "rawCards": [
+      {
+        "title": "Cool-Weather Exhibition to Evening",
+        "occasion": "daytime exhibition and then a relaxed evening event",
+        "ids": [
+          "e-charcoal-knit",
+          "e-black-skirt",
+          "e-ballet-flats",
+          "e-camel-coat"
+        ],
+        "explanation": "A coordinated black-and-charcoal base keeps the outfit understated, while the camel coat adds contrast. The skirt, flats, and polished knit can carry comfortably from the daytime exhibition into the relaxed evening event.",
+        "tips": [
+          "Wear the crewneck tucked slightly at the front of the skirt.",
+          "Keep accessories minimal so the coat provides the main contrast."
+        ]
+      }
+    ],
+    "visible": null,
+    "cards": [],
+    "failure": "No additional model request authorized for this turn",
+    "history": []
+  },
+  {
+    "group": 12,
+    "arm": "Sol medium",
+    "alias": "Pine",
+    "query": "I have a daytime exhibition and then a relaxed evening event. I want a skirt with an easy flat shoe.",
+    "raw": "The black A-line midi skirt, black ballet flats, and charcoal merino crewneck feel polished for the daytime exhibition without looking too dressed up for the relaxed evening event.",
+    "rawCards": [
+      {
+        "title": "Charcoal Knit, Black Midi & Ballet Flats",
+        "occasion": "Daytime exhibition and relaxed evening event",
+        "ids": [
+          "e-charcoal-knit",
+          "e-black-skirt",
+          "e-ballet-flats"
+        ],
+        "explanation": "The charcoal knit softens the head-to-toe black, and the A-line skirt gives the simple pairing enough structure to carry from the exhibition into the evening without a change of shoes.",
+        "tips": [
+          "Try a small front tuck to define the waist, or leave the knit untucked for a more relaxed look."
+        ]
+      }
+    ],
+    "visible": null,
+    "cards": [],
+    "failure": "No additional model request authorized for this turn",
+    "history": []
+  },
+  {
+    "group": 12,
+    "arm": "Mini none",
+    "alias": "Ash",
+    "query": "I have a daytime exhibition and then a relaxed evening event. I want a skirt with an easy flat shoe.",
+    "raw": "The black midi skirt with the cream blouse and black flats fits your daytime exhibition to relaxed evening event perfectly. It feels clean and minimal, with a light layer that still works for a cool day.",
+    "rawCards": [
+      {
+        "title": "Minimal day-to-evening skirt look",
+        "occasion": "daytime event to evening event",
+        "ids": [
+          "e-cream-blouse",
+          "e-black-skirt",
+          "e-ballet-flats"
+        ],
+        "explanation": "This is a simple, versatile outfit that matches your contemporary minimal style while staying appropriate from daytime exhibition through a relaxed evening event. It uses a skirt, keeps the silhouette clean, and avoids anything too dressed up or too casual.",
+        "tips": [
+          "Keep jewelry minimal.",
+          "Tuck in the blouse for a neat line.",
+          "Add the scarf only if you want a little extra warmth; the outfit itself is still light for cool weather."
+        ]
+      }
+    ],
+    "visible": "The black midi skirt with the cream blouse and black flats fits your daytime exhibition to relaxed evening event perfectly. It feels clean and minimal, with a light layer that still works for a cool day.",
+    "cards": [
+      {
+        "title": "Minimal day-to-evening skirt look",
+        "occasion": "daytime event to evening event",
+        "ids": [
+          "e-cream-blouse",
+          "e-black-skirt",
+          "e-ballet-flats"
+        ],
+        "explanation": "This is a simple, versatile outfit that matches your contemporary minimal style while staying appropriate from daytime exhibition through a relaxed evening event. It uses a skirt, keeps the silhouette clean, and avoids anything too dressed up or too casual.",
+        "tips": [
+          "Keep jewelry minimal.",
+          "Tuck in the blouse for a neat line.",
+          "Add the scarf only if you want a little extra warmth; the outfit itself is still light for cool weather."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 12,
+    "arm": "Luna low",
+    "alias": "Elm",
+    "query": "I have a daytime exhibition and then a relaxed evening event. I want a skirt with an easy flat shoe.",
+    "raw": "The charcoal merino crewneck, black A-line midi skirt, and black leather ballet flats make a polished, easy outfit for the exhibition and relaxed evening event, with the wool layers suited to cool weather.",
+    "rawCards": [
+      {
+        "title": "Minimal Charcoal and Black",
+        "occasion": "daytime event to evening event",
+        "ids": [
+          "e-charcoal-knit",
+          "e-black-skirt",
+          "e-ballet-flats",
+          "e-camel-coat"
+        ],
+        "explanation": "A coordinated skirt-and-flat combination that feels composed for a daytime exhibition and still relaxed enough to carry into the evening. The merino sweater and wool overcoat are appropriate layers for the stated cool weather; no specific protection performance is established.",
+        "tips": [
+          "Tuck or lightly front-tuck the sweater to define the waist of the A-line skirt.",
+          "Wear the coat open indoors and add the charcoal scarf if you want another layer."
+        ]
+      }
+    ],
+    "visible": "The charcoal merino crewneck, black A-line midi skirt, and black leather ballet flats make a polished, easy outfit for the exhibition and relaxed evening event, with the wool layers suited to cool weather.",
+    "cards": [
+      {
+        "title": "Minimal Charcoal and Black",
+        "occasion": "daytime event to evening event",
+        "ids": [
+          "e-charcoal-knit",
+          "e-black-skirt",
+          "e-ballet-flats",
+          "e-camel-coat"
+        ],
+        "explanation": "A coordinated skirt-and-flat combination that feels composed for a daytime exhibition and still relaxed enough to carry into the evening. The merino sweater and wool overcoat are appropriate layers for the stated cool weather; no specific protection performance is established.",
+        "tips": [
+          "Tuck or lightly front-tuck the sweater to define the waist of the A-line skirt.",
+          "Wear the coat open indoors and add the charcoal scarf if you want another layer."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 13,
+    "arm": "Sol medium",
+    "alias": "Yew",
+    "query": "Give me three genuinely different outfits for the same occasion.",
+    "raw": "The white Oxford, indigo straight jeans and white sneakers keep weekend lunch casual, with a brown leather jacket for the cool weather.",
+    "rawCards": [
+      {
+        "title": "Oxford and Denim",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-white-sneakers",
+          "b-brown-leather"
+        ],
+        "explanation": "Straight denim and sneakers set the casual tone, while the Oxford and leather jacket give the outfit some structure.",
+        "tips": [
+          "Wear the jacket open to show the white Oxford."
+        ]
+      },
+      {
+        "title": "Tonal Wool and Suede",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-charcoal-knit",
+          "b-wide-grey",
+          "b-tan-suede-loafers"
+        ],
+        "explanation": "The two shades of grey keep the wide-leg silhouette understated, and the tan loafers add contrast without making it feel formal.",
+        "tips": [
+          "Leave the crewneck untucked and let the trousers hang naturally."
+        ]
+      },
+      {
+        "title": "Dark Denim and Loafers",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-charcoal-knit",
+          "b-dark-denim",
+          "b-tan-suede-loafers"
+        ],
+        "explanation": "This is the simpler denim outfit: a charcoal knit instead of a collared shirt and tan loafers instead of white sneakers.",
+        "tips": [
+          "If the jeans bunch over the loafers, try one neat cuff."
+        ]
+      },
+      {
+        "title": "Wide-Leg Trousers and Sneakers",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-white-oxford",
+          "b-wide-grey",
+          "b-white-sneakers",
+          "b-brown-leather"
+        ],
+        "explanation": "The wide-leg wool trousers change the silhouette, while the white Oxford and white sneakers keep it crisp and relaxed.",
+        "tips": [
+          "Tuck in the Oxford to define the waist under the relaxed jacket."
+        ]
+      }
+    ],
+    "visible": "The white Oxford, indigo straight jeans and white sneakers keep weekend lunch casual, with a brown leather jacket for the cool weather.",
+    "cards": [
+      {
+        "title": "Oxford and Denim",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-white-sneakers",
+          "b-brown-leather"
+        ],
+        "explanation": "Straight denim and sneakers set the casual tone, while the Oxford and leather jacket give the outfit some structure.",
+        "tips": [
+          "Wear the jacket open to show the white Oxford."
+        ]
+      },
+      {
+        "title": "Tonal Wool and Suede",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-charcoal-knit",
+          "b-wide-grey",
+          "b-tan-suede-loafers"
+        ],
+        "explanation": "The two shades of grey keep the wide-leg silhouette understated, and the tan loafers add contrast without making it feel formal.",
+        "tips": [
+          "Leave the crewneck untucked and let the trousers hang naturally."
+        ]
+      },
+      {
+        "title": "Wide-Leg Trousers and Sneakers",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-white-oxford",
+          "b-wide-grey",
+          "b-white-sneakers",
+          "b-brown-leather"
+        ],
+        "explanation": "The wide-leg wool trousers change the silhouette, while the white Oxford and white sneakers keep it crisp and relaxed.",
+        "tips": [
+          "Tuck in the Oxford to define the waist under the relaxed jacket."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 13,
+    "arm": "Mini none",
+    "alias": "Pine",
+    "query": "Give me three genuinely different outfits for the same occasion.",
+    "raw": "The white oxford, dark indigo jeans, and white sneakers keep weekend lunch easy and clean. It fits the cool weather without feeling dressed up.",
+    "rawCards": [
+      {
+        "title": "Clean casual lunch",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-white-sneakers"
+        ],
+        "explanation": "A simple, balanced outfit with clean contrast and an easy casual feel. It works well for a weekend lunch in cool, clear weather without needing extra layers.",
+        "tips": [
+          "Keep the shirt untucked or only lightly tucked for a relaxed feel.",
+          "Let the sneakers stay visually clean to preserve the minimal look."
+        ]
+      },
+      {
+        "title": "Relaxed knit and denim",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-charcoal-knit",
+          "b-dark-denim",
+          "b-white-sneakers"
+        ],
+        "explanation": "This version feels a bit softer and more understated than the shirt-based option. The knit adds practical warmth for 62°F while still fitting a low-key lunch.",
+        "tips": [
+          "Keep the knit smooth and uncluttered so the outfit stays minimal.",
+          "Use the jeans and sneakers to keep the silhouette relaxed but neat."
+        ]
+      },
+      {
+        "title": "Smart casual with tailoring",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-white-oxford",
+          "b-wide-grey",
+          "b-tan-suede-loafers"
+        ],
+        "explanation": "This is the most dressed-up of the three, with tailoring that still feels appropriate for weekend lunch. It is a distinct option from the denim looks and leans cleaner and more polished.",
+        "tips": [
+          "Keep the shirt neat and close to the body so it sits well with the trousers.",
+          "Let the loafers be the warm accent against the cool grey bottom."
+        ]
+      }
+    ],
+    "visible": "The white oxford, dark indigo jeans, and white sneakers keep weekend lunch easy and clean. It fits the cool weather without feeling dressed up.",
+    "cards": [
+      {
+        "title": "Clean casual lunch",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-white-sneakers"
+        ],
+        "explanation": "A simple, balanced outfit with clean contrast and an easy casual feel. It works well for a weekend lunch in cool, clear weather without needing extra layers.",
+        "tips": [
+          "Keep the shirt untucked or only lightly tucked for a relaxed feel.",
+          "Let the sneakers stay visually clean to preserve the minimal look."
+        ]
+      },
+      {
+        "title": "Smart casual with tailoring",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-white-oxford",
+          "b-wide-grey",
+          "b-tan-suede-loafers"
+        ],
+        "explanation": "This is the most dressed-up of the three, with tailoring that still feels appropriate for weekend lunch.",
+        "tips": [
+          "Keep the shirt neat and close to the body so it sits well with the trousers.",
+          "Let the loafers be the warm accent against the cool grey bottom."
+        ]
+      },
+      {
+        "title": "Relaxed knit and denim",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-charcoal-knit",
+          "b-dark-denim",
+          "b-white-sneakers"
+        ],
+        "explanation": "This version feels a bit softer and more understated than the shirt-based option. The knit adds practical warmth for 62°F while still fitting a low-key lunch.",
+        "tips": [
+          "Keep the knit smooth and uncluttered so the outfit stays minimal.",
+          "Use the jeans and sneakers to keep the silhouette relaxed but neat."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 13,
+    "arm": "Luna low",
+    "alias": "Elm",
+    "query": "Give me three genuinely different outfits for the same occasion.",
+    "raw": "The charcoal merino crewneck, grey wool trousers, and white leather sneakers make a clean, comfortable outfit for a cool weekend lunch. The soft neutral palette feels polished without being overdressed.",
+    "rawCards": [
+      {
+        "title": "Charcoal and Grey, Clean Finish",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-charcoal-knit",
+          "b-wide-grey",
+          "b-white-sneakers"
+        ],
+        "explanation": "A tonal charcoal-and-grey combination with crisp white footwear suits a weekend lunch while staying easygoing. The merino and wool are seasonally apt for cool conditions, though the sneakers' weather protection is not specified.",
+        "tips": [
+          "Keep the crewneck untucked for an easy weekend feel.",
+          "Add the brown leather jacket if you want another layer outdoors."
+        ]
+      },
+      {
+        "title": "Oxford and Indigo",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-white-sneakers",
+          "b-brown-leather"
+        ],
+        "explanation": "The white shirt and indigo denim make a familiar, clean combination, with the brown jacket adding texture for the cool forecast. The jacket's recorded warmth is moderate, and footwear weather protection is unspecified.",
+        "tips": [
+          "Wear the Oxford open at the collar.",
+          "Keep the jacket open to let the white shirt show."
+        ]
+      },
+      {
+        "title": "White Tee and Wool Trousers",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-white-tee",
+          "b-wide-grey",
+          "b-tan-suede-loafers",
+          "b-brown-leather"
+        ],
+        "explanation": "This combines a straightforward tee with tailored wool trousers and loafers for a more contemporary take on weekend lunch. The tee is listed for warmer seasons, so this light base is not evidence of suitability for prolonged cold exposure; the jacket is a layer, not a guarantee of protection.",
+        "tips": [
+          "Tuck the tee in slightly at the front for definition.",
+          "Keep the jacket unbuttoned to maintain the relaxed silhouette."
+        ]
+      }
+    ],
+    "visible": "The charcoal merino crewneck, grey wool trousers, and white leather sneakers make a clean, comfortable outfit for a cool weekend lunch. The soft neutral palette feels polished without being overdressed.",
+    "cards": [
+      {
+        "title": "Charcoal and Grey, Clean Finish",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-charcoal-knit",
+          "b-wide-grey",
+          "b-white-sneakers"
+        ],
+        "explanation": "A tonal charcoal-and-grey combination with crisp white footwear suits a weekend lunch while staying easygoing. The merino and wool are seasonally apt for cool conditions, though the sneakers' weather protection is not specified.",
+        "tips": [
+          "Keep the crewneck untucked for an easy weekend feel.",
+          "Add the brown leather jacket if you want another layer outdoors."
+        ]
+      },
+      {
+        "title": "Oxford and Indigo",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-white-sneakers",
+          "b-brown-leather"
+        ],
+        "explanation": "The white shirt and indigo denim make a familiar, clean combination, with the brown jacket adding texture for the cool forecast. The jacket's recorded warmth is moderate, and footwear weather protection is unspecified.",
+        "tips": [
+          "Wear the Oxford open at the collar.",
+          "Keep the jacket open to let the white shirt show."
+        ]
+      },
+      {
+        "title": "White Tee and Wool Trousers",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-white-tee",
+          "b-wide-grey",
+          "b-tan-suede-loafers",
+          "b-brown-leather"
+        ],
+        "explanation": "This combines a straightforward tee with tailored wool trousers and loafers for a more contemporary take on weekend lunch. The tee is listed for warmer seasons, so this light base is not evidence of suitability for prolonged cold exposure; the jacket is a layer, not a guarantee of protection.",
+        "tips": [
+          "Tuck the tee in slightly at the front for definition.",
+          "Keep the jacket unbuttoned to maintain the relaxed silhouette."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  },
+  {
+    "group": 13,
+    "arm": "Luna medium",
+    "alias": "Ash",
+    "query": "Give me three genuinely different outfits for the same occasion.",
+    "raw": "The white Oxford shirt, dark indigo jeans and white sneakers keep the weekend lunch look clean and relaxed; the brown leather jacket adds a useful layer for the cool weather.",
+    "rawCards": [
+      {
+        "title": "Clean Oxford and dark denim",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-white-sneakers",
+          "b-brown-leather"
+        ],
+        "explanation": "A balanced weekend-lunch outfit with a polished top, familiar straight-leg denim and understated sneakers. The jacket suits the cool forecast; no specific protection performance is established.",
+        "tips": [
+          "Wear the Oxford untucked for a more relaxed finish.",
+          "Keep the jacket open to show the white shirt."
+        ]
+      },
+      {
+        "title": "Charcoal knit and wool trousers",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-charcoal-knit",
+          "b-wide-grey",
+          "b-tan-suede-loafers",
+          "b-brown-leather"
+        ],
+        "explanation": "A more elevated take on the same occasion, using soft tonal greys with warm brown accents. The jacket is an available layer for the cool weather, though its protection performance is not specified.",
+        "tips": [
+          "Let the trousers fall cleanly over the loafers.",
+          "Keep accessories minimal so the tonal pairing stays central."
+        ]
+      },
+      {
+        "title": "Charcoal knit with straight denim",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-charcoal-knit",
+          "b-dark-denim",
+          "b-tan-suede-loafers",
+          "b-brown-leather"
+        ],
+        "explanation": "This option keeps the refined knit but shifts the outfit toward relaxed denim, with loafers adding polish. The available jacket suits the cool forecast, without implying specific weather protection.",
+        "tips": [
+          "Keep the sweater untucked for an easy silhouette.",
+          "Let the tan loafers provide the main color contrast."
+        ]
+      }
+    ],
+    "visible": "The white Oxford shirt, dark indigo jeans and white sneakers keep the weekend lunch look clean and relaxed; the brown leather jacket adds a useful layer for the cool weather.",
+    "cards": [
+      {
+        "title": "Clean Oxford and dark denim",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-white-oxford",
+          "b-dark-denim",
+          "b-white-sneakers",
+          "b-brown-leather"
+        ],
+        "explanation": "A balanced weekend-lunch outfit with a polished top, familiar straight-leg denim and understated sneakers. The jacket suits the cool forecast; no specific protection performance is established.",
+        "tips": [
+          "Wear the Oxford untucked for a more relaxed finish.",
+          "Keep the jacket open to show the white shirt."
+        ]
+      },
+      {
+        "title": "Charcoal knit and wool trousers",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-charcoal-knit",
+          "b-wide-grey",
+          "b-tan-suede-loafers",
+          "b-brown-leather"
+        ],
+        "explanation": "A more elevated take on the same occasion, using soft tonal greys with warm brown accents. The jacket is an available layer for the cool weather, though its protection performance is not specified.",
+        "tips": [
+          "Let the trousers fall cleanly over the loafers.",
+          "Keep accessories minimal so the tonal pairing stays central."
+        ]
+      },
+      {
+        "title": "Charcoal knit with straight denim",
+        "occasion": "weekend lunch",
+        "ids": [
+          "b-charcoal-knit",
+          "b-dark-denim",
+          "b-tan-suede-loafers",
+          "b-brown-leather"
+        ],
+        "explanation": "This option keeps the refined knit but shifts the outfit toward relaxed denim, with loafers adding polish. The available jacket suits the cool forecast, without implying specific weather protection.",
+        "tips": [
+          "Keep the sweater untucked for an easy silhouette.",
+          "Let the tan loafers provide the main color contrast."
+        ]
+      }
+    ],
+    "failure": null,
+    "history": []
+  }
+]
