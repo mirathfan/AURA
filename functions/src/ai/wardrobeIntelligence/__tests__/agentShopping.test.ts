@@ -1,3 +1,4 @@
+import { withCatalogScope } from "../../../shared/catalogAuthority";
 import { runStylistShopping } from "../agentShopping";
 import type { AuraAgentDeps } from "../agentNodes";
 import type { AuraStylingAgentResponse } from "../agentTypes";
@@ -146,4 +147,41 @@ test.each(["explain_outfit","refine_outfit"] as const)("mixed %s preserves sourc
   expect(next!.outfits![0].ownedBaseline!.items.some(i=>i.itemId==="not-owned")).toBe(false);
   expect(search).not.toHaveBeenCalled();expect(runner).not.toHaveBeenCalled();
   if(mode==="refine_outfit")expect(next!.visualSearchRole).toBe("footwear");
+});
+
+test("withdrawal is a dispatch barrier even with previous search and budget", async () => {
+  const previous = (await runStylistShopping("owner",{query:"Find new shoes under $75"},runner,deps))!.shoppingContext;
+  const detail = jest.fn(); deps.shopping!.detail = detail;
+  for (const query of ["Keep shopping out of it and show the closest combination I can actually assemble.",
+    "Skip buying for now. Give me an option entirely from my closet, with the same jeans.",
+    "Don't shop.", "I don't want to buy anything.", "Use only my closet.", "Just use what I own.",
+    "Forget shopping.", "No shopping suggestions.", "I already have enough clothes.", "Don't search for products.",
+    "Actually never mind.", "Stop looking for jackets.", "I don't need anything new.",
+    "Can you make it work without buying anything?", "Only show me my own clothes.",
+    "Keep the black jeans.", "Is this within my budget?", "I'm not shopping today", "Find jackets. Actually never mind."]) {
+    search.mockClear();
+    await runStylistShopping("owner",{query,previousOutfit:{items:[],shoppingContext:previous}},runner,deps);
+    expect({query,calls:search.mock.calls.length,details:detail.mock.calls.length}).toEqual({query,calls:0,details:0});
+  }
+});
+test("new positive clause scopes category independently of rejected shoes and owned jeans",async()=>{
+  for (const query of ["I don't want shoes, but show me jackets.", "Actually, show me jackets under $100.",
+    "Could you find a new layer under USD 75 to wear with my dark jeans? Leave my past purchase amounts out of the reply."]) {
+    search.mockClear();
+    const result=await runStylistShopping("owner",{query},runner,deps);
+    expect(result?.shoppingContext?.targetRole).toBe("outerwear");
+    expect(search).toHaveBeenCalledTimes(1);
+  }
+});
+
+test("revocation before dispatch and during a search fences retries and stale products",async()=>{
+  let valid=false;
+  const run=()=>withCatalogScope("owner",async()=>valid,()=>runStylistShopping("owner",{query:"Find new shoes under $75"},runner,deps));
+  await expect(run()).rejects.toMatchObject({code:"cancelled"});
+  expect(search).not.toHaveBeenCalled();
+  valid=true;
+  search.mockImplementationOnce(async()=>{valid=false;return {products:pool};});
+  await expect(run()).rejects.toMatchObject({code:"cancelled"});
+  await expect(run()).rejects.toMatchObject({code:"cancelled"});
+  expect(search).toHaveBeenCalledTimes(1);
 });

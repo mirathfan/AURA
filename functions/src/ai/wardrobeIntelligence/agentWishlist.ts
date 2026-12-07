@@ -21,7 +21,7 @@ import {
 import {
   additionalOutfitCost,
   minorToMoney,
-  parseStylistShoppingIntent,
+  catalogDirective, parseStylistShoppingIntent,
   type ShoppingProductReference,
 } from "../../../../shared/stylistShopping";
 import type { ProductOption } from "../../../../shared/shoppingProducts";
@@ -250,7 +250,7 @@ export async function runWishlistAgent(
   const resolved = new Map<string, ProductOption>();
   const chosen = choices.length === 1 ? choices[0] : null;
   if (
-    intent === "style" &&
+    intent === "style" && !catalogDirective(query).denied &&
     chosen &&
     !wishlistProduct(chosen, now) &&
     chosen.identity.provider === "channel3" &&

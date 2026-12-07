@@ -1,3 +1,4 @@
+import { checkCatalogDispatch } from "./catalogAuthority";
 import { logger as providerLogger } from "firebase-functions";
 import { assertActiveInTransaction, assertAccountActive, deletionRef } from "./accountLifecycle";
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -162,6 +163,7 @@ export const consentedProviderFetch: typeof fetch = async (input, init) => {
     }
     if (denied || timedOut) throw transportError(new Error("Provider request aborted"));
     if (url.hostname === "api.openai.com") providerLogger.info("openai_request", { requests: 1 });
+    if (url.hostname !== "api.openai.com") await checkCatalogDispatch(owner);
     const response = await fetch(input, { ...init, body, signal: controller.signal, redirect: "error" });
     if (denied) throw consentRequired();
     if (!response.body) { await recheck(); cleanup(); return response; }

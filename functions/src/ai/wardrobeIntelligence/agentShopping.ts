@@ -3,6 +3,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
 import { assertAiConsent } from "../../shared/aiConsent";
 import { logger } from "../../shared/logger";
+import { checkCatalogDispatch } from "../../shared/catalogAuthority";
 import { normalizeShoppingRequest, runShoppingSearch } from "../../products/searchLiveProducts";
 import { getChannel3ShoppingProduct } from "../../products/channel3Provider";
 import type { NormalizedSearchRequest, SearchLiveProductsResponse } from "../../products/types";
@@ -14,7 +15,7 @@ import { matchesVisualIntent, parseVisualIntent } from "../../../../shared/visua
 import { productOfferState } from "../../../../shared/productOffer";
 import type { ProductOption } from "../../../../shared/shoppingProducts";
 import { additionalOutfitCost, cleanProductReference, isShoppingItem, minorToMoney, moneyToMinor,
-  parseStylistShoppingIntent, productReference, readShoppingContext, SHOPPING_ROLE_CATEGORY, SHOPPING_ROLE_NOUN, shoppingRole,
+  catalogDirective, parseStylistShoppingIntent, productReference, readShoppingContext, SHOPPING_ROLE_CATEGORY, SHOPPING_ROLE_NOUN, shoppingRole,
   type ShoppingProductReference, type ShoppingRole, type StylistShoppingIntent } from "../../../../shared/stylistShopping";
 import { loadWardrobeForRetrieval } from "./hybridRetrieval";
 import { buildWardrobeRetrievalResult, type WardrobeVectorCandidate } from "./retrieval";
@@ -90,6 +91,9 @@ export async function runStylistShopping(uid:string,request:AuraStylingAgentRequ
   if(request.mode==="feedback")return null;
   const prior=readShoppingContext(request.previousOutfit?.shoppingContext);
   let intent=parseStylistShoppingIntent(request.query??"",prior);
+  const declined = catalogDirective(request.query ?? "").denied;
+  const authorized = intent.permitted && !declined;
+  const detailOnly = /^keep\b/i.test(request.query?.trim() ?? "") && !catalogDirective(request.query ?? "").positive;
   const previous=object(request.previousOutfit);
   const previouslyMixed=Array.isArray(previous.items)&&previous.items.some(i=>isShoppingItem(object(i)));
   if(!intent.permitted&&previouslyMixed&&/\b(?:new (?:outfit|look|occasion)|start (?:over|again)|unrelated)\b/i.test(request.query??"")) {
@@ -126,19 +130,21 @@ export async function runStylistShopping(uid:string,request:AuraStylingAgentRequ
   if (previousOwned.some(item => !ready.has(clean(item.itemId)))) {
     return response("A previously selected closet item is no longer available. Choose a current item or start a new outfit.", []);
   }
-  if (previouslyMixed && intent.permitted && intent.targetRole &&
+  if (previouslyMixed && !declined && intent.targetRole &&
       previousOwned.some(item => item.role === intent.targetRole) &&
       !parseStylistShoppingIntent(request.query ?? "").permitted) {
     return response("Would you like to change that piece using your closet, or search for a purchase? Your saved product remains an unowned idea.", []);
   }
   async function refresh(ref:ShoppingProductReference) {
+    if (!authorized || intent.mode === "similar") return null;
     const key=JSON.stringify(ref);if(details.has(key))return details.get(key)!;
     if(details.size>=6)return null;
+    await checkCatalogDispatch(uid);
     const result=(shopping.detail?shopping.detail(ref):ref.provider==="channel3"?getChannel3ShoppingProduct(ref.productId,normalizeShoppingRequest({itemType:"clothing",currency:ref.currency,country:ref.country}),ref.merchant):Promise.resolve(null))
-      .then(p=>p&&p.providerProductId===ref.productId&&p.currency===ref.currency&&p.merchant===ref.merchant?p:null).catch(()=>null);
+      .then(p=>p&&p.providerProductId===ref.productId&&p.currency===ref.currency&&p.merchant===ref.merchant?p:null).catch(()=>null).then(async product => { await checkCatalogDispatch(uid); return product; });
     details.set(key,result);return result;
   }
-  if (previouslyMixed && (intent.mode === "similar" || request.mode === "explain_outfit")) {
+  if (!declined && previouslyMixed && (intent.mode === "similar" || request.mode === "explain_outfit")) {
     const mode = intent.mode;
     if (request.mode === "explain_outfit") intent = prior ?? intent;
     const items = [...(base[0]?.items ?? [])];
@@ -156,8 +162,8 @@ export async function runStylistShopping(uid:string,request:AuraStylingAgentRequ
   }
   const ownRole = previouslyMixed && /\buse my own\b/i.test(request.query??"") ? shoppingRole(request.query??"") : undefined;
   const removeRole = previouslyMixed && /\bremove suggested\b/i.test(request.query??"") ? shoppingRole(request.query??"") : undefined;
-  if(ownRole) intent={...readShoppingContext(previous.shoppingContext)??intent,permitted:true,mode:"replace",targetRole:ownRole};
-  if(!intent.permitted){
+  if(ownRole) intent={...intent,permitted:false,mode:"closet",targetRole:ownRole};
+  if(!intent.permitted && !ownRole && !removeRole){
     const baseline=object(previous.ownedBaseline);const restored=selectedLook(Object.keys(baseline).length?baseline:previous,ready,intent);
     return response("Back to clothes you own. Suggested purchases have been removed.",[restored]);
   }
@@ -208,8 +214,13 @@ export async function runStylistShopping(uid:string,request:AuraStylingAgentRequ
     const normalized=normalizeShoppingRequest({itemType:[intent.color,intent.fit,selected.formality!=="casual"?selected.formality:"",SHOPPING_ROLE_NOUN[role],intent.brand].filter(Boolean).join(" "),category:SHOPPING_ROLE_CATEGORY[role],currency:intent.budget.currency,country:profile.region??"US",maxResults:12,
       ...(cap!==undefined?{maxPrice:minorToMoney(cap,intent.budget.currency)}:{}),preferredColors:intent.color?[intent.color]:[],preferredBrands:intent.brand?[intent.brand]:[],sourceScreen:"aura_chat"});
     const key=JSON.stringify(normalized);
+    if (!authorized) break;
+    if (detailOnly) continue;
+    await checkCatalogDispatch(uid);
     if(!searches.has(key)&&searches.size<MAX_SEARCHES)searches.set(key,(shopping.search??runShoppingSearch)(normalized,uid).then(r=>{if(r.cacheHit)searchCacheHits++;return r.products;}).catch(()=>[]));
-    const pool=await searches.get(key)??[];considered+=pool.length;
+    const pool=await searches.get(key)??[];
+    await checkCatalogDispatch(uid);
+    considered+=pool.length;
     const suitable=scoreProducts(pool.filter(p=>productReference(p) && briefEligible(p,role,intent,selected,request) &&
       (cap===undefined || (p.currency===intent.budget.currency && typeof p.price==="number" && (moneyToMinor(p.price,p.currency)??Infinity)<=cap))),wardrobe,profile,selected,intent,request)
       .filter(p=>{const item=shoppingItem(p,role);return item&&additionalOutfitCost([...chosen.filter(i=>i.role!==role),item],intent.budget,now).eligible;});

@@ -28,7 +28,7 @@ export const SHOPPING_ROLE_NOUN: Record<ShoppingRole, string> = {
 };
 const ROLE_PATTERNS: [ShoppingRole, RegExp][] = [
   ['footwear', /\b(?:shoes?|footwear|boots?|loafers?|sneakers?|heels?|sandals?)\b/i],
-  ['outerwear', /\b(?:jackets?|coats?|blazers?|outerwear|overshirts?)\b/i],
+  ['outerwear', /\b(?:layers?|jackets?|coats?|blazers?|outerwear|overshirts?)\b/i],
   ['bottom', /\b(?:trousers?|pants?|jeans|shorts?|skirts?|bottoms?)\b/i],
   ['one_piece', /\b(?:dresses|dress|jumpsuits?|rompers?)\b/i],
   ['top', /\b(?:tops?|shirts?|t-shirts?|tees?|sweaters?|hoodies?|blouses?)\b/i],
@@ -52,25 +52,49 @@ export function moneyToMinor(amount: number, currency: string): number | undefin
 export function minorToMoney(amount: number, currency: string) { return amount / 10 ** (currencyDigits(currency) ?? 2); }
 
 const NO_SHOPPING = /\b(?:only (?:clothes|clothing|items|garments|what|things) (?:i |that i )?own|(?:closet|wardrobe)[ -]only|use (?:only )?(?:my |the )?(?:own|owned)|no (?:shopping|purchases?|buying)|(?:don'?t|do not|never) (?:want to )?(?:buy|shop)|without (?:buying|purchases?))\b/i;
-const PERMISSION = /\b(?:shop(?:ping)?|buy|purchase|purchasable|spend|budget|cheaper|cheapest|affordable)\b|\bfind\b.*\b(?:similar|alternatives?|better|new|products?|shoes?|jackets?|accessories|belts?|bags?|trousers?|shirts?)\b|\b(?:find|search for|show me)\b.*[$£€]\s*\d/i;
-const FOLLOWUP = /\b(?:worth buying|worth purchasing)\b|\b(?:another (?:one|option|jacket)|other (?:color|colour)|this one|that one|with what i own)\b|\b(?:remove|unavailable|sold out|instead|same|keep|different|more formal|more casual|wider|replace|change|under|cheaper|brown|black|white|blue|red|green|navy|beige)\b/i;
+/** Prior constraints describe a product, never a standing grant. Evaluate the
+ * entire utterance before sanitizing or shortening the provider-facing query. */
+export function catalogDirective(value: string) {
+  const text = value.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g," ").trim();
+  let denied = false, positive = "";
+  for (const clause of text.split(/(?:[.!?;]|\b(?:but|however|instead please)\b|,(?=\s*(?:just |actually |please )?(?:show|find|search|stop|never|no\b|don)))/)) {
+    const q = clause.trim();
+    if (!q) continue;
+    const refusal = NO_SHOPPING.test(q) ||
+      /\b(?:forget shopping|keep shopping out|skip (?:buying|shopping)|never mind|nevermind|stop (?:looking|searching|shopping)|enough clothes|(?:only|entirely|just|strictly) (?:from |use |show me )?(?:my (?:own )?(?:closet|wardrobe|clothes)|what i (?:already )?own)|(?:with|use) what i (?:already )?own|owned only|own similar|worth (?:buying|purchasing)|without (?:buying|shopping)|buy nothing|no new (?:clothes|products|purchases))\b/.test(q) ||
+      /\b(?:don't|do not|not|never|won't|can't|cannot|no need to)\b.{0,48}\b(?:buy|shop|shopping|purchase|search|find|look for|new|products?|spend|show|need|want)\b/.test(q);
+    if (refusal) { denied = true; positive = ""; continue; }
+    const explicit = /\b(?:find|show me|search for|look for|source)\b.{0,85}\b(?:new|similar|alternatives?|better|products?|jackets?|coats?|layers?|shoes?|sneakers?|boots?|loafers?|shirts?|trousers?|accessories|belts?|bags?|dresses|cheaper|cheapest)\b/.test(q) ||
+      /\b(?:find|search|show me|shop)\b.*[$£€]\s*\d/.test(q) ||
+      /\b(?:shop for|shopping (?:budget|under|only|for)|optional shopping|allow shopping|want to (?:buy|shop)|can i buy|should i buy|purchase options?|purchasable|buy me|help me (?:shop|buy))\b/.test(q);
+    if (explicit && !/\b(?:from|in|using) my (?:own )?(?:closet|wardrobe)|\b(?:my|owned) (?:shoes|jacket|jeans|coat)\b(?!.*\b(?:under|instead)\b)/.test(q.split(/\b(?:to wear with|with my|for my)\b/)[0])) {
+      denied = false; positive = q;
+    }
+  }
+  const refinement = /^keep (?:everything else|(?:the |that )?(?:jacket|coat|shoes|boots|shirt|trousers))[.!]?$/i.test(text) || /^(?:(?:actually|please|instead|can you|show me|give me|make (?:it|them)|find|something|a|another|the|one|in)[, ]+){0,5}(?:cheaper|cheapest|under|below|less expensive|(?:shoes|jackets?|boots?|loafers?|trousers?) under|(?:something )?(?:brown|black|white|red|blue|green|navy|beige|wider)(?: instead)?\b|other colou?r|another (?:one|option|jacket))/.test(text);
+  return {denied,positive,refinement: !denied && refinement && !/\b(?:closet|outfit|owned|wear|change)\b/.test(text)};
+}
 
 export function parseStylistShoppingIntent(query: string, previous?: StylistShoppingIntent, currency = 'USD'): StylistShoppingIntent {
-  const text = cleanVisualInstruction(query).slice(0, 180);
+  const directive = catalogDirective(query);
+  const focus = directive.positive || query;
+  const text = cleanVisualInstruction(directive.positive && /\b(?:don[’']t|never|do not|no need)\b/i.test(query) ? focus : query).slice(0, 180);
   const freshBrief = /\b(?:new (?:outfit|look|occasion)|start (?:over|again)|unrelated)\b/i.test(text);
-  const continuing = !freshBrief && !!previous && (FOLLOWUP.test(text) || PERMISSION.test(text));
-  const prior = continuing ? previous : undefined;
+  const continuing = !freshBrief && !!previous && !directive.denied && (directive.refinement || !!directive.positive || /\b(?:remove suggested|keep everything|change|replace|spend|per item|total budget)\b/i.test(text));
+  // A declined request may still describe the price of a referenced product.
+  // Keep that display context inert. It cannot authorize a follow-up.
+  const prior = continuing || (!freshBrief && directive.denied && /\b(?:with what i own|forget shopping|worth buying)\b/i.test(text)) ? previous : undefined;
   const explicitCurrency = /\b(USD|GBP|EUR|CAD|AUD|INR|AED|JPY)\b/i.exec(text)?.[1]?.toUpperCase() ?? (text.includes('£') ? 'GBP' : text.includes('€') ? 'EUR' : undefined);
   const nextCurrency = explicitCurrency ?? prior?.budget.currency ?? currency;
   const budget: ShoppingBudget = prior && prior.budget.currency === nextCurrency
     ? { ...prior.budget, categoryMinor: { ...prior.budget.categoryMinor } } : { currency: nextCurrency, categoryMinor: {} };
-  const ownedOnly = NO_SHOPPING.test(text) || /\b(?:forget shopping|with what i (?:already )?own|owned only|own similar|worth buying|worth purchasing)\b/i.test(text);
+  const ownedOnly = directive.denied;
   const discover = /\b(?:find|search|shop|show)\b/i.test(text) && !/\b(?:outfit|look|complete)\b/i.test(text);
   const ambiguousCheaper = /\bcheaper\b/i.test(text) && !shoppingRole(text) && !prior?.targetRole;
-  const permitted = !ownedOnly && !ambiguousCheaper && (PERMISSION.test(text) || !!prior?.permitted);
+  const permitted = !ownedOnly && !ambiguousCheaper && (!!directive.positive || (directive.refinement && !!prior?.permitted));
   const keepRoles = [...new Set([...prior?.keepRoles ?? [], ...[...text.matchAll(/\bkeep (?:the |my )?([^,.]+?)(?=\s+and|,|\.|$)/gi)].flatMap(m => { const role = shoppingRole(m[1]); return role ? [role] : []; })])];
   const changeText = /\b(?:change|replace|swap|find|cheaper)\b([^.!]+)/i.exec(text)?.[1] ?? text;
-  const targetRole = shoppingRole(changeText) ?? prior?.targetRole;
+  const targetRole = shoppingRole((directive.positive ? focus : changeText).split(/\b(?:to wear with|to pair with|with my|for my)\b/i)[0]) ?? prior?.targetRole;
   // Scope the amount explicitly; a follow-up amount replaces its prior scope.
   const amount = /(?:\b(?:under|below|maximum|max|budget(?: of)?|no more than|spend(?: another| up to)?|including)\s*)?(?:\b(?:USD|GBP|EUR|CAD|AUD|INR|AED|JPY)\s*|[$£€]\s*)(\d+(?:\.\d{1,3})?)/i.exec(text)
     ?? /\b(?:under|below|maximum|max|budget(?: of)?|spend(?: another| up to)?|no more than)\s+(\d+(?:\.\d{1,3})?)/i.exec(text);
