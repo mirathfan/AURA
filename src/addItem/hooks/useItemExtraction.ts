@@ -1616,6 +1616,7 @@ export function useItemExtraction({
     if (isEdit) return;
     lastAutofillStartedHashRef.current = null;
     scheduledAutofillHashRef.current = null;
+    terminalFailedHashesRef.current.clear();
     if (draftPhotoHash) {
       terminalFailedHashesRef.current.delete(draftPhotoHash);
       hashLifecycleRef.current.delete(draftPhotoHash);
@@ -1710,6 +1711,8 @@ export function useItemExtraction({
       return;
     }
 
+    // A failed upload must wait for explicit Retry; editing the form is not a retry.
+    if (terminalFailedHashesRef.current.has(photoHash)) return;
     const currentLifecycle = photoHash ? hashLifecycleRef.current.get(photoHash) : null;
 
     if (existingDraftId && draftPhotoHash === photoHash) {
@@ -1847,6 +1850,7 @@ export function useItemExtraction({
         setIsAutofillRunning(true);
       } catch (error) {
         if (aiRunIdRef.current !== runId) return;
+        terminalFailedHashesRef.current.add(photoHash);
         const message = userFacingAutofillError(
           error,
           "AI autofill couldn’t finish. You can keep editing manually or try again."

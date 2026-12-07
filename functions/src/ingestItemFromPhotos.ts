@@ -1685,6 +1685,9 @@ export const ingestItemFromPhotos = onDocumentWritten(
       return;
     }
     if (status === "done") {
+      if (!event.data.before.exists && sourceType === "aura_product_link") {
+        logger.info("product_link_save_completed", { classificationSkipped: true });
+      }
       logger.info("[INGEST_VALIDATE] skipping active or terminal status", {
         uidHash,
         itemId,

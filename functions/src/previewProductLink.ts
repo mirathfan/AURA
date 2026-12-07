@@ -1,3 +1,4 @@
+import { channel3Secrets } from "./shared/channel3";
 import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { logger, setLogContext, tracedHandler } from "./shared/logger";
@@ -170,16 +171,32 @@ function isCacheablePreviewMetadata(metadata: ProductUrlMetadata) {
   return !!(cleanText(metadata.title) || cleanText(metadata.imageUrl) || cleanText(metadata.description));
 }
 
+const inFlight = new Map<string, Promise<ProductUrlMetadata>>();
+
+function forRequest(metadata: ProductUrlMetadata, url: string) {
+  return metadata.adapterName === "channel3" ? { ...metadata, sourceUrl: url } : metadata;
+}
+
 async function extractProductUrlMetadataWithCache(url: string) {
   const key = previewMetadataCacheKey(url);
   const now = Date.now();
   if (key) {
     const cached = previewMetadataCache.get(key);
-    if (cached && cached.expiresAt > now) return { metadata: cached.metadata, cacheHit: true };
+    if (cached && cached.expiresAt > now && (cached.metadata.adapterName !== "channel3" ||
+        (process.env.CHANNEL3_ENABLED !== "false" && process.env.PRODUCT_LINK_PRIMARY_PROVIDER !== "retailer"))) {
+      logger.info("product_link_metadata_cache_hit", { provider: cached.metadata.adapterName ?? "extractor" });
+      return { metadata: forRequest(cached.metadata, url), cacheHit: true };
+    }
     if (cached) previewMetadataCache.delete(key);
   }
-  const metadata = await extractProductUrlMetadata(url);
+  const pending = key && inFlight.get(key);
+  if (pending) return { metadata: forRequest(await pending, url), cacheHit: true };
+  const task = extractProductUrlMetadata(url);
+  if (key) inFlight.set(key, task);
+  const metadata = await task.finally(() => { if (key) inFlight.delete(key); });
   if (key && isCacheablePreviewMetadata(metadata)) {
+    const oldest = previewMetadataCache.keys().next().value;
+    if (previewMetadataCache.size >= 200 && oldest) previewMetadataCache.delete(oldest);
     previewMetadataCache.set(key, {
       expiresAt: now + PREVIEW_METADATA_CACHE_TTL_MS,
       metadata,
@@ -192,7 +209,7 @@ function productUrlMetadataForRolloutMode(
   metadata: ProductUrlMetadata,
   featureFlagEnabled: boolean,
 ): ProductUrlMetadata {
-  if (featureFlagEnabled) return metadata;
+  if (featureFlagEnabled || metadata.adapterName === "channel3") return metadata;
   return {
     ...metadata,
     canonicalUrl: metadata.sourceUrl,
@@ -299,7 +316,7 @@ const productLinkPreviewHandler = tracedHandler(async (request) => {
     const hmClientFallback =
       hmSanitizedClientPreview(rawClientPreview) ?? hmSingleImageClientPreview(rawClientPreview);
     const clientPreview = isHmProductUrl(url) ? null : rawClientPreview;
-    const client = new OpenAI({
+    const client = () => new OpenAI({
       apiKey: requireOpenAiApiKey(),
     });
 
@@ -518,7 +535,7 @@ const productLinkPreviewHandler = tracedHandler(async (request) => {
     }
   });
 
-const productLinkPreviewOptions = { secrets: ["OPENAI_API_KEY"] };
+const productLinkPreviewOptions = { secrets: ["OPENAI_API_KEY", ...channel3Secrets] };
 
 /** Primary callable used by current clients. */
 export const extractProductFromUrl = onCall(productLinkPreviewOptions, productLinkPreviewHandler);

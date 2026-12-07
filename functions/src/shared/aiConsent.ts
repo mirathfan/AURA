@@ -1,3 +1,4 @@
+import { logger as providerLogger } from "firebase-functions";
 import { assertActiveInTransaction, assertAccountActive, deletionRef } from "./accountLifecycle";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
@@ -17,6 +18,12 @@ export function setAiConsentUser(uid: string) {
   if (!current) return; // Transport still fails closed without a request scope.
   if (!uid || (current.uid && current.uid !== uid)) throw consentRequired();
   current.uid = uid;
+}
+
+export function currentAiConsentUid(): string {
+  const uid = scope.getStore()?.uid;
+  if (!uid) throw consentRequired();
+  return uid;
 }
 
 export function consentRequired() {
@@ -94,7 +101,7 @@ export const consentedProviderFetch: typeof fetch = async (input, init) => {
     if (latest.revision !== record.revision) throw consentRequired();
   };
   const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
-  if (url.protocol !== "https:" || !["api.openai.com", "serpapi.com"].includes(url.hostname)) {
+  if (url.protocol !== "https:" || !["api.openai.com", "serpapi.com", "api.trychannel3.com"].includes(url.hostname)) {
     throw new HttpsError("failed-precondition", "Unapproved AI provider endpoint.");
   }
   const controller = new AbortController();
@@ -125,6 +132,7 @@ export const consentedProviderFetch: typeof fetch = async (input, init) => {
       body = JSON.stringify({ ...JSON.parse(body), store: false });
     }
     if (denied) throw consentRequired();
+    if (url.hostname === "api.openai.com") providerLogger.info("openai_request", { requests: 1 });
     const response = await fetch(input, { ...init, body, signal: controller.signal, redirect: "error" });
     if (denied) throw consentRequired();
     if (!response.body) { await recheck(); cleanup(); return response; }

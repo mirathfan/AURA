@@ -1,7 +1,7 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
-export type SafeFetchExpectedKind = "image" | "audio" | "html" | "json";
+export type SafeFetchExpectedKind = "image" | "audio" | "html" | "json" | "jsonrpc";
 
 export class SafeFetchError extends Error {
   constructor(
@@ -29,9 +29,11 @@ export type SafeFetchResult = {
 };
 
 type SafeFetchOptions = {
+  transport?: typeof fetch;
   expectedKind: SafeFetchExpectedKind;
   headers?: HeadersInit;
-  method?: "GET" | "HEAD";
+  method?: "GET" | "HEAD" | "POST";
+  body?: string;
   timeoutMs?: number;
   maxBytes?: number;
   maxRedirects?: number;
@@ -43,6 +45,7 @@ const MAX_BYTES_BY_KIND: Record<SafeFetchExpectedKind, number> = {
   image: 10 * 1024 * 1024,
   audio: 10 * 1024 * 1024,
   html: 3 * 1024 * 1024,
+  jsonrpc: 2 * 1024 * 1024,
   json: 2 * 1024 * 1024,
 };
 
@@ -97,6 +100,7 @@ export function redactUrlForLogs(rawUrl: string | URL | null | undefined) {
 function isAllowedContentType(contentType: string, expectedKind: SafeFetchExpectedKind) {
   const normalized = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
   if (!normalized) return false;
+  if (expectedKind === "jsonrpc") return normalized === "application/json" || normalized === "text/event-stream";
   if (expectedKind === "image") return normalized.startsWith("image/");
   if (expectedKind === "audio") return normalized.startsWith("audio/") || normalized === "video/mp4";
   if (expectedKind === "html") {
@@ -172,7 +176,7 @@ async function readResponseBytes(response: Response, maxBytes: number) {
 }
 
 export async function safeFetch(rawUrl: string | URL, options: SafeFetchOptions): Promise<SafeFetchResult> {
-  const maxRedirects = options.maxRedirects ?? DEFAULT_MAX_REDIRECTS;
+  const maxRedirects = options.method === "POST" ? 0 : options.maxRedirects ?? DEFAULT_MAX_REDIRECTS;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const maxBytes = options.maxBytes ?? MAX_BYTES_BY_KIND[options.expectedKind];
   let currentUrl = await validateSafeUrlForFetch(rawUrl);
@@ -181,9 +185,10 @@ export async function safeFetch(rawUrl: string | URL, options: SafeFetchOptions)
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const response = await fetch(currentUrl.toString(), {
+      const response = await (options.transport ?? fetch)(currentUrl.toString(), {
         method: options.method ?? "GET",
         headers: options.headers,
+        body: options.body,
         redirect: "manual",
         signal: controller.signal,
       });
