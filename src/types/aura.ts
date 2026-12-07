@@ -37,6 +37,7 @@ export type AuraLaundryStatus = "clean" | "needs_wash" | "in_laundry";
 export type AuraLaundryAction = {
   targetStatus: AuraLaundryStatus;
   matches: {
+    revision?: string;
     itemId: string;
     label: string;
     subtitle?: string | null;
@@ -45,6 +46,7 @@ export type AuraLaundryAction = {
 
 export type AuraLaundryConfirmationAction = {
   type: "confirm_laundry_status";
+  revision?: string;
   itemId: string;
   targetStatus: AuraLaundryStatus;
 };

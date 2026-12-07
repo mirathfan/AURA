@@ -7,6 +7,7 @@ import {
   query,
   QueryConstraint,
   type QuerySnapshot,
+  runTransaction,
   serverTimestamp,
   updateDoc,
   where,
@@ -14,7 +15,8 @@ import {
 } from "@/src/lib/mediaFirestore";
 import { Alert } from "react-native";
 
-import { db } from "./firebase";
+import { auth, db } from "./firebase";
+import { laundryRevision } from "../../shared/auraAvailability";
 import { getFriendlyErrorMessage } from "./errors";
 import { getCachedClosetItems, setCachedClosetItems } from "./localCache";
 import type { ClothingItem, ClothingStatus, LaundryStatus } from "../types/ClothingItem";
@@ -640,6 +642,20 @@ function laundryStatusUpdatePayload(laundryStatus: LaundryStatus) {
       : {}),
     laundryUpdatedAt: serverTimestamp(),
   };
+}
+
+export async function confirmChatLaundry(uid: string, itemId: string, status: LaundryStatus, revision: string, current: () => boolean) {
+  const user = auth.currentUser;
+  if (!user || user.uid !== uid || !itemId || itemId.includes("/") || !current()) throw new Error("Invalid request");
+  const ref = doc(db, "users", uid, "items", itemId);
+  return runTransaction(db, async tx => {
+    const snap = await tx.get(ref);
+    const item = snap.data();
+    if (auth.currentUser !== user || !current() || !snap.exists() || !item || item.deletedAt ||
+        (item.userId && item.userId !== uid) || (item.ownerId && item.ownerId !== uid) ||
+        laundryRevision(item) !== revision) throw new Error("This item changed. Ask again before updating it.");
+    if (item.laundryStatus !== status) tx.update(ref, laundryStatusUpdatePayload(status));
+  });
 }
 
 export async function updateLaundryStatus(uid: string, itemId: string, laundryStatus: LaundryStatus) {
