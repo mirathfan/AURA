@@ -496,3 +496,8 @@ describe("displayed batch identity", () => {
     }
   });
 });
+
+it("routes an explicit dual-purpose styling brief without an outfit noun to the real agent", () => {
+  const prompt = "I have work during the day and dinner afterwards. Give me something suitable for both.";
+  expect(shouldRouteToAuraStylingAgent({enabled:true, prompt, attachmentCount:0, chatIntent:"GENERAL_CHAT"})).toBe(true);
+});

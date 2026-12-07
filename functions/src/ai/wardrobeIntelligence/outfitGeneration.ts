@@ -491,7 +491,7 @@ export async function generateValidatedOutfitsFromContext(
     repaired,
     ...(context.diagnostics.laundryNotices?.needsWarmReplacement
       ? { stylistMessage: outfits[0].explanation }
-      : stylistMessage ? { stylistMessage: groundOutfitText(stylistMessage, outfits[0].items, {candidates: flattenOutfitCandidates(context)}) || outfits[0].explanation } : {}),
+      : stylistMessage ? { stylistMessage: groundOutfitText(stylistMessage, outfits[0].items, {candidates: flattenOutfitCandidates(context), query: input.query, occasion: input.occasion}) || outfits[0].explanation } : {}),
   };
 }
 
