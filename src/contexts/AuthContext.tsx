@@ -2,7 +2,8 @@ import * as AppleAuthentication from "expo-apple-authentication";
 import { Platform } from "react-native";
 import { handleAppleCredentialRevoked } from "../auth/appleRevocation";
 import { User, beforeAuthStateChanged, onAuthStateChanged } from "firebase/auth";
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { isProfileSetupPending, subscribeProfileSetup } from "../auth/profileSetup";
 
 import { auth, hasFirebaseServices } from "../lib/firebase";
 
@@ -20,6 +21,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const profileSetupPending = useSyncExternalStore(subscribeProfileSetup, isProfileSetupPending, isProfileSetupPending);
   const observedUid = useRef<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -97,8 +99,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, authCheckTimedOut, retryAuthCheck, profileRevision, refreshProfile }),
-    [authCheckTimedOut, loading, profileRevision, refreshProfile, retryAuthCheck, user],
+    () => ({ user, loading: loading || profileSetupPending, authCheckTimedOut, retryAuthCheck, profileRevision, refreshProfile }),
+    [authCheckTimedOut, loading, profileSetupPending, profileRevision, refreshProfile, retryAuthCheck, user],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

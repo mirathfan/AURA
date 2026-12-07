@@ -722,6 +722,7 @@ export default function ClosetScreen() {
   const layout = useResponsiveLayout();
   const uid = user?.uid ?? null;
   const [items, setItems] = useState<ClosetItem[]>([]);
+  const [inventoryTruncated, setInventoryTruncated] = useState(false);
   const [profilePreferences, setProfilePreferences] = useState<UserProfilePreferences | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -780,6 +781,7 @@ export default function ClosetScreen() {
     }
     setItems([]);
     setLoading(true);
+    setInventoryTruncated(false);
     const unsub = listenToItems(
       uid,
       (next, meta) => {
@@ -789,10 +791,12 @@ export default function ClosetScreen() {
           closetCacheRefreshingRef.current = false;
         }
         setItems(next);
+        setInventoryTruncated(meta?.truncated ?? true);
         setLoading(false);
       },
       {
         includeDrafts: true,
+        maxItems: 1000,
         onError: () => {
           setLoading(false);
           Alert.alert("Closet", "Unable to load your wardrobe. Please try again.");
@@ -1893,6 +1897,7 @@ export default function ClosetScreen() {
       >
         <ClosetHeader
           totalCount={visibleItems.length}
+          partial={inventoryTruncated}
           onOpenOrganize={openFilters}
           onOpenInsights={() => router.push("/insights")}
           hasActiveOrganizeState={hasActiveOrganizeState}

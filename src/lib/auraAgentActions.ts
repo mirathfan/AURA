@@ -1,5 +1,5 @@
 import { wardrobeFinancialIntent } from "../../shared/wardrobeFinancialIntent";
-import { isContextualStylingFollowup, isNegativeOutfitFeedback } from "../../shared/auraConversationIntent";
+import { isContextualStylingFollowup, isNegativeOutfitFeedback, isPreviousFootwearRequest } from "../../shared/auraConversationIntent";
 import { wishlistIntent } from "../../shared/wishlistIntent";
 import { wardrobeAnalysisIntent } from "../../shared/wardrobeAnalysisIntent";
 import { isShoppingItem, ownedOutfitItemIds, parseStylistShoppingIntent, stripShoppingSnapshots, type StylistShoppingIntent } from '@/shared/stylistShopping';
@@ -126,14 +126,41 @@ export function resolveReferencedOutfit(
   text: string,
   response?: AuraAgentResponse | null,
   selectedOutfit?: AuraAgentOutfit | null,
+  history: AuraAgentResponse[] = [],
 ) {
   const outfits = response?.outfits ?? [];
   const index = referencedOutfitIndex(text);
-  if (index != null && index >= 0 && index < outfits.length) return outfits[index] ?? null;
+  if (index != null) {
+    const earlier = /\b(?:earlier|original|previous)\b/i.test(text);
+    const batches = [...history, ...(response ? [response] : [])]
+      .filter((batch, i, all) => all.indexOf(batch) === i);
+    if (earlier && batches.length > 1) batches.pop();
+    return [...batches].reverse().find(batch => index >= 0 && (batch.outfits?.length ?? 0) > index)?.outfits?.[index] ?? null;
+  }
   if (selectedOutfit && outfits.some((outfit) => outfit.outfitId === selectedOutfit.outfitId)) {
     return selectedOutfit;
   }
   return selectedOutfit ?? outfits[0] ?? null;
+}
+
+/** Resolve an undo only from an earlier owned card with the same other pieces. */
+export function restorePreviousFootwear(
+  prompt: string,
+  current: AuraAgentOutfit | null | undefined,
+  history: AuraAgentResponse[],
+): AuraAgentOutfit | null {
+  if (!isPreviousFootwearRequest(prompt) || !current || current.items.some(isShoppingItem)) return null;
+  const isShoe = (item: AuraAgentOutfit['items'][number]) => ['footwear', 'shoes', 'shoe'].includes(item.role ?? item.allowedRole ?? item.category);
+  const otherIds = (outfit: AuraAgentOutfit) => outfit.items.filter(item => !isShoe(item)).map(item => item.itemId).sort().join('|');
+  const shoeIds = (outfit: AuraAgentOutfit) => outfit.items.filter(isShoe).map(item => item.itemId).sort().join('|');
+  for (const response of [...history].reverse()) {
+    const matches = (response.outfits ?? []).filter(outfit => outfit.outfitId !== current.outfitId &&
+      !outfit.items.some(isShoppingItem) && otherIds(outfit) === otherIds(current) &&
+      shoeIds(outfit) && shoeIds(outfit) !== shoeIds(current));
+    if (matches.length > 1) return null; // Several earlier choices need explicit selection.
+    if (matches.length === 1) return { ...current, items: [...current.items.filter(item => !isShoe(item)), ...matches[0].items.filter(isShoe)] };
+  }
+  return null;
 }
 
 export function auraAgentOutfitItemIds(outfit?: AuraAgentOutfit | null) {

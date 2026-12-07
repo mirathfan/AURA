@@ -76,6 +76,7 @@ export type ProductOptionToShoppingProductOptions = {
 };
 
 export type BuildPersonalizedShoppingRecommendationsInput = {
+  inventoryComplete?: boolean;
   wardrobeItems?: Partial<ClothingItem>[] | null;
   profilePreferences?: Partial<UserProfilePreferences> | null;
   context?: ShoppingRecommendationContext | null;
@@ -605,9 +606,10 @@ export function buildPersonalizedShoppingRecommendations(
   const scoringContext: ShoppingRecommendationContext = { ...context };
   delete scoringContext.limit;
   const wardrobeGaps =
-    input.wardrobeGaps ??
+    input.inventoryComplete === false ? [] : input.wardrobeGaps ??
     detectShoppingWardrobeGaps({
       wardrobeItems: input.wardrobeItems,
+      inventoryComplete: input.inventoryComplete,
       profilePreferences: input.profilePreferences,
       recentOutfits: input.recentOutfits,
       savedLooks: input.savedLooks,
@@ -795,11 +797,12 @@ export async function getProductRecommendationPageForSuggestion(
 
   const uid = auth.currentUser?.uid;
   if (!uid) return { products: [] as ProductOption[], recommendations: [] as ShoppingRecommendationCandidate[], nextPageToken: undefined as string | undefined };
-  const [profile, wardrobe] = await Promise.all([
+  const [profile, snapshot] = await Promise.all([
     loadUserProfilePreferences(uid),
-    getDocs(query(collection(db, "users", uid, "items"), firestoreLimit(250))).then((snap) => snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as Partial<ClothingItem>)),
+    getDocs(query(collection(db, "users", uid, "items"), firestoreLimit(1001))),
   ]);
-  const bundle = await getPersonalizedShoppingRecommendationBundle({ profilePreferences: profile, wardrobeItems: wardrobe,
+  const wardrobe = snapshot.docs.slice(0, 1000).map(doc => ({ ...doc.data(), id: doc.id }) as Partial<ClothingItem>);
+  const bundle = await getPersonalizedShoppingRecommendationBundle({ profilePreferences: profile, wardrobeItems: wardrobe, inventoryComplete: snapshot.size <= 1000,
     suggestion, refresh: options.refresh, pageToken: options.pageToken, signal: options.signal, limit: maxResults,
     context: { sourceSurface: options.sourceScreen === "aura_chat" ? "aura" : options.sourceScreen === "outfit_card" ? "outfit" : options.sourceScreen } });
   return { ...bundle, products: bundle.recommendations.map((r) => shoppingProductToOption(r.product)) };

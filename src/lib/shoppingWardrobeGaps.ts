@@ -4,7 +4,7 @@ import type { ClothingItem } from '../types/ClothingItem';
 import type { UserProfilePreferences } from '../types/UserProfilePreferences';
 import type { WardrobeGap } from '../types/shoppingRecommendations';
 export type ShoppingWardrobeGapSignal = { occasion?: string | null; season?: string | null; styleTags?: string[] | null; itemIds?: string[] | null; missingPieces?: string[] | null; addToComplete?: string[] | null; upgradeSuggestions?: string[] | null };
-export type DetectShoppingWardrobeGapsInput = { userId?: string; wardrobeItems?: Partial<ClothingItem>[] | null; profilePreferences?: Partial<UserProfilePreferences> | null; recentOutfits?: ShoppingWardrobeGapSignal[] | null; savedLooks?: ShoppingWardrobeGapSignal[] | null };
+export type DetectShoppingWardrobeGapsInput = { userId?: string; inventoryComplete?: boolean; wardrobeItems?: Partial<ClothingItem>[] | null; profilePreferences?: Partial<UserProfilePreferences> | null; recentOutfits?: ShoppingWardrobeGapSignal[] | null; savedLooks?: ShoppingWardrobeGapSignal[] | null };
 const categories: Record<string, string> = { top: 'tops', bottom: 'bottoms', footwear: 'footwear', outerwear: 'outerwear', accessory: 'accessories', one_piece: 'one_piece', unknown: 'unknown' };
 export const normalizeShoppingGapToken = token;
 export const normalizeShoppingGapTokens = strings;
@@ -18,6 +18,6 @@ export function shoppingGapFromInsight(gap: WardrobeGapInsight): WardrobeGap {
     explanation: gap.reason, suggestedCategories: [categories[gap.role]], suggestedColours: [], suggestedStyleTags: [], source: 'wardrobe_analysis', evidenceItemIds: gap.itemIds, evidenceKey: gap.evidenceKey };
 }
 export function detectShoppingWardrobeGaps(input: DetectShoppingWardrobeGapsInput): WardrobeGap[] {
-  const analysis = analyzeWardrobe({ userId: input.userId, items: input.wardrobeItems || [], preferences: input.profilePreferences });
+  const analysis = analyzeWardrobe({ userId: input.userId, items: input.wardrobeItems || [], preferences: input.profilePreferences, inventoryComplete: input.inventoryComplete });
   return analysis.shoppingAllowed ? analysis.gaps.filter((g) => g.kind !== 'insufficient').map(shoppingGapFromInsight) : [];
 }

@@ -26,6 +26,14 @@ function Probe() { const { approved, review } = useAiConsent(); return <><Text t
 const tree = () => <AiConsentProvider><Probe /></AiConsentProvider>;
 beforeEach(() => { mockCallbacks.length = 0; mockUser = { uid: "one" }; allowAiLocally("one"); allowAiLocally("two"); jest.mocked(saveAiConsent).mockResolvedValue({} as never); });
 
+it("discloses the primary shopping recipient before accepting the current policy", () => {
+  const view = render(tree());
+  emit({ ...accepted, policyVersion: "2026-10-10" });
+  expect(view.getByTestId("approved").props.children).toBe("false");
+  expect(view.getByText(/Channel3 receives shopping queries/)).toBeTruthy();
+  expect(view.getByText("Accept AI sharing")).toBeTruthy();
+});
+
 it("keeps the bundled policy readable when the canonical public URL is unavailable", async () => {
   const open = jest.spyOn(Linking, "openURL").mockRejectedValue(new Error("offline"));
   const alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);

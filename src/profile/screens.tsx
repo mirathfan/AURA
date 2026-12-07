@@ -1,3 +1,5 @@
+import { useAccountProfileState, useProfilePreferencesState } from './useProfileState';
+import { updateBodyMeasurement } from './profileMeasurements';
 import { enableWishlistPush, revokeWishlistPush, wishlistPushAvailable } from "../lib/wishlistPush";
 import { AURA_PUBLIC_DETAILS } from "@/shared/privacyPolicy";
 import { router } from "expo-router";
@@ -48,12 +50,8 @@ import { signOutGoogle } from "@/src/auth/googleAuth";
 import { Storage } from "@/src/lib/storage";
 import { clearAssistantMemory, buildCompactMemorySummary, loadAssistantProfile, loadBehaviorProfile } from "@/src/lib/assistantMemory";
 import { loadStyleProfile, loadLearnedStyleMemory, saveLearnedStyleMemory, saveStyleProfile } from "@/src/lib/auraMemory";
-import { getCachedProfilePreferences, setCachedProfilePreferences } from "@/src/lib/localCache";
 import {
   EMPTY_USER_ACCOUNT_PROFILE,
-  EMPTY_USER_PROFILE_PREFERENCES,
-  loadUserAccountProfile,
-  loadUserProfilePreferences,
   saveUserAccountProfile,
   saveUserProfilePreferences,
 } from "@/src/lib/userProfile";
@@ -64,6 +62,8 @@ import type {
   UserProfilePreferences,
 } from "@/src/types/UserProfilePreferences";
 import { emptyLearnedStyleMemory, emptyStyleProfile, type StyleProfile } from "@/shared/auraMemory";
+
+export { useAccountProfileState, useProfilePreferencesState } from './useProfileState';
 
 const BODY_FIELDS: { key: keyof UserProfilePreferences["body"]; label: string }[] = [
   { key: "height", label: "Height" },
@@ -151,116 +151,6 @@ function firstSupportedPreferredFit(
     value === "oversized"
   );
   return (next as UserProfilePreferences["preferredFit"]) ?? null;
-}
-
-export function useProfilePreferencesState() {
-  const { user } = useAuth();
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [profile, setProfile] = useState<UserProfilePreferences>(EMPTY_USER_PROFILE_PREFERENCES);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!user?.uid) {
-      setProfile(EMPTY_USER_PROFILE_PREFERENCES);
-      setLoading(false);
-      return;
-    }
-    setProfile(EMPTY_USER_PROFILE_PREFERENCES);
-    setLoading(true);
-    void getCachedProfilePreferences(user.uid).then((cached) => {
-      if (!cancelled && cached?.data) {
-        setProfile(cached.data);
-        setLoading(false);
-      }
-    });
-    void loadUserProfilePreferences(user.uid)
-      .then((nextProfile) => {
-        if (!cancelled) setProfile(nextProfile);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          Alert.alert("Profile", "Unable to load profile.");
-          setProfile(EMPTY_USER_PROFILE_PREFERENCES);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.uid]);
-
-  const save = useCallback(async () => {
-    if (!user?.uid) {
-      Alert.alert("Profile", "Please sign in first.");
-      return;
-    }
-    try {
-      setSaving(true);
-      await saveUserProfilePreferences(user.uid, profile);
-      void setCachedProfilePreferences(user.uid, profile);
-      Alert.alert("Saved", "Profile updated.");
-    } catch {
-      Alert.alert("Save failed", "Unable to save profile.");
-    } finally {
-      setSaving(false);
-    }
-  }, [profile, user?.uid]);
-
-  return { user, loading, saving, profile, setProfile, save };
-}
-
-export function useAccountProfileState() {
-  const { user } = useAuth();
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [accountProfile, setAccountProfile] = useState<UserAccountProfile>(EMPTY_USER_ACCOUNT_PROFILE);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!user?.uid) {
-      setAccountProfile(EMPTY_USER_ACCOUNT_PROFILE);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    void loadUserAccountProfile(user.uid)
-      .then((nextProfile) => {
-        if (!cancelled) setAccountProfile(nextProfile);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          Alert.alert("Account", "Unable to load account.");
-          setAccountProfile(EMPTY_USER_ACCOUNT_PROFILE);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.uid]);
-
-  const save = useCallback(async () => {
-    if (!user?.uid) {
-      Alert.alert("Account", "Please sign in first.");
-      return;
-    }
-    try {
-      setSaving(true);
-      await saveUserAccountProfile(user.uid, accountProfile);
-      Alert.alert("Saved", "Account updated.");
-    } catch {
-      Alert.alert("Save failed", "Unable to save account.");
-    } finally {
-      setSaving(false);
-    }
-  }, [accountProfile, user?.uid]);
-
-  return { user, loading, saving, accountProfile, setAccountProfile, save };
 }
 
 export function formatBodyFitSummary(profile: UserProfilePreferences) {
@@ -964,10 +854,7 @@ export function BodyFitScreen() {
               suffix={field.key === "weight" ? weightUnit : lengthUnit}
               value={toInputNumber(profile.body[field.key])}
               onChangeText={(value) =>
-                setProfile((prev) => ({
-                  ...prev,
-                  body: { ...prev.body, [field.key]: parseInputNumber(value) },
-                }))
+                setProfile((prev) => updateBodyMeasurement(prev, field.key, parseInputNumber(value)))
               }
               keyboardType="numeric"
             />

@@ -50,7 +50,7 @@ export default function InsightsScreen() {
     if (!uid || !analysis.shoppingAllowed || !analysis.gaps.some((g) => g.id === selected.id && g.evidenceKey === selected.evidenceKey) || preparing) return;
     const request = ++generation.current; setPreparing(selected.id);
     try {
-      const result = await getPersonalizedShoppingRecommendationBundle({ wardrobeItems: scoped.items, profilePreferences: scoped.prefs, wardrobeGaps: [shoppingGapFromInsight(selected)], suggestion: suggestionFromWardrobeGap(selected), context: { sourceSurface: 'insights', limit: 12 }, limit: 12 });
+      const result = await getPersonalizedShoppingRecommendationBundle({ wardrobeItems: scoped.items, inventoryComplete: scoped.complete, profilePreferences: scoped.prefs, wardrobeGaps: [shoppingGapFromInsight(selected)], suggestion: suggestionFromWardrobeGap(selected), context: { sourceSurface: 'insights', limit: 12 }, limit: 12 });
       if (request !== generation.current) return;
       setProducts(result.recommendations); setNextPage(result.nextPageToken); setSaved(result.savedProductIds); setDismissed(result.dismissedProductIds); setGap(selected);
     } catch { if (request === generation.current) Alert.alert('Options unavailable', 'Please try again when you want to explore.'); }
@@ -64,7 +64,7 @@ export default function InsightsScreen() {
   return <>
     <AuraInsightsDashboard onPurchaseHistory={() => router.push("/purchase-history")} insights={analysis} loading={!scoped.loaded} period={period} onPeriodChange={setPeriod} preparingShoppingGapId={preparing} onBack={() => safeGoBack('/')} onStyleItem={(id) => { const item = analysis.items.find((i) => i.id === id); if (item) ask(`Rediscover ${item.name} from my wardrobe. Build an outfit around it using only owned pieces.`, id); }} onViewItem={(id) => router.push({ pathname: '/(tabs)/item/[id]', params: { id } })} onAskAura={ask} onShopGap={shop} onDismissGap={dismiss} />
     <ShopOptionsSheet visible={!!gap && data.uid === uid} suggestion={suggestion} userId={uid} sourceScreen="insights" shoppingRecommendations={products} nextPageToken={nextPage} savedShoppingProductIds={saved} dismissedShoppingProductIds={dismissed}
-      onLoadNextPage={gap ? (pageToken, signal) => getPersonalizedShoppingRecommendationBundle({ wardrobeItems: scoped.items, profilePreferences: scoped.prefs, wardrobeGaps: [shoppingGapFromInsight(gap)], suggestion, pageToken, signal, context: { sourceSurface: 'insights', limit: 12 }, limit: 12 }) : undefined}
+      onLoadNextPage={gap ? (pageToken, signal) => getPersonalizedShoppingRecommendationBundle({ wardrobeItems: scoped.items, inventoryComplete: scoped.complete, profilePreferences: scoped.prefs, wardrobeGaps: [shoppingGapFromInsight(gap)], suggestion, pageToken, signal, context: { sourceSurface: 'insights', limit: 12 }, limit: 12 }) : undefined}
       onShoppingFeedbackRecorded={(feedback) => { if (feedback.action === 'dismissed') { setDismissed((old) => [...new Set([...old, feedback.productId])]); setProducts((old) => old.filter((p) => p.product.id !== feedback.productId)); } if (feedback.action === 'saved' || feedback.action === 'purchased') setSaved((old) => [...new Set([...old, feedback.productId])]); }}
       onDismiss={() => { generation.current++; setGap(null); setProducts([]); setPreparing(null); }} />
   </>;

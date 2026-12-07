@@ -18,6 +18,20 @@ test('explicitly avoided brands and materials are hard exclusions', () => {
     profilePreferences: { avoidedMaterials: ['cotton'] } })).toEqual([]);
 });
 
+test('a shared generic title without brand or color does not establish duplicate identity', () => {
+  const products = ['first', 'second'].map(id => ({ ...product, id, title: 'Shirt', brand: undefined, colours: [] }));
+  expect(generateShoppingRecommendations({ shoppingProducts: products })).toHaveLength(2);
+});
+
+test('different selected sizes and provider namespaces stay distinct', () => {
+  const products = [
+    { ...product, id: 'size-m', providerProductId: 'same', sourceProvider: 'channel3' as const, selectedOptions: [{ name: 'Size', label: 'M' }] },
+    { ...product, id: 'size-l', providerProductId: 'same', sourceProvider: 'channel3' as const, selectedOptions: [{ name: 'Size', label: 'L' }] },
+    { ...product, id: 'other-provider', providerProductId: 'same', sourceProvider: 'serpapi' as const, brand: 'Other Brand' },
+  ];
+  expect(generateShoppingRecommendations({ shoppingProducts: products })).toHaveLength(3);
+});
+
 const pool: ShoppingProduct[] = [
   { ...product, id: 'wide', title: 'Wide leg trousers', category: 'bottoms', colours: ['cream'], styleTags: ['minimalist'], fit: 'wide', price: 70, brand: 'Field' },
   { ...product, id: 'skinny', title: 'Skinny trousers', category: 'bottoms', colours: ['cream'], styleTags: ['minimalist'], fit: 'skinny', price: 70, brand: 'Field' },

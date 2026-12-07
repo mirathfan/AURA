@@ -3,6 +3,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import React from "react";
 
 import { AuthProvider, useAuth } from "./AuthContext";
+import { withProfileSetup } from "../auth/profileSetup";
 
 jest.mock("../lib/storage", () => ({ Storage: { clearUserScopedData: jest.fn(async () => undefined) } }));
 jest.mock("expo-apple-authentication", () => ({ addRevokeListener: jest.fn(() => ({ remove: jest.fn() })) }));
@@ -50,5 +51,25 @@ describe("AuthProvider profile refresh", () => {
     });
 
     expect(authState.current?.profileRevision).toBe(1);
+  });
+
+  it.each([false, true])("holds routing until profile initialization settles (failure=%s)", async (fail) => {
+    let state!: ReturnType<typeof useAuth>;
+    let finish!: () => void;
+    function Consumer() { state = useAuth(); return null; }
+    render(<AuthProvider><Consumer /></AuthProvider>);
+    await waitFor(() => expect(state.loading).toBe(false));
+    let task!: Promise<unknown>;
+    act(() => {
+      task = withProfileSetup(async () => {
+        await new Promise<void>(resolve => { finish = resolve; });
+        if (fail) throw new Error('write failed');
+      }).catch(error => error);
+      mockOnAuthStateChanged.mock.calls[0][1]({ uid: 'new-owner' });
+    });
+    expect(state.user?.uid).toBe('new-owner');
+    expect(state.loading).toBe(true);
+    await act(async () => { finish(); await task; });
+    expect(state.loading).toBe(false);
   });
 });

@@ -346,6 +346,7 @@ export default function HomeScreen() {
   const uid = user?.uid ?? null;
 
   const [items, setItems] = useState<ClothingItem[]>([]);
+  const [inventoryComplete, setInventoryComplete] = useState(false);
   const [loading, setLoading] = useState(true);
   const [todayRecord, setTodayRecord] = useState<DailyOutfitRecord | null>(null);
   const [assistantHint, setAssistantHint] = useState<string | null>(null);
@@ -380,11 +381,13 @@ export default function HomeScreen() {
     }
 
     setItems([]);
+    setInventoryComplete(false);
     setLoading(true);
     const unsub = listenToItems(
       uid,
-      (next) => {
+      (next, meta) => {
         setItems(next as ClothingItem[]);
+        setInventoryComplete(meta?.source === "firestore" && !meta.truncated);
         setLoading(false);
       },
       {
@@ -701,9 +704,9 @@ export default function HomeScreen() {
 
   // Firestore can re-emit identical values on focus. Keep the existing screen
   // state in that case; a genuine load still refreshes offers from cached IDs.
-  const nextShoppingInputs = { wardrobeItems: items, profilePreferences, savedLooks: shoppingLookSignals };
-  const shoppingInputsKey = useMemo(() => JSON.stringify({ wardrobeItems: items, profilePreferences, savedLooks: shoppingLookSignals }),
-    [items, profilePreferences, shoppingLookSignals]);
+  const nextShoppingInputs = { wardrobeItems: items, inventoryComplete, profilePreferences, savedLooks: shoppingLookSignals };
+  const shoppingInputsKey = useMemo(() => JSON.stringify({ wardrobeItems: items, inventoryComplete, profilePreferences, savedLooks: shoppingLookSignals }),
+    [items, inventoryComplete, profilePreferences, shoppingLookSignals]);
   const stableShoppingInputsRef = useRef({ key: shoppingInputsKey, value: nextShoppingInputs });
   if (stableShoppingInputsRef.current.key !== shoppingInputsKey) {
     stableShoppingInputsRef.current = { key: shoppingInputsKey, value: nextShoppingInputs };
@@ -1465,7 +1468,7 @@ export default function HomeScreen() {
         shoppingRecommendations={activeShopRecommendations}
         nextPageToken={activeShopSourceScreen === "home" ? shoppingNextPageToken : undefined}
         onLoadNextPage={activeShopSourceScreen === "home" ? (pageToken, signal) => getPersonalizedShoppingRecommendationBundle({
-          wardrobeItems: items, profilePreferences, savedLooks: shoppingLookSignals, pageToken, signal,
+          wardrobeItems: items, inventoryComplete, profilePreferences, savedLooks: shoppingLookSignals, pageToken, signal,
           context: { sourceSurface: "home", limit: 12,
             temperatureC: weather.permission === "granted" && weather.state === "ready" && typeof weather.tempC === "number" ? weather.tempC : undefined }, limit: 12,
         }) : undefined}

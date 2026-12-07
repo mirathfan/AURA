@@ -492,13 +492,16 @@ export function listenToItems(
   );
 
   const itemsRef = collection(db, "users", uid, "items");
-  // TODO before GA: replace this fixed cap with a paginated load-more flow.
-  const q = query(itemsRef, ...constraints, limit(Math.max(1, Math.min(1000, options?.maxItems ?? LISTEN_TO_ITEMS_LIMIT))));
+  // One extra document distinguishes an exact full inventory from a truncated one.
+  // Pagination beyond the supported bound remains a separate release requirement.
+  const maxItems = Math.max(1, Math.min(1000, options?.maxItems ?? LISTEN_TO_ITEMS_LIMIT));
+  const q = query(itemsRef, ...constraints, limit(maxItems + 1));
   let active = true;
+  let receivedSnapshot = false;
 
   if (options?.hydrateFromCache !== false) {
     void getCachedClosetItems(uid).then((cached) => {
-      if (!active || !cached?.data?.length) return;
+      if (!active || receivedSnapshot || !cached?.data?.length) return;
       const meta: ClosetItemsSourceMeta = {
         source: "cache",
         truncated: true,
@@ -513,14 +516,17 @@ export function listenToItems(
   const unsubscribe = onSnapshot(
     q,
     (snap) => {
-      const next: ClosetItem[] = snap.docs.map((d) => ({
+      if (!active) return;
+      receivedSnapshot = true;
+      const next: ClosetItem[] = snap.docs.slice(0, maxItems).map((d) => ({
         ...(d.data() as any),
         id: d.id,
       }));
       void setCachedClosetItems(uid, next);
-      cb(applyItemOptions(next, options), { source: "firestore", truncated: snap.size >= Math.max(1, Math.min(1000, options?.maxItems ?? LISTEN_TO_ITEMS_LIMIT)) });
+      cb(applyItemOptions(next, options), { source: "firestore", truncated: snap.size > maxItems });
     },
     (err) => {
+      if (!active) return;
       if (__DEV__) {
         console.warn("[Items] listenToItems failed", err);
       }

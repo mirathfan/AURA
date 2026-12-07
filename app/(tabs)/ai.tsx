@@ -39,14 +39,18 @@ import {
   buildAuraConversationContext,
 } from "@/src/lib/auraConversationContext";
 import { parseOutfitDateInstruction } from "@/shared/auraOutfitCalendar";
+import { isPreviousFootwearRequest } from "@/shared/auraConversationIntent";
 import {
   auraAgentActionStateKey,
+  auraAgentOutfitItemIds,
   auraAgentActionSuccessPatch,
   auraAgentFeedbackTypeFromAction,
   buildAuraAgentActionRequest,
   buildAuraAgentInitialRequest,
   firstAuraAgentOutfit,
   resolveReferencedOutfit,
+  referencedOutfitIndex,
+  restorePreviousFootwear,
   shouldRouteToAuraStylingAgent,
 } from "@/src/lib/auraAgentActions";
 import { resolveOutfitSave } from "@/src/lib/auraOutfitSave";
@@ -2548,11 +2552,15 @@ function AIScreenContent() {
         const actionChatId = chatId;
         const latestAgentResponseForAction =
           latestAuraAgentResponse(historyMessagesBeforeRequest) ?? lastAgentResponse;
-        const referencedOutfit = saveDecision?.kind === "save" ? saveDecision.outfit : resolveReferencedOutfit(
+        const responseHistory = historyMessagesBeforeRequest.flatMap(entry => entry.agentResponse ? [entry.agentResponse] : []);
+        const resolvedOutfit = saveDecision?.kind === "save" ? saveDecision.outfit : resolveReferencedOutfit(
           prompt,
           latestAgentResponseForAction,
           selectedAgentOutfit ?? lastAgentOutfitForIntent,
+          responseHistory,
         );
+        const restoredFootwear = restorePreviousFootwear(prompt, resolvedOutfit, responseHistory);
+        const referencedOutfit = restoredFootwear ?? resolvedOutfit;
         const referencedAgentMessage = saveDecision?.kind === "save" ? saveDecision.source : findAgentMessageForOutfit(
           historyMessagesBeforeRequest,
           referencedOutfit?.outfitId,
@@ -2614,6 +2622,14 @@ function AIScreenContent() {
           return;
         }
 
+        if (referencedOutfitIndex(prompt) !== null && !referencedOutfit) {
+          await appendActionConfirmation("I couldn't find that outfit option in this chat. Choose an available card or give its option number.");
+          return;
+        }
+        if (isPreviousFootwearRequest(prompt) && !restoredFootwear) {
+          await appendActionConfirmation("I couldn't identify one earlier shoe choice for this outfit. Choose the earlier card or name the shoes to use.");
+          return;
+        }
         const dateInstruction = parseOutfitDateInstruction(prompt, new Date(), localTimezone());
         const actionOutfit = uploadedAttachments.length === 0 ? referencedOutfit : null;
         if (actionOutfit && dateInstruction.intent !== "unknown") {
@@ -2848,17 +2864,18 @@ function AIScreenContent() {
             if (__DEV__ && !wardrobeFinancialIntent(prompt)) {
               console.log(AURA_HARDENING_LOG_PREFIX, "user query raw:", prompt);
             }
+            const selectedItemIds = uniquePromptItemIds([...lockedOutfitAnchorItemIds, ...(restoredFootwear ? auraAgentOutfitItemIds(restoredFootwear) : [])], 20);
             const agentRequest = buildAuraAgentInitialRequest({
               prompt,
               chatIntent,
               previousAgentOutfit: referencedOutfit ?? selectedAgentOutfit ?? lastAgentOutfitForIntent,
               previousAuraLook: lastLookForIntent,
-              selectedItemIds: lockedOutfitAnchorItemIds,
+              selectedItemIds,
               conversationContext: buildAuraAgentConversationContext(
                 historyMessagesBeforeRequest.filter((entry) => entry.id !== userMessage.id),
                 {
                   selectedOutfit: referencedOutfit ?? selectedAgentOutfit ?? lastAgentOutfitForIntent,
-                  selectedItemIds: lockedOutfitAnchorItemIds,
+                  selectedItemIds,
                 },
               ),
             });

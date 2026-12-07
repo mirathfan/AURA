@@ -938,10 +938,20 @@ function diversifyShoppingRecommendations(candidates: ShoppingRecommendationCand
   const ids = new Set<string>(), identities = new Set<string>();
   for (const candidate of candidates) {
     const p = candidate.product;
-    const id = p.providerProductId ?? p.id;
-    const identity = [p.brand, p.title, getProductColours(p).sort().join(" ")].map(normalizeTextToken).join(":");
-    if (ids.has(id) || identities.has(identity)) continue;
-    ids.add(id); identities.add(identity); unique.push(candidate);
+    const options = (p.selectedOptions ?? []).map(option =>
+      [normalizeTextToken(option.name), normalizeTextToken(option.label)]).sort((a, b) =>
+      JSON.stringify(a).localeCompare(JSON.stringify(b)));
+    const colours = getProductColours(p).sort();
+    const variant = [p.country, p.currency, options, colours, p.fit, p.material, p.condition];
+    const id = JSON.stringify([p.sourceProvider ?? p.source, p.providerProductId ?? p.id, variant]);
+    // A generic title and missing attributes cannot prove a cross-retailer
+    // duplicate. Preserve explicit sizes/variants and provider ID namespaces.
+    const brand = normalizeTextToken(p.brand), title = normalizeTextToken(p.title);
+    const identity = brand && title && colours.length ? JSON.stringify([brand, title, variant]) : null;
+    if (ids.has(id) || (identity && identities.has(identity))) continue;
+    ids.add(id);
+    if (identity) identities.add(identity);
+    unique.push(candidate);
   }
   const result: ShoppingRecommendationCandidate[] = [];
   while (unique.length) {

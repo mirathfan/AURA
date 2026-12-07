@@ -1474,12 +1474,6 @@ export function useItemExtraction({
     ]
   );
 
-  useEffect(() => {
-    if (!uid || isEdit) return;
-    if (createSessionRef.current.draftId || draftItemId) return;
-    void ensureDraftDocExists();
-  }, [createSessionRef, draftItemId, ensureDraftDocExists, isEdit, uid]);
-
   const bumpAiRun = useCallback(() => {
     aiRunIdRef.current += 1;
     aiLockedValuesRef.current = { runId: aiRunIdRef.current };

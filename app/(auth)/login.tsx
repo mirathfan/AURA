@@ -14,6 +14,7 @@ import {
 import { getAuthErrorMessage } from "@/src/auth/authErrors";
 import { signInWithApple } from "@/src/auth/appleAuth";
 import { signInWithGoogle } from "@/src/auth/googleAuth";
+import { withProfileSetup } from "@/src/auth/profileSetup";
 import { useAppTheme } from "@/src/hooks/useAppTheme";
 import { trackLaunchEvent } from "@/src/lib/analytics";
 import { auth } from "@/src/lib/firebase";
@@ -129,7 +130,7 @@ export default function LoginScreen() {
   async function onAppleSignIn() {
     try {
       setAppleLoading(true);
-      await signInWithApple();
+      await withProfileSetup(signInWithApple);
     } catch (error) {
       const message = getAuthErrorMessage(error);
       if (message !== "Sign in cancelled") Alert.alert("Apple sign in failed", message);
@@ -141,7 +142,7 @@ export default function LoginScreen() {
   async function onGoogleSignIn() {
     try {
       setGoogleLoading(true);
-      await signInWithGoogle();
+      await withProfileSetup(signInWithGoogle);
     } catch (error) {
       const message = getAuthErrorMessage(error);
       if (message !== "Sign in cancelled") Alert.alert("Google sign in failed", message);

@@ -8,6 +8,8 @@ import {
   extractRequestedOutfitCount,
   shouldRouteToAuraStylingAgent,
   resolveReferencedOutfit,
+  restorePreviousFootwear,
+  auraAgentOutfitItemIds,
 } from "@/src/lib/auraAgentActions";
 import type { AuraAgentOutfit, AuraAgentResponse, AuraAgentSuggestedAction } from "@/src/types/auraAgent";
 
@@ -110,6 +112,39 @@ describe("aura agent action helpers", () => {
     expect(chatIntent).toBe("GENERATE_OUTFIT");
     expect(request).toMatchObject({ mode: "generate_outfit", query: prompt });
     expect(request.previousOutfit).toBeUndefined();
+  });
+
+  it('resolves a second option from the earlier batch after a single-card edit', () => {
+    const second = { ...outfit, outfitId: 'second-option', title: 'Earlier second look' };
+    const batch = { outfits: [outfit, second] } as AuraAgentResponse;
+    const edit = { outfits: [{ ...second, outfitId: 'edited-second' }] } as AuraAgentResponse;
+    expect(resolveReferencedOutfit('Make the earlier second one more formal', edit, edit.outfits![0], [batch])?.outfitId).toBe('second-option');
+  });
+
+  it('never substitutes the selected card for a nonexistent option', () => {
+    const response = { outfits: [outfit] } as AuraAgentResponse;
+    expect(resolveReferencedOutfit('Change option 9', response, outfit)).toBeNull();
+  });
+
+  it('restores exact earlier footwear IDs while keeping the current other pieces', () => {
+    const current = { ...outfit, outfitId: 'edited', items: [outfit.items[0], { ...outfit.items[1], itemId: 'boots-2' }] };
+    const prompt = 'Go back to the previous shoes';
+    const restored = restorePreviousFootwear(prompt, current, [{ outfits: [outfit] } as AuraAgentResponse]);
+    expect(restored?.items.map(item => item.itemId)).toEqual(['shirt-1', 'shoe-1']);
+    expect(current.items[1].itemId).toBe('boots-2');
+    const request = buildAuraAgentInitialRequest({prompt, chatIntent: classifyAuraChatIntent(prompt, {hasPreviousLook: true}), previousAgentOutfit: restored, selectedItemIds: auraAgentOutfitItemIds(restored)});
+    expect(request.mode).toBe('refine_outfit');
+    expect(request.selectedItemIds).toEqual(['shirt-1', 'shoe-1']);
+  });
+
+  it('does not invent footwear when history is missing, unrelated, or ambiguous', () => {
+    const current = { ...outfit, outfitId: 'edited', items: [outfit.items[0], { ...outfit.items[1], itemId: 'boots-2' }] };
+    const response = (outfits: AuraAgentOutfit[]) => ({outfits} as AuraAgentResponse);
+    const undo = (history: AuraAgentResponse[]) => restorePreviousFootwear('Go back to the previous shoes', current, history);
+    expect(undo([])).toBeNull();
+    expect(undo([response([{...outfit, items: [{...outfit.items[0], itemId: 'other-shirt'}, outfit.items[1]]}])])).toBeNull();
+    expect(undo([response([outfit, {...outfit, outfitId: 'another', items: [outfit.items[0], {...outfit.items[1], itemId: 'loafers-3'}]}])])).toBeNull();
+    expect(restorePreviousFootwear('Change the shoes', current, [response([outfit])])).toBeNull();
   });
 
   it("edits the current look when asked to swap its sneakers for boots", () => {

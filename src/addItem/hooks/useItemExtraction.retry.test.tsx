@@ -2,12 +2,25 @@ import { act, renderHook } from '@testing-library/react-native';
 import { InteractionManager } from 'react-native';
 import { uploadItemPhoto } from '../../lib/uploadImage';
 import { useItemExtraction } from './useItemExtraction';
+import { setDoc } from '@/src/lib/mediaFirestore';
 jest.mock('../../lib/firebase', () => ({ db: {} }));
 jest.mock('../../lib/items', () => ({ normalizeCategoryForStorage: (v: unknown) => v }));
 jest.mock('../../lib/deleteItem', () => ({ requestItemDeletion: jest.fn() }));
 jest.mock('../../lib/itemUploadLifecycle', () => ({ ensureUploadItem: jest.fn(), commitUploadedDraft: jest.fn() }));
 jest.mock('../../lib/uploadImage', () => ({ uploadItemPhoto: jest.fn() }));
 jest.mock('@/src/lib/mediaFirestore', () => ({ doc: (_: unknown, ...path: string[]) => ({ id: path[path.length - 1] }), collection: jest.fn(), getDoc: jest.fn(async () => ({ exists: () => true, data: () => ({ isDraft: true, draftState: 'draft' }) })), setDoc: jest.fn(), onSnapshot: jest.fn(() => jest.fn()) }));
+
+test('opening or resetting an empty create form does not persist a blank closet draft', async () => {
+  jest.clearAllMocks();
+  const noop = jest.fn(), actions = new Proxy({}, {get: () => noop});
+  const draft = {state: {}, actions, refs: {userEditedKeysRef: {current: new Set()}}};
+  const photo = {state: {}, actions, refs: {syncedPreviewUriRef: {current: null}}};
+  const session = {current: {sessionId: 'empty', requestId: 0, draftId: null, unsub: null}};
+  const h = renderHook(() => useItemExtraction({uid:'owner',isEdit:false,draft,photo,createSessionRef:session,beginAsyncRequest:()=>({sessionId:'empty',requestId:0}),isActiveRequest:()=>true}));
+  await act(async () => {await Promise.resolve();});
+  expect(setDoc).not.toHaveBeenCalled();
+  h.unmount();
+});
 
 test('a failed photo upload waits for explicit retry even when form renders again', async () => {
   jest.useFakeTimers();
