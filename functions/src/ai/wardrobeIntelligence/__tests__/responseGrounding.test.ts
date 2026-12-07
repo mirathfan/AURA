@@ -1,4 +1,4 @@
-import {groundOutfitText, unsupportedOutfitClaim} from "../../../../../shared/auraGrounding";
+import {outfitEvidenceLimit, groundOutfitText, unsupportedOutfitClaim} from "../../../../../shared/auraGrounding";
 const pieces = [{name:"White Oxford Shirt",role:"top",colors:["white"]},{name:"Dark Indigo Jeans",role:"bottom",aiMetadata:{material:"denim"}},{name:"Black Chelsea Boots",role:"footwear",colors:["black"]}];
 test("Oxford shirts and linked clauses survive without confusing shoe categories",()=>{
   const message="Try the white Oxford with dark indigo jeans; the black Chelsea boots sharpen the hem.";
@@ -13,4 +13,12 @@ test("keep a supported independent reason when the next clause overclaims",()=>{
 test("comfort during long standing is not established by a shoe category",()=>{
   expect(unsupportedOutfitClaim("The boots work well for standing for hours.",pieces)).toBe(true);
   expect(unsupportedOutfitClaim("Use these boots only if they have felt comfortable on a similar outing.",pieces)).toBe(false);
+});
+
+it("separates ice from office and describes only missing footwear evidence",()=>{
+  const shoes = {name:"Field boots",role:"footwear",aiMetadata:{verifiedPerformance:{waterproof:true}}};
+  expect(outfitEvidenceLimit([shoes],"rain at the office")).toBe("");
+  expect(outfitEvidenceLimit([shoes],"ice on the path")).not.toMatch(/waterproofing/i);
+  expect(outfitEvidenceLimit([shoes],"ice on the path")).toMatch(/traction/i);
+  expect(outfitEvidenceLimit([{...shoes,aiMetadata:{verifiedPerformance:{traction:true}}}],"snow")).not.toMatch(/traction/i);
 });

@@ -110,11 +110,19 @@ export function groundOutfitText(value: string, items: GroundingItem[], options:
 export function outfitEvidenceLimit(items: GroundingItem[], query = ''): string {
   if (!/\b(?:rain|snow|ice|icy|freezing)\b/i.test(query)) return '';
   const shoes = items.filter(item => ['shoes','footwear'].includes(item.role ?? ''));
-  const unknown = shoes.filter(item => record(item.aiMetadata?.verifiedPerformance).waterproof !== true || (/snow|ice|icy/i.test(query) && record(item.aiMetadata?.verifiedPerformance).traction !== true));
-  if (!unknown.length) return '';
-  return /snow|ice|icy/i.test(query)
-    ? `Waterproofing and icy-surface traction are not verified for ${unknown.map(name).join(' and ')}; check before the outdoor walk.`
-    : `Waterproofing is not verified for ${unknown.map(name).join(' and ')}; check before walking in rain.`;
+  const icy = /\b(?:snow|ice|icy)\b/i.test(query);
+  const cautions = new Set<string>();
+  for (const shoe of shoes) {
+    const facts = record(shoe.aiMetadata?.verifiedPerformance);
+    const missingWater = facts.waterproof !== true;
+    const missingGrip = icy && facts.traction !== true;
+    if (!missingWater && !missingGrip) continue;
+    const properties = missingWater && missingGrip ? 'Waterproofing and icy-surface traction are'
+      : missingWater ? 'Waterproofing is' : 'Icy-surface traction is';
+    const check = icy ? 'check before the outdoor walk' : 'check before walking in rain';
+    cautions.add(`${properties} not verified for ${name(shoe)}; ${check}.`);
+  }
+  return [...cautions].join(' ');
 }
 
 const TEXT_FIELDS = new Set(['title','lookTitle','vibe','explanation','shortExplanation','stylingNote','reason','stylingTips','reply','message','description','whyItWorks','occasionFit','fitNote','note','warnings','personalizationLabel','personalizationNote','swapSuggestion','chips']);

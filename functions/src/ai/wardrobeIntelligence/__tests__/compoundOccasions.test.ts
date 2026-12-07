@@ -26,3 +26,8 @@ it("retains unrelated-occasion controls and does not combine alternative plans",
   expect(compoundOccasion("work or dinner")).toBeUndefined();
   expect(compoundOccasion("dinner, not an office event")).toBeUndefined();
 });
+
+it("keeps the single professional dress code and rejects unrelated late-night settings",()=>{
+  expect(occasionConflict("business casual","nightclub")).toBe(true);
+  expect(occasionConflict("professional meeting","cocktails")).toBe(true);
+});

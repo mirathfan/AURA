@@ -2,7 +2,7 @@
  * occasion field so older clients and stored messages remain compatible. */
 const settings: [string, RegExp][] = [
   ["interview", /\binterview\b/gi],
-  ["office", /\b(?:office|business meeting|workplace|workwear|work(?! (?:it|with|well|for|out|in|on|this|that)\b))\b/gi],
+  ["office", /\b(?:office|business(?: meeting| casual)?|professional(?: meeting)?|corporate|meeting|workplace|workwear|work(?! (?:it|with|well|for|out|in|on|this|that)\b))\b/gi],
   ["campus", /\b(?:university|campus|college|classes)\b/gi],
   ["lunch", /\b(?:brunch|lunch)\b/gi],
   ["dinner", /\b(?:supper|dinner|restaurant)\b/gi],
