@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest --passWithNoTests",
     "test:watch": "jest --watch",
+    "test:firestore-performance": "node --test scripts/firestore-limbo.test.cjs",
     "precommit": "npm test && cd functions && npm test",
     "aura:eval": "node scripts/aura-intelligence-eval.cjs",
     "eval:aura:gate": "npm --prefix functions run eval:aura:gate",
