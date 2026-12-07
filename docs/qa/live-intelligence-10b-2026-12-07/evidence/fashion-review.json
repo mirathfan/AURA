@@ -1,0 +1,240 @@
+{
+  "outfits": [
+    {
+      "key": "A1",
+      "attempt": 1,
+      "profile": "A",
+      "selectedGarmentIds": [
+        "a-black-turtleneck",
+        "a-black-trousers",
+        "a-thin-boots",
+        "a-faux-leather",
+        "a-scarf"
+      ],
+      "title": "Refined Dark Date Night"
+    },
+    {
+      "key": "A2-model1",
+      "attempt": 2,
+      "profile": "A",
+      "selectedGarmentIds": [
+        "a-black-turtleneck",
+        "a-wide-grey",
+        "a-thin-boots",
+        "a-faux-leather",
+        "a-scarf"
+      ],
+      "title": "Refined Dark Date Night"
+    },
+    {
+      "key": "A2-model2",
+      "attempt": 2,
+      "profile": "A",
+      "selectedGarmentIds": [
+        "a-white-oxford",
+        "a-black-trousers",
+        "a-brown-boots",
+        "a-brown-suede-jacket"
+      ],
+      "title": "Clean Cream Contrast"
+    },
+    {
+      "key": "A2-model3",
+      "attempt": 2,
+      "profile": "A",
+      "selectedGarmentIds": [
+        "a-blue-linen-shirt",
+        "a-stone-linen-trousers",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-steel-watch"
+      ],
+      "title": "Relaxed Navy Street Refine"
+    },
+    {
+      "key": "A3",
+      "attempt": 3,
+      "profile": "A",
+      "selectedGarmentIds": [
+        "a-black-turtleneck",
+        "a-wide-grey",
+        "a-thin-boots",
+        "a-faux-leather",
+        "a-scarf"
+      ],
+      "title": "Refined Dark Date Night"
+    },
+    {
+      "key": "A4",
+      "attempt": 4,
+      "profile": "A",
+      "selectedGarmentIds": [
+        "a-white-oxford",
+        "a-black-trousers",
+        "a-tan-suede-loafers",
+        "a-brown-suede-jacket"
+      ],
+      "title": "Clean Cream Contrast, updated shoes"
+    },
+    {
+      "key": "A5",
+      "attempt": 5,
+      "profile": "A",
+      "selectedGarmentIds": [
+        "a-black-turtleneck",
+        "a-wide-grey",
+        "a-thin-boots",
+        "a-faux-leather"
+      ],
+      "title": "Refined Dark Date Night"
+    },
+    {
+      "key": "A6",
+      "attempt": 6,
+      "profile": "A",
+      "selectedGarmentIds": [
+        "a-black-tee",
+        "a-wide-grey",
+        "a-white-sneakers",
+        "a-black-puffer"
+      ],
+      "title": "Cold Streetwear Refine"
+    },
+    {
+      "key": "D1",
+      "attempt": 7,
+      "profile": "H",
+      "selectedGarmentIds": [
+        "h-charcoal-knit",
+        "h-wide-grey",
+        "h-thin-boots",
+        "h-black-puffer"
+      ],
+      "title": "Cold-day classic layers"
+    },
+    {
+      "key": "D2",
+      "attempt": 8,
+      "profile": "H",
+      "selectedGarmentIds": [
+        "h-black-turtleneck",
+        "h-wide-grey",
+        "h-thin-boots",
+        "h-black-puffer"
+      ],
+      "title": "Snow-ready smart casual layers"
+    },
+    {
+      "key": "D3",
+      "attempt": 9,
+      "profile": "H",
+      "selectedGarmentIds": [
+        "h-black-turtleneck",
+        "h-wide-grey",
+        "h-thin-boots",
+        "h-black-puffer"
+      ],
+      "title": "Snow-ready smart casual layers"
+    },
+    {
+      "key": "D4",
+      "attempt": 10,
+      "profile": "H",
+      "selectedGarmentIds": [
+        "h-black-turtleneck",
+        "h-wide-grey",
+        "h-thin-boots",
+        "h-camel-coat"
+      ],
+      "title": "Sharper Snow"
+    },
+    {
+      "key": "C1",
+      "attempt": 11,
+      "profile": "A",
+      "selectedGarmentIds": [
+        "a-brown-leather",
+        "a-black-tee",
+        "a-wide-grey",
+        "a-thin-boots"
+      ],
+      "title": "Brown Leather Jacket with Tailored Dark Neutrals"
+    },
+    {
+      "key": "C4",
+      "attempt": 12,
+      "profile": "A",
+      "selectedGarmentIds": [
+        "a-brown-leather",
+        "a-black-tee",
+        "a-wide-grey",
+        "a-thin-boots"
+      ],
+      "title": "Brown Leather Jacket with Tailored Dark Neutrals"
+    },
+    {
+      "key": "B1",
+      "attempt": 13,
+      "profile": "I",
+      "selectedGarmentIds": [
+        "i-black-tee",
+        "i-wide-grey",
+        "i-thin-boots",
+        "i-olive-overshirt",
+        "i-steel-watch"
+      ],
+      "title": "Quiet Uniform"
+    },
+    {
+      "key": "retest-A4",
+      "attempt": 14,
+      "profile": "A",
+      "selectedGarmentIds": [
+        "a-black-turtleneck",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-faux-leather",
+        "a-scarf"
+      ],
+      "title": "Streetwear-leaning Refined Dinner"
+    },
+    {
+      "key": "retest-D3",
+      "attempt": 15,
+      "profile": "H",
+      "selectedGarmentIds": [
+        "h-black-turtleneck",
+        "h-wide-grey",
+        "h-thin-boots",
+        "h-black-puffer"
+      ],
+      "title": "Snow-ready smart casual layers"
+    },
+    {
+      "key": "holdout-rain",
+      "attempt": 16,
+      "profile": "H",
+      "selectedGarmentIds": [
+        "h-charcoal-knit",
+        "h-dark-denim",
+        "h-white-sneakers",
+        "h-snow-shell",
+        "h-scarf"
+      ],
+      "title": "Rainy Museum"
+    },
+    {
+      "key": "holdout-override",
+      "attempt": 17,
+      "profile": "I",
+      "selectedGarmentIds": [
+        "i-orange-polo",
+        "i-black-trousers",
+        "i-tan-suede-loafers",
+        "i-brown-leather",
+        "i-steel-watch"
+      ],
+      "title": "Orange Statement Dinner"
+    }
+  ]
+}

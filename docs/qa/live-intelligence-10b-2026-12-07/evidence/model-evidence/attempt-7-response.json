@@ -1,0 +1,13 @@
+{
+  "result": {
+    "output": [
+      {
+        "content": [
+          {
+            "text": "{\"stylistMessage\":\"Try the charcoal merino crewneck with the grey wide-leg wool trousers and black Chelsea boots, then add the black down puffer for the freezing weather. It keeps things practical and classic while staying warm.\",\"outfits\":[{\"title\":\"Cold-day classic layers\",\"vibe\":\"practical, clean, and warm\",\"occasion\":\"tomorrow\",\"formality\":\"smart_casual\",\"items\":[{\"itemId\":\"h-charcoal-knit\",\"role\":\"top\",\"reason\":\"Regular-fit merino crewneck gives reliable warmth and a simple classic look.\"},{\"itemId\":\"h-wide-grey\",\"role\":\"bottom\",\"reason\":\"Required grey wool trousers fit the brief and keep the outfit polished.\"},{\"itemId\":\"h-thin-boots\",\"role\":\"footwear\",\"reason\":\"Black Chelsea boots add a sharp, minimal finish and work well in cold weather.\"},{\"itemId\":\"h-black-puffer\",\"role\":\"outerwear\",\"reason\":\"The black puffer is the best warm layer for freezing temperatures.\"}],\"explanation\":\"This is a balanced cold-weather outfit with a regular top, relaxed trousers, and structured boots. The charcoal, grey, and black palette stays understated and practical, with the puffer providing the needed insulation.\",\"stylingTips\":[\"Let the trouser break sit just over the boots.\",\"Keep the puffer zipped outdoors for warmth.\",\"Skip extra accessories to keep it minimal.\"],\"missingItems\":[],\"confidence\":0.96}]}"
+          }
+        ]
+      }
+    ]
+  }
+}

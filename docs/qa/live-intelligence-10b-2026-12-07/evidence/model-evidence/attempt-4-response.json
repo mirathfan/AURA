@@ -1,0 +1,13 @@
+{
+  "result": {
+    "output": [
+      {
+        "content": [
+          {
+            "text": "{\"stylistMessage\":\"Swap in the tan suede loafers with the white oxford, black trousers, and brown suede jacket for a sharper dinner look that still feels relaxed in the cold. The lighter shoe keeps the outfit polished without repeating the boots.\",\"outfits\":[{\"title\":\"Clean Cream Contrast, updated shoes\",\"vibe\":\"minimal, modern, easy\",\"occasion\":\"dinner\",\"formality\":\"smart_casual\",\"items\":[{\"itemId\":\"a-white-oxford\",\"role\":\"top\",\"reason\":\"Crisp, classic base that keeps the look smart and clean.\"},{\"itemId\":\"a-black-trousers\",\"role\":\"bottom\",\"reason\":\"Tailored relaxed trousers balance the shirt and keep it dinner-ready.\"},{\"itemId\":\"a-tan-suede-loafers\",\"role\":\"footwear\",\"reason\":\"Best shoe swap here for a classy-but-relaxed finish without using the excluded boots.\"},{\"itemId\":\"a-brown-suede-jacket\",\"role\":\"outerwear\",\"reason\":\"Warm outer layer that preserves the original outfit’s texture and smart-casual feel.\"}],\"explanation\":\"This keeps the full look intact except for the shoes, which are replaced with a cleaner, more relaxed loafer option that still works for a cold dinner date.\",\"stylingTips\":[\"Keep the shirt tucked for a sharper line.\",\"Let the jacket stay open indoors.\",\"Skip extra accessories to keep it minimal.\"],\"missingItems\":[],\"confidence\":0.96}]}"
+          }
+        ]
+      }
+    ]
+  }
+}

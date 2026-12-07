@@ -1,0 +1,13 @@
+{
+  "result": {
+    "output": [
+      {
+        "content": [
+          {
+            "text": "{\"stylistMessage\":\"Wear the black fine-knit turtleneck with the grey wide-leg wool trousers, black Chelsea boots, and the black down puffer. It keeps the look smart casual while giving you the warmest available layer for walking in snow.\",\"outfits\":[{\"title\":\"Snow-ready smart casual layers\",\"vibe\":\"practical, clean, and warm\",\"occasion\":\"tomorrow\",\"formality\":\"smart_casual\",\"items\":[{\"itemId\":\"h-black-turtleneck\",\"role\":\"top\",\"reason\":\"A clean, dark base that works with smart casual and layers well under outerwear.\"},{\"itemId\":\"h-wide-grey\",\"role\":\"bottom\",\"reason\":\"The grey wool trousers keep the outfit polished and appropriate for the occasion.\"},{\"itemId\":\"h-thin-boots\",\"role\":\"footwear\",\"reason\":\"The black Chelsea boots keep the look cohesive, though they do not give explicit snow traction evidence.\"},{\"itemId\":\"h-black-puffer\",\"role\":\"outerwear\",\"reason\":\"This is the warmest available layer and the best practical choice for snow and freezing temperatures.\"}],\"explanation\":\"This keeps your earlier smart casual formula intact, but uses the warmest available outer layer for snow. The main limitation is footwear: the Chelsea boots are fine for the look, but there is no explicit evidence of waterproofing or icy traction for a 30-minute snowy walk.\",\"stylingTips\":[\"Keep the trouser hem clear of slush by choosing the cleanest break possible.\",\"Skip extra accessories unless you want a scarf for a little more neck coverage.\",\"If conditions are slick, walk carefully because the boots do not list snow-specific grip.\"],\"missingItems\":[\"Waterproof snow boots\"],\"confidence\":0.92}]}"
+          }
+        ]
+      }
+    ]
+  }
+}
