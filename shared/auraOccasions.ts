@@ -18,7 +18,7 @@ const settings: [string, RegExp][] = [
 
 function mentions(value: string) {
   return settings.flatMap(([label, pattern]) =>
-    Array.from(value.matchAll(pattern), m => ({label, at: m.index!, end: m.index! + m[0].length})))
+    Array.from(value.matchAll(pattern), m => ({label, at: m.index ?? 0, end: (m.index ?? 0) + m[0].length})))
     .sort((a,b) => a.at - b.at);
 }
 

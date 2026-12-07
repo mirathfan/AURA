@@ -1,3 +1,4 @@
+import { isShoppingScopeOnly } from "../../../../../shared/stylistShopping";
 import { HttpsError } from "firebase-functions/v2/https";
 import {
   createAuraStylingAgentLangGraph,
@@ -643,4 +644,11 @@ test("a one-turn preference override omits stored taste without mutating it", as
  expect(h.calls).not.toContain("memory");
  expect(seen?.userPreferences?.preferredFit).toBeUndefined();
  expect(seen?.styleMemory).toBeUndefined();
+});
+
+it("separates a scope instruction from garment feedback, independent styling and spending questions",()=>{
+  for (const prompt of ["I don't want the red shirt.", "Use only my closet and give me another outfit.",
+    "Keep my outfit but replace the shoes with something I already own.", "Actually, find me a jacket under $100.",
+    "Don't show my last purchase. How much did I spend?"]) expect(isShoppingScopeOnly(prompt)).toBe(false);
+  expect(isShoppingScopeOnly("Don't recommend anything I need to buy.")).toBe(true);
 });

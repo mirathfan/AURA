@@ -90,7 +90,8 @@ export function groundOutfitText(value: string, items: GroundingItem[], options:
   let lostAntecedent = false;
   for (const sentence of value.trim().split(/(?<=[.!?])\s+|\n+/).filter(Boolean)) {
     const dependent = /^(?:it(?:'s|’s|\s)|they\b|these\b|those\b|this (?:is|keeps|makes|gives|works)|that (?:is|keeps|makes)|their\b|its\b|the same\b)/i;
-    if (lostAntecedent && dependent.test(sentence)) continue;
+    const ambient = /^it (?:is|was|will be) -?\d+\s*(?:°|degrees)/i.test(sentence);
+    if (lostAntecedent && dependent.test(sentence) && !ambient) continue;
     if (supported(sentence)) { result.push(sentence); lostAntecedent = false; continue; }
     const clauses = sentence.split(/;\s*|,\s+(?:but|yet|however|although|while)\s+/i);
     let kept = false;

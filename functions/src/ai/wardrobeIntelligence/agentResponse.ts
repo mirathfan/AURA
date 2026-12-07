@@ -248,8 +248,8 @@ export function buildAgentResponse(state: AuraStylingAgentState): AuraStylingAge
   const groundedEdit = coldFallback && first && state.stylistMessage
     ? groundOutfitText(state.stylistMessage, first.items, evidence) : "";
   // Preserve the weather correction when a generator omits the actual warm layer.
-  const warmLayer = coldFallback && first && state.input && state.context
-    ? first.items.find(i=>warmLayerItemIds(state.input!,state.context!)?.includes(i.itemId)) : undefined;
+  const warmIds = coldFallback && state.input && state.context ? warmLayerItemIds(state.input, state.context) : null;
+  const warmLayer = first?.items.find(i=>warmIds?.includes(i.itemId));
   const editMessage = groundedEdit && warmLayer && warmLayer.name.toLowerCase().split(/\s+/).slice(-1).some(n=>groundedEdit.toLowerCase().includes(n))
     ? groundedEdit : coldFallback;
   const response: AuraStylingAgentResponse = {

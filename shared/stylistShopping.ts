@@ -84,6 +84,8 @@ export function isShoppingScopeOnly(value: string): boolean {
   return clauses.length > 0 && clauses.every(clause => {
     // A denial modifying a positive instruction still requires that instruction.
     if (!catalogDirective(clause).denied || /\b(?:give|make|style|assemble|replace|swap|change|wear|explain|compare|calculate|show the|instead of)\b/.test(clause)) return false;
+    const shoppingObject = /\b(?:buy|buying|shop|shopping|purchases?|purchasing|looking for|search for|products?|new clothes|anything new|enough clothes|closet|wardrobe|own(?:ed)?)\b/.test(clause);
+    if (!shoppingObject && !/^(?:never\s?mind|stop looking|stop searching)$/.test(clause)) return false;
     return /^(?:(?:i )?(?:don't|do not|never|won't|cannot|can't|am not|have enough|already have enough|only want)|i'm not|no\b|no need|stop\b|skip\b|forget\b|never\s?mind|keep shopping out|(?:only |just )?(?:use|show me) |(?:closet|wardrobe|owned)[ -]only|only (?:my|what)|without (?:shopping|buying))/.test(clause);
   });
 }
