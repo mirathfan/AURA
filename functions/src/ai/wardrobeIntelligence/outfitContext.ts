@@ -821,6 +821,18 @@ export async function retrieveOutfitGenerationContext(
     }
   }
 
+  // Preserve exact choices and the existing shortlist order within each tier.
+  // Do not imply thermal performance from a fabric name or penalize an indoor-only look.
+  const degrees = normalized.weatherContext?.tempF ?? normalized.weatherContext?.lowF;
+  if (typeof degrees === "number" && degrees <= 40 && !/\b(?:indoors? only|entirely indoors|no outdoor)\b/.test(brief)) {
+    const locked = new Set([...normalized.requiredItemIds, ...Object.values(normalized.preservedRoleItemIds ?? {}).flat()]);
+    for (const role of ["bottom", "footwear"] as const) {
+      const pool = canonicalCandidates[role];
+      const warmer = pool.filter(i => Number(i.aiMetadata.warmth) >= 3);
+      if (!warmer.length || pool.some(i=>locked.has(i.itemId))) continue;
+      canonicalCandidates[role] = pool.filter(i => Number(i.aiMetadata.warmth) !== 1);
+    }
+  }
   return {
     retrievalPlan: plan,
     candidates: canonicalCandidates,

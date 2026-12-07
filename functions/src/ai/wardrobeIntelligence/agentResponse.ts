@@ -138,7 +138,7 @@ function coldWalkEditMessage(state: AuraStylingAgentState): string | undefined {
   const layer = outfit.items.find((item) => warmIds?.includes(item.itemId));
   if (!layer) return undefined;
 
-  const otherPieces = outfit.items.filter((item) => item.itemId !== layer.itemId).map((item) => item.name);
+  const otherPieces = outfit.items.filter((item) => item.itemId !== layer.itemId).map((item) => item.name.split(/\\s+[—–]\\s+/)[0]);
   const lead = (state.outfits?.length ?? 0) > 1 ? "For the first look, wear" : "Wear";
   return `${lead} your ${joinNames(otherPieces)} with the ${layer.name} for warmth.`;
 }
@@ -269,8 +269,17 @@ export function buildAgentResponse(state: AuraStylingAgentState): AuraStylingAge
   if (response.outfits?.[0]) {
     const items = response.outfits[0].items;
     response.message = groundOutfitText(response.message, items, evidence) || response.outfits[0].explanation;
-    const limit = outfitEvidenceLimit(items, brief);
-    if (limit && !response.message.includes(limit)) response.message += ` ${limit}`;
+    // Keep the caution once in chat and keep rendered cards from repeating it.
+    const warnings = new Set<string>();
+    for (const outfit of response.outfits) {
+      const caution = outfitEvidenceLimit(outfit.items, brief);
+      if (!caution) continue;
+      warnings.add(caution);
+      outfit.explanation = outfit.explanation.replace(caution, "").trim();
+    }
+    for (const warning of warnings) {
+      if (!response.message.includes(warning)) response.message += " " + warning;
+    }
   }
   return sanitizeAgentResponse(response);
 }

@@ -266,3 +266,16 @@ test("a cross-option shoe rejection and the current shoe are both excluded while
   expect(constraints.avoidItemIds.sort()).toEqual(["current", "repeated"]);
   expect(constraints.selectedItemIds).toContain("knit");
 });
+
+test.each([
+  [20,"snow","Walking outside",false], [31,"cold","Walking outdoors",false],
+  [36,"clear","Dinner tonight",false], [45,"rain","Walking outdoors",true],
+  [31,"cold","Warm indoor only dinner",true], [82,"clear","Summer lunch",true],
+])("offers practical bottoms at %s for %s %s", async (tempF, condition, query, thin) => {
+  const light=candidate("linen","bottom","Linen trousers"), heavy=candidate("wool","bottom","Wool trousers");
+  light.aiMetadata.warmth=1; heavy.aiMetadata.warmth=4;
+  const got=await retrieveOutfitGenerationContext("uid", {query:String(query),weatherContext:{tempF:Number(tempF),condition:String(condition)}},
+    {retrieveRoleCandidates: async ({role})=>role==="bottom"?[light,heavy]:[]});
+  expect(got.candidates.bottom.some(x=>x.itemId==="linen")).toBe(thin);
+  expect(got.candidates.bottom.some(x=>x.itemId==="wool")).toBe(true);
+});
