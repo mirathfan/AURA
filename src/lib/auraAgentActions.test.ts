@@ -1,5 +1,6 @@
 import { classifyAuraStylingIntent } from "@/shared/auraStylingIntelligence";
 import { classifyAuraChatIntent } from "@/src/lib/auraChatHelpers";
+import { getAgentDisplayMessage } from "@/src/lib/auraAgentDisplay";
 import {
   auraAgentActionStateKey,
   buildAuraAgentActionRequest,
@@ -10,6 +11,8 @@ import {
   resolveReferencedOutfit,
   restorePreviousFootwear,
   auraAgentOutfitItemIds,
+  isOutfitSelectionPrompt,
+  resolveLocalOutfitAction,
 } from "@/src/lib/auraAgentActions";
 import type { AuraAgentOutfit, AuraAgentResponse, AuraAgentSuggestedAction } from "@/src/types/auraAgent";
 
@@ -48,6 +51,44 @@ const outfit: AuraAgentOutfit = {
 };
 
 describe("aura agent action helpers", () => {
+  it.each(['I like the second one.', 'Choose option 2', 'Use the second look', 'I prefer the second outfit', 'Go with the second one.'])('selects the displayed option before a later narrow edit: %s', prompt => {
+    const second = { ...outfit, outfitId: 'outfit-2', title: 'Second look', items: outfit.items.map(item => ({ ...item, itemId: `second-${item.itemId}` })) };
+    const batch = { mode: 'generate_outfit', outfits: [outfit, second], intent: { mode: 'generate_outfit' }, message: 'Two looks', suggestedActions: [] } as unknown as AuraAgentResponse;
+    const action = resolveLocalOutfitAction(prompt, batch, outfit, [batch]);
+    expect(action?.response?.outfits).toEqual([second]);
+    expect(getAgentDisplayMessage(JSON.parse(JSON.stringify(action!.response)))).toBe('Selected Second look.');
+    const selected = action!.response!.outfits![0];
+    const request = buildAuraAgentInitialRequest({ prompt: 'Change only the shoes', chatIntent: 'MODIFY_OUTFIT', previousAgentOutfit: selected });
+    expect((request.previousOutfit?.items as any[]).map(item => item.itemId)).toEqual(['second-shirt-1', 'second-shoe-1']);
+    expect(batch.outfits).toHaveLength(2);
+  });
+
+  it.each(['I like the second one but change the jacket', 'Save the second look', "I don't like the second one", 'Compare the first and second look', 'Why choose the second outfit?', 'Use the second one with white sneakers', 'Go with the second outfit with boots'])('does not turn another action into a selection: %s', prompt => {
+    expect(isOutfitSelectionPrompt(prompt)).toBe(false);
+  });
+
+  it.each(["Give me something I'd actually wear.", "I need an easy outdoor lunch look.", "It's rainy for a long walk; use only my closet.", "Style something colorful and ignore my usual palette."])("uses structured styling for an explicit conversational clothes request: %s", prompt => {
+    const chatIntent = classifyAuraChatIntent(prompt);
+    expect(chatIntent).toBe('GENERATE_OUTFIT');
+    expect(shouldRouteToAuraStylingAgent({ enabled: true, prompt, attachmentCount: 0, chatIntent })).toBe(true);
+  });
+
+  it('restores earlier footwear when independently generated cards reuse an outfit ID', () => {
+    const current = { ...outfit, items: [outfit.items[0], { ...outfit.items[1], itemId: 'new-shoes' }] };
+    const batch = (value: AuraAgentOutfit) => ({ mode: 'refine_outfit', outfits: [value], intent: { mode: 'refine_outfit' }, message: '', suggestedActions: [] } as unknown as AuraAgentResponse);
+    const old = batch(outfit), latest = batch(current);
+    const result = resolveLocalOutfitAction('Actually bring the previous shoes back.', latest, current, [old, latest]);
+    expect(result?.response?.outfits?.[0].items.map(item => item.itemId)).toEqual(['shirt-1', 'shoe-1']);
+    expect(current.items[1].itemId).toBe('new-shoes');
+    expect(result?.response?.message).toContain('other pieces stay the same');
+    expect(getAgentDisplayMessage(result!.response)).toContain('Restored the previous shoes');
+  });
+
+  it('asks for an unresolved selection or undo instead of generating an invented replacement', () => {
+    const batch = { outfits: [outfit] } as AuraAgentResponse;
+    expect(resolveLocalOutfitAction('Pick option 9', batch, outfit, [batch])?.response).toBeNull();
+    expect(resolveLocalOutfitAction('Bring the earlier boots back', batch, outfit, [batch])?.response).toBeNull();
+  });
   it.each([
     "Keep the jacket", "Remove the sweater", "Make it warmer", "Something cleaner",
     "I'll be walking for 30 minutes", "The restaurant is indoors", "Don't use anything white",
@@ -65,6 +106,8 @@ describe("aura agent action helpers", () => {
 
   it.each([
     "How much is my wardrobe worth?",
+    "What is my most expensive item?",
+    "Show my most expensive garment.",
     "How much have I spent this month?",
     "What are my most expensive clothes?",
     "Which clothes have the lowest cost per wear?",
@@ -413,4 +456,8 @@ test('shopping routing preserves selected outfit references and relevant budget 
   expect(request.previousOutfit?.shoppingContext).toEqual(context);
   expect(JSON.stringify(request)).not.toMatch(/Catalog shoe|cdn.trychannel3/);
   delete process.env.EXPO_PUBLIC_AURA_STYLIST_SHOPPING_ENABLED;
+});
+
+test.each(["What haven't I worn recently?", "What haven’t I worn recently?", "Which pieces have I not worn lately?"])("routes natural rediscovery questions without a model: %s", prompt => {
+  expect(shouldRouteToAuraStylingAgent({enabled:true, prompt, attachmentCount:0, chatIntent:"GENERAL_CHAT"})).toBe(true);
 });

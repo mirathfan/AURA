@@ -80,6 +80,10 @@ export function formatAuraVibeLabel(
 export function getAgentDisplayMessage(agentResponse?: AuraAgentResponse | null) {
   if (agentResponse?.shoppingContext && compactText(agentResponse.message)) return compactText(agentResponse.message);
   const outfits = agentResponse?.outfits ?? [];
+  const includesShopping = outfits.some(outfit => outfit.items?.some(item => item.sourceType === "shopping" || item.productRef));
+  if (includesShopping) {
+    return compactText(agentResponse?.message) || "Outfit ideas with an unowned product and your closet pieces.";
+  }
   const returnedCount = outfits.length;
   const requestedCount = Number(agentResponse?.requestedCount);
   const firstTitle = compactText(outfits[0]?.title);
@@ -88,9 +92,9 @@ export function getAgentDisplayMessage(agentResponse?: AuraAgentResponse | null)
     return compactText(agentResponse?.message) || "I couldn't find a complete outfit yet.";
   }
 
-  // A reply written by the stylist model for the first outfit wins over the
-  // neutral count-based template.
-  const stylistMessage = agentResponse?.messageSource === "stylist" ? compactText(agentResponse.message) : "";
+  // Keep both model prose and deterministic selection/undo confirmations.
+  const stylistMessage = agentResponse?.messageSource === "stylist" || agentResponse?.messageSource === "action"
+    ? compactText(agentResponse.message) : "";
   if (stylistMessage) return stylistMessage;
 
   if (

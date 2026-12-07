@@ -2,6 +2,7 @@ import type {
   AIMessage,
   ChatAttachment,
 } from "@/src/components/ai/chatTypes";
+import { isExplicitOutfitRequest } from "@/shared/auraConversationIntent";
 import { summarizeChatTitle, type AIChatThread } from "@/src/lib/aiChats";
 import type { AuraLook } from "@/src/types/aura";
 import {
@@ -257,6 +258,7 @@ export function classifyAuraChatIntent(
   if (MULTI_OUTFIT_REQUEST_RE.test(normalized) || SINGLE_OUTFIT_REQUEST_RE.test(normalized)) {
     return "GENERATE_OUTFIT";
   }
+  if (isExplicitOutfitRequest(normalized)) return "GENERATE_OUTFIT";
   if (options?.hasPreviousLook && OUTFIT_REFINEMENT_RE.test(normalized)) {
     return "MODIFY_OUTFIT";
   }

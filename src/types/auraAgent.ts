@@ -218,7 +218,7 @@ export type AuraAgentResponse = {
   mode: AuraAgentMode;
   intent: AuraAgentIntent;
   message: string;
-  messageSource?: "stylist" | "template";
+  messageSource?: "stylist" | "template" | "action";
   suggestedActions: AuraAgentSuggestedAction[];
   requestedCount?: number;
   outfits?: AuraAgentOutfit[];

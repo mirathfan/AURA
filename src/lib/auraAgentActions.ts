@@ -122,6 +122,17 @@ export function referencedOutfitIndex(text: string) {
   return null;
 }
 
+/** Selecting a displayed option does not need another model generation. */
+export function isOutfitSelectionPrompt(prompt: string): boolean {
+  const text = String(prompt ?? "").toLowerCase();
+  return referencedOutfitIndex(text) != null &&
+    /\b(?:like|love|prefer|choose|select|pick|use|go with|take)\b/.test(text) &&
+    !isNegativeOutfitFeedback(text) &&
+    // A choice plus a garment constraint still needs the normal edit path.
+    !/\bwith\b/.test(text.replace(/\bgo\s+with\b/g, "")) &&
+    !/\b(?:but|except|keep|swap|change|replace|make|add|remove|without|save|wearing|wore|plan|tomorrow|rate|why|compare)\b/.test(text);
+}
+
 export function resolveReferencedOutfit(
   text: string,
   response?: AuraAgentResponse | null,
@@ -154,13 +165,42 @@ export function restorePreviousFootwear(
   const otherIds = (outfit: AuraAgentOutfit) => outfit.items.filter(item => !isShoe(item)).map(item => item.itemId).sort().join('|');
   const shoeIds = (outfit: AuraAgentOutfit) => outfit.items.filter(isShoe).map(item => item.itemId).sort().join('|');
   for (const response of [...history].reverse()) {
-    const matches = (response.outfits ?? []).filter(outfit => outfit.outfitId !== current.outfitId &&
+    // Generated IDs are local to a response (often "outfit-1"). Composition,
+    // not the repeated ID, distinguishes an earlier version of the same look.
+    const matches = (response.outfits ?? []).filter(outfit =>
       !outfit.items.some(isShoppingItem) && otherIds(outfit) === otherIds(current) &&
       shoeIds(outfit) && shoeIds(outfit) !== shoeIds(current));
     if (matches.length > 1) return null; // Several earlier choices need explicit selection.
     if (matches.length === 1) return { ...current, items: [...current.items.filter(item => !isShoe(item)), ...matches[0].items.filter(isShoe)] };
   }
   return null;
+}
+
+export function resolveLocalOutfitAction(
+  prompt: string,
+  response: AuraAgentResponse | null | undefined,
+  selectedOutfit: AuraAgentOutfit | null | undefined,
+  history: AuraAgentResponse[],
+): { response: AuraAgentResponse | null; clarification: string } | null {
+  const selection = isOutfitSelectionPrompt(prompt);
+  const restoration = isPreviousFootwearRequest(prompt);
+  if (!selection && !restoration) return null;
+  const current = resolveReferencedOutfit(prompt, response, selectedOutfit, history);
+  const outfit = selection ? current : restorePreviousFootwear(prompt, current, history);
+  const source = [...history, ...(response ? [response] : [])].reverse()
+    .find(batch => batch.outfits?.includes(current!)) ?? response;
+  const clarification = selection ? "Which outfit would you like to use? Please choose an available option." :
+    "Which previous shoes do you mean? I couldn't find one exact earlier pair for this outfit.";
+  if (!outfit || !source) return { response: null, clarification };
+  return { clarification, response: {
+    ...source,
+    mode: "refine_outfit",
+    intent: { ...source.intent, mode: "refine_outfit", query: prompt, normalizedQuery: prompt.toLowerCase() },
+    message: selection ? `Selected ${outfit.title}.` : "Restored the previous shoes; the other pieces stay the same.",
+    messageSource: "action",
+    requestedCount: 1,
+    outfits: [outfit],
+  } };
 }
 
 export function auraAgentOutfitItemIds(outfit?: AuraAgentOutfit | null) {

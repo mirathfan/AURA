@@ -68,6 +68,7 @@ it.each([
   ["How much is my wardrobe worth?", "USD 120.00"],
   ["How much have I spent this month?", "USD 120.00"],
   ["What are my most expensive clothes?", "USD 120.00"],
+  ["What is my most expensive item?", "USD 120.00"],
   ["Which clothes have the lowest cost per wear?", "USD 5.00"],
   ["Which purchases do I use the most?", "24 recorded wears"],
   ["Which clothes should I wear more often?", "fits your plans"],

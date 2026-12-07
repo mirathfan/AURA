@@ -8,11 +8,20 @@ export function isNegativeOutfitFeedback(value: string): boolean {
 }
 
 export function overridesUsualStylePreferences(value: string): boolean {
-  return /\bignore (?:my )?(?:usual|normal|saved|regular) (?:style|preferences?)\b/.test(normalized(value));
+  return /\bignore (?:my )?(?:usual|normal|saved|regular) (?:neutral )?(?:style|preferences?|palette|colou?rs?)\b/.test(normalized(value));
+}
+
+/** Explicit requests for clothes, including conversational wording without "outfit". */
+export function isExplicitOutfitRequest(value: string): boolean {
+  const text = normalized(value);
+  return /\b(?:style|dress)\s+(?:me|my|this|that|something|these|those)\b/.test(text) ||
+    /\b(?:give|build|make|create|put together|suggest|recommend|need|want)\b(?:\s+[\w']+){0,9}\s+(?:outfit|look)\b/.test(text) ||
+    /\bsomething (?:i|we)(?:'d| would| can| could)? (?:actually )?wear\b/.test(text) ||
+    /\buse (?:only |just )?(?:my (?:closet|wardrobe)|what i (?:already )?own)\b/.test(text);
 }
 
 export function isPreviousFootwearRequest(value: string): boolean {
-  return /\b(?:go back|revert|restore|return|use)\b.*\b(?:previous|earlier|original)\s+(?:shoes?|footwear|boots?|sneakers?|loafers?)\b/.test(normalized(value));
+  return /\b(?:go back|revert|restore|return|use|bring)\b.*\b(?:previous|earlier|original)\s+(?:shoes?|footwear|boots?|sneakers?|loafers?)\b/.test(normalized(value));
 }
 
 export function isContextualStylingFollowup(value: string): boolean {

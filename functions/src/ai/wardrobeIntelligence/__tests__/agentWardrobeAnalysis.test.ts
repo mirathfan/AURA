@@ -1,6 +1,15 @@
 import { runWardrobeAnalysisAgent } from "../agentWardrobeAnalysis";
 import type { AuraAgentDeps } from "../agentNodes";
 import { wardrobeAnalysisIntent } from "../../../../../shared/wardrobeAnalysisIntent";
+import { overridesUsualStylePreferences } from "../../../../../shared/auraConversationIntent";
+
+test.each(["Ignore my usual palette and style something orange.", "Style my navy jacket with a brighter color palette.", "For tonight, ignore my usual neutral palette and style something red."])("does not replace a styling instruction with a palette inventory: %s", query => {
+ expect(wardrobeAnalysisIntent(query)).toBeNull();
+});
+test("still answers palette analysis and recognizes temporary color overrides", () => {
+ expect(wardrobeAnalysisIntent("What is my wardrobe palette?")).toBe("palette");
+ expect(overridesUsualStylePreferences("For tonight, ignore my usual neutral palette.")).toBe(true);
+});
 jest.mock("../../../shared/aiConsent", () => ({ assertAiConsent: jest.fn().mockResolvedValue(undefined) }));
 const now = Date.parse("2026-12-04T12:00:00Z");
 const rows = [ ["t", "top", "Black tee"], ["b", "bottom", "Grey trousers"], ["s", "footwear", "Black sneakers"] ].map(([itemId, category, name]) => ({ itemId, item: { name, category, colors: ["black"], lastWornAt: now - 60 * 86400000, createdAt: now - 120 * 86400000 }, distance: null }));

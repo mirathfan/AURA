@@ -40,7 +40,7 @@ export function wardrobeFinancialIntent(text: string): FinancialIntent | null {
     return "used";
   if (/(?:clothes|garments|items|pieces).*(?:wear more|wear.*often)/.test(q))
     return "more";
-  if (/most expensive.*(?:clothes|garments|items|pieces|purchases)/.test(q))
+  if (/most expensive.*(?:clothes|garments?|items?|pieces?|purchases?)/.test(q))
     return "expensive";
   if (/(?:wardrobe|closet).*(?:worth|value)|(?:worth|value).*wardrobe/.test(q))
     return "value";

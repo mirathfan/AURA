@@ -1,12 +1,13 @@
+import { isExplicitOutfitRequest } from './auraConversationIntent';
 /** Analysis is advisory. These questions do not grant permission to call a shopping provider. */
 export type WardrobeAnalysisIntent = 'gaps' | 'palette' | 'versatility' | 'rediscovery' | 'style' | 'season' | 'purchase' | 'outfits' | 'inventory';
 export function wardrobeAnalysisIntent(query: string): WardrobeAnalysisIntent | null {
   const q = query.toLowerCase();
   if (/\b(outfits?|looks?)\b/.test(q) && /without (buying|shopping)|no shopping|no buying|buy nothing/.test(q)) return 'outfits';
-  if (/\b(rediscover|underused|barely (?:wear|use)|rarely (?:wear|use)|neglected|haven['’]?t worn|have not worn|not worn recently|least worn)\b/.test(q)) return 'rediscovery';
+  if (/\b(rediscover|underused|barely (?:wear|use)|rarely (?:wear|use)|neglected|haven['’]?t (?:i )?worn|have (?:i )?not worn|not worn recently|least worn)\b/.test(q)) return 'rediscovery';
   if (/\b(should i buy|do i (really )?need|is it worth buying)\b/.test(q)) return 'purchase';
   if (/\b(what.*(missing|buy next)|wardrobe gaps?|closet gaps?|missing from my|buy.*most.*(outfits|wardrobe))\b/.test(q)) return 'gaps';
-  if (/\b(too many black|wardrobe colou?rs?|closet colou?rs?|colou?rs?.*(closet|wardrobe|what i own|my clothes)|palette)\b/.test(q)) return 'palette';
+  if (!isExplicitOutfitRequest(q) && /\b(too many black|wardrobe colou?rs?|closet colou?rs?|colou?rs?.*(closet|wardrobe|what i own|my clothes)|palette)\b/.test(q)) return 'palette';
   if (/\b(versatil|capsule|most new outfits|more combinations)\w*/.test(q)) return 'versatility';
   if (/\b(winter|summer|cold weather|warm weather)\b/.test(q) && /\b(wardrobe|closet|ready|missing|need)\b/.test(q)) return 'season';
   if (/\b(my style|style profile|wardrobe style)\b/.test(q)) return 'style';

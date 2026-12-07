@@ -50,6 +50,7 @@ import {
   buildAuraAgentInitialRequest,
   firstAuraAgentOutfit,
   resolveReferencedOutfit,
+  resolveLocalOutfitAction,
   referencedOutfitIndex,
   restorePreviousFootwear,
   shouldRouteToAuraStylingAgent,
@@ -127,7 +128,7 @@ import { generateAuraSwipeBatch } from "@/src/lib/auraSwipe";
 import { getFriendlyErrorMessage, isRateLimitError } from "@/src/lib/errors";
 import { runHaptic } from "@/src/lib/haptics";
 import { getItemImageUrl } from "@/src/lib/itemImage";
-import { listenToItems, updateLaundryStatus } from "@/src/lib/items";
+import { isItemInLaundry, listenToItems, updateLaundryStatus } from "@/src/lib/items";
 import { buildMinimumClosetSummary } from "@/src/lib/minimumCloset";
 import {
   buildLiveClosetItemIdSet,
@@ -2093,6 +2094,13 @@ function AIScreenContent() {
     setSelectedAgentOutfit(outfit);
   }, []);
 
+  // Route hydration replaces messages independently of carousel selection.
+  // Release the prior chat's selection so subsequent turns use this chat's history.
+  useEffect(() => {
+    lastCarouselSelection.current = null;
+    rememberAgentResponse(null);
+  }, [uid, activeChatId, rememberAgentResponse]);
+
   useEffect(() => {
     if (!uid) {
       setItems([]);
@@ -2622,6 +2630,32 @@ function AIScreenContent() {
           });
           await refreshRecentThreads();
         };
+        const localOutfitAction = auraAgentEnabled && uploadedAttachments.length === 0
+          ? resolveLocalOutfitAction(prompt, latestAgentResponseForAction,
+            selectedAgentOutfit ?? lastAgentOutfitForIntent, responseHistory) : null;
+        if (localOutfitAction) {
+          const response = localOutfitAction.response;
+          const selected = response?.outfits?.[0];
+          if (!response || !selected) {
+            await appendActionConfirmation(localOutfitAction.clarification);
+            return;
+          }
+          if (auraAgentOutfitItemIds(selected).some(id => !liveClosetItemIds.has(id) || isItemInLaundry(itemsById.get(id)))) {
+            await appendActionConfirmation("One of those pieces is no longer available in your closet. Choose another look or ask me to update it.");
+            return;
+          }
+          const assistantMessage = createAgentAssistantMessage(response, {
+            id: streamingMessageId, createdAt: streamingMessageCreatedAt,
+            clientCreatedAt: streamingMessageCreatedAt, localSequence: streamingMessageLocalSequence,
+            replyToMessageId: userMessage.id, streaming: false,
+          });
+          rememberAgentResponse(response);
+          setMessages(orderChatMessages([...nextLocalMessages, assistantMessage]));
+          setQuickChips(DEFAULT_CHIPS);
+          await saveDisplayedChatReply(uid, chatId, assistantMessage, refreshRecentThreads,
+            deriveAssistantChatTitle(chatSeedText, assistantMessage));
+          return;
+        }
         if (saveDecision) {
           if (saveDecision.kind !== "save") {
             await appendActionConfirmation(saveDecision.text, saveDecision.kind === "choose");
@@ -3587,6 +3621,7 @@ function AIScreenContent() {
       auraAgentEnabled,
       clearComposer,
       items,
+      itemsById,
       lastAgentOutfit,
       lastAgentResponse,
       latestMessagesRef,
