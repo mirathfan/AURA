@@ -18,6 +18,7 @@ import {
 } from "@/src/lib/mediaFirestore";
 
 import { db } from "../lib/firebase";
+import { createSharedSubscription } from "../lib/sharedSubscription";
 import { logAnalyzedOutfitStyleEvent, logWornOutfitStyleEvent } from "../lib/auraMemory";
 import type { OutfitSnapshot } from "../lib/outfitSnapshot";
 import type { AuraDetectedOutfitPiece } from "../types/aura";
@@ -168,6 +169,8 @@ export async function getOutfitByDate(uid: string, dateKey: string | Date) {
   return snap.exists() ? toRecord(snap) : null;
 }
 
+const watchDay = createSharedSubscription<DailyOutfitRecord | null, Error>();
+
 export function subscribeOutfitByDate(
   uid: string,
   dateKey: string | Date,
@@ -175,10 +178,11 @@ export function subscribeOutfitByDate(
   onError?: (error: Error) => void
 ): Unsubscribe {
   const key = normalizeDateKey(dateKey);
-  return onSnapshot(
-    outfitDocRef(uid, key),
-    (snap) => cb(snap.exists() ? toRecord(snap) : null),
-    (error) => onError?.(error)
+  return watchDay(
+    JSON.stringify([uid, key]),
+    (next, error) => onSnapshot(outfitDocRef(uid, key), snap => next(snap.exists() ? toRecord(snap) : null), error),
+    cb,
+    error => onError?.(error),
   );
 }
 

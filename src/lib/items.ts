@@ -6,7 +6,6 @@ import {
   orderBy,
   query,
   QueryConstraint,
-  type Query,
   type QuerySnapshot,
   runTransaction,
   serverTimestamp,
@@ -17,6 +16,7 @@ import {
 import { Alert } from "react-native";
 
 import { auth, db } from "./firebase";
+import { createSharedSubscription } from "./sharedSubscription";
 import { laundryRevision } from "../../shared/auraAvailability";
 import { getFriendlyErrorMessage } from "./errors";
 import { getCachedClosetItems, setCachedClosetItems } from "./localCache";
@@ -469,47 +469,8 @@ function toTimestampNumber(value: unknown) {
   return 0;
 }
 
-type InventoryObserver = {next: (value: QuerySnapshot) => void; error: (error: unknown) => void};
-type InventoryWatch = {observers: Set<InventoryObserver>; last?: QuerySnapshot; stop?: () => void};
-const inventoryWatches = new Map<string, InventoryWatch>();
-
-// Mounted tabs can request the same inventory at the same time. Share only
-// the SDK watch. Each screen retains its own filtering, cache and render queue.
-function watchInventory(key: string, q: Query, next: InventoryObserver["next"], error: InventoryObserver["error"]) {
-  const observer = {next, error};
-  let watch = inventoryWatches.get(key);
-  if (watch) {
-    watch.observers.add(observer);
-    if (watch.last) next(watch.last);
-  } else {
-    const entry: InventoryWatch = {observers: new Set([observer])};
-    watch = entry;
-    inventoryWatches.set(key, entry);
-    try {
-      entry.stop = onSnapshot(q, {includeMetadataChanges: true}, snap => {
-        if (inventoryWatches.get(key) !== entry) return;
-        entry.last = snap;
-        for (const o of entry.observers) o.next(snap);
-      }, err => {
-        if (inventoryWatches.get(key) !== entry) return;
-        inventoryWatches.delete(key);
-        entry.last = undefined;
-        for (const o of entry.observers) o.error(err);
-        entry.observers.clear();
-      });
-    } catch (err) {
-      inventoryWatches.delete(key);
-      throw err;
-    }
-  }
-  const entry = watch;
-  return () => {
-    if (!entry.observers.delete(observer) || entry.observers.size) return;
-    if (inventoryWatches.get(key) === entry) inventoryWatches.delete(key);
-    entry.last = undefined;
-    entry.stop?.();
-  };
-}
+// Each screen retains its own filtering, cache hydration and rendering queue.
+const watchInventory = createSharedSubscription<QuerySnapshot>();
 
 export function listenToItems(
   uid: string,
@@ -591,7 +552,8 @@ export function listenToItems(
   }
 
   const unsubscribe = watchInventory(
-    JSON.stringify([uid, status, sort, maxItems]), q,
+    JSON.stringify([uid, status, sort, maxItems]),
+    (next, error) => onSnapshot(q, {includeMetadataChanges: true}, next, error),
     (snap) => {
       if (!active) return;
       if (!snap.metadata.fromCache || snap.size > 0 || snap.metadata.hasPendingWrites) receivedSnapshot = true;
