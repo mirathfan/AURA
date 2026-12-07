@@ -238,11 +238,20 @@ export function buildAgentResponse(state: AuraStylingAgentState): AuraStylingAge
   const intent = state.intent;
   const evidenceCandidates = state.context ? Object.values(state.context.candidates).flat() : [];
   const brief = `${state.request.query ?? state.input?.query ?? ""} ${state.request.conversationContext?.session?.currentOccasion ?? ""} ${state.request.conversationContext?.session?.weather?.condition ?? ""} ${state.input?.weather ?? ""}`;
-  const evidence = {candidates: evidenceCandidates, query: brief, occasion: state.input?.occasion ?? intent.constraints.occasion,
+  const evidence = {candidates: evidenceCandidates, query: [brief,state.input?.query?.split(". Recent chat/card context:")[0]].filter(Boolean).join(" "),
+    previousItems: objectArray(state.request.previousOutfit?.items), occasion: state.input?.occasion ?? intent.constraints.occasion,
     requiredIds: state.input?.requiredItemIds,
     hasEditBase: intent.mode === "refine_outfit" && Array.isArray(state.request.previousOutfit?.items) && state.request.previousOutfit.items.length > 0};
   state = {...state, outfits: state.outfits?.map(outfit => groundOutfitSurface(outfit, evidence))};
-  const editMessage = coldWalkEditMessage(state);
+  const coldFallback = coldWalkEditMessage(state);
+  const first = state.outfits?.[0];
+  const groundedEdit = coldFallback && first && state.stylistMessage
+    ? groundOutfitText(state.stylistMessage, first.items, evidence) : "";
+  // Preserve the weather correction when a generator omits the actual warm layer.
+  const warmLayer = coldFallback && first && state.input && state.context
+    ? first.items.find(i=>warmLayerItemIds(state.input!,state.context!)?.includes(i.itemId)) : undefined;
+  const editMessage = groundedEdit && warmLayer && warmLayer.name.toLowerCase().split(/\s+/).slice(-1).some(n=>groundedEdit.toLowerCase().includes(n))
+    ? groundedEdit : coldFallback;
   const response: AuraStylingAgentResponse = {
     mode: intent.mode,
     intent,
