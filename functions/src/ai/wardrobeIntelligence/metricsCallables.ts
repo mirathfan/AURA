@@ -1,4 +1,4 @@
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "../../shared/stagingCallable";
 import { setLogContext, tracedHandler } from "../../shared/logger";
 import { redactUid } from "../../shared/rateLimit";
 import {

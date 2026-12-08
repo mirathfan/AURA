@@ -2,7 +2,7 @@ import { isPersonalStaging } from "./shared/personalStaging";
 import { createHash } from "node:crypto";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "./shared/stagingCallable";
 import { defineSecret, defineString } from "firebase-functions/params";
 import { assertRecentAuthentication } from "./shared/recentAuthentication";
 import { assertAccountActive, setUserDocument } from "./shared/accountLifecycle";

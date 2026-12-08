@@ -1,7 +1,7 @@
 import { normalizePurchase } from "../../../shared/wardrobeFinancial";
 import { createHash } from "node:crypto";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "../shared/stagingCallable";
 import {
   assertActiveInTransaction,
   assertAccountActive,

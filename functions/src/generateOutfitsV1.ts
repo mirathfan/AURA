@@ -3,7 +3,7 @@ import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
 import { consentedProviderFetch } from "./shared/aiConsent";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "./shared/stagingCallable";
 import { logger, setLogContext, tracedHandler } from "./shared/logger";
 import {
   clampNumOutfits,

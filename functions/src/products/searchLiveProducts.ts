@@ -1,6 +1,6 @@
 import { assertAiConsent, setAiConsentUser } from "../shared/aiConsent";
 import { logger, setLogContext, tracedHandler } from "../shared/logger";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "../shared/stagingCallable";
 
 import { channel3Secrets } from "../shared/channel3";
 import { channel3ShoppingEnabled, getChannel3ShoppingProduct, searchChannel3Products } from "./channel3Provider";

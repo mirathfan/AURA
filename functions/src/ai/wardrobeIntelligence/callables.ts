@@ -2,7 +2,7 @@ import { deleteItemAtomically } from "../../shared/itemLifecycle";
 import { enqueueIndexing } from "./indexingRecovery";
 import { assertAiConsent, setAiConsentUser } from "../../shared/aiConsent";
 import { FieldPath, getFirestore, type DocumentReference, type Timestamp } from "firebase-admin/firestore";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "../../shared/stagingCallable";
 import { logger, setLogContext, tracedHandler } from "../../shared/logger";
 import { assertFunctionRateLimit, RATE_LIMITS, redactUid } from "../../shared/rateLimit";
 import {

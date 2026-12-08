@@ -7,7 +7,7 @@ import { assertMediaAttachable } from "../../shared/mediaSafety";
 import { assertAiConsent, isAiConsentError, setAiConsentUser } from "../../shared/aiConsent";
 import { createHash } from "node:crypto";
 import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "../../shared/stagingCallable";
 import { logger, setLogContext, tracedHandler } from "../../shared/logger";
 import { assertFunctionRateLimit, RATE_LIMITS, redactUid } from "../../shared/rateLimit";
 import {

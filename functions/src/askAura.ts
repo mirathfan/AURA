@@ -3,7 +3,7 @@ import { groundLegacyAuraResponse } from "../../shared/auraGrounding";
 import { withoutFinancialTurns } from "../../shared/wardrobeFinancialIntent";
 import { runFinancialAgent } from "./ai/wardrobeIntelligence/agentFinancial";
 import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "./shared/stagingCallable";
 import { logger, setLogContext, tracedHandler } from "./shared/logger";
 import OpenAI from "./shared/consentedOpenAI";
 import { getFirestore } from "firebase-admin/firestore";

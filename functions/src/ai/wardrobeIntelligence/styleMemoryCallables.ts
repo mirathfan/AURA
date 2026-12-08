@@ -1,5 +1,5 @@
 import { assertAiConsent, setAiConsentUser } from "../../shared/aiConsent";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "../../shared/stagingCallable";
 import { setLogContext, tracedHandler } from "../../shared/logger";
 import { assertFunctionRateLimit, RATE_LIMITS, redactUid } from "../../shared/rateLimit";
 import { safeRecordAuraMetricEvent } from "./metrics";

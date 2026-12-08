@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "../shared/stagingCallable";
 import { assertAiConsent, setAiConsentUser } from "../shared/aiConsent";
 import { channel3Secrets } from "../shared/channel3";
 import { shareChannel3Result } from "../shared/channel3PreviewCache";

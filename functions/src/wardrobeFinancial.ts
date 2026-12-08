@@ -1,5 +1,5 @@
 import { getFirestore } from "firebase-admin/firestore";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "./shared/stagingCallable";
 import {
   assertAccountActive,
   assertActiveInTransaction,

@@ -1,7 +1,7 @@
 import { channel3Secrets } from "./shared/channel3";
 import { mutateCurrentIngestionItem } from "./shared/ingestionLifecycle";
 import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "./shared/stagingCallable";
 import { logger, setLogContext, tracedHandler } from "./shared/logger";
 import { getFirestore, FieldValue, type DocumentSnapshot } from "firebase-admin/firestore";
 import OpenAI from "./shared/consentedOpenAI";
