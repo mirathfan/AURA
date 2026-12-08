@@ -1,0 +1,3 @@
+# Publication and preservation
+
+Baseline f51a979b782057acc650b6b317d0ea387adf1735 matched the fetched integration branch. An all-reference bundle, worktree inventories, indexes and dirty-file snapshots were verified before implementation. Local 6235ce0 was preserved. The signed application source was 8756bc1. Its later backend corrections are separate commits through bdd89101fdcb532d5e3203ec3247d9a43b70c919. The enclosing documentation commit is available in [draft PR 11](https://github.com/mirathfan/AURA/pull/11) and the final release handoff. Publication uses a normal fast-forward push and a subsequent remote fetch and ancestry check. No merge, force push or change to main.

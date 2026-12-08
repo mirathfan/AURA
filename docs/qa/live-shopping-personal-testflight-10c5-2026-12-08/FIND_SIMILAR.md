@@ -1,0 +1,3 @@
+# Find Similar · PARTIAL
+
+The Black Wide Cargos fixture opened Find Similar from garment detail. The live results included a black Under Armour Qualifier SpeedPocket 9 inch shorts listing, USD 98.28. Color and broad category aligned, length differed. Product details displayed the current merchant, alternative-match disclaimer, last listed price and size uncertainty. View at retailer refreshed the offer and opened the matching kickscrew.com page via a redirect. No purchase was made. The separate image-plus-text call returned three products below USD 60. That test verifies a price ceiling, not a guarantee of the cheapest market offer.
