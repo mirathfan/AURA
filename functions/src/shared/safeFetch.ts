@@ -253,7 +253,10 @@ export async function safeFetch(rawUrl: string | URL, options: SafeFetchOptions)
         };
         response = await deadline.run(async () => {
           let transport = options.transport ?? fetch;
-          if (/(^|\.)trychannel3\.com\.?$/i.test(currentUrl.hostname) && isPersonalStaging()) {
+          const publicCatalogImage = currentUrl.origin === "https://cdn.trychannel3.com" &&
+            options.expectedKind === "image" && requestOptions.method === "GET" &&
+            !options.body && !options.headers && !options.transport && options.maxRedirects === 0;
+          if (!publicCatalogImage && /(^|\.)trychannel3\.com\.?$/i.test(currentUrl.hostname) && isPersonalStaging()) {
             // Never allow a raw fetch, redirect or MCP call to bypass staging authorization.
             if (currentUrl.origin !== "https://api.trychannel3.com" || options.maxRedirects !== 0) {
               throw new Error("Unsupported staging catalog route");
