@@ -12,7 +12,7 @@
 | Security, privacy and lifecycle | **PASS locally** | 178 rule and lifecycle checks and 76 packaged callable checks passed. No foreign listeners or unintended changes to the 470 original synthetic garments. [Authorization results](REHEARSAL.md) and [wardrobe comparison](evidence/wardrobes.json). |
 | Standalone backend | **PASS** | The independent Functions installation compiled all 204 emitted JavaScript files identically and included the seven shopping dependencies and matching indexes. [Package verification](REHEARSAL.md). |
 | Full regression | **PASS for executed gates** | 763 mobile and 1,235 Functions tests passed, alongside builds, lint, benchmarks and replays. The development audit retains 36 unverified entries. [Detailed results](REGRESSION.md). |
-| GitHub synchronization | **PENDING remote comparison** | [Draft PR #11 and remote verification](PUBLICATION.md). |
+| GitHub synchronization | **PASS** | [Draft PR #11 and remote verification](PUBLICATION.md). |
 | Phase 10C.2 | **PASS for internal work** | Fixture-backed verification can proceed at this revision. The candidate has no new live quality score. [Decision and limits](RELEASE.md). |
 | External TestFlight | **FAIL readiness** | Physical Release-device acceptance, cloud operational evidence, live quality and distribution gates remain open. No upload or invitations. [Release blockers](RELEASE.md). |
 
