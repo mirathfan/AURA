@@ -28,7 +28,7 @@ export function wardrobeFinancialIntent(text: string): FinancialIntent | null {
     return "complete_outfit";
   if (/brand.*(?:spent|spend)|(?:spent|spend).*brand/.test(q)) return "brand";
   if (/(?:lowest|best|low).*cost.per.wear/.test(q)) return "low_cpw";
-  if (/(?:highest|high).*cost.per.wear/.test(q)) return "high_cpw";
+  if (/(?:highest|high|worst).*cost.per.wear/.test(q)) return "high_cpw";
   if (/how many times.*(?:worn|wear)/.test(q)) return "count";
   if (/(?:bought|purchased?).*(?:(?:not|never).*(?:worn|wear)|unworn)|unworn purchases/.test(q))
     return "unworn";
