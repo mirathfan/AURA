@@ -1,0 +1,21 @@
+{
+  "Debug": {
+    "buildSucceeded": true,
+    "bundleIdentifier": "com.kasat.aura",
+    "platform": "iphonesimulator",
+    "unsignedSimulator": true,
+    "executableSHA256": "ff991ffd30a55c202bd8e9eebc6f3859521a86bad8175929808afc5213567e67",
+    "packedJSBundle": false
+  },
+  "Release": {
+    "buildSucceeded": true,
+    "bundleIdentifier": "com.kasat.aura",
+    "platform": "iphonesimulator",
+    "unsignedSimulator": true,
+    "executableSHA256": "204403482c8637576ce14462b4f99044f8b015f258dcaa78a83c05264acf8f3e",
+    "packedJSBundle": true
+  },
+  "xcode": "Xcode 27.2, Build version 27B52",
+  "device": "iPhone Simulator iOS 27.2",
+  "source": "52f2a0d11193767fde9189d6397ec8b754451932"
+}

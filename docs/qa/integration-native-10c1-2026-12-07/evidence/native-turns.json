@@ -1,0 +1,359 @@
+[
+  {
+    "step": "office",
+    "profile": "C",
+    "items": 16,
+    "reply": "The charcoal merino crewneck, grey wool trousers, and brown leather Chelsea boots make a polished office-to-dinner look, with the camel wool overcoat adding a refined layer for the cool weather.",
+    "cards": [
+      {
+        "title": "Charcoal Merino and Grey Wool",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "A coordinated charcoal, grey, camel, and brown palette keeps the outfit composed for work and dinner, while the wool layers suit the cool conditions. The available information does not establish specific weather protection beyond the garments' listed materials and warmth ratings."
+      }
+    ],
+    "selectedIds": [
+      "c-charcoal-knit",
+      "c-wide-grey",
+      "c-brown-boots",
+      "c-camel-coat",
+      "c-steel-watch"
+    ],
+    "fixtureCalls": 1,
+    "catalogFixtures": 0,
+    "persistedIdsMatch": true,
+    "persistedTextMatches": true,
+    "allInOwnInventory": true
+  },
+  {
+    "step": "final-museum-luna",
+    "profile": "E",
+    "items": 13,
+    "reply": "The charcoal merino crewneck, black A-line midi skirt, and black leather ballet flats make a polished, easy look for both events; the camel wool overcoat adds a useful layer for the cool weather.",
+    "cards": [
+      {
+        "title": "Cool-Weather Exhibition to Evening",
+        "ids": [
+          "e-charcoal-knit",
+          "e-black-skirt",
+          "e-ballet-flats",
+          "e-camel-coat"
+        ],
+        "explanation": "A coordinated black-and-charcoal base keeps the outfit understated, while the camel coat adds contrast. The skirt, flats, and polished knit can carry comfortably from the daytime exhibition into the relaxed evening event."
+      }
+    ],
+    "selectedIds": [
+      "e-charcoal-knit",
+      "e-black-skirt",
+      "e-ballet-flats",
+      "e-camel-coat"
+    ],
+    "fixtureCalls": 1,
+    "catalogFixtures": 0,
+    "persistedIdsMatch": true,
+    "persistedTextMatches": true,
+    "allInOwnInventory": true
+  },
+  {
+    "step": "final-museum-sol",
+    "profile": "E",
+    "items": 13,
+    "reply": "The black A-line midi skirt, black ballet flats, and charcoal merino crewneck feel polished for the daytime exhibition without looking too dressed up for the relaxed evening event.",
+    "cards": [
+      {
+        "title": "Charcoal Knit, Black Midi & Ballet Flats",
+        "ids": [
+          "e-charcoal-knit",
+          "e-black-skirt",
+          "e-ballet-flats"
+        ],
+        "explanation": "The charcoal knit softens the head-to-toe black, and the A-line skirt gives the simple pairing enough structure to carry from the exhibition into the evening without a change of shoes."
+      }
+    ],
+    "selectedIds": [
+      "e-charcoal-knit",
+      "e-black-skirt",
+      "e-ballet-flats"
+    ],
+    "fixtureCalls": 1,
+    "catalogFixtures": 0,
+    "persistedIdsMatch": true,
+    "persistedTextMatches": true,
+    "allInOwnInventory": true
+  },
+  {
+    "step": "final-weather",
+    "profile": "H",
+    "items": 16,
+    "reply": "The black down puffer, cream heavy hoodie, and brown leather Chelsea boots make a practical cold-weather matinee outfit. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+    "cards": [
+      {
+        "title": "Layered for a Wet, Cold Walk",
+        "ids": [
+          "h-cream-hoodie",
+          "h-dark-denim",
+          "h-brown-boots",
+          "h-black-puffer",
+          "h-snow-shell",
+          "h-gray-beanie"
+        ],
+        "explanation": "This uses a warm base, a listed rain-oriented shell, and the warmest listed boots for the 45-minute walk in cold rain."
+      }
+    ],
+    "selectedIds": [
+      "h-cream-hoodie",
+      "h-dark-denim",
+      "h-brown-boots",
+      "h-black-puffer",
+      "h-snow-shell",
+      "h-gray-beanie"
+    ],
+    "fixtureCalls": 1,
+    "catalogFixtures": 0,
+    "persistedIdsMatch": true,
+    "persistedTextMatches": true,
+    "allInOwnInventory": true
+  },
+  {
+    "step": "final-three",
+    "profile": "A",
+    "items": 31,
+    "reply": "For dinner, the white Oxford and dark indigo jeans keep things polished without feeling stiff; the brown suede jacket adds a layer for the cool evening.",
+    "cards": [
+      {
+        "title": "Suede-Jacket Dinner Look",
+        "ids": [
+          "a-white-oxford",
+          "a-dark-denim",
+          "a-tan-suede-loafers",
+          "a-brown-suede-jacket"
+        ],
+        "explanation": "A relaxed take on smart casual, with dark denim and a clean shirt balanced by textured outerwear."
+      },
+      {
+        "title": "Relaxed Coat Layers",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-brown-boots",
+          "a-camel-coat",
+          "a-scarf"
+        ],
+        "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots."
+      },
+      {
+        "title": "Modern Black Layers",
+        "ids": [
+          "a-white-oxford",
+          "a-black-cargos",
+          "a-thin-boots",
+          "a-faux-leather"
+        ],
+        "explanation": "A sharper shirt-and-boot combination makes the wide cargos feel more considered for dinner while keeping the overall look relaxed."
+      }
+    ],
+    "selectedIds": [
+      "a-white-oxford",
+      "a-dark-denim",
+      "a-tan-suede-loafers",
+      "a-brown-suede-jacket"
+    ],
+    "fixtureCalls": 1,
+    "catalogFixtures": 0,
+    "persistedIdsMatch": true,
+    "persistedTextMatches": true,
+    "allInOwnInventory": true
+  },
+  {
+    "step": "final-middle",
+    "profile": "A",
+    "items": 31,
+    "reply": "Selected Relaxed Coat Layers.",
+    "cards": [
+      {
+        "title": "Relaxed Coat Layers",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-brown-boots",
+          "a-camel-coat",
+          "a-scarf"
+        ],
+        "explanation": "An intentionally relaxed top-and-trouser silhouette, pulled together with a tailored-looking coat and boots."
+      }
+    ],
+    "selectedIds": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "fixtureCalls": 0,
+    "catalogFixtures": 0,
+    "persistedIdsMatch": true,
+    "persistedTextMatches": true,
+    "allInOwnInventory": true
+  },
+  {
+    "step": "final-shoe",
+    "profile": "A",
+    "items": 31,
+    "reply": "Keep the cream hoodie, grey wide-leg trousers, camel coat and charcoal scarf. I switched to Tan Suede Loafers.",
+    "cards": [
+      {
+        "title": "Relaxed Dinner Layers, Loafer Finish",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-tan-suede-loafers",
+          "a-camel-coat",
+          "a-scarf"
+        ],
+        "explanation": "The loafers make the relaxed hoodie-and-trouser combination feel more intentional."
+      }
+    ],
+    "selectedIds": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "fixtureCalls": 1,
+    "catalogFixtures": 0,
+    "persistedIdsMatch": true,
+    "persistedTextMatches": true,
+    "allInOwnInventory": true
+  },
+  {
+    "step": "final-undo",
+    "profile": "A",
+    "items": 31,
+    "reply": "Restored the previous shoes: Brown Leather Chelsea Boots; the other pieces stay the same.",
+    "cards": [
+      {
+        "title": "Trousers Look",
+        "ids": [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-brown-boots",
+          "a-camel-coat",
+          "a-scarf"
+        ],
+        "explanation": "Restored the previous shoes: Brown Leather Chelsea Boots; the other pieces stay the same."
+      }
+    ],
+    "selectedIds": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "fixtureCalls": 0,
+    "catalogFixtures": 0,
+    "persistedIdsMatch": true,
+    "persistedTextMatches": true,
+    "allInOwnInventory": true
+  },
+  {
+    "step": "I-retry-once",
+    "profile": "C",
+    "items": 16,
+    "reply": "I couldn’t style that right now. Try again in a moment.",
+    "cards": [],
+    "selectedIds": [],
+    "fixtureCalls": 1,
+    "catalogFixtures": 0,
+    "persistedIdsMatch": true,
+    "persistedTextMatches": true,
+    "allInOwnInventory": true
+  },
+  {
+    "step": "I-manual-recovery",
+    "profile": "C",
+    "items": 16,
+    "reply": "The charcoal merino crewneck, grey wool trousers, and brown leather Chelsea boots make a polished office-to-dinner look, with the camel wool overcoat adding a refined layer for the cool weather.",
+    "cards": [
+      {
+        "title": "Charcoal Merino and Grey Wool",
+        "ids": [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ],
+        "explanation": "A coordinated charcoal, grey, camel, and brown palette keeps the outfit composed for work and dinner, while the wool layers suit the cool conditions. The available information does not establish specific weather protection beyond the garments' listed materials and warmth ratings."
+      }
+    ],
+    "selectedIds": [
+      "c-charcoal-knit",
+      "c-wide-grey",
+      "c-brown-boots",
+      "c-camel-coat",
+      "c-steel-watch"
+    ],
+    "fixtureCalls": 1,
+    "catalogFixtures": 0,
+    "persistedIdsMatch": true,
+    "persistedTextMatches": true,
+    "allInOwnInventory": true
+  },
+  {
+    "step": "catalog-refuse",
+    "profile": "A",
+    "items": 31,
+    "reply": "I’ll stick to your closet.",
+    "cards": [],
+    "selectedIds": [
+      "a-white-oxford",
+      "a-black-trousers",
+      "a-thin-boots",
+      "a-steel-watch"
+    ],
+    "fixtureCalls": 0,
+    "catalogFixtures": 0,
+    "persistedIdsMatch": true,
+    "persistedTextMatches": true,
+    "allInOwnInventory": true
+  },
+  {
+    "step": "catalog-authorize",
+    "profile": "A",
+    "items": 31,
+    "reply": "These are product options at their last listed prices. Confirm price, size, tax and shipping with the retailer.",
+    "cards": [],
+    "selectedIds": [],
+    "fixtureCalls": 0,
+    "catalogFixtures": 1,
+    "persistedIdsMatch": true,
+    "persistedTextMatches": true,
+    "allInOwnInventory": true
+  },
+  {
+    "step": "final-save",
+    "profile": "A",
+    "items": 31,
+    "reply": "Saved that outfit.",
+    "cards": [],
+    "selectedIds": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "fixtureCalls": 0,
+    "catalogFixtures": 0,
+    "persistedIdsMatch": true,
+    "persistedTextMatches": true,
+    "allInOwnInventory": true
+  }
+]

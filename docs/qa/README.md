@@ -8,6 +8,7 @@ These dated reports record the scope and findings of each phase. The public copy
 - [channel3-stylist-2026-12-04](channel3-stylist-2026-12-04/README.md)
 - [channel3-visual-2026-12-04](channel3-visual-2026-12-04/README.md)
 - [engineering-audit-2026-12-06](engineering-audit-2026-12-06/README.md)
+- [Phase 10C.1 integration and native verification](integration-native-10c1-2026-12-07/README.md)
 - [intelligence-core-10b3-2026-12-07](intelligence-core-10b3-2026-12-07/README.md)
 - [intelligence-remediation-10b1-2026-12-07](intelligence-remediation-10b1-2026-12-07/README.md)
 - [live-intelligence-10b-2026-12-07](live-intelligence-10b-2026-12-07/README.md)

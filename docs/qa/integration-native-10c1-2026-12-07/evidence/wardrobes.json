@@ -1,0 +1,82 @@
+[
+  {
+    "profile": "A",
+    "count": 31,
+    "protectedFieldsAndIdsUnchanged": true,
+    "documentsNeverUpdatedSinceSeed": 31,
+    "savedBefore": 0,
+    "savedAfter": 1
+  },
+  {
+    "profile": "B",
+    "count": 10,
+    "protectedFieldsAndIdsUnchanged": true,
+    "documentsNeverUpdatedSinceSeed": 10,
+    "savedBefore": 0,
+    "savedAfter": 0
+  },
+  {
+    "profile": "C",
+    "count": 16,
+    "protectedFieldsAndIdsUnchanged": true,
+    "documentsNeverUpdatedSinceSeed": 16,
+    "savedBefore": 0,
+    "savedAfter": 0
+  },
+  {
+    "profile": "D",
+    "count": 11,
+    "protectedFieldsAndIdsUnchanged": true,
+    "documentsNeverUpdatedSinceSeed": 11,
+    "savedBefore": 0,
+    "savedAfter": 0
+  },
+  {
+    "profile": "E",
+    "count": 13,
+    "protectedFieldsAndIdsUnchanged": true,
+    "documentsNeverUpdatedSinceSeed": 13,
+    "savedBefore": 0,
+    "savedAfter": 0
+  },
+  {
+    "profile": "F",
+    "count": 3,
+    "protectedFieldsAndIdsUnchanged": true,
+    "documentsNeverUpdatedSinceSeed": 3,
+    "savedBefore": 0,
+    "savedAfter": 0
+  },
+  {
+    "profile": "G",
+    "count": 320,
+    "protectedFieldsAndIdsUnchanged": true,
+    "documentsNeverUpdatedSinceSeed": 320,
+    "savedBefore": 0,
+    "savedAfter": 0
+  },
+  {
+    "profile": "H",
+    "count": 16,
+    "protectedFieldsAndIdsUnchanged": true,
+    "documentsNeverUpdatedSinceSeed": 16,
+    "savedBefore": 0,
+    "savedAfter": 0
+  },
+  {
+    "profile": "I",
+    "count": 32,
+    "protectedFieldsAndIdsUnchanged": true,
+    "documentsNeverUpdatedSinceSeed": 32,
+    "savedBefore": 0,
+    "savedAfter": 0
+  },
+  {
+    "profile": "J",
+    "count": 18,
+    "protectedFieldsAndIdsUnchanged": true,
+    "documentsNeverUpdatedSinceSeed": 18,
+    "savedBefore": 0,
+    "savedAfter": 0
+  }
+]

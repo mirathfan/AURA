@@ -1,0 +1,16 @@
+[
+  {
+    "step": "round24-refusal",
+    "ownedOnlyPersisted": true,
+    "catalogRequests": 0,
+    "generationCalls": 0,
+    "screenReply": "I couldn’t style that right now. Try again in a moment."
+  },
+  {
+    "step": "round28-refusal",
+    "ownedOnlyPersisted": true,
+    "catalogRequests": 0,
+    "generationCalls": 0,
+    "screenReply": "AURA couldn't finish that. Check your connection and try again."
+  }
+]
