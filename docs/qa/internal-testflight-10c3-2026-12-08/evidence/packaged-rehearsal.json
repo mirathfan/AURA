@@ -1,0 +1,26 @@
+{
+  "passed": [
+    "missing authentication rejected",
+    "missing consent",
+    "concurrent recorded results stay with their owners",
+    "automatic mode delivers both recorded briefs",
+    "no fallback to live provider",
+    "client cannot toggle maintenance",
+    "maintenance blocks both accounts before generation",
+    "service recovers with original consent",
+    "revocation prevents generation",
+    "stale acceptance cannot restore consent",
+    "fresh consent restores service",
+    "minute limit and retry boundary",
+    "day limit and retry boundary",
+    "client cannot reset daily quota",
+    "quota isolation",
+    "account deletion blocks previously authorized account",
+    "synthetic wardrobes unchanged"
+  ],
+  "fixtureAttempts": 7,
+  "accounts": 2,
+  "verifiedSources": 285,
+  "verifiedScripts": 204,
+  "garmentCount": 29
+}

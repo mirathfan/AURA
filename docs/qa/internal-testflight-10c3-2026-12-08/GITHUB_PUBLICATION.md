@@ -1,0 +1,5 @@
+# GitHub publication
+
+The [existing draft pull request](https://github.com/mirathfan/AURA/pull/11) tracks `integration/aura-intelligence-2026-12-07`. The starting remote was `c01f7ffdb2009e819d14f979498649c5d4efaef3`. The [five individual changes](PATCH_INTEGRATION.md), build configuration fix and bundle verification tests are separate commits. The exact application source used for both builds was `086c999e0d50b1a2a3779ceed11fb2a0a47bb390`. Subsequent commits contain release evidence only.
+
+The publication check scans all newly reachable Git blobs, compares the expected remote before pushing, uses an ordinary fast-forward push, fetches again and checks every integrated commit for reachability. It also reads PR #11 directly to check its head, open and draft status, merge state and auto-merge setting. The repository listed zero GitHub Actions workflows during preparation. The [status receipt](evidence/publication.json) records the independently fetched publication. No build, credential, private ledger, raw response or simulator data directory belongs in the publication.

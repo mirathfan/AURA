@@ -1,0 +1,67 @@
+[
+  {
+    "check": "intelligence-audit",
+    "exitCode": 0,
+    "seconds": 2.0734801292419434
+  },
+  {
+    "check": "intelligence-eval",
+    "exitCode": 0,
+    "seconds": 0.2677938938140869
+  },
+  {
+    "check": "agent-eval-gate",
+    "exitCode": 0,
+    "seconds": 0.20710992813110352
+  },
+  {
+    "check": "wardrobe-benchmark",
+    "exitCode": 0,
+    "seconds": 1.004575252532959
+  },
+  {
+    "check": "financial-benchmark",
+    "exitCode": 0,
+    "seconds": 0.6392340660095215
+  },
+  {
+    "check": "personalized-shopping-recommendations-eval",
+    "exitCode": 0,
+    "seconds": 0.5797770023345947
+  },
+  {
+    "check": "shopping-wardrobe-gaps-eval",
+    "exitCode": 0,
+    "seconds": 0.2986137866973877
+  },
+  {
+    "check": "shopping-recommendation-scoring-eval",
+    "exitCode": 0,
+    "seconds": 0.292557954788208
+  },
+  {
+    "check": "test-check-beta-local",
+    "exitCode": 0,
+    "seconds": 0.03600811958312988
+  },
+  {
+    "check": "test-cloud-recovery-guards",
+    "exitCode": 0,
+    "seconds": 0.16251111030578613
+  },
+  {
+    "check": "test-health-canary",
+    "exitCode": 0,
+    "seconds": 0.5508580207824707
+  },
+  {
+    "check": "test-cloud-rehearsal-preparation",
+    "exitCode": 0,
+    "seconds": 6.331546068191528
+  },
+  {
+    "check": "firestore-performance",
+    "exitCode": 0,
+    "seconds": 0.3077402114868164
+  }
+]

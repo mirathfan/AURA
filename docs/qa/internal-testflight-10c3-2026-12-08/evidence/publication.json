@@ -1,0 +1,12 @@
+{
+  "beforePush": {
+    "branch": "integration/aura-intelligence-2026-12-07",
+    "draft": true,
+    "head": "c01f7ffdb2009e819d14f979498649c5d4efaef3",
+    "merged": false,
+    "state": "open"
+  },
+  "actionsWorkflows": 0,
+  "sourceBuilt": "086c999e0d50b1a2a3779ceed11fb2a0a47bb390",
+  "state": "pre-publication"
+}

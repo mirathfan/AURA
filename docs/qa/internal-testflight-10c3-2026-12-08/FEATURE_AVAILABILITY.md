@@ -1,0 +1,22 @@
+# Feature availability
+
+No new build reached any phone. The following results distinguish the integrated client and local rehearsal from the services that an installed build would contact. [Backend inventory](BACKEND_COMPATIBILITY.md) and [native observations](NATIVE_ACCEPTANCE.md) give the underlying evidence.
+
+| Feature | Local candidate | Existing production service or remaining limit |
+| --- | --- | --- |
+| Authentication, Apple and Google sign-in | Email sign-in, switching, sign-out and session restoration passed with isolated accounts. Apple entitlement and Google redirect scheme are configured. | All three providers enabled. Interactive Apple and Google login and real token refresh remain unverified. |
+| Onboarding and personalization | First-use privacy decision and owner-specific synthetic profiles exercised. Preference handling covered by regression. | No real account was created or modified. |
+| Closet and ordinary photo uploads | 320 garments rendered. Native library controls and isolated media routines exercised. | Basic storage and ingestion exist. Physical camera capture, device library behavior and a production upload remain unverified. |
+| Camera, background removal and garment classification | Camera control and permission text present. Media and ingestion tests passed. | No physical camera or live classification tested. AI photo polishing remains disabled. |
+| Product-link import, Channel3, visual search and Find Similar | Import, selection, fallback, ownership and shopping suites passed locally. | Existing import callable deployed. Channel3 binding, visual search and refresh are missing. Live Zara retrieval is unverified in this phase. Permanent provider-image retention remains disabled. |
+| AI stylist, conversation memory and outfit generation | Two recorded exhibition-to-evening replies produced cards. A typed, two-turn thread persisted. | Existing production models and callables are available in source. Updated compound-intent and quota handling need deployment. |
+| Outfit selection, single-garment edits, undo and saved outfits | Selected a specific outfit, replaced only footwear, restored the original ordered IDs, saved once and reopened the same record. | Shipping client still depends on production support for each backend response. No live AI cost incurred. |
+| Weather-aware styling | Recorded wet-weather request rendered advice and warned that boot waterproofing was unverified. | No production weather request or fresh model response. |
+| Shopping recommendations, authorization and refusal | Refusal retained the selection and made zero generation or catalog requests. Shopping scoring, matching and ownership checks passed. | Legacy search exists. New provider-dependent features cannot be relied on. |
+| Wardrobe intelligence, financial intelligence and wishlist | Wardrobe and financial benchmarks, ownership, wishlist and lifecycle tests passed locally. | Financial action and wishlist action/device services and requisite rules/indexes are missing. |
+| Calendar, outfit planning and laundry status | Covered by client, planning and wardrobe regression. No physical scheduling or laundry session was performed here. | Existing core data routes present. Notification delivery and calendar behavior on a personal iPhone remain unverified. |
+| Notifications and profile settings | User-specific routing and privacy controls tested. Existing notification configuration retained. | Remote push is unavailable in this build because the signed payload has no APNs entitlement. Wishlist push registration is also missing. Local notifications were not tested on a physical device. |
+| AI consent, privacy and account deletion | Consent revocation, maintenance, owner isolation and deletion protections passed using isolated services. | **Deletion is unsafe with this client.** Live handler can erase account data then produce a response the client rejects. Do not test deletion against production. |
+| Offline recovery | Recovery guards, foreground return, force-quit session restoration and saved-thread recovery passed locally. | Physical-device airplane mode, extended battery use, real interruptions and memory pressure require device testing. |
+
+No AuraCard component or geometry changed between the published base and application build. The screenshots show the existing layout. No production feature was switched off for this rehearsal.
