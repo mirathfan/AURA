@@ -28,8 +28,8 @@ export function priceStagingRequest(url:URL,body:unknown):Pricing {
   // Remote images use the model's full context bound, including any high-resolution image tokens.
   const maxInput=vision?(model===LUNA?1050000:model==="gpt-5.4"?1050000:400000):Math.min(embedding?300000:272000,bytes*2+8192);
   if (!vision && !embedding && bytes*2+8192>272000) throw blocked();
-  const input=embedding?.13:model===LUNA?(vision?.50:.25):model==="gpt-5.4"?5:.75;
-  const output=embedding?0:model===LUNA?(vision?.75:.50):model==="gpt-5.4"?22.5:4.5;
+  const input=embedding ? 0.13 : model===LUNA ? (vision ? 0.50 : 0.25) : model==="gpt-5.4" ? 5 : 0.75;
+  const output=embedding ? 0 : model===LUNA ? (vision ? 0.75 : 0.50) : model==="gpt-5.4" ? 22.5 : 4.5;
   return {model,input,output,maxInput,maxOutput,amount:amount(maxInput,maxOutput,input,output)};
 }
 export async function reserveStagingRequest(owner:string, price:Pricing, revision:number) {
