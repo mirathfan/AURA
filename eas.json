@@ -41,6 +41,14 @@
         "simulator": true,
         "buildConfiguration": "Release"
       }
+    },
+    "personal-testflight": {
+      "extends": "production",
+      "autoIncrement": false,
+      "distribution": "store",
+      "ios": {
+        "buildConfiguration": "Release"
+      }
     }
   },
   "submit": {
