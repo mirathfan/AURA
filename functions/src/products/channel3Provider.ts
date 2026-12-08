@@ -46,6 +46,8 @@ function categoryFor(value: string): string | undefined {
 export async function normalizeChannel3ShoppingProduct(raw: unknown, request: NormalizedSearchRequest): Promise<ProductOption | null> {
   const p = object(raw), id = text(p.id, 120), title = text(p.title);
   if (!/^[a-zA-Z0-9_-]+$/.test(id) || !title || p.age === "child" || p.age === "baby") return null;
+  // Some catalog offers omit age even when the retailer explicitly marks youth sizing.
+  if (/\b(?:kids?|youth|childrens?|toddlers?|baby|infants?|boys|girls)\b/i.test(title)) return null;
   if ((request.genderPresentation === "mens" && p.gender === "female") ||
       (request.genderPresentation === "womens" && p.gender === "male")) return null;
   const attrs = object(p.structured_attributes);

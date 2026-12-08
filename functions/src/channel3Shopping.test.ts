@@ -145,3 +145,7 @@ test("affiliate URLs retain original destination, variants, and attribution with
   expect(new URL(wrapped).searchParams.get("url")).toBe(direct);
   expect(buildAffiliateUrl(wrapped)).toBe(wrapped);
 });
+
+test.each(["Gildan Unisex Kids Softstyle Midweight T Shirt", "Youth Short Sleeve Tri-blend Tee", "Softest Crew-neck T-shirt For Boys", "Childrens Unisex T-shirt"])("excludes youth titles when the age attribute is missing: %s", async (title) => {
+  expect(await normalizeChannel3ShoppingProduct({ ...raw, age: undefined, title }, request)).toBeNull();
+});
