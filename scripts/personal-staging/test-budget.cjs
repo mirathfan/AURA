@@ -34,7 +34,7 @@ async function run() {
   await control.update({enabled:false});await assert.rejects(reserve,e=>e.code==='resource-exhausted');
   await control.update({enabled:true});await member.update({enabled:false});await assert.rejects(reserve,e=>e.code==='permission-denied');
   await member.update({enabled:true});await assert.rejects(()=>reserveStagingRequest(uid,price,2),e=>e.code==='permission-denied');
-  await db.doc('accountDeletionJobs/'+uid).set({state:'deleting'});await assert.rejects(reserve,e=>e.code==='failed-precondition');
+  await db.doc('accountDeletionJobs/'+uid).set({state:'completed',stage:'auth',apple:'not_linked'});await assert.rejects(reserve,e=>e.code==='failed-precondition');
   assert.equal((await ledger.get()).get('requests'),calls);
   console.log('PASS concurrent QA cap, global cap, duplicate settlement, unknown usage, switch, allowlist, consent version and deletion fence.');
 }
