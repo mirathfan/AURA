@@ -1,11 +1,11 @@
 import { isShoppingScopeOnly, parseStylistShoppingIntent } from "../../shared/stylistShopping";
 import { normalizeAuraSessionContext } from "../../shared/auraMemory";
 import { wardrobeFinancialIntent } from "../../shared/wardrobeFinancialIntent";
-import { AI_CONSENT_MESSAGE, AI_CONSENT_REQUIRED } from "../../shared/aiConsent";
 import { resolveOutfitTargetDay } from "../../shared/outfitTargetDay";
 import { requireClientAiConsent } from "../privacy/consentClient";
 import { getFunctions, httpsCallable } from "firebase/functions";
 
+import { serviceNotice } from "./auraServiceNotice";
 import { app, auth } from "@/src/lib/firebase";
 import {
   AURA_AGENT_ACTION_TIMEOUT_MS,
@@ -405,8 +405,9 @@ export function normalizeAuraAgentError(error: unknown): AuraAgentClientError {
   const lower = `${code ?? ""} ${originalMessage}`.toLowerCase();
 
   let message = AURA_AGENT_FALLBACK_MESSAGE;
-  if (code === AI_CONSENT_REQUIRED || (details as { code?: string } | undefined)?.code === AI_CONSENT_REQUIRED) {
-    message = AI_CONSENT_MESSAGE;
+  const notice = serviceNotice(error);
+  if (notice) {
+    message = notice;
   } else if (lower.includes("auth") || lower.includes("unauthenticated") || lower.includes("permission")) {
     message = AURA_AGENT_SIGN_IN_MESSAGE;
   } else if (lower.includes("not enough") || lower.includes("minimum closet")) {
@@ -439,6 +440,8 @@ export function normalizeAuraAgentError(error: unknown): AuraAgentClientError {
 export function buildAuraAgentFallbackMessage(error?: unknown) {
   if (!error) return AURA_AGENT_FALLBACK_MESSAGE;
   const normalized = normalizeAuraAgentError(error);
+  const notice = serviceNotice(normalized);
+  if (notice) return notice;
   return normalized.code === "auth/unauthenticated" || normalized.message === AURA_AGENT_SIGN_IN_MESSAGE
     ? AURA_AGENT_SIGN_IN_MESSAGE
     : AURA_AGENT_FALLBACK_MESSAGE;

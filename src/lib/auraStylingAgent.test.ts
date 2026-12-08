@@ -443,3 +443,38 @@ describe("aura styling agent client helpers", () => {
     expect(buildAuraAgentCallablePayload({ query: "outfit", localDate: "today" }).localDate).toBeUndefined();
   });
 });
+
+describe("safe styling failure messages", () => {
+  const now = Date.parse("2026-12-08T12:12:34Z");
+  beforeEach(() => { jest.spyOn(Date, "now").mockReturnValue(now); });
+  afterEach(() => jest.restoreAllMocks());
+  const quota = (retryAt: unknown, window?: string) => ({
+    code: "functions/resource-exhausted", message: "private diagnostics", details: {retryAt, window},
+  });
+
+  it("keeps the server's daily reset in local time through normalization and chat fallback", () => {
+    const retryAt = Date.parse("2026-12-09T00:00:00Z");
+    const error = normalizeAuraAgentError(quota(retryAt, "day"));
+    expect(error.message).toContain("daily limit");
+    const reset = new Date(retryAt).toLocaleString(undefined, {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+    expect(buildAuraAgentFallbackMessage(error)).toContain(reset);
+    expect(buildAuraAgentFallbackMessage(error)).not.toContain("private diagnostics");
+  });
+
+  it("keeps brief waits distinct from daily exhaustion", () => {
+    expect(buildAuraAgentFallbackMessage(quota(now + 26000, "minute"))).toContain("26 seconds");
+    expect(buildAuraAgentFallbackMessage(quota(now + 1000, "minute"))).toContain("1 second.");
+    expect(buildAuraAgentFallbackMessage(quota(now + 3600000))).toContain("Try again after");
+  });
+
+  it.each([undefined, null, NaN, "private", now - 1, now + 172800000])("does not invent a reset for %s", value => {
+    const message = buildAuraAgentFallbackMessage(quota(value, "day"));
+    expect(message).toContain("daily limit");
+    expect(message).not.toMatch(/moment|after|private|invalid date/i);
+  });
+
+  it("preserves maintenance and consent guidance instead of retrying", () => {
+    expect(buildAuraAgentFallbackMessage({code:"functions/unavailable", details:{code:"AI_MAINTENANCE"}})).toContain("wardrobe");
+    expect(buildAuraAgentFallbackMessage({details:{code:"AI_CONSENT_REQUIRED"}})).toContain("Privacy & AI");
+  });
+});
