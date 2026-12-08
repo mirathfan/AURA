@@ -55,6 +55,11 @@ export function priceStagingRequest(url:URL,body:unknown):Pricing {
   const output=embedding ? 0 : model===LUNA ? (vision ? 0.75 : 0.50) : model==="gpt-5.4" ? 22.5 : 4.5;
   return {model,input,output,maxInput,maxOutput,amount:amount(maxInput,maxOutput,input,output)};
 }
+// Best-effort retrieval must leave room for the outfit and follow-up turns.
+export function stagingMinuteAvailable(count: number, model: string) {
+  return safe(count) && count < (model.startsWith("text-embedding-") ? 9 : 12);
+}
+
 export async function reserveStagingRequest(owner:string, price:Pricing, revision:number) {
   await verifyStagingPrincipal();
   const db=getFirestore(),ledger=db.doc("releaseControl/openAi10c4"),entry=ledger.collection("requests").doc(),member=db.doc("stagingMembers/"+owner),quota=member.collection("providerMinutes").doc(String(Math.floor(Date.now()/60000)));
@@ -64,7 +69,7 @@ export async function reserveStagingRequest(owner:string, price:Pricing, revisio
     const consent=c.data();
     if (!l.exists || l.get("project")!==STAGING_PROJECT || l.get("capMicros")!==CAP || l.get("enabled")!==true || control.get("enabled")!==true) throw exhausted();
     if (!m.exists || m.get("enabled")!==true || !["qa","personal"].includes(m.get("kind")) || !isCurrentAiConsent(consent) || consent?.revision!==revision) throw new HttpsError("permission-denied","Staging AI requires an authorized active account with current consent.");
-    const count=q.exists?q.get("count"):0;if(!safe(count)||count>=12) throw new HttpsError("resource-exhausted","Short-term AI limit reached. Try again in a minute.");
+    const count=q.exists?q.get("count"):0;if(!stagingMinuteAvailable(count, price.model)) throw new HttpsError("resource-exhausted","Short-term AI limit reached. Try again in a minute.");
     const qa=m.get("kind")==="qa";const held=budgetAfter(l.get("committedMicros"),price.amount,CAP);const qaHeld=qa?budgetAfter(l.get("qaCommittedMicros"),price.amount,QA_CAP):l.get("qaCommittedMicros");
     tx.update(ledger,{committedMicros:held,qaCommittedMicros:qaHeld,requests:FieldValue.increment(1)});
     tx.set(quota,{count:count+1});tx.create(entry,{state:"reserved",qa,model:price.model,reservedMicros:price.amount,createdAt:FieldValue.serverTimestamp()});

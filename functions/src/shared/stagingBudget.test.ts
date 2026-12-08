@@ -1,4 +1,4 @@
-import { CAP, QA_CAP, budgetAfter, priceStagingRequest } from "./stagingBudget";
+import { stagingMinuteAvailable, CAP, QA_CAP, budgetAfter, priceStagingRequest } from "./stagingBudget";
 import { STAGING_PROJECT, isPersonalStaging } from "./personalStaging";
 const url=new URL("https://api.openai.com/v1/responses");
 const quote=(over={})=>priceStagingRequest(url,JSON.stringify({model:"gpt-6-luna",input:"A simple outfit",max_output_tokens:3072,store:false,service_tier:"default",...over}));
@@ -29,4 +29,12 @@ it("reserves a bounded price for each high-detail Mini ingestion image and fails
   expect(price([part,part,part,part]).maxInput).toBe(400000);
   expect(price([{...part,image_url:{...part.image_url,detail:"original"}}]).maxInput).toBe(400000);
   expect(price([part,{type:"other"}]).maxInput).toBe(400000);
+});
+
+test("optional embeddings leave three slots for conversation within the existing minute cap", () => {
+  expect(stagingMinuteAvailable(8, "text-embedding-3-large")).toBe(true);
+  expect(stagingMinuteAvailable(9, "text-embedding-3-large")).toBe(false);
+  expect(stagingMinuteAvailable(11, "gpt-6-luna")).toBe(true);
+  expect(stagingMinuteAvailable(12, "gpt-6-luna")).toBe(false);
+  expect(stagingMinuteAvailable(-1, "gpt-6-luna")).toBe(false);
 });
