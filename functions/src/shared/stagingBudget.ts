@@ -14,6 +14,26 @@ export function budgetAfter(current:unknown, cost:number, cap:number) {
   if (!safe(current) || !safe(cost) || !cost || current+cost>cap) throw exhausted();
   return current+cost;
 }
+/** A narrow bound for the photo-ingestion Chat Completions payload. Other image shapes retain the full context reservation. */
+function boundedMiniPhotoTokens(body: Record<string, any>, bytes: number): number | null {
+  if (body.model !== "gpt-5.4-mini" || !Array.isArray(body.messages) || bytes > 64000 ||
+      Object.keys(body).some(k => !["model","messages","max_completion_tokens","service_tier","store","temperature","response_format"].includes(k))) return null;
+  let images = 0;
+  for (const message of body.messages) {
+    if (!message || !["system","user"].includes(message.role) || Object.keys(message).some(k => !["role","content"].includes(k))) return null;
+    if (typeof message.content === "string") continue;
+    if (!Array.isArray(message.content)) return null;
+    for (const part of message.content) {
+      if (part?.type === "text" && typeof part.text === "string" && Object.keys(part).length === 2) continue;
+      const image = part?.image_url;
+      if (part?.type !== "image_url" || Object.keys(part).length !== 2 || image?.detail !== "high" ||
+          typeof image.url !== "string" || !image.url.startsWith("https://") || Object.keys(image).length !== 2) return null;
+      images++;
+    }
+  }
+  // The published high-detail maximum is 2,500 patches at a 1.2 multiplier. Allow 5,000 per image plus framing.
+  return images >= 1 && images <= 3 ? bytes * 2 + 8192 + images * 5000 : null;
+}
 export function priceStagingRequest(url:URL,body:unknown):Pricing {
   if (url.origin!=="https://api.openai.com" || url.search || typeof body!=="string") throw blocked();
   const b=JSON.parse(body), route=url.pathname;
@@ -28,7 +48,8 @@ export function priceStagingRequest(url:URL,body:unknown):Pricing {
   if (!safe(maxOutput) || maxOutput>8192 || (!embedding && !maxOutput) || bytes>(vision?24*1024*1024:144000)) throw blocked();
   // UTF-8 bytes bound ordinary text tokens. Add framing per wire byte plus a fixed protocol allowance.
   // Remote images use the model's full context bound, including any high-resolution image tokens.
-  const maxInput=vision?(model===LUNA?1050000:model==="gpt-5.4"?1050000:400000):Math.min(embedding?300000:272000,bytes*2+8192);
+  const photoBound = vision && route === "/v1/chat/completions" ? boundedMiniPhotoTokens(b,bytes) : null;
+  const maxInput=vision?photoBound ?? (model===LUNA?1050000:model==="gpt-5.4"?1050000:400000):Math.min(embedding?300000:272000,bytes*2+8192);
   if (!vision && !embedding && bytes*2+8192>272000) throw blocked();
   const input=embedding ? 0.13 : model===LUNA ? (vision ? 0.50 : 0.25) : model==="gpt-5.4" ? 5 : 0.75;
   const output=embedding ? 0 : model===LUNA ? (vision ? 0.75 : 0.50) : model==="gpt-5.4" ? 22.5 : 4.5;

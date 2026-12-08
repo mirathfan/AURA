@@ -1,3 +1,4 @@
+import { isPersonalStaging } from "./shared/personalStaging";
 import { retireUnreferencedMedia, removeRetiredUpload } from "./shared/mediaSafety";
 import { saveUserFile } from "./shared/accountStorage";
 import { isAccountDeleting } from "./shared/accountLifecycle";
@@ -1499,6 +1500,7 @@ async function extractWithOpenAI(photoUrls: string[]): Promise<RawExtraction> {
     },
     body: JSON.stringify({
       model: MODEL,
+      ...(isPersonalStaging() ? { max_completion_tokens: 3072, service_tier: "default", store: false } : {}),
       temperature: 0,
       response_format: { type: "json_object" },
       messages: [

@@ -18,3 +18,15 @@ it("separates production, offline emulators and live staging",()=>{
   expect(isPersonalStaging({AURA_PERSONAL_STAGING:"1",GCLOUD_PROJECT:STAGING_PROJECT})).toBe(true);
   for(const env of [{GCLOUD_PROJECT:STAGING_PROJECT},{AURA_PERSONAL_STAGING:"1",GCLOUD_PROJECT:"other-project"},{AURA_PERSONAL_STAGING:"1",GCLOUD_PROJECT:STAGING_PROJECT,FIRESTORE_EMULATOR_HOST:"localhost"},{AURA_PERSONAL_STAGING:"1",GCLOUD_PROJECT:STAGING_PROJECT,FIREBASE_CONFIG:JSON.stringify({projectId:"other-project"})}])expect(()=>isPersonalStaging(env)).toThrow();
 });
+
+it("reserves a bounded price for each high-detail Mini ingestion image and fails closed for other shapes", () => {
+  const url = new URL("https://api.openai.com/v1/chat/completions");
+  const part = {type:"image_url",image_url:{url:"https://example.test/owned-photo",detail:"high"}};
+  const price = (parts: unknown[]) => priceStagingRequest(url,JSON.stringify({model:"gpt-5.4-mini",messages:[{role:"user",content:parts}],max_completion_tokens:3072}));
+  expect(price([part]).maxInput).toBeGreaterThan(13000);
+  expect(price([part]).amount).toBeLessThan(100000);
+  expect(price([part,part]).maxInput - price([part]).maxInput).toBeGreaterThan(5000);
+  expect(price([part,part,part,part]).maxInput).toBe(400000);
+  expect(price([{...part,image_url:{...part.image_url,detail:"original"}}]).maxInput).toBe(400000);
+  expect(price([part,{type:"other"}]).maxInput).toBe(400000);
+});
