@@ -1,3 +1,4 @@
+import { assertActiveInTransaction } from "./accountLifecycle";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
 import { STAGING_PROJECT, LUNA, verifyStagingPrincipal } from "./personalStaging";
@@ -18,6 +19,7 @@ export function priceStagingRequest(url:URL,body:unknown):Pricing {
   const b=JSON.parse(body), route=url.pathname;
   if (!["/v1/responses","/v1/chat/completions","/v1/embeddings"].includes(route) || b.tools?.length || b.previous_response_id || b.conversation || b.background || b.n>1 || b.service_tier && b.service_tier!=="default" || /"(?:file_id|input_file|input_audio|audio_url|prompt_cache_retention)"\s*:/.test(body)) throw blocked();
   const embedding=route==="/v1/embeddings", vision=/"(?:image_url|input_image)"\s*[:,]/.test(body);
+  if (b.prompt || b.modalities || b.audio || b.web_search_options || b.tools || b.tool_choice || b.n !== undefined && b.n !== 1 || embedding && !(typeof b.input==="string" || Array.isArray(b.input) && b.input.every((v:unknown)=>typeof v==="string"))) throw blocked();
   const model=String(b.model);
   if (embedding ? model!=="text-embedding-3-large" : ![LUNA,"gpt-5.4-mini","gpt-5.4"].includes(model)) throw blocked();
   if (model!==LUNA && !embedding && !vision) throw blocked(); // legacy styling cannot fall back
@@ -36,10 +38,11 @@ export async function reserveStagingRequest(owner:string, price:Pricing, revisio
   await verifyStagingPrincipal();
   const db=getFirestore(),ledger=db.doc("releaseControl/openAi10c4"),entry=ledger.collection("requests").doc(),member=db.doc("stagingMembers/"+owner),quota=member.collection("providerMinutes").doc(String(Math.floor(Date.now()/60000)));
   await db.runTransaction(async tx=>{
-    const [l,m,q,c,d,control]=await tx.getAll(ledger,member,quota,db.doc("users/"+owner+"/"+AI_CONSENT_DOCUMENT),db.doc("accountDeletionJobs/"+owner),db.doc("releaseControl/ai"));
+    await assertActiveInTransaction(tx,owner,false);
+    const [l,m,q,c,control]=await tx.getAll(ledger,member,quota,db.doc("users/"+owner+"/"+AI_CONSENT_DOCUMENT),db.doc("releaseControl/ai"));
     const consent=c.data();
     if (!l.exists || l.get("project")!==STAGING_PROJECT || l.get("capMicros")!==CAP || l.get("enabled")!==true || control.get("enabled")!==true) throw exhausted();
-    if (!m.exists || m.get("enabled")!==true || !["qa","personal"].includes(m.get("kind")) || d.exists || !isCurrentAiConsent(consent) || consent?.revision!==revision) throw new HttpsError("permission-denied","Staging AI requires an authorized active account with current consent.");
+    if (!m.exists || m.get("enabled")!==true || !["qa","personal"].includes(m.get("kind")) || !isCurrentAiConsent(consent) || consent?.revision!==revision) throw new HttpsError("permission-denied","Staging AI requires an authorized active account with current consent.");
     const count=q.exists?q.get("count"):0;if(!safe(count)||count>=12) throw new HttpsError("resource-exhausted","Short-term AI limit reached. Try again in a minute.");
     const qa=m.get("kind")==="qa";const held=budgetAfter(l.get("committedMicros"),price.amount,CAP);const qaHeld=qa?budgetAfter(l.get("qaCommittedMicros"),price.amount,QA_CAP):l.get("qaCommittedMicros");
     tx.update(ledger,{committedMicros:held,qaCommittedMicros:qaHeld,requests:FieldValue.increment(1)});
@@ -52,7 +55,7 @@ export async function reserveStagingRequest(owner:string, price:Pricing, revisio
     const model=String(event.model??"");if(model!==price.model&&!new RegExp("^"+price.model.replace(/[.]/g,"\\.")+"-\\d{4}-\\d{2}-\\d{2}$").test(model))return;
     // Keep the upper price on all reported input, including cache writes when no separate count is provided.
     const charged=amount(i,o,price.input,price.output),refund=price.amount-charged;
-    await db.runTransaction(async tx=>{const snap=await tx.get(entry);if(snap.get("state")!=="reserved")return;
+    await db.runTransaction(async tx=>{await assertActiveInTransaction(tx,owner,false);const snap=await tx.get(entry);if(snap.get("state")!=="reserved")return;
       tx.update(entry,{state:"accounted",providerModel:model,inputTokens:i,outputTokens:o,cachedTokens:usage.input_tokens_details?.cached_tokens??0,reasoningTokens:usage.output_tokens_details?.reasoning_tokens??0,accountedMicros:charged});
       tx.update(ledger,{committedMicros:FieldValue.increment(-refund),...(snap.get("qa")?{qaCommittedMicros:FieldValue.increment(-refund)}:{})});});
   };
