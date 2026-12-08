@@ -49,3 +49,22 @@ it("recognizes an exhibition through evening without accepting unrelated setting
   expect(compoundOccasion("a daytime exhibition or an evening event")).toBeUndefined();
   expect(compoundOccasion("an evening exhibition")).toBeUndefined();
 });
+
+it.each([
+  "I have a daytime exhibition and then a relaxed evening event. I want a skirt with an easy flat shoe.",
+  "I have work during the day and dinner afterwards. Give me something suitable for both.",
+])("recognizes the recorded styling brief in auto mode: %s", query => {
+  expect(classifyAuraStylingAgentIntent({query, mode:"auto"}).mode).toBe("generate_outfit");
+});
+
+it("does not turn a negative instruction into a generation", () => {
+  expect(classifyAuraStylingAgentIntent({query:"Daytime event then evening event. Do not give me anything."}).mode).toBe("unknown");
+});
+
+it("does not convert unrelated two-stop requests into outfits", () => {
+  expect(classifyAuraStylingAgentIntent({query:"Daytime event then evening event. Give me a reminder."}).mode).toBe("unknown");
+});
+
+it("does not generate just because an itinerary has two stops", () => {
+  expect(classifyAuraStylingAgentIntent({query:"I have a daytime exhibition and then an evening event."}).mode).toBe("unknown");
+});

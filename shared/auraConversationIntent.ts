@@ -13,14 +13,21 @@ export function overridesUsualStylePreferences(value: string): boolean {
   return /\bignore (?:my )?(?:usual|normal|saved|regular) (?:neutral )?(?:style|preferences?|palette|colou?rs?)\b/.test(normalized(value));
 }
 
+// Narrow auto-routing to a garment pairing or a request for one look that serves both stops.
+export function requestsTransitionLook(value: string): boolean {
+  const text = normalized(value);
+  if (/\b(?:do not|don't|never) (?:give|make|suggest|put together)\b/.test(text)) return false;
+  const garmentPair = /\bi (?:want|need|would like) (?:(?:an?|my|some|the) (?:[\w-]+ ){0,3})?(?:skirt|jeans|trousers|pants|shirt|blouse|sweater) (?:with|and) (?:an? |my )?(?:[\w-]+ ){0,3}(?:shoes?|flats?|boots?|loafers?|sneakers?)\b/;
+  return garmentPair.test(text) ||
+    /\b(?:give me|suggest|put together) something (?:suitable for|that works for) both\b/.test(text);
+}
+
 /** Explicit requests for clothes, including conversational wording without "outfit". */
 export function isExplicitOutfitRequest(value: string): boolean {
   const text = normalized(value);
   if (compoundOccasion(text)) {
     if (/\b(?:give me|put together|make me|suggest|dress|wear|style|outfit|look)\b/.test(text)) return true;
-    // A requested pairing is a styling brief even when neither "outfit" nor "wear" appears.
-    const garmentPair = /\bi (?:want|need|would like) (?:(?:an?|my|some|the) (?:[\w-]+ ){0,3})?(?:skirt|jeans|trousers|pants|shirt|blouse|sweater) (?:with|and) (?:an? |my )?(?:[\w-]+ ){0,3}(?:shoes?|flats?|boots?|loafers?|sneakers?)\b/;
-    if (garmentPair.test(text)) return true;
+    if (requestsTransitionLook(text)) return true;
   }
   return /\b(?:dress|skirt|trouser|denim|outfit|layering) ideas?\b|\bcomplete (?:version|combination|look)\b.*\b(?:own|closet|wardrobe)\b|\b(?:want|need|like)\b.*\b(?:tee|shirt|jeans|skirt|jacket)\b.*\b(?:lead|anchor|focus|proportions)\b|\b(?:two|three|four|five) (?:\w+ ){0,3}(?:looks|outfits|directions)\b/.test(text) ||
     overridesUsualStylePreferences(text) ||

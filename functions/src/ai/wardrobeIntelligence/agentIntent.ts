@@ -1,6 +1,6 @@
 import { compoundOccasion } from "../../../../shared/auraOccasions";
 import { parseFootwearSwap } from "./footwearSwap";
-import { isContextualStylingFollowup, isNegativeOutfitFeedback, outfitExclusionClauses } from "../../../../shared/auraConversationIntent";
+import { isContextualStylingFollowup, requestsTransitionLook, isNegativeOutfitFeedback, outfitExclusionClauses } from "../../../../shared/auraConversationIntent";
 import { normalizeOutfitRoleAlias } from "./outfitRole";
 import { isWorkOccasion } from "./outfitSignals";
 import type { WardrobeRetrievalFormality } from "./retrievalTypes";
@@ -373,6 +373,9 @@ function classifyMode(request: AuraStylingAgentRequest, text: string): {
       confidence: 0.88,
       reason: "styling request anchored to selected closet items",
     };
+  }
+  if (compoundOccasion(text) && requestsTransitionLook(text)) {
+    return { mode: "generate_outfit", confidence: 0.88, reason: "explicit styling request across occasions" };
   }
   if (isWorkOccasion(text) || /\b(outfits?|wear|looks?|style|fits?|dress me)\b/.test(text)) {
     return { mode: "generate_outfit", confidence: 0.88, reason: "outfit generation language" };
