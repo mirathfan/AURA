@@ -1,3 +1,4 @@
+import "./shared/stagingRuntime";
 import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";

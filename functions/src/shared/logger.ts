@@ -1,3 +1,6 @@
+import { isPersonalStaging } from "./personalStaging";
+import { getFirestore } from "firebase-admin/firestore";
+import { HttpsError } from "firebase-functions/v2/https";
 import { runWithAiConsentScope } from "./aiConsent";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
@@ -56,6 +59,12 @@ export function tracedHandler(handler: (...args: any[]) => any) {
     const traceId = randomUUID().slice(0, 8);
     return runWithAiConsentScope(() => logContext.run({ traceId }, () => {
       logger.info("request started");
+      if (isPersonalStaging() && args[0]?.auth?.uid) {
+        return getFirestore().doc("stagingMembers/"+args[0].auth.uid).get().then(member=>{
+          if(member.get("enabled")!==true) throw new HttpsError("permission-denied","Personal staging access required.");
+          return handler(...args);
+        });
+      }
       return handler(...args);
     }));
   };

@@ -1,3 +1,5 @@
+import { isPersonalStaging } from "./personalStaging";
+import { priceStagingRequest, reserveStagingRequest } from "./stagingBudget";
 import { checkCatalogDispatch } from "./catalogAuthority";
 import { logger as providerLogger } from "firebase-functions";
 import { assertActiveInTransaction, assertAccountActive, deletionRef } from "./accountLifecycle";
@@ -166,12 +168,33 @@ export const consentedProviderFetch: typeof fetch = async (input, init) => {
       body = JSON.stringify(payload);
     }
     if (denied || timedOut) throw transportError(new Error("Provider request aborted"));
+    let settle: Awaited<ReturnType<typeof reserveStagingRequest>> | undefined;
+    if (isPersonalStaging()) {
+      if (url.hostname !== "api.openai.com") throw new HttpsError("failed-precondition","Live shopping has no verified staging allowance.");
+      settle = await reserveStagingRequest(owner, priceStagingRequest(url,body), record.revision);
+      await recheck();
+    }
     if (url.hostname === "api.openai.com") providerLogger.info("openai_request", { requests: 1 });
     if (url.hostname !== "api.openai.com") await checkCatalogDispatch(owner);
     const response = await fetch(input, { ...init, body, signal: controller.signal, redirect: "error" });
     if (denied) throw consentRequired();
     if (!response.body) { await recheck(); cleanup(); return response; }
     const reader = response.body.getReader();
+    const capture: Buffer[] = [];
+    let captureSize = 0;
+    const reconcile = async () => {
+      if (!settle || !response.ok || captureSize > 2_000_000) return;
+      try {
+        const raw = Buffer.concat(capture).toString("utf8");
+        if (response.headers.get("content-type")?.includes("text/event-stream")) {
+          for (const line of raw.split("\n")) {
+            if (!line.startsWith("data:")) continue;
+            const json=line.slice(5).trim(); if (!json || json==="[DONE]") continue;
+            const event=JSON.parse(json); if (event.type==="response.completed") await settle(event.response);
+          }
+        } else await settle(JSON.parse(raw));
+      } catch { /* Unknown or incomplete usage keeps the full durable reservation. */ }
+    };
     const guardedBody = new ReadableStream<Uint8Array>({
       async pull(stream) {
         try {
@@ -179,9 +202,13 @@ export const consentedProviderFetch: typeof fetch = async (input, init) => {
           if (denied || timedOut) throw transportError(new Error("Provider response aborted"));
           if (next.done) {
             await recheck();
+            await reconcile();
             cleanup();
             stream.close();
-          } else stream.enqueue(next.value);
+          } else {
+            if (settle) { captureSize+=next.value.length; if (captureSize<=2_000_000) capture.push(Buffer.from(next.value)); else capture.length=0; }
+            stream.enqueue(next.value);
+          }
         } catch (error) {
           cleanup();
           controller.abort();

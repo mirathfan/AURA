@@ -1,3 +1,4 @@
+import { isPersonalStaging, LUNA } from "./shared/personalStaging";
 import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
 import { consentedProviderFetch } from "./shared/aiConsent";
 import { getApps, initializeApp } from "firebase-admin/app";
@@ -87,8 +88,7 @@ async function parseSwipeIntent(
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: MODEL,
-        temperature: 0,
+        ...(isPersonalStaging() ? {model:LUNA,reasoning_effort:"low",service_tier:"default",max_completion_tokens:4096} : {model:MODEL,temperature:0}),
         response_format: { type: "json_object" },
         messages: [
           {

@@ -1,3 +1,4 @@
+import { isPersonalStaging } from "../../shared/personalStaging";
 export const AI_METADATA_VERSION = 3;
 export const EMBEDDING_TEXT_VERSION = 3;
 export const EMBEDDING_VERSION = 1;
@@ -22,6 +23,7 @@ export type WardrobeIntelligenceConfig = {
 export type OutfitGenerationConfig = {
   model: string;
   internalLunaLow?: true;
+  liveLunaLow?: true;
   maxCandidatesPerCategory: number;
   maxOutfits: number;
   enableRepair: boolean;
@@ -73,9 +75,11 @@ function internalLunaLow(): boolean {
 
 export function outfitGenerationConfig(): OutfitGenerationConfig {
   const luna = internalLunaLow();
+  const live = isPersonalStaging();
   return {
-    model: luna ? "gpt-6-luna" :
+    model: luna || live ? "gpt-6-luna" :
       String(process.env.AURA_OUTFIT_GENERATION_MODEL ?? "").trim() || DEFAULT_OUTFIT_GENERATION_MODEL,
+    ...(live ? {liveLunaLow:true as const} : {}),
     ...(luna ? { internalLunaLow: true as const } : {}),
     maxCandidatesPerCategory: parsePositiveInt(
       process.env.AURA_OUTFIT_GENERATION_MAX_CANDIDATES_PER_CATEGORY,

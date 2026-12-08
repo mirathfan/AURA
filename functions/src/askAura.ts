@@ -1,3 +1,4 @@
+import { conversationalModel } from "./shared/personalStaging";
 import { groundLegacyAuraResponse } from "../../shared/auraGrounding";
 import { withoutFinancialTurns } from "../../shared/wardrobeFinancialIntent";
 import { runFinancialAgent } from "./ai/wardrobeIntelligence/agentFinancial";
@@ -1181,7 +1182,7 @@ export const askAura = onCall(
 
     try {
       const response = await client.responses.create({
-        model: "gpt-5.4",
+        ...conversationalModel(),
         input: [
           {
             role: "developer",

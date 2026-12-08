@@ -1,3 +1,4 @@
+import { conversationalModel } from "./shared/personalStaging";
 import { groundLegacyAuraResponse } from "../../shared/auraGrounding";
 import { withoutFinancialTurns } from "../../shared/wardrobeFinancialIntent";
 import { runFinancialAgent } from "./ai/wardrobeIntelligence/agentFinancial";
@@ -1564,7 +1565,7 @@ export const askAuraStream = onRequest(
 
         let streamedText = "";
         const stream = client.responses.stream({
-          model: "gpt-5.4",
+          ...conversationalModel(),
           input: [
             {
               role: "developer",
@@ -1688,7 +1689,7 @@ export const askAuraStream = onRequest(
         uidHash, path: "structured", contextMode: "full", secondModelCall: "skipped",
       });
       const structured = await client.responses.create({
-        model: "gpt-5.4",
+        ...conversationalModel(),
         input: [
           {
             role: "developer",

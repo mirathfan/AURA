@@ -1,3 +1,4 @@
+import { isPersonalStaging } from "./shared/personalStaging";
 import { createHash } from "node:crypto";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
@@ -12,7 +13,7 @@ const privateKey = defineSecret("APPLE_REVOCATION_PRIVATE_KEY");
 const teamId = defineString("APPLE_REVOCATION_TEAM_ID", { default: "" });
 const keyId = defineString("APPLE_REVOCATION_KEY_ID", { default: "" });
 const clientId = defineString("APPLE_REVOCATION_CLIENT_ID", { default: "com.kasat.aura" });
-export const revokeAppleForAccountDeletion = onCall({ secrets: [privateKey], timeoutSeconds: 60 }, async (request) => {
+export const revokeAppleForAccountDeletion = onCall({ secrets: isPersonalStaging() && process.env.AURA_STAGING_APPLE_REVOCATION !== "1" ? [] : [privateKey], timeoutSeconds: 60 }, async (request) => {
   const uid = request.auth?.uid;
   if (!uid) throw new HttpsError("unauthenticated", "Sign in to manage Apple authorization.");
   assertRecentAuthentication(request.auth?.token.auth_time);

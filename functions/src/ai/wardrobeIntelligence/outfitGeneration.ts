@@ -282,7 +282,7 @@ async function requestOutfitJson(args: {
   const config = outfitGenerationConfig();
   const body = {
     model: config.model,
-    ...(config.internalLunaLow ? {
+    ...(config.internalLunaLow || config.liveLunaLow ? {
       reasoning: { effort: "low" },
       service_tier: "default",
       store: false,
