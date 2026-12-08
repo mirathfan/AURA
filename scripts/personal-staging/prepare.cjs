@@ -1,0 +1,21 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const {prepare}=require('../prepare-cloud-rehearsal.cjs');
+const PROJECT='aura-rehearsal-20261011', NUMBER='1087494190017';
+function stageRules(text,storage) {
+  const predicate='return request.auth != null;';
+  if(text.split(predicate).length!==2) throw Error('Review the changed sign-in rule before packaging');
+  const member=storage?'firestore.get(/databases/(default)/documents/stagingMembers/$(request.auth.uid))':'get(/databases/$(database)/documents/stagingMembers/$(request.auth.uid))';
+  return text.replace(predicate,'return request.auth != null && '+member+'.data.enabled == true;');
+}
+function preparePersonal(id,no,dir) {
+  if(id!==PROJECT || no!==NUMBER)throw Error('Unexpected staging target');
+  const manifest=prepare(id,dir);
+  for(const name of ['firestore.rules','storage.rules']){
+    const p=path.join(dir,name);fs.writeFileSync(p,stageRules(fs.readFileSync(p,'utf8'),name==='storage.rules'));
+  }
+  fs.writeFileSync(path.join(dir,'functions','.env.'+id),'AURA_PERSONAL_STAGING=1\nAURA_STAGING_APPLE_REVOCATION=0\nCHANNEL3_ENABLED=false\nCHANNEL3_USE_API_KEY=false\n');
+  fs.writeFileSync(path.join(dir,'personal-staging.json'),JSON.stringify({project:id,number:no,source:manifest.sourceRevision,mode:'personal-staging',runtime:'aura-personal-runtime@'+id+'.iam.gserviceaccount.com'},null,2));
+}
+module.exports={PROJECT,NUMBER,stageRules,preparePersonal};
+if(require.main===module)preparePersonal(...process.argv.slice(2));
