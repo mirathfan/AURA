@@ -1,3 +1,4 @@
+import { personalStaging, cacheKey } from "./personalStaging";
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
@@ -35,7 +36,7 @@ function getAsyncStoragePersistence(storage: typeof AsyncStorage): Persistence {
 
     async _isAvailable() {
       try {
-        const testKey = "__firebase_auth_storage_test__";
+        const testKey = cacheKey("__firebase_auth_storage_test__");
         await storage.setItem(testKey, "1");
         await storage.removeItem(testKey);
         return true;
@@ -45,16 +46,16 @@ function getAsyncStoragePersistence(storage: typeof AsyncStorage): Persistence {
     }
 
     _set(key: string, value: unknown) {
-      return storage.setItem(key, JSON.stringify(value));
+      return storage.setItem(cacheKey(key), JSON.stringify(value));
     }
 
     async _get<T>(key: string): Promise<T | null> {
-      const value = await storage.getItem(key);
+      const value = await storage.getItem(cacheKey(key));
       return value ? (JSON.parse(value) as T) : null;
     }
 
     _remove(key: string) {
-      return storage.removeItem(key);
+      return storage.removeItem(cacheKey(key));
     }
 
     _addListener() {
@@ -140,7 +141,9 @@ function initializeFirebaseServices(): FirebaseServices | null {
     const config = isUsingLocalEmulators()
       ? { ...firebaseConfigStatus.config, projectId: LOCAL_EMULATOR_PROJECT_ID }
       : firebaseConfigStatus.config;
-    const app = getApps().length ? getApp() : initializeApp(config);
+    const name = personalStaging ? "aura-personal-staging" : "[DEFAULT]";
+    const app = getApps().some(candidate=>candidate.name===name) ? getApp(name) : initializeApp(config,name);
+    if (app.options.projectId !== config.projectId) throw new Error("Firebase environment mismatch");
     let auth: Auth;
     try {
       auth = initializeAuth(app, {

@@ -1,3 +1,4 @@
+import { cacheKey } from "./personalStaging";
 import { useEffect, useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
@@ -246,7 +247,7 @@ export function recordAdditionalWear(
   dateKey: string,
 ) {
   const ids = ownedWearIds(itemIds),
-    storageKey = `aura.pendingWear.${uid}.${dateKey}.${ids.join(",")}`;
+    storageKey = cacheKey(`aura.pendingWear.${uid}.${dateKey}.${ids.join(",")}`);
   const pending = additionalWears.get(storageKey);
   if (pending) return pending;
   const request = (async () => {
@@ -278,6 +279,6 @@ export function recordAdditionalWear(
 /** Permanent account deletion removes remaining non-financial retry receipts. */
 export async function deleteFinancialDeviceReceipts(uid: string) {
   clearFinancialSession(uid);
-  const keys = (await AsyncStorage.getAllKeys()).filter(key => key.startsWith(`aura.pendingWear.${uid}.`));
+  const keys = (await AsyncStorage.getAllKeys()).filter(key => key.startsWith(cacheKey(`aura.pendingWear.${uid}.`)));
   await AsyncStorage.multiRemove(keys);
 }

@@ -1,3 +1,4 @@
+import { cacheKey } from "./personalStaging";
 import { Platform } from "react-native";
 import { getFunctions, httpsCallable } from "firebase/functions";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -18,8 +19,8 @@ export async function optInWishlistPush(
   await register(token);
   return "enabled";
 }
-const deviceKey = "aura.wishlist.push.device";
-const optInKey = "aura.wishlist.push.owner";
+const deviceKey = cacheKey("aura.wishlist.push.device");
+const optInKey = cacheKey("aura.wishlist.push.owner");
 async function deviceId() {
   let value = await AsyncStorage.getItem(deviceKey);
   if (!value) {

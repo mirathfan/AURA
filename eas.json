@@ -49,6 +49,20 @@
       "ios": {
         "buildConfiguration": "Release"
       }
+    },
+    "personal-testflight-staging": {
+      "distribution": "store",
+      "environment": "preview",
+      "credentialsSource": "local",
+      "autoIncrement": false,
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "personal-staging",
+        "EXPO_PUBLIC_AURA_AGENT_ENABLED": "1"
+      },
+      "ios": {
+        "image": "macos-sequoia-15.6-xcode-26.0",
+        "buildConfiguration": "Release"
+      }
     }
   },
   "submit": {
