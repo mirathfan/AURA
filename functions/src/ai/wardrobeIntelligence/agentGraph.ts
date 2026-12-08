@@ -1,3 +1,5 @@
+import { logger } from "firebase-functions";
+import { isPersonalStaging } from "../../shared/personalStaging";
 import { isShoppingScopeOnly, parseStylistShoppingIntent } from "../../../../shared/stylistShopping";
 import { missingReference } from "../../../../shared/auraReferences";
 import { runFinancialAgent } from "./agentFinancial";
@@ -204,6 +206,17 @@ function appendNodeDiagnostics(
   mode: AuraStylingAgentMode | undefined,
   error?: unknown,
 ): AuraStylingAgentDiagnostics {
+  if (status === "failed" && isPersonalStaging()) {
+    const thrown = error as { name?: string; code?: unknown; cause?: { code?: unknown }; stack?: string };
+    const knownTypes = ["Error", "TypeError", "RangeError", "HttpsError", "APIConnectionError", "APIError"];
+    const knownCodes = ["failed-precondition", "resource-exhausted", "permission-denied", "unavailable", "invalid-argument"];
+    const safeCode = (code: unknown) => typeof code === "number" && Number.isInteger(code) && code >= 0 && code < 600
+      ? code : typeof code === "string" && knownCodes.includes(code) ? code : null;
+    // Report only a source location from our compiled styling module, never exception text, user data or URLs.
+    const location = thrown?.stack?.match(/\/ai\/wardrobeIntelligence\/([A-Za-z]+\.js:\d+:\d+)\)?(?:\n|$)/)?.[1] ?? null;
+    logger.warn("staging_stylist_node_failure", { node, type: knownTypes.includes(thrown?.name ?? "") ? thrown.name : "other",
+      code: safeCode(thrown?.code), causeCode: safeCode(thrown?.cause?.code), location });
+  }
   return {
     ...diagnosticsValue,
     mode: mode ?? diagnosticsValue.mode,
