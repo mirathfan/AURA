@@ -105,6 +105,19 @@ describe("assertFunctionRateLimit", () => {
     ).rejects.toMatchObject({ code: "resource-exhausted" });
   });
 
+  it.each([
+    [0, 2, "minute", 60000],
+    [0, 1, "day", 86400000],
+    [86399999, 1, "day", 86400000],
+  ] as const)("reports the binding quota at %i with daily cap %i", async (now, cap, window, retryAt) => {
+    const rules = [minuteLimit(1), dayLimit(cap)];
+    const run = (when: number) => assertFunctionRateLimit("test", "auraChat", rules, when);
+    await run(now);
+    await expect(run(now)).rejects.toMatchObject({code: "resource-exhausted", details: {window, retryAt}});
+    expect(writtenPaths).toHaveLength(2);
+    await expect(run(retryAt)).resolves.toBeUndefined();
+  });
+
   it("keeps different function keys in separate buckets", async () => {
     const user = "shared-user";
 
