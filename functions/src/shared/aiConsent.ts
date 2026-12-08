@@ -1,3 +1,4 @@
+import { reserveCatalog } from "./stagingChannel3";
 import { isPersonalStaging } from "./personalStaging";
 import { priceStagingRequest, reserveStagingRequest } from "./stagingBudget";
 import { checkCatalogDispatch } from "./catalogAuthority";
@@ -170,8 +171,12 @@ export const consentedProviderFetch: typeof fetch = async (input, init) => {
     if (denied || timedOut) throw transportError(new Error("Provider request aborted"));
     let settle: Awaited<ReturnType<typeof reserveStagingRequest>> | undefined;
     if (isPersonalStaging()) {
-      if (url.hostname !== "api.openai.com") throw new HttpsError("failed-precondition","Live shopping has no verified staging allowance.");
-      settle = await reserveStagingRequest(owner, priceStagingRequest(url,body), record.revision);
+      if (url.hostname === "api.trychannel3.com") {
+        await reserveCatalog(owner, record.revision, url, { ...init, body });
+      } else {
+        if (url.hostname !== "api.openai.com") throw new HttpsError("failed-precondition","Unsupported staging provider.");
+        settle = await reserveStagingRequest(owner, priceStagingRequest(url,body), record.revision);
+      }
       await recheck();
     }
     if (url.hostname === "api.openai.com") providerLogger.info("openai_request", { requests: 1 });

@@ -1,3 +1,4 @@
+import { isPersonalStaging } from "./personalStaging";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import type { LookupAddress } from "node:dns";
@@ -251,7 +252,15 @@ export async function safeFetch(rawUrl: string | URL, options: SafeFetchOptions)
           dispatcher,
         };
         response = await deadline.run(async () => {
-          const result = await (options.transport ?? fetch)(currentUrl.toString(), requestOptions);
+          let transport = options.transport ?? fetch;
+          if (/(^|\.)trychannel3\.com\.?$/i.test(currentUrl.hostname) && isPersonalStaging()) {
+            // Never allow a raw fetch, redirect or MCP call to bypass staging authorization.
+            if (currentUrl.origin !== "https://api.trychannel3.com" || options.maxRedirects !== 0) {
+              throw new Error("Unsupported staging catalog route");
+            }
+            transport = (await import("./aiConsent.js")).consentedProviderFetch;
+          }
+          const result = await transport(currentUrl.toString(), requestOptions);
           // A custom/SDK transport can ignore AbortSignal and finish late.
           if (deadline.signal.aborted && result.body && !result.body.locked) {
             void result.body.cancel().catch(() => undefined);
