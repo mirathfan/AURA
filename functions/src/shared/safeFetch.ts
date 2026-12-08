@@ -258,7 +258,7 @@ export async function safeFetch(rawUrl: string | URL, options: SafeFetchOptions)
             !options.body && !options.headers && !options.transport && options.maxRedirects === 0;
           if (!publicCatalogImage && /(^|\.)trychannel3\.com\.?$/i.test(currentUrl.hostname) && isPersonalStaging()) {
             // Never allow a raw fetch, redirect or MCP call to bypass staging authorization.
-            if (currentUrl.origin !== "https://api.trychannel3.com" || options.maxRedirects !== 0) {
+            if (!["https://api.trychannel3.com", "https://ucp.trychannel3.com"].includes(currentUrl.origin) || options.maxRedirects !== 0) {
               throw new Error("Unsupported staging catalog route");
             }
             transport = (await import("./aiConsent.js")).consentedProviderFetch;

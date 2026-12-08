@@ -15,3 +15,12 @@ test("only priced routes may dispatch", () => {
   for (const path of ["search","image-search","lookup"]) expect(catalogCost(url(path),"POST","{\"realtime_fetch\":false}")).toBe(1);
   for (const path of ["lookup","conversations","experimental/sticker","search?extra=1"]) expect(() => catalogCost(url(path),"POST","{}")).toThrow();
 });
+test("only scoped anonymous Zara catalog operations are accepted", () => {
+  const endpoint = new URL("https://ucp.trychannel3.com/mcp");
+  const lookup = (url: string) => catalogCost(endpoint, "POST", JSON.stringify({
+    jsonrpc: "2.0", method: "tools/call", params: { name: "lookup_catalog", arguments: { meta: null, catalog: { urls: [url] } } },
+  }));
+  expect(lookup("https://www.zara.com/us/en/jacket-p00155751.html?v1=548926880")).toBe(1);
+  expect(() => lookup("https://example.com/private")).toThrow();
+  expect(() => lookup("https://www.zara.com/us/en/jacket-p00155751.html?v1=000000000")).toThrow();
+});

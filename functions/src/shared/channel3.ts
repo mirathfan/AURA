@@ -1,5 +1,6 @@
 import { logger } from "firebase-functions";
 import sharp from "sharp";
+import { isPersonalStaging } from "./personalStaging";
 import { safeFetch } from "./safeFetch";
 import { reserveChannel3Request } from "./channel3Usage";
 import type { ProductExtraction } from "./productLinkExtractor";
@@ -30,7 +31,7 @@ async function catalog(name: "lookup_catalog" | "search_catalog", catalog: objec
   let status = 0;
   try {
     if (!await reserveChannel3Request("catalog")) return [];
-    const key = channel3Secrets.length ? process.env.CHANNEL3_API_KEY : undefined;
+    const key = !isPersonalStaging() && channel3Secrets.length ? process.env.CHANNEL3_API_KEY : undefined;
     const response = await safeFetch("https://ucp.trychannel3.com/mcp", {
       expectedKind: "jsonrpc", method: "POST", timeoutMs: 6500, maxRedirects: 0,
       headers: {

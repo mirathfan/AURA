@@ -118,7 +118,7 @@ export const consentedProviderFetch: typeof fetch = async (input, init) => {
     if (latest.revision !== record.revision) throw consentRequired();
   };
   const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
-  if (url.protocol !== "https:" || !["api.openai.com", "serpapi.com", "api.trychannel3.com"].includes(url.hostname)) {
+  if (url.protocol !== "https:" || !["api.openai.com", "serpapi.com", "api.trychannel3.com", ...(isPersonalStaging() ? ["ucp.trychannel3.com"] : [])].includes(url.hostname)) {
     throw new HttpsError("failed-precondition", "Unapproved AI provider endpoint.");
   }
   const controller = new AbortController();
@@ -171,7 +171,7 @@ export const consentedProviderFetch: typeof fetch = async (input, init) => {
     if (denied || timedOut) throw transportError(new Error("Provider request aborted"));
     let settle: Awaited<ReturnType<typeof reserveStagingRequest>> | undefined;
     if (isPersonalStaging()) {
-      if (url.hostname === "api.trychannel3.com") {
+      if (url.hostname === "api.trychannel3.com" || url.hostname === "ucp.trychannel3.com") {
         await reserveCatalog(owner, record.revision, url, { ...init, body });
       } else {
         if (url.hostname !== "api.openai.com") throw new HttpsError("failed-precondition","Unsupported staging provider.");
