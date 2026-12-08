@@ -16,7 +16,17 @@ function verifyIosReleaseBundle(bytes, env, expectedProject) {
     throw new Error('Release Firebase project mismatch');
   }
   if (env.EXPO_PUBLIC_AURA_USE_EMULATORS === '1') throw new Error('Release emulator routing is enabled');
-  for (const name of required) {
+  const stage = expectedProject === 'aura-rehearsal-20261011';
+  const fields = stage ? [...required.slice(0, 6), 'EXPO_PUBLIC_APP_ENV'] : required;
+  if (stage && (env.EXPO_PUBLIC_APP_ENV !== 'personal-staging' ||
+      env.EXPO_PUBLIC_FIREBASE_APP_ID !== '1:1087494190017:web:65ac1886697e0f3c0a7540' ||
+      env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN !== expectedProject + '.firebaseapp.com' ||
+      env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET !== expectedProject + '.firebasestorage.app' ||
+      env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID !== '1087494190017' ||
+      ['closet-app-57146', 'EXPO_DEV_LAUNCHER', 'sk-proj-'].some(x => bytes.includes(Buffer.from(x))))) {
+    throw new Error('Invalid staging Release identity or payload');
+  }
+  for (const name of fields) {
     const value = env[name]?.trim();
     if (!value || value.length < 5 || !bytes.includes(Buffer.from(value))) {
       throw new Error('Missing public configuration in iOS bundle for ' + name);
@@ -25,7 +35,7 @@ function verifyIosReleaseBundle(bytes, env, expectedProject) {
   for (const marker of ['__AURA_LIVE_BRIDGE__', '__AURA_LIVE_STATUS__', '/qa-live-instrumentation']) {
     if (bytes.includes(Buffer.from(marker))) throw new Error('Private QA instrumentation in iOS bundle');
   }
-  return required.length;
+  return fields.length;
 }
 module.exports = { verifyIosReleaseBundle, required };
 if (require.main === module) {
