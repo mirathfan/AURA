@@ -1,0 +1,112 @@
+{
+  "base": "c01f7ffdb2009e819d14f979498649c5d4efaef3",
+  "testedCommit": "24c66b83446c8a126728775c1f72946a893501ef",
+  "runtime": "Node 22.23.5, Firebase CLI 15.13.0, Linux, demo-aura-beta",
+  "sourceManifestFilesSha256": "70d4d7bdba8103d39db26f1633101bf7271d754621103ce3dc2847d7046db3ef",
+  "rehearsal": {
+    "passed": [
+      "missing authentication rejected",
+      "missing consent",
+      "concurrent recorded results stay with their owners",
+      "automatic mode delivers both recorded briefs",
+      "no fallback to live provider",
+      "client cannot toggle maintenance",
+      "maintenance blocks both accounts before generation",
+      "service recovers with original consent",
+      "revocation prevents generation",
+      "stale acceptance cannot restore consent",
+      "fresh consent restores service",
+      "minute limit and retry boundary",
+      "day limit and retry boundary",
+      "client cannot reset daily quota",
+      "quota isolation",
+      "account deletion blocks previously authorized account",
+      "synthetic wardrobes unchanged"
+    ],
+    "fixtureAttempts": 7,
+    "accounts": 2,
+    "verifiedSources": 285,
+    "verifiedScripts": 204,
+    "garmentCount": 29
+  },
+  "archivedProposals": [
+    {
+      "id": "museum-luna-medium",
+      "recordingHash": "1657df4bec368c828cffd1c9c32f9d6d2902645d4312021389afaf5367dfea78",
+      "repairRequested": false
+    },
+    {
+      "id": "museum-sol-medium",
+      "recordingHash": "fcde8eddb710db8b5a9b3dcc75e584b2e18d8b8af8655aeb1537ee51d6eec3b5",
+      "repairRequested": false
+    },
+    {
+      "id": "shoe-luna-low",
+      "recordingHash": "a8d53f8268248af6540b3f907e7df7ae6c4695f08fb8c906144cb278351ec4e0",
+      "repairRequested": false
+    },
+    {
+      "id": "office-luna-low",
+      "recordingHash": "b24a6aabc555123631a81a89065564cad305e03e7e5076799acfba51f9ac6d8c",
+      "repairRequested": false
+    },
+    {
+      "id": "wet-walk-luna-low",
+      "recordingHash": "fd9a2fb96508949470a50d1fd8f55b810cc45889297e645f0e138cf613d2c96c",
+      "repairRequested": false
+    }
+  ],
+  "historicalReplay": {
+    "cases": 92,
+    "archivedGenerations": 76,
+    "archivedGenerationsDelivered": 75,
+    "requestedRepair": [
+      [
+        "T7",
+        "gpt-5.4-mini-2026-03-17"
+      ]
+    ],
+    "baseSHA256": "83a86f9993d765cfced42bcf56984cc8520ccf716aea1a7ad498f4065dd42f5b",
+    "candidateSHA256": "83a86f9993d765cfced42bcf56984cc8520ccf716aea1a7ad498f4065dd42f5b",
+    "exact10B5Match": false,
+    "onlyDifferencesFrom10B5": "T5 restored item order",
+    "affectedModels": [
+      "gpt-5.4-mini-2026-03-17",
+      "gpt-6-luna",
+      "gpt-6.2-astra"
+    ],
+    "exactT3OrderRestored": 4
+  },
+  "regression": {
+    "mobile": 772,
+    "functions": 1243,
+    "financialSubset": 75,
+    "agent": 30,
+    "operationalGuards": 45,
+    "firestoreAndGateTests": 8,
+    "budgetPolicy": 3,
+    "security": {
+      "beta-security": 24,
+      "shopping-ownership-security": 11,
+      "wardrobe-save-security": 34,
+      "ai-consent": 12,
+      "media-safety": 22,
+      "account-deletion": 18,
+      "photo-ingestion-race": 23,
+      "indexing-recovery": 22,
+      "aura-session-security": 12,
+      "wishlist-security": 38,
+      "wardrobe-financial-security": 38
+    },
+    "intelligence": {
+      "pass": 213,
+      "fail": 0,
+      "unverified": 36
+    }
+  },
+  "providerRequests": 0,
+  "additionalSpendUSD": 0,
+  "cloudDeployment": false,
+  "externalTestFlight": false,
+  "physicalDeviceTested": false
+}
