@@ -31,7 +31,8 @@ export function ClosetHeader({
         gap: 16,
       }}
     >
-      <View style={{ gap: 3, flex: 1 }}>
+      {/* Keep the count and the changing partial-load notice under one native parent. */}
+      <View collapsable={false} testID="closet-count-summary" style={{ gap: 3, flex: 1 }}>
         <Text
           style={[
             auraTypography.screenTitle,

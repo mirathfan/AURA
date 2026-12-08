@@ -2033,7 +2033,7 @@ export default function ClosetScreen() {
             progressBackgroundColor={colors.background}
           />
         }
-        removeClippedSubviews={Platform.OS !== "web"}
+        removeClippedSubviews={Platform.OS === "android"}
         initialNumToRender={10}
         maxToRenderPerBatch={8}
         updateCellsBatchingPeriod={40}
