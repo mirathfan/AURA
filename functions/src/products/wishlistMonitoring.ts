@@ -32,8 +32,8 @@ import {
   wishlistHistoryRights,
 } from "./wishlist";
 
-const secret = defineSecret("CHANNEL3_WEBHOOK_SECRET");
-const apiKey = defineSecret("CHANNEL3_API_KEY");
+const secret = process.env.WISHLIST_WEBHOOK_ENABLED === "true" ? defineSecret("CHANNEL3_WEBHOOK_SECRET") : undefined;
+const apiKey = process.env.WISHLIST_MONITORING_ENABLED === "true" ? defineSecret("CHANNEL3_API_KEY") : undefined;
 function bounded(name: string, fallback: number, min: number, max: number) {
   const n = Number(process.env[name] ?? fallback);
   return Number.isSafeInteger(n) ? Math.min(max, Math.max(min, n)) : fallback;
@@ -528,7 +528,7 @@ export const scheduledWishlistMonitoring =
           timeoutSeconds: 300,
           maxInstances: 1,
           concurrency: 1,
-          secrets: [apiKey],
+          secrets: apiKey ? [apiKey] : [],
         },
         async () => {
           await runWishlistMonitorBatch();
@@ -536,7 +536,7 @@ export const scheduledWishlistMonitoring =
       )
     : undefined;
 export const channel3WishlistWebhook =
-  process.env.WISHLIST_WEBHOOK_ENABLED === "true"
+  secret
     ? onRequest({ timeoutSeconds: 15, secrets: [secret] }, async (req, res) => {
         if (
           req.method !== "POST" ||
