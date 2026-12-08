@@ -6,7 +6,14 @@ function stageRules(text,storage) {
   const predicate='return request.auth != null;';
   if(text.split(predicate).length!==2) throw Error('Review the changed sign-in rule before packaging');
   const member=storage?'firestore.get(/databases/(default)/documents/stagingMembers/$(request.auth.uid))':'get(/databases/$(database)/documents/stagingMembers/$(request.auth.uid))';
-  return text.replace(predicate,'return request.auth != null && '+member+'.data.enabled == true;');
+  let scoped=text.replace(predicate,'return request.auth != null && '+member+'.data.enabled == true;');
+  if(!storage){
+    const publicControl='match /releaseControl/{id} { allow read: if true; allow write: if false; }';
+    if(scoped.split(publicControl).length!==2) throw Error('Review the changed release-control rules before packaging');
+    // The signed-out app only needs the client policy. Budget balances and operating switches are private.
+    scoped=scoped.replace(publicControl,'match /releaseControl/client { allow get: if true; allow list, write: if false; }');
+  }
+  return scoped;
 }
 function preparePersonal(id,no,dir) {
   if(id!==PROJECT || no!==NUMBER)throw Error('Unexpected staging target');
