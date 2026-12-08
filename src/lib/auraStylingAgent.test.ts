@@ -101,6 +101,20 @@ describe("aura styling agent client helpers", () => {
     consoleLogSpy.mockRestore();
   });
 
+  it("acknowledges a standalone shopping refusal with the selection intact during a callable outage", async () => {
+    mockCallable.mockRejectedValueOnce({code:"functions/unavailable"});
+    const result = await runAuraStylingAgentClient({query:"Don't recommend anything I need to buy.", selectedItemIds:["boots"]});
+    expect(result).toMatchObject({message:"I’ll stick to your closet.", selectionEffect:"preserve", outfits:[]});
+    expect(result.intent.constraints.selectedItemIds).toEqual(["boots"]);
+    expect(mockHttpsCallable).not.toHaveBeenCalled();
+    mockCallable.mockReset();
+  });
+
+  it.each(["Don't shop, but give me a dinner outfit.", "Actually find me a jacket under $150."])("keeps mixed instructions and explicit reauthorization on the normal route: %s", async query => {
+    await runAuraStylingAgentClient({query});
+    expect(mockCallable).toHaveBeenCalledTimes(1);
+  });
+
   it("sanitizes vector and diagnostics fields from nested payloads", () => {
     const sanitized = sanitizeAuraAgentPayload({
       message: "ok",

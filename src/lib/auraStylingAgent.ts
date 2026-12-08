@@ -1,3 +1,4 @@
+import { isShoppingScopeOnly, parseStylistShoppingIntent } from "../../shared/stylistShopping";
 import { normalizeAuraSessionContext } from "../../shared/auraMemory";
 import { wardrobeFinancialIntent } from "../../shared/wardrobeFinancialIntent";
 import { AI_CONSENT_MESSAGE, AI_CONSENT_REQUIRED } from "../../shared/aiConsent";
@@ -518,6 +519,21 @@ export async function runAuraStylingAgentClient(
       ...debugContext(null),
     });
     throw authError;
+  }
+
+  // A standalone refusal only changes the user's scope. The mounted chat has
+  // already processed the session change. No catalog or stylist call is needed.
+  const query = input.query?.trim() ?? "";
+  if (isShoppingScopeOnly(query)) {
+    const mode = input.mode && input.mode !== "auto" ? input.mode : "unknown";
+    return {
+      mode, selectionEffect: "preserve", message: "I’ll stick to your closet.", messageSource: "template",
+      shoppingContext: parseStylistShoppingIntent(query), outfits: [], suggestedActions: [],
+      intent: { mode, query, normalizedQuery: query.toLowerCase(), confidence: 1, reason: "Explicit shopping refusal",
+        constraints: { formality: "any", preferredColors: [], requiredColors: [], requiredCategories: [],
+          styleHints: [], avoidItemIds: [], avoidCategories: [], avoidTerms: [],
+          selectedItemIds: [...(input.selectedItemIds ?? input.conversationContext?.selectedItemIds ?? [])] } },
+    };
   }
 
   const onStage = options.onStage
