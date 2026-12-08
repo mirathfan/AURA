@@ -1,0 +1,21 @@
+import React from 'react';
+import { render, act } from '@testing-library/react-native';
+import { router } from 'expo-router';
+import InsightsScreen from '../../app/insights';
+import { getPersonalizedShoppingRecommendationBundle } from './productRecommendations';
+let dashboard: Record<string, (...args: any[]) => any>;
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn() } }));
+jest.mock('../hooks/useAuth', () => ({ useAuth: () => ({ user: { uid: 'owner' } }) }));
+jest.mock('./items', () => ({ listenToItems: (_uid: string, cb: Function) => { cb([{ id: 'owned-top', category: 'top', name: 'Oxford shirt' }, { id: 'owned-bottom', category: 'bottom', name: 'Trousers' }], { source: 'firestore', truncated: false }); return jest.fn(); } }));
+jest.mock('./userProfile', () => ({ subscribeUserProfilePreferences: (_uid: string, cb: Function) => { cb({}); return jest.fn(); }, saveWardrobeInsightDismissal: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../utils/dailyOutfits', () => ({ subscribeOutfitsInRange: (_uid: string, _start: string, _end: string, cb: Function) => { cb({}); return jest.fn(); } }));
+jest.mock('./productRecommendations', () => ({ getPersonalizedShoppingRecommendationBundle: jest.fn().mockResolvedValue({ recommendations: [], savedProductIds: [], dismissedProductIds: [] }) }));
+jest.mock('./navigation', () => ({ safeGoBack: jest.fn() }));
+jest.mock('../components/shop/ShopOptionsSheet', () => () => null);
+jest.mock('../components/insights/AuraInsightsDashboard', () => (props: any) => { dashboard = props; return null; });
+test('opening Insights and switching periods makes no shopping request', () => { render(<InsightsScreen />); act(() => dashboard.onPeriodChange('all')); expect(getPersonalizedShoppingRecommendationBundle).not.toHaveBeenCalled(); });
+test('rediscovery passes the exact ID using the existing route contract', () => { render(<InsightsScreen />); act(() => dashboard.onStyleItem('owned-top')); expect(router.push).toHaveBeenCalledWith(expect.objectContaining({ params: expect.objectContaining({ requiredItemIds: 'owned-top', requiredItemId: '', prompt: expect.stringContaining('Oxford shirt') }) })); });
+test('deleted IDs cannot become stylist requests', () => { render(<InsightsScreen />); act(() => dashboard.onStyleItem('deleted')); expect(router.push).not.toHaveBeenCalled(); });
+test('only the explicit exploration action searches', async () => { render(<InsightsScreen />); const gap = (dashboard as any).insights.gaps[0]; await act(async () => dashboard.onShopGap(gap)); expect(getPersonalizedShoppingRecommendationBundle).toHaveBeenCalledTimes(1); });
+
+test('general wardrobe questions clear a previous selected-item route', () => { render(<InsightsScreen />); act(() => dashboard.onAskAura('What is missing from my wardrobe?')); expect(router.push).toHaveBeenCalledWith(expect.objectContaining({ params: expect.objectContaining({ requiredItemIds: '', requiredItemId: '' }) })); });

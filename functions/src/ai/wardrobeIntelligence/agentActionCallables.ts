@@ -1,9 +1,13 @@
-import { assertActiveInTransaction, setUserDocument, userWriteBatch } from "../../shared/accountLifecycle";
+import { financialDateKey } from "../../../../shared/wardrobeFinancial";
+import { commitWardrobeWear } from "../../shared/wardrobeWear";
+import { assertOutfitItemsOwned } from "./agentOwnership";
+import { cleanProductReference, isShoppingItem, ownedOutfitItemIds, readShoppingContext, stripShoppingSnapshots, type ShoppingItemSource, type StylistShoppingIntent } from "../../../../shared/stylistShopping";
+import { assertActiveInTransaction, setUserDocument } from "../../shared/accountLifecycle";
 import { assertMediaAttachable } from "../../shared/mediaSafety";
 import { assertAiConsent, isAiConsentError, setAiConsentUser } from "../../shared/aiConsent";
 import { createHash } from "node:crypto";
 import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "../../shared/stagingCallable";
 import { logger, setLogContext, tracedHandler } from "../../shared/logger";
 import { assertFunctionRateLimit, RATE_LIMITS, redactUid } from "../../shared/rateLimit";
 import {
@@ -16,7 +20,7 @@ import { safeRecordAuraMetricEvent } from "./metrics";
 import { recordStyleMemoryFeedback } from "./styleMemory";
 import type { FeedbackType, StyleMemoryFeedbackInput } from "./styleMemoryTypes";
 
-type AgentOutfitItem = {
+type AgentOutfitItem = ShoppingItemSource & {
   itemId: string;
   role: string;
   name: string;
@@ -28,6 +32,9 @@ type AgentOutfitItem = {
 };
 
 type AgentOutfitRecord = {
+  shoppingContext?: StylistShoppingIntent;
+  ownedBaseline?: AgentOutfitRecord;
+  purchaseState: "owned" | "idea";
   outfitId: string;
   title: string;
   vibe: string;
@@ -48,6 +55,7 @@ type AgentActionInput = {
   sourceMessageId?: string;
   dateKey?: string;
   wornAt?: Date;
+  timezone?: string;
   weatherContext?: AuraOutfitWeatherContext;
   reasonText?: string;
 };
@@ -59,15 +67,13 @@ type AgentActionDeps = {
   ) => Promise<unknown>;
   now?: () => Date;
   persistSavedOutfit?: typeof persistSavedOutfit;
-  getWearEvent?: (uid: string, id: string) => Promise<Record<string, unknown> | null>;
-  setWearEvent?: (uid: string, id: string, payload: Record<string, unknown>) => Promise<void>;
+  persistWear?: typeof commitWardrobeWear;
   getOutfitEvent?: (uid: string, id: string) => Promise<Record<string, unknown> | null>;
   setOutfitEvent?: (uid: string, id: string, payload: Record<string, unknown>) => Promise<void>;
   getDislikedOutfit?: (uid: string, id: string) => Promise<Record<string, unknown> | null>;
   setDislikedOutfit?: (uid: string, id: string, payload: Record<string, unknown>) => Promise<void>;
   setOutfitFeedback?: (uid: string, id: string, payload: Record<string, unknown>) => Promise<void>;
   setDailyOutfit?: (uid: string, dateKey: string, payload: Record<string, unknown>) => Promise<void>;
-  updateWearMetadata?: (uid: string, itemIds: string[], date: Date, outfit: AgentOutfitRecord) => Promise<void>;
 };
 
 function requireAuthUid(uid: string | undefined): string {
@@ -110,6 +116,10 @@ function normalizeRole(role: unknown) {
 function normalizeItem(value: unknown): AgentOutfitItem | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const record = value as Record<string, unknown>;
+  if (isShoppingItem(record)) {
+    if (!cleanProductReference(record.productRef)) throw new HttpsError("invalid-argument", "A valid product reference is required for a shopping idea.");
+    return stripShoppingSnapshots(record) as AgentOutfitItem;
+  }
   const itemId = cleanText(record.itemId, 160);
   if (!itemId) return null;
   return {
@@ -124,7 +134,7 @@ function normalizeItem(value: unknown): AgentOutfitItem | null {
   };
 }
 
-function normalizeOutfit(value: unknown): AgentOutfitRecord {
+function normalizeOutfit(value: unknown, includeBaseline = true): AgentOutfitRecord {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new HttpsError("invalid-argument", "A valid outfit is required.");
   }
@@ -132,12 +142,13 @@ function normalizeOutfit(value: unknown): AgentOutfitRecord {
   const items = Array.isArray(record.items)
     ? record.items.map(normalizeItem).filter((item): item is AgentOutfitItem => !!item)
     : [];
-  const itemIds = [...new Set(items.map((item) => item.itemId).filter(Boolean))];
-  if (!itemIds.length) {
+  const itemIds = ownedOutfitItemIds(items);
+  if (!items.length) {
     throw new HttpsError("invalid-argument", "This outfit has no closet items to save.");
   }
   const title = cleanText(record.title, 180) || "AURA outfit";
-  const fingerprint = stableHash(itemIds.slice().sort().join("|")).slice(0, 24);
+  const keys = [...itemIds, ...items.filter(isShoppingItem).map(item => `product:${item.role}:${item.productRef!.provider}:${item.productRef!.productId}:${item.productRef!.merchant}`)];
+  const fingerprint = stableHash(keys.sort().join("|")).slice(0, 24);
   return {
     outfitId: cleanText(record.outfitId, 180) || `agent-${fingerprint}`,
     title,
@@ -150,6 +161,9 @@ function normalizeOutfit(value: unknown): AgentOutfitRecord {
     stylingTips: cleanStringArray(record.stylingTips, 8),
     missingItems: cleanStringArray(record.missingItems, 8),
     outfitFingerprint: fingerprint,
+    purchaseState: items.some(isShoppingItem) ? "idea" : "owned",
+    ...(readShoppingContext(record.shoppingContext) ? { shoppingContext: readShoppingContext(record.shoppingContext) } : {}),
+    ...(includeBaseline && record.ownedBaseline ? {ownedBaseline: normalizeOutfit(record.ownedBaseline, false)} : {}),
   };
 }
 
@@ -168,6 +182,7 @@ function normalizeInput(data: unknown): AgentActionInput {
     sourceMessageId: cleanText(record.sourceMessageId, 180) || undefined,
     dateKey: /^\d{4}-\d{2}-\d{2}$/.test(dateKeyValue) ? dateKeyValue : undefined,
     wornAt: wornAt && Number.isFinite(wornAt.getTime()) ? wornAt : undefined,
+    timezone: typeof record.timezone === "string" ? record.timezone : "UTC",
     weatherContext,
     reasonText: cleanText(record.reasonText, 500) || undefined,
   };
@@ -207,13 +222,14 @@ function buildLookSnapshot(outfit: AgentOutfitRecord) {
     stylingNote: outfit.stylingTips[0] ?? "",
     personalizationLabel: outfit.vibe,
     personalizationNote: "",
-    fromCloset: outfit.items.map((item) => item.name).filter(Boolean),
+    fromCloset: outfit.items.filter(item => !isShoppingItem(item)).map((item) => item.name).filter(Boolean),
     addToComplete: outfit.missingItems,
     alternates: [],
     pieces: outfit.items.map((item) => ({
       role: snapshotRole(item.role),
       itemName: item.name,
-      source: "closet",
+      source: isShoppingItem(item) ? "suggested" : "closet",
+      ...(isShoppingItem(item) ? {sourceType:"shopping", productRef:item.productRef} : {}),
       itemId: item.itemId,
       imageUrl: item.imageUrl,
     })),
@@ -258,7 +274,8 @@ function buildDailyOutfitSnapshot(outfit: AgentOutfitRecord) {
     itemIds: outfit.itemIds,
     slots: outfit.items.map((item) => ({
       slot: slotForRole(item.role),
-      source: "closet",
+      source: isShoppingItem(item) ? "suggested" : "closet",
+      ...(isShoppingItem(item) ? {sourceType:"shopping", productRef:item.productRef} : {}),
       itemId: item.itemId,
       label: item.name || item.itemId,
       ...(item.imageUrl ? { imageUrl: item.imageUrl } : {}),
@@ -272,6 +289,7 @@ function itemsByCategory(outfit: AgentOutfitRecord) {
   const result: Record<string, unknown> = {};
   const accessories: string[] = [];
   for (const item of outfit.items) {
+    if (isShoppingItem(item)) continue;
     if (item.role === "footwear" && !result.shoes) result.shoes = item.itemId;
     else if (item.role === "outerwear" && !result.outerwear) result.outerwear = item.itemId;
     else if ((item.role === "top" || item.role === "one_piece") && !result.top) result.top = item.itemId;
@@ -280,19 +298,6 @@ function itemsByCategory(outfit: AgentOutfitRecord) {
   }
   if (accessories.length) result.accessories = accessories;
   return result;
-}
-
-function dateKey(date: Date) {
-  return date.toISOString().slice(0, 10);
-}
-
-function dateForInput(input: AgentActionInput, fallback: Date) {
-  if (input.dateKey) return dateKeyToDate(input.dateKey);
-  return input.wornAt ?? fallback;
-}
-
-function dateKeyForInput(input: AgentActionInput, date: Date) {
-  return input.dateKey ?? dateKey(date);
 }
 
 async function persistSavedOutfit(uid: string, id: string, payload: Record<string, unknown>, eventId: string, event: Record<string, unknown>) {
@@ -311,15 +316,6 @@ async function persistSavedOutfit(uid: string, id: string, payload: Record<strin
     transaction.set(eventRef, event, { merge: true });
     return alreadySaved;
   });
-}
-
-async function defaultGetWearEvent(uid: string, id: string) {
-  const snap = await getFirestore().collection("users").doc(uid).collection("wearEvents").doc(id).get();
-  return snap.exists ? snap.data() ?? null : null;
-}
-
-async function defaultSetWearEvent(uid: string, id: string, payload: Record<string, unknown>) {
-  await setUserDocument(getFirestore().collection("users").doc(uid).collection("wearEvents").doc(id), payload, { merge: true });
 }
 
 async function defaultGetOutfitEvent(uid: string, id: string) {
@@ -346,39 +342,6 @@ async function defaultSetOutfitFeedback(uid: string, id: string, payload: Record
 
 async function defaultSetDailyOutfit(uid: string, dateKeyValue: string, payload: Record<string, unknown>) {
   await setUserDocument(getFirestore().collection("users").doc(uid).collection("outfits").doc(dateKeyValue), payload, { merge: true });
-}
-
-async function defaultUpdateWearMetadata(uid: string, itemIds: string[], date: Date, outfit: AgentOutfitRecord) {
-  const db = getFirestore();
-  const batch = userWriteBatch(db, uid);
-  const now = FieldValue.serverTimestamp();
-  const wornTimestamp = Timestamp.fromDate(date);
-  const itemRefs = itemIds.map((itemId) => db.collection("users").doc(uid).collection("items").doc(itemId));
-  const itemSnaps = await Promise.all(itemRefs.map((ref) => ref.get()));
-  itemSnaps.forEach((snap, index) => {
-    if (!snap.exists) return;
-    batch.update(itemRefs[index], {
-      status: "WORN",
-      laundryStatus: "needs_wash",
-      wearCountSinceWash: FieldValue.increment(1),
-      wearCount: FieldValue.increment(1),
-      lastWornDate: wornTimestamp,
-      lastWornAt: wornTimestamp,
-      laundryUpdatedAt: now,
-      updatedAt: Date.now(),
-    });
-  });
-  const key = dateKey(date);
-  batch.set(db.collection("users").doc(uid).collection("outfits").doc(key), {
-    dateKey: key,
-    itemIds,
-    planned: false,
-    wornOutfit: buildDailyWornOutfit({ outfit }, date),
-    wornAtMs: date.getTime(),
-    updatedAt: now,
-    createdAt: now,
-  }, { merge: true });
-  await batch.commit();
 }
 
 async function recordFeedbackOnce(
@@ -450,6 +413,9 @@ function buildCalendarEventPayload(params: {
     occasion: input.outfit.occasion,
     formality: input.outfit.formality,
     itemIds: input.outfit.itemIds,
+    purchaseState: input.outfit.purchaseState,
+    ...(input.outfit.shoppingContext ? {shoppingContext: input.outfit.shoppingContext} : {}),
+    ...(input.outfit.ownedBaseline ? {ownedBaseline: input.outfit.ownedBaseline} : {}),
     items: input.outfit.items,
     explanation: input.outfit.explanation,
     stylingTips: input.outfit.stylingTips,
@@ -485,18 +451,6 @@ function buildDailyPlannedOutfit(
   };
 }
 
-function buildDailyWornOutfit(input: AgentActionInput, wornAt: Date) {
-  return {
-    itemsByCategory: itemsByCategory(input.outfit),
-    wornAt: wornAt.getTime(),
-    source: "aura_agent",
-    title: input.outfit.title,
-    outfitId: input.outfit.outfitId,
-    outfitFingerprint: input.outfit.outfitFingerprint,
-    outfitSnapshot: buildDailyOutfitSnapshot(input.outfit),
-  };
-}
-
 export async function handleSaveAuraAgentOutfit(
   uid: string | undefined,
   data: unknown,
@@ -504,6 +458,7 @@ export async function handleSaveAuraAgentOutfit(
 ) {
   const userId = requireAuthUid(uid);
   const input = normalizeInput(data);
+  await assertOutfitItemsOwned(userId, input.outfit.itemIds);
   const id = `aura_agent_${input.outfit.outfitFingerprint}`;
   const timestamp = deps.now?.() ?? new Date();
   const payload = {
@@ -518,6 +473,9 @@ export async function handleSaveAuraAgentOutfit(
     occasion: input.outfit.occasion,
     formality: input.outfit.formality,
     itemIds: input.outfit.itemIds,
+    purchaseState: input.outfit.purchaseState,
+    ...(input.outfit.shoppingContext ? {shoppingContext: input.outfit.shoppingContext} : {}),
+    ...(input.outfit.ownedBaseline ? {ownedBaseline: input.outfit.ownedBaseline} : {}),
     items: input.outfit.items,
     explanation: input.outfit.explanation,
     stylingTips: input.outfit.stylingTips,
@@ -563,62 +521,22 @@ export async function handleLogAuraAgentOutfitWear(
 ) {
   const userId = requireAuthUid(uid);
   const input = normalizeInput(data);
-  const wornAt = dateForInput(input, deps.now?.() ?? new Date());
-  const key = dateKeyForInput(input, wornAt);
-  const id = `aura_agent_${key}_${input.outfit.outfitFingerprint}`;
-  const existing = await (deps.getWearEvent ?? defaultGetWearEvent)(userId, id);
-  if (existing) {
-    return {
-      logged: true,
-      alreadyLogged: true,
-      wearEventId: id,
-      message: "Already marked worn today.",
-    };
+  if (input.outfit.purchaseState === "idea") throw new HttpsError("failed-precondition", "Replace suggested purchases with items you own before planning or marking the full outfit worn.");
+  await assertOutfitItemsOwned(userId, input.outfit.itemIds);
+  const now = deps.now?.() ?? new Date();
+  const timezone = input.timezone || "UTC";
+  const key = input.dateKey || financialDateKey((input.wornAt || now).getTime(), timezone);
+  const result = await (deps.persistWear ?? commitWardrobeWear)(userId, {
+    itemIds: input.outfit.itemIds, dateKey: key, ...(input.wornAt ? { at: input.wornAt.getTime() } : {}), timezone, source: "aura_agent", title: input.outfit.title,
+  }, now.getTime());
+  if (!result.alreadyLogged) {
+    try { await recordFeedbackOnce(userId, input, "wear", deps); }
+    catch { logger.warn("[AuraAgent] Optional wear feedback could not be recorded."); }
+    await safeRecordAuraMetricEvent(userId, { type: "wear_event_created", source: "aura_agent" });
   }
-
-  const payload = {
-    id,
-    userId,
-    source: "aura_agent",
-    outfitId: input.outfit.outfitId,
-    outfitFingerprint: input.outfit.outfitFingerprint,
-    query: input.query ?? null,
-    sourceMessageId: input.sourceMessageId ?? null,
-    sourceAgentRunId: input.agentRunId ?? null,
-    wornAt: wornAt.getTime(),
-    dateKey: key,
-    itemIds: input.outfit.itemIds,
-    items: input.outfit.items.map((item) => ({
-      itemId: item.itemId,
-      role: item.role,
-      name: item.name,
-      category: item.category,
-      imageUrl: item.imageUrl,
-    })),
-    title: input.outfit.title,
-    createdAt: FieldValue.serverTimestamp(),
-  };
-  await (deps.setWearEvent ?? defaultSetWearEvent)(userId, id, payload);
-  await (deps.setOutfitEvent ?? defaultSetOutfitEvent)(userId, `worn_${key}_${input.outfit.outfitFingerprint}`, buildCalendarEventPayload({
-    id: `worn_${key}_${input.outfit.outfitFingerprint}`,
-    userId,
-    type: "worn",
-    status: "worn",
-    dateKey: key,
-    input,
-  }));
-  await (deps.updateWearMetadata ?? defaultUpdateWearMetadata)(userId, input.outfit.itemIds, wornAt, input.outfit);
-  await recordFeedbackOnce(userId, input, "wear", deps);
-  await safeRecordAuraMetricEvent(userId, {
-    type: "wear_event_created",
-    source: "aura_agent",
-  });
   return {
-    logged: true,
-    alreadyLogged: false,
-    wearEventId: id,
-    dateKey: key,
-    message: key === dateKey(new Date()) ? "Marked as worn for today." : `Marked as worn for ${key}.`,
+    logged: result.active, alreadyLogged: result.alreadyLogged, wearEventId: result.id, dateKey: key,
+    message: !result.active ? "This wear was reversed. Record a new wear from purchase and wear history when needed." : result.alreadyLogged ? "Already marked worn for this day." : key === financialDateKey(now.getTime(), timezone) ? "Marked as worn for today." : `Marked as worn for ${key}.`,
   };
 }
 
@@ -629,6 +547,8 @@ export async function handlePlanAuraAgentOutfit(
 ) {
   const userId = requireAuthUid(uid);
   const input = normalizeInput(data);
+  if (input.outfit.purchaseState === "idea") throw new HttpsError("failed-precondition", "Replace suggested purchases with items you own before planning or marking the full outfit worn.");
+  await assertOutfitItemsOwned(userId, input.outfit.itemIds);
   if (!input.dateKey) {
     throw new HttpsError("invalid-argument", "A valid dateKey is required to plan an outfit.");
   }
@@ -723,6 +643,9 @@ export async function handleDislikeAuraAgentOutfit(
     occasion: input.outfit.occasion,
     formality: input.outfit.formality,
     itemIds: input.outfit.itemIds,
+    purchaseState: input.outfit.purchaseState,
+    ...(input.outfit.shoppingContext ? {shoppingContext: input.outfit.shoppingContext} : {}),
+    ...(input.outfit.ownedBaseline ? {ownedBaseline: input.outfit.ownedBaseline} : {}),
     items: input.outfit.items,
     reasonText: input.reasonText ?? null,
     explanation: input.outfit.explanation,

@@ -1,52 +1,11 @@
-import { updateUserDocument } from "./accountLifecycle";
-import { FieldValue, Firestore } from "firebase-admin/firestore";
+import type { Firestore } from "firebase-admin/firestore";
+import { laundryRevision } from "../../../shared/auraAvailability";
 
 export type LaundryStatus = "clean" | "needs_wash" | "in_laundry";
-
 type WardrobeItem = Record<string, unknown> & { id: string };
 
-const LAUNDRY_RE = /\b(laundry|wash|washed|washing|dirty|clean|cleaned|needs?\s+wash(?:ing)?|in\s+the\s+wash|in\s+laundry)\b/i;
-const CLEAN_RE = /\b(clean now|washed|cleaned|done washing|fresh|dry(?:er)? done)\b/i;
-const IN_LAUNDRY_RE = /\b(in laundry|in the laundry|in the wash|washing|washer|laundry basket|put .* laundry|put .* wash)\b/i;
-const NEEDS_WASH_RE = /\b(dirty|needs?\s+wash(?:ing)?|need to wash|needs?\s+clean(?:ing)?|worn|sweaty)\b/i;
-
-const STOP_WORDS = new Set([
-  "my",
-  "the",
-  "a",
-  "an",
-  "these",
-  "those",
-  "this",
-  "that",
-  "clothes",
-  "items",
-  "laundry",
-  "wash",
-  "washed",
-  "washing",
-  "dirty",
-  "clean",
-  "cleaned",
-  "now",
-  "put",
-  "mark",
-  "move",
-  "to",
-  "in",
-  "as",
-  "are",
-  "is",
-  "need",
-  "needs",
-]);
-
 function tokens(value: string) {
-  return String(value ?? "")
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, " ")
-    .split(/\s+/)
-    .filter((token) => token.length > 1 && !STOP_WORDS.has(token));
+  return value.toLowerCase().split(/[^a-z0-9]+/).filter(t => t && !/^(?:my|these|those|that|this|the|as|to|in|a|pair|of)$/.test(t));
 }
 
 function itemLabel(item: WardrobeItem) {
@@ -61,7 +20,6 @@ function itemLabel(item: WardrobeItem) {
 function itemTokens(item: WardrobeItem) {
   return tokens(
     [
-      item.id,
       item.name,
       item.brand,
       item.category,
@@ -75,36 +33,13 @@ function itemTokens(item: WardrobeItem) {
   );
 }
 
-function inferStatus(message: string): LaundryStatus | null {
-  if (!LAUNDRY_RE.test(message)) return null;
-  if (CLEAN_RE.test(message)) return "clean";
-  if (IN_LAUNDRY_RE.test(message)) return "in_laundry";
-  if (NEEDS_WASH_RE.test(message)) return "needs_wash";
-  return null;
-}
-
-function legacyStatus(status: LaundryStatus) {
-  if (status === "clean") return "AVAILABLE";
-  if (status === "in_laundry") return "IN_LAUNDRY";
-  return "WORN";
-}
-
-function rankItems(message: string, items: WardrobeItem[]) {
-  const messageTokens = tokens(message);
-  const query = new Set(messageTokens);
-  return items
-    .map((item) => {
-      const fields = itemTokens(item);
-      const overlap = fields.filter((token) => query.has(token));
-      const phraseBoost = itemLabel(item).toLowerCase() && message.toLowerCase().includes(itemLabel(item).toLowerCase()) ? 3 : 0;
-      return {
-        item,
-        score: overlap.length + phraseBoost,
-        overlap,
-      };
-    })
-    .filter((match) => match.score > 0)
-    .sort((left, right) => right.score - left.score);
+function requestedChange(message: string) {
+  const text = message.trim().toLowerCase().replace(/[’]/g, "'").replace(/[.!]$/, "");
+  if (/\b(?:not|don't|never|instead|except|or|and|yet|other|actually)\b|[?,;]/.test(text)) return null;
+  const match = /^(?:please )?(?:put|move|mark|set) (.{1,100}?) (?:as |to |in )?(?:the )?(laundry|wash|clean|dirty|needs wash)$/.exec(text);
+  if (!match) return null;
+  const status: LaundryStatus = match[2] === "clean" ? "clean" : /dirty|needs/.test(match[2]) ? "needs_wash" : "in_laundry";
+  return {words: tokens(match[1]),status};
 }
 
 function responseBase(reply: string) {
@@ -126,63 +61,33 @@ function responseBase(reply: string) {
   };
 }
 
-function confirmationResponse(status: LaundryStatus, matches: ReturnType<typeof rankItems>, reply: string) {
-  return {
-    ...responseBase(reply),
-    presentation: "laundry_confirmation" as const,
-    laundryAction: {
-      targetStatus: status,
-      matches: matches.slice(0, 6).map(({ item }) => ({
-        itemId: item.id,
-        label: itemLabel(item) || "Wardrobe item",
-        subtitle: [item.brand, item.primaryColor || item.colorLabel, item.category].filter(Boolean).join(" · "),
-      })),
-    },
-  };
-}
-
 export async function handleLaundryIntent(params: {
   db: Firestore;
   uid: string;
   message: string;
   items: WardrobeItem[];
 }) {
-  const targetStatus = inferStatus(params.message);
-  if (!targetStatus) return null;
-
-  const matches = rankItems(params.message, params.items);
-  if (!matches.length) {
-    return responseBase("I could not find a matching closet item. Which piece should I update?");
-  }
-
-  const best = matches[0];
-  const second = matches[1];
-  const highConfidence = best.score >= 2 && (!second || best.score >= second.score + 2);
-
-  if (!highConfidence) {
-    const label = targetStatus === "clean" ? "clean" : targetStatus === "in_laundry" ? "in laundry" : "needs wash";
-    return confirmationResponse(targetStatus, matches, `I found ${matches.length === 1 ? "one possible match" : `${Math.min(matches.length, 6)} possible matches`}. Which one should be ${label}?`);
-  }
-
-  await updateUserDocument(params.db.collection("users").doc(params.uid).collection("items").doc(best.item.id), {
-    status: legacyStatus(targetStatus),
-    laundryStatus: targetStatus,
-    laundryUpdatedAt: FieldValue.serverTimestamp(),
-    ...(targetStatus === "clean"
-      ? {
-          wearCountSinceWash: 0,
-          lastWashedDate: FieldValue.serverTimestamp(),
-          lastWashedAt: FieldValue.serverTimestamp(),
-        }
-      : {}),
+  const change = requestedChange(params.message);
+  if (!change) return null;
+  const matches = params.items.filter(item => {
+    if (!item.id || item.id.includes("/") || (item.userId && item.userId !== params.uid) ||
+        (item.ownerId && item.ownerId !== params.uid) || item.deletedAt) return false;
+    const words = new Set(itemTokens(item));
+    return change.words.length > 0 && change.words.every(word => words.has(word));
   });
-
-  const label = itemLabel(best.item).toLowerCase();
-  const actionText =
-    targetStatus === "clean"
-      ? "marked as clean"
-      : targetStatus === "in_laundry"
-        ? "moved to laundry"
-        : "marked as needs wash";
-  return responseBase(`Done — I ${actionText} ${label ? `your ${label}` : "that item"}.`);
+  if (!matches.length || matches.length > 6) {
+    return responseBase("Which closet piece do you mean? Give its name and color. I haven’t changed anything.");
+  }
+  const label = change.status === "clean" ? "clean" : change.status === "in_laundry" ? "in laundry" : "needing a wash";
+  return {
+    ...responseBase("Select the exact item to mark it " + label + ". Nothing has changed yet."),
+    presentation: "laundry_confirmation" as const,
+    laundryAction: {
+      targetStatus: change.status,
+      matches: matches.map(item => ({
+        itemId: item.id, label: itemLabel(item), revision: laundryRevision(item),
+        subtitle: [item.brand, item.primaryColor || item.colorLabel, item.category, matches.length > 1 ? "#" + item.id.slice(-6) : ""].filter(Boolean).join(" · "),
+      })),
+    },
+  };
 }

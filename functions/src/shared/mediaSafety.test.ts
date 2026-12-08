@@ -1,4 +1,4 @@
-import { mediaPaths } from "./mediaSafety";
+import { assertMediaAttachable, assertProviderImageRetention, mediaPaths } from "./mediaSafety";
 import { applyMediaPatch } from "../prepareMediaWrite";
 import { MEDIA_SAFE_FIELDS, mediaProjection } from "../../../shared/mediaSafety";
 import { readFileSync } from "node:fs";
@@ -25,3 +25,40 @@ it("merges maps but replaces arrays, and handles dotted update paths", () => {
   expect(original.photos.primaryUrl).toBe("a");
 });
 it("rejects prototype mutation paths", () => expect(() => applyMediaPatch({}, { mode: "update", data: { "__proto__.polluted": true } })).toThrow());
+
+it("blocks permanent Channel3 media references independently of client permission claims", async () => {
+  process.env.CHANNEL3_IMAGE_RIGHTS_CONFIRMED = "false";
+  const tx = { getAll: jest.fn(async () => []) } as any;
+  try {
+    for (const data of [
+      { photos: { primaryUrl: "https://cdn.trychannel3.com/photo" } },
+      { productIdentity: { provider: "channel3", imageRetentionAllowed: true } },
+      { future: [{ url: "https://cdn.trychannel3.com/another" }] },
+    ]) await expect(assertMediaAttachable(tx, "u", data)).rejects.toMatchObject({ details: { code: "PROVIDER_IMAGE_PREVIEW_ONLY" } });
+    expect(() => assertProviderImageRetention({ photos: { primaryUrl: "users/u/items/authorized-fixture.png" } })).not.toThrow();
+    process.env.CHANNEL3_IMAGE_RIGHTS_CONFIRMED = "true";
+    await expect(assertMediaAttachable(tx, "u", { photos: { primaryUrl: "https://cdn.trychannel3.com/photo" } })).resolves.toBeUndefined();
+  } finally { delete process.env.CHANNEL3_IMAGE_RIGHTS_CONFIRMED; }
+});
+
+test("allows exact image-free shopping references, while rejecting attached catalog snapshots",async()=>{
+  const tx={getAll:jest.fn(async()=>[])} as never;
+  const ref={provider:"channel3",productId:"fixture-shoe",merchant:"shop.example",currency:"USD",country:"US"};
+  await expect(assertMediaAttachable(tx,"u",{items:[{sourceType:"shopping",productRef:ref,imageUrl:null}]})).resolves.toBeUndefined();
+  await expect(assertMediaAttachable(tx,"u",{productRef:{...ref,imageUrl:"https://merchant.example/image.jpg"}})).rejects.toThrow(/preview only/);
+  await expect(assertMediaAttachable(tx,"u",{productRef:{...ref,price:45}})).rejects.toThrow(/preview only/);
+});
+
+test("persists selected variant references without allowing media inside option metadata", async () => {
+  const tx = { getAll: jest.fn(async () => []) } as never;
+  const ref = { provider: "channel3", productId: "fixture-loafer", merchant: "shop.example", currency: "USD", country: "US",
+    selectedOptions: [{ name: "Color", label: "Brown" }, { name: "Size", label: "L" }] };
+  await expect(assertMediaAttachable(tx, "u", { agentResponse: { shoppingRefs: [ref] } })).resolves.toBeUndefined();
+  for (const option of [
+    { name: "Color", label: "Brown", imageUrl: "https://merchant.example/photo.jpg" },
+    { name: "Color", label: "Brown", price: 89 },
+    { name: "Color", label: { image: "https://merchant.example/photo.jpg" } },
+  ]) {
+    await expect(assertMediaAttachable(tx, "u", { productRef: { ...ref, selectedOptions: [option] } })).rejects.toThrow(/preview only/);
+  }
+});

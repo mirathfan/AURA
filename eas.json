@@ -41,10 +41,40 @@
         "simulator": true,
         "buildConfiguration": "Release"
       }
+    },
+    "personal-testflight": {
+      "extends": "production",
+      "autoIncrement": false,
+      "distribution": "store",
+      "ios": {
+        "buildConfiguration": "Release"
+      }
+    },
+    "personal-testflight-staging": {
+      "distribution": "store",
+      "environment": "preview",
+      "credentialsSource": "local",
+      "autoIncrement": false,
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "personal-staging",
+        "EXPO_PUBLIC_AURA_AGENT_ENABLED": "1",
+        "EXPO_PUBLIC_LIVE_PRODUCT_SEARCH_ENABLED": "true",
+        "EXPO_PUBLIC_VISUAL_SEARCH_ENABLED": "true",
+        "EXPO_PUBLIC_AURA_STYLIST_SHOPPING_ENABLED": "true"
+      },
+      "ios": {
+        "image": "macos-sequoia-15.6-xcode-26.0",
+        "buildConfiguration": "Release"
+      }
     }
   },
   "submit": {
     "production": {
+      "ios": {
+        "ascAppId": "6768546665"
+      }
+    },
+    "personal-testflight-staging": {
       "ios": {
         "ascAppId": "6768546665"
       }

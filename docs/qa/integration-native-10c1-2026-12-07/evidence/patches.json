@@ -1,0 +1,44 @@
+[
+  {
+    "source": "6b51f4595815e4242ed446877ec9840b71dd326b",
+    "applied": "eb325cee093a196671f133e824c7a615b533d642",
+    "patchId": "d5f9c2e2fd48db7e304f631a02f177bca3416f56",
+    "title": "feat(qa): pin Luna low to offline demo rehearsals and block provider fallback"
+  },
+  {
+    "source": "ef4a8a7a754c2cbb19cf6be664685bda6053f04b",
+    "applied": "9a17718af0c7d59d08e74e66c1c4bcf11b55c8cf",
+    "patchId": "94ae3ef6ff370acbbbc10460e242b906cb32866b",
+    "title": "fix(styling): recognize exhibition-to-evening transitions in compound briefs"
+  },
+  {
+    "source": "d39fb7755343e388addca27b8af66b1e055f0e66",
+    "applied": "25124b6019e91f9d570162a511c132bbf4efc3bb",
+    "patchId": "32160636f382fba85209b3f991a7e67c2fe6adde",
+    "title": "fix(styling): recover omitted footwear names from verified shoe-only edits"
+  },
+  {
+    "source": "db824a47bff2a80594c0dda53637a8434b035874",
+    "applied": "6175b388b18f10677ac98a0c25a365f39e2bb771",
+    "patchId": "932573dd091b93b3aafa636e880245b8e6d8eb18",
+    "title": "fix(rehearsal): package and hash the active Firestore index manifest"
+  },
+  {
+    "source": "4b6cd8cb17878921952a7cf20d445bbc539ad8a9",
+    "applied": "a96283320cb319bc87b2ed8276c590433cc09a25",
+    "patchId": "41fa512a828b40f10deaafeeb8244dd18e444cbb",
+    "title": "test(qa): check frozen Luna request bodies and rendered edit controls offline"
+  },
+  {
+    "source": "f4ee03a67788663f53c1607e55e296f6e2a2b881",
+    "applied": "88bcd149517c8dadf38cc65a41986e9bdc4cb3ea",
+    "patchId": "5d31d504660b39cb4e639748904629c0b64307a0",
+    "title": "fix(rehearsal): compile the shopping scorer without a mobile installation"
+  },
+  {
+    "source": "d8b57231f91cc49b38c1622e629e3b59017567d5",
+    "applied": "da004f6f58aa964ce7dffe2ddf52d5fcce99caff",
+    "patchId": "dc37887a615c36748d42909a86aaedfb18e2db7a",
+    "title": "docs(qa): record internal Phase 10C evidence and Mac verification gates"
+  }
+]

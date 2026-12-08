@@ -1,0 +1,170 @@
+{
+  "before": {
+    "local": 0,
+    "build": 0,
+    "offline": 0,
+    "finance": 0,
+    "clean": true,
+    "offlineFailed": [],
+    "offlineChecks": [
+      {
+        "check": "intelligence-audit",
+        "exitCode": 0
+      },
+      {
+        "check": "intelligence-eval",
+        "exitCode": 0
+      },
+      {
+        "check": "agent-eval-gate",
+        "exitCode": 0
+      },
+      {
+        "check": "wardrobe-benchmark",
+        "exitCode": 0
+      },
+      {
+        "check": "financial-benchmark",
+        "exitCode": 0
+      },
+      {
+        "check": "personalized-shopping-recommendations-eval",
+        "exitCode": 0
+      },
+      {
+        "check": "shopping-wardrobe-gaps-eval",
+        "exitCode": 0
+      },
+      {
+        "check": "shopping-recommendation-scoring-eval",
+        "exitCode": 0
+      },
+      {
+        "check": "test-check-beta-local",
+        "exitCode": 0
+      },
+      {
+        "check": "test-cloud-recovery-guards",
+        "exitCode": 0
+      },
+      {
+        "check": "test-health-canary",
+        "exitCode": 0
+      },
+      {
+        "check": "test-cloud-rehearsal-preparation",
+        "exitCode": 0
+      },
+      {
+        "check": "firestore-performance",
+        "exitCode": 0
+      }
+    ],
+    "agentCases": 30,
+    "audit": {
+      "total": 249,
+      "pass": 213,
+      "fail": 0,
+      "unverified": 36,
+      "conversations": 20
+    },
+    "intelligenceAssertions": 84,
+    "suites": [
+      "85",
+      "70"
+    ],
+    "tests": [
+      "745",
+      "1192"
+    ],
+    "warnings": [
+      "23",
+      "117"
+    ],
+    "financeCases": 75
+  },
+  "after": {
+    "local": 0,
+    "build": 0,
+    "offline": 0,
+    "finance": 0,
+    "clean": true,
+    "offlineFailed": [],
+    "offlineChecks": [
+      {
+        "check": "intelligence-audit",
+        "exitCode": 0
+      },
+      {
+        "check": "intelligence-eval",
+        "exitCode": 0
+      },
+      {
+        "check": "agent-eval-gate",
+        "exitCode": 0
+      },
+      {
+        "check": "wardrobe-benchmark",
+        "exitCode": 0
+      },
+      {
+        "check": "financial-benchmark",
+        "exitCode": 0
+      },
+      {
+        "check": "personalized-shopping-recommendations-eval",
+        "exitCode": 0
+      },
+      {
+        "check": "shopping-wardrobe-gaps-eval",
+        "exitCode": 0
+      },
+      {
+        "check": "shopping-recommendation-scoring-eval",
+        "exitCode": 0
+      },
+      {
+        "check": "test-check-beta-local",
+        "exitCode": 0
+      },
+      {
+        "check": "test-cloud-recovery-guards",
+        "exitCode": 0
+      },
+      {
+        "check": "test-health-canary",
+        "exitCode": 0
+      },
+      {
+        "check": "test-cloud-rehearsal-preparation",
+        "exitCode": 0
+      },
+      {
+        "check": "firestore-performance",
+        "exitCode": 0
+      }
+    ],
+    "agentCases": 30,
+    "audit": {
+      "total": 249,
+      "pass": 213,
+      "fail": 0,
+      "unverified": 36,
+      "conversations": 20
+    },
+    "intelligenceAssertions": 84,
+    "suites": [
+      "85",
+      "70"
+    ],
+    "tests": [
+      "745",
+      "1192"
+    ],
+    "warnings": [
+      "23",
+      "117"
+    ],
+    "financeCases": 75
+  }
+}

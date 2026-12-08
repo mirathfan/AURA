@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { router } from "expo-router";
 import { Alert, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
@@ -69,7 +70,8 @@ export function LookDetailModal({ visible, record, itemsById, onClose }: Props) 
     [liveItemIds, record],
   );
   const hasMissingItems = missingItemIds.length > 0;
-  const canUseLook = !!displayLook?.pieces?.some((piece) => piece.source === "closet" && piece.itemId);
+  const hasSuggestedPurchases = !!displayLook?.pieces?.some(piece => piece.source === "suggested");
+  const canUseLook = !hasSuggestedPurchases && !!displayLook?.pieces?.some((piece) => piece.source === "closet" && piece.itemId);
 
   const runAction = async (action: "wear" | "plan" | "remove" | "like") => {
     if (!record || !user?.uid) return;
@@ -143,6 +145,12 @@ export function LookDetailModal({ visible, record, itemsById, onClose }: Props) 
             hideActions
             style={styles.lookCard}
           />
+          {hasSuggestedPurchases ? (
+            <View style={{ gap: 12 }}>
+              <Text style={{ color: colors.textSecondary }}>This idea includes suggested purchases. Replace them with items you own before wearing or planning the full look.</Text>
+              {record.collection === "savedOutfits" ? <AuraButton label="View outfit idea" onPress={() => { onClose(); router.push({ pathname: "/saved-outfits/[id]", params: { id: record.id } }); }} fullWidth /> : null}
+            </View>
+          ) : null}
           {hasMissingItems ? (
             <View style={[styles.removedNotice, { borderColor: colors.border, backgroundColor: colors.surfaceSoft }]}>
               <Text style={[styles.removedTitle, { color: colors.text }]}>Removed from closet</Text>

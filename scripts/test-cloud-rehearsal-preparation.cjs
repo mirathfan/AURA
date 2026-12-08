@@ -32,11 +32,36 @@ test('package full dependency closure while excluding environment, native and us
     assert.equal(fs.existsSync(path.join(dest, 'functions/scripts/write-main.cjs')), true);
     assert.equal(fs.existsSync(path.join(dest, 'functions/tsconfig.dev.json')), true);
     const indexes = JSON.parse(fs.readFileSync(path.join(dest, 'firestore.indexes.json')));
-    assert.equal(indexes.indexes.length, 8);
-    assert.equal(indexes.fieldOverrides.length, 9);
+    const active = fs.readFileSync(path.resolve(__dirname, '../firestore.indexes.json'));
+    assert.deepEqual(indexes, JSON.parse(active));
+    assert.equal(manifest.files['firestore.indexes.json'], require('node:crypto').createHash('sha256').update(active).digest('hex'));
     assert.equal(indexes.indexes.filter(i => i.fields.some(f => f.vectorConfig?.dimension === 2048)).length, 2);
     const config = JSON.parse(fs.readFileSync(path.join(dest, 'firebase.json')));
     assert.ok(config.functions[0].ignore.includes('.env*'));
     assert.throws(() => prepare('aura-rehearsal-20261011', dest));
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+});
+
+const dependencies = path.resolve(__dirname, '../functions/node_modules');
+const compiler = path.join(dependencies, 'typescript/bin/tsc');
+test('isolated Functions package compiles without the mobile workspace or its Firebase client', {
+  skip: !fs.existsSync(compiler) && 'Install Functions dependencies to exercise the standalone compiler',
+}, () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aura-rehearsal-build-'));
+  try {
+    const dest = path.join(temp, 'candidate');
+    const {files} = prepare('aura-rehearsal-10c', dest);
+    assert.ok(files['src/lib/shoppingRecommendationScoring.ts']);
+    assert.equal(fs.existsSync(path.join(dest, 'app')), false);
+    assert.equal(fs.existsSync(path.join(dest, 'src/components')), false);
+    const cwd = path.join(dest, 'functions');
+    fs.symlinkSync(dependencies, path.join(cwd, 'node_modules'), 'junction');
+    const {execFileSync} = require('node:child_process');
+    execFileSync(process.execPath, [compiler], {cwd, stdio: 'inherit'});
+    execFileSync(process.execPath, ['scripts/write-main.cjs'], {cwd, stdio: 'inherit'});
+    assert.ok(fs.existsSync(path.join(cwd, 'lib/index.js')));
+    assert.ok(fs.existsSync(path.join(cwd, 'lib/src/lib/shoppingRecommendationScoring.js')));
+    const item = fs.readFileSync(path.join(cwd, 'lib/src/types/ClothingItem.js'), 'utf8');
+    assert.doesNotMatch(item, /firebase\/firestore/);
+  } finally { fs.rmSync(temp, {recursive: true, force: true}); }
 });

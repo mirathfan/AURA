@@ -1,3 +1,4 @@
+import WishlistProductLinkButton from "@/src/components/shop/WishlistProductLinkButton";
 import { router } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
@@ -428,10 +429,12 @@ const ClosetLoadingSkeleton = React.memo(function ClosetLoadingSkeleton() {
 
 const ClosetEmptyState = React.memo(function ClosetEmptyState({
   filtered,
+  incomplete,
   onAddItem,
   onClearFilters,
 }: {
   filtered: boolean;
+  incomplete: boolean;
   onAddItem: () => void;
   onClearFilters: () => void;
 }) {
@@ -463,12 +466,12 @@ const ClosetEmptyState = React.memo(function ClosetEmptyState({
       </View>
       <View style={{ gap: 7 }}>
         <Text style={[auraTypography.sectionTitle, { color: colors.text }]}>
-          {filtered ? "No pieces match" : "Start your closet"}
+          {filtered ? "No pieces match" : incomplete ? "Your closet isn’t loaded" : "Start your closet"}
         </Text>
         <Text style={[auraTypography.bodySecondary, { color: colors.textSecondary }]}>
           {filtered
             ? "Clear the filters to return to your full wardrobe."
-            : "Add a few clean photos so AURA can build from what you own."}
+            : incomplete ? "Reconnect to load your wardrobe." : "Add a few clean photos so AURA can build from what you own."}
         </Text>
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
@@ -721,6 +724,7 @@ export default function ClosetScreen() {
   const layout = useResponsiveLayout();
   const uid = user?.uid ?? null;
   const [items, setItems] = useState<ClosetItem[]>([]);
+  const [inventoryTruncated, setInventoryTruncated] = useState(false);
   const [profilePreferences, setProfilePreferences] = useState<UserProfilePreferences | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -779,6 +783,7 @@ export default function ClosetScreen() {
     }
     setItems([]);
     setLoading(true);
+    setInventoryTruncated(false);
     const unsub = listenToItems(
       uid,
       (next, meta) => {
@@ -788,10 +793,12 @@ export default function ClosetScreen() {
           closetCacheRefreshingRef.current = false;
         }
         setItems(next);
+        setInventoryTruncated(meta?.truncated ?? true);
         setLoading(false);
       },
       {
         includeDrafts: true,
+        maxItems: 1000,
         onError: () => {
           setLoading(false);
           Alert.alert("Closet", "Unable to load your wardrobe. Please try again.");
@@ -859,7 +866,7 @@ export default function ClosetScreen() {
   );
   const normalizedSearch = useMemo(() => normalizeText(search), [search]);
   const isSearchMode = normalizedSearch.length > 0;
-  const showMinimumClosetCard = !loading && !minimumClosetProgress.isUnlocked && !isSearchMode;
+  const showMinimumClosetCard = !loading && !inventoryTruncated && !minimumClosetProgress.isUnlocked && !isSearchMode;
 
   useEffect(() => {
     setShowAllSearchResults(false);
@@ -917,7 +924,10 @@ export default function ClosetScreen() {
     () => cleanProductLinkText(productLinkPreview?.candidate.fit),
     [productLinkPreview],
   );
+  const productLinkPreviewOnly = productLinkPreview?.candidate.productIdentity?.provider === "channel3" &&
+    productLinkPreview.candidate.productIdentity.imageRetentionAllowed !== true;
   const productLinkCanSave =
+    !productLinkPreviewOnly &&
     !productLinkSaved &&
     !!uid &&
     !!productLinkPreview &&
@@ -1865,11 +1875,12 @@ export default function ClosetScreen() {
     return (
       <ClosetEmptyState
         filtered={visibleItems.length > 0}
+        incomplete={inventoryTruncated}
         onAddItem={openQuickAdd}
         onClearFilters={clearFilters}
       />
     );
-  }, [clearFilters, isSearchMode, loading, openQuickAdd, visibleItems.length]);
+  }, [clearFilters, inventoryTruncated, isSearchMode, loading, openQuickAdd, visibleItems.length]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -1889,7 +1900,9 @@ export default function ClosetScreen() {
       >
         <ClosetHeader
           totalCount={visibleItems.length}
+          partial={inventoryTruncated}
           onOpenOrganize={openFilters}
+          onOpenInsights={() => router.push("/insights")}
           hasActiveOrganizeState={hasActiveOrganizeState}
         />
 
@@ -2020,7 +2033,7 @@ export default function ClosetScreen() {
             progressBackgroundColor={colors.background}
           />
         }
-        removeClippedSubviews={Platform.OS !== "web"}
+        removeClippedSubviews={Platform.OS === "android"}
         initialNumToRender={10}
         maxToRenderPerBatch={8}
         updateCellsBatchingPeriod={40}
@@ -2596,6 +2609,35 @@ export default function ClosetScreen() {
                     </View>
                   </View>
 
+                  {productLinkPreview.metadata.adapterName === "channel3" &&
+                  productLinkPreview.candidate.imageUrls.length > 1 ? (
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                      {productLinkPreview.candidate.imageUrls.map((uri, index) => (
+                        <Pressable
+                          key={uri}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Product photo ${index + 1}`}
+                          accessibilityState={{ selected: uri === productLinkImageUrl }}
+                          disabled={productLinkSaving || productLinkSaved}
+                          onPress={() => setProductLinkPreview((current) => current && ({
+                            ...current,
+                            candidate: {
+                              ...current.candidate,
+                              primaryImageUrl: uri,
+                              secondaryImageUrls: current.candidate.imageUrls.filter((url) => url !== uri),
+                            },
+                          }))}
+                          style={{
+                            width: 48, height: 60, borderRadius: 10, overflow: "hidden", borderWidth: 2,
+                            borderColor: uri === productLinkImageUrl ? colors.text : "transparent",
+                          }}
+                        >
+                          <AppImage source={{ uri }} resizeMode="cover" style={{ width: "100%", height: "100%" }} />
+                        </Pressable>
+                      ))}
+                    </ScrollView>
+                  ) : null}
+
                   {productLinkEditing ? (
                     <View style={{ gap: 10 }}>
                       <ProductLinkReviewField
@@ -2671,6 +2713,8 @@ export default function ClosetScreen() {
                   ) : null}
 
                   <View style={{ gap: 10 }}>
+                    <WishlistProductLinkButton preview={productLinkPreview} />
+                    {productLinkPreviewOnly ? <Text style={{ color: colors.textSecondary, fontSize: 13 }}>This product photo is available for preview only.</Text> : null}
                     <Pressable
                       onPress={() => void handleSaveProductLinkToCloset()}
                       disabled={!productLinkCanSave || productLinkSaving}

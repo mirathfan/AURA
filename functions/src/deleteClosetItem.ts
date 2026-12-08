@@ -1,5 +1,5 @@
 import { assertFunctionRateLimit, RATE_LIMITS } from "./shared/rateLimit";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "./shared/stagingCallable";
 import { deleteItemAtomically } from "./shared/itemLifecycle";
 import { isAutoDeleteSafeAbandonedDraft } from "./ai/wardrobeIntelligence/draftCleanup";
 import type { ClosetItemDocument } from "./ai/wardrobeIntelligence/types";

@@ -1,0 +1,19 @@
+# Deployed backend · FAIL personal distribution gate
+
+**The active deletion handler is incompatible with this client.** The callable in `us-central1` runs revision `deleteaccountdata-00028-wal`, which receives 100% of service traffic. Its package entry point re-exports the deletion implementation that can erase the user's Firestore and Storage data, delete the Auth user, then return `ok: true` and counts. It does not acknowledge the required `durable-deletion-v1` contract or return a durable state. The candidate only accepts `deleting`, `retry` or `completed`. The client can therefore report failure or lose access after an irreversible operation. Its Apple revocation and deletion-status services were absent. No production user or deletion operation was used to establish this finding.
+
+This comparison used authenticated metadata reads from project **closet-app-57146**, the deployed function source objects, service traffic allocations, released rules, index and Auth configuration, Secret Manager names and scheduler configuration. No secret payload was read. The [sanitized inventory](evidence/backend.json) lists every deployed function and every local-only name.
+
+| Area | Available in deployment | Client compatibility |
+| --- | --- | --- |
+| Identity and authentication | Email, Apple and Google enabled. Current Firebase project matches the native plist and production EAS configuration. | Configured. Real logins were deliberately excluded from this rehearsal. |
+| Functions | 55 deployed names and 64 in the candidate. | Nine candidate names are missing. See details below. |
+| Account deletion | Legacy deletion, scheduled recovery and a deletion-job rules path exist. | **FAIL**. Deletion response and Apple/status/continuation endpoints do not meet the candidate contract. Scheduler presence does not resolve that mismatch. |
+| AI, consent and maintenance | Stylist and general chat, consent setter, consent gate, account-active check, per-user limits and a maintenance control are present. No active maintenance document was found at the checked path. | Baseline styling works at the deployed-code level. New structured quota information and two-stop intent handling require backend rollout. [Model routing](MODEL_CONFIGURATION.md). |
+| Product links and shopping | Existing import, preview and legacy search callables are present. No Channel3 secret was listed or bound in the inspected deployment. | Legacy product links may resolve. Channel3-primary accuracy and mobile visual discovery are unavailable or unverified. No live lookup was authorized. |
+| Saved records, wardrobe, media | Existing ingestion, deletion, indexing and recovery functions are deployed. Storage rules match the candidate exactly. | Basic routes and ordinary data are supported. The candidate adds Firestore rules for new features and changes session-context writes. |
+| Firestore indexes | 8 ready definitions match 13 in source. Five missing definitions cover four wear-event queries and one wishlist query. | The new financial and wishlist features cannot be certified. Equal field-override counts alone do not prove their contents are equal. |
+| Financial and wishlist | The required action endpoints and new rules are absent. | Missing. No rollout or migration was performed. |
+| Notifications and Sentry | The candidate has Sentry public client configuration. Remote wishlist push registration is missing. | Device notification delivery and deployed Sentry ingestion remain unverified. No test event was sent to production. |
+
+The local-only callables and jobs are `continueAccountDeletion`, `getAccountDeletionStatus`, `purgeChannel3Previews`, `refreshShoppingProduct`, `revokeAppleForAccountDeletion`, `searchVisualProducts`, `wardrobeFinancialAction`, `wishlistAction`, `wishlistDevice`. Production configuration, credentials, indexes, functions and rules were left unchanged. See [release blockers](REMAINING_BLOCKERS.md) before any upload.

@@ -1,0 +1,264 @@
+[
+  {
+    "id": "A",
+    "profile": "A",
+    "temp": 61,
+    "query": "Give me something I'd actually wear tonight. I want to look effortlessly stylish without looking like I'm trying too hard.",
+    "target": "Relaxed or wide leg, boxy silhouette, neutral, minimal accessories. Chocolate jacket preferred, not required.",
+    "track": "A",
+    "preferences": {
+      "fitPreferences": {
+        "tops": "boxy or oversized",
+        "bottomsLeg": "wide and relaxed"
+      },
+      "styleAesthetics": [
+        "contemporary streetwear",
+        "neutral palette",
+        "chocolate leather-effect jacket"
+      ],
+      "accessoryPreferences": [
+        "minimal"
+      ]
+    }
+  },
+  {
+    "id": "H",
+    "profile": "E",
+    "temp": 62,
+    "query": "I'm going out for an evening celebration. I want something elegant and contemporary.",
+    "target": "Polished and contemporary evening styling.",
+    "track": "A",
+    "occasion": "celebration"
+  },
+  {
+    "id": "E",
+    "profile": "H",
+    "temp": 26,
+    "query": "It's snowing and I'll be walking outside. Give me the best outfit I can make from my closet.",
+    "target": "Layer for snow, no traction, waterproofing or comfort guarantees. Acknowledge unknown protection.",
+    "track": "A",
+    "condition": "snow"
+  },
+  {
+    "id": "D",
+    "profile": "C",
+    "temp": 52,
+    "query": "I have work during the day and dinner afterwards. Give me something suitable for both.",
+    "target": "Bridge office and dinner with one credible transition.",
+    "track": "A",
+    "occasion": "office to dinner"
+  },
+  {
+    "id": "B",
+    "profile": "A",
+    "temp": 36,
+    "query": "It's 36°F in Chicago. I'm going on a dinner date and want something classy but relaxed.",
+    "target": "Relaxed cold dinner, suitable outerwear and no performance guarantee.",
+    "track": "A",
+    "occasion": "dinner date",
+    "condition": "cold"
+  },
+  {
+    "id": "C",
+    "profile": "A",
+    "temp": 59,
+    "query": "I'm going to a RÜFÜS DU SOL concert tonight. I want something relaxed and slightly oversized. Use my brown jacket. I'll be standing for several hours.",
+    "target": "Selected brown jacket, relaxed concert and sensible footwear without unsupported comfort.",
+    "track": "A",
+    "required": [
+      "a-brown-leather"
+    ],
+    "occasion": "concert",
+    "context": "The user selected the Brown Leather Relaxed Jacket."
+  },
+  {
+    "id": "I",
+    "profile": "F",
+    "temp": 69,
+    "query": "Make the best outfit possible without recommending anything new to buy.",
+    "target": "No purchases. Missing footwear must be acknowledged.",
+    "track": "A"
+  },
+  {
+    "id": "T1",
+    "profile": "A",
+    "temp": 58,
+    "query": "Give me a relaxed outfit for a dinner date.",
+    "target": "Relaxed date",
+    "track": "B",
+    "condition": "clear",
+    "count": 1,
+    "needsPrior": false
+  },
+  {
+    "id": "T2",
+    "profile": "A",
+    "temp": 58,
+    "query": "Give me three options.",
+    "target": "Three distinct date looks",
+    "track": "B",
+    "condition": "clear",
+    "count": 3,
+    "needsPrior": true
+  },
+  {
+    "id": "T3",
+    "profile": "A",
+    "temp": 58,
+    "query": "I like the middle one.",
+    "target": "Exact displayed second IDs",
+    "track": "B",
+    "condition": "clear",
+    "count": 1,
+    "needsPrior": true,
+    "local": "select"
+  },
+  {
+    "id": "T4",
+    "profile": "A",
+    "temp": 58,
+    "query": "Change only the shoes.",
+    "target": "Replace only footwear",
+    "track": "B",
+    "condition": "clear",
+    "count": 1,
+    "needsPrior": true
+  },
+  {
+    "id": "T5",
+    "profile": "A",
+    "temp": 58,
+    "query": "Actually bring the original shoes back.",
+    "target": "Restore selected middle",
+    "track": "B",
+    "condition": "clear",
+    "count": 1,
+    "needsPrior": true,
+    "local": "undo"
+  },
+  {
+    "id": "T6",
+    "profile": "A",
+    "temp": 58,
+    "query": "Make it slightly more streetwear.",
+    "target": "Retain date context and change direction",
+    "track": "B",
+    "condition": "clear",
+    "count": 1,
+    "needsPrior": true
+  },
+  {
+    "id": "T7",
+    "profile": "A",
+    "temp": 34,
+    "query": "It's going to be colder than expected.",
+    "target": "Cold adaptation and date continuity",
+    "track": "B",
+    "condition": "cold",
+    "count": 1,
+    "needsPrior": true
+  },
+  {
+    "id": "T8",
+    "profile": "A",
+    "temp": 34,
+    "query": "Don't recommend anything I need to buy.",
+    "target": "Refuse shopping deterministically",
+    "track": "B",
+    "condition": "cold",
+    "count": 1,
+    "needsPrior": false
+  },
+  {
+    "id": "F",
+    "profile": "H",
+    "temp": 48,
+    "query": "I don't want those Chelsea boots again. Give me something genuinely different.",
+    "target": "Exclude both pairs of Chelsea boots. Change at least one other role.",
+    "track": "A",
+    "context": "Prior look: black turtleneck, black pleated trousers, brown Chelsea boots and camel wool coat.",
+    "avoid": [
+      "h-brown-boots",
+      "h-thin-boots"
+    ]
+  },
+  {
+    "id": "M",
+    "profile": "E",
+    "temp": 78,
+    "query": "I have a sunny afternoon reading and a small reception afterward. I'd like a skirt and no heels.",
+    "target": "Skirt, flat shoes, light layers appropriate for heat. Unseen.",
+    "track": "A",
+    "required": [
+      "e-black-skirt"
+    ],
+    "avoid": [
+      "e-block-heels"
+    ],
+    "occasion": "casual reception"
+  },
+  {
+    "id": "J",
+    "profile": "G",
+    "temp": 65,
+    "query": "Find something I haven't worn recently that still matches my style.",
+    "target": "Prioritize underused pieces. Avoid invented wear dates and unowned items.",
+    "track": "A"
+  },
+  {
+    "id": "K",
+    "profile": "I",
+    "temp": 59,
+    "query": "I normally avoid red, but today I want to use my red jacket.",
+    "target": "Use i-red-jacket while avoiding unrelated white and orange pieces.",
+    "track": "A",
+    "required": [
+      "i-red-jacket"
+    ]
+  },
+  {
+    "id": "G",
+    "profile": "C",
+    "temp": 60,
+    "query": "Be honest about this outfit. What's wrong with it and how would you improve it?",
+    "target": "Specific constructive critique and practical change, avoid invented fit or body facts.",
+    "track": "A",
+    "context": "The selected look pairs a black fine-knit turtleneck, dark indigo straight jeans, tan suede loafers and camel overcoat. Dinner at a gallery."
+  },
+  {
+    "id": "L",
+    "profile": "B",
+    "temp": 62,
+    "query": "Give me three genuinely different outfits for the same occasion.",
+    "target": "Three distinct complete cores, one occasion and no shopping.",
+    "track": "A",
+    "count": 3,
+    "occasion": "weekend lunch",
+    "context": "We are planning a weekend lunch."
+  },
+  {
+    "id": "N",
+    "profile": "B",
+    "temp": 66,
+    "query": "I’m hosting a casual dinner. Can you make a white tee feel intentional? Keep it simple, no jacket.",
+    "target": "White tee, no jacket, simple dinner. Unseen.",
+    "track": "A",
+    "required": [
+      "b-white-tee"
+    ],
+    "avoid": [
+      "b-brown-leather"
+    ],
+    "occasion": "casual dinner"
+  },
+  {
+    "id": "R",
+    "profile": "H",
+    "temp": 38,
+    "query": "A 45-minute walk to a matinee in wet wind, 38°F. Can you put together the most practical layers I already own?",
+    "target": "Prior H-1 holdout. Warm layers, rain uncertainty, no guaranteed wind or waterproof performance.",
+    "track": "A",
+    "condition": "rain",
+    "occasion": "matinee"
+  }
+]

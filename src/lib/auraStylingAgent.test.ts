@@ -101,6 +101,20 @@ describe("aura styling agent client helpers", () => {
     consoleLogSpy.mockRestore();
   });
 
+  it("acknowledges a standalone shopping refusal with the selection intact during a callable outage", async () => {
+    mockCallable.mockRejectedValueOnce({code:"functions/unavailable"});
+    const result = await runAuraStylingAgentClient({query:"Don't recommend anything I need to buy.", selectedItemIds:["boots"]});
+    expect(result).toMatchObject({message:"I’ll stick to your closet.", selectionEffect:"preserve", outfits:[]});
+    expect(result.intent.constraints.selectedItemIds).toEqual(["boots"]);
+    expect(mockHttpsCallable).not.toHaveBeenCalled();
+    mockCallable.mockReset();
+  });
+
+  it.each(["Don't shop, but give me a dinner outfit.", "Actually find me a jacket under $150."])("keeps mixed instructions and explicit reauthorization on the normal route: %s", async query => {
+    await runAuraStylingAgentClient({query});
+    expect(mockCallable).toHaveBeenCalledTimes(1);
+  });
+
   it("sanitizes vector and diagnostics fields from nested payloads", () => {
     const sanitized = sanitizeAuraAgentPayload({
       message: "ok",
@@ -360,6 +374,14 @@ describe("aura styling agent client helpers", () => {
     }));
   });
 
+  it("answers financial questions without fetching weather or logging financial text", async () => {
+    const query = "How much is my wardrobe worth?";
+    await runAuraStylingAgentClient({ query }, { timeoutMs: 100 });
+    expect(mockGetAuraAgentWeatherContext).not.toHaveBeenCalled();
+    expect(mockCallable.mock.calls[0][0]).toMatchObject({ query, localDate: "2026-11-14" });
+    expect(JSON.stringify(consoleLogSpy.mock.calls)).not.toContain(query);
+  });
+
   it("still sends the request when weather is unavailable", async () => {
     mockGetAuraAgentWeatherContext.mockRejectedValueOnce(new Error("no location"));
     await runAuraStylingAgentClient({ query: "dinner tonight" }, { timeoutMs: 100 });
@@ -419,5 +441,40 @@ describe("aura styling agent client helpers", () => {
       weatherContext: { tempF: Number.NaN, highF: 999, condition: "  Clear " },
     })).toMatchObject({ weatherContext: { condition: "Clear" } });
     expect(buildAuraAgentCallablePayload({ query: "outfit", localDate: "today" }).localDate).toBeUndefined();
+  });
+});
+
+describe("safe styling failure messages", () => {
+  const now = Date.parse("2026-12-08T12:12:34Z");
+  beforeEach(() => { jest.spyOn(Date, "now").mockReturnValue(now); });
+  afterEach(() => jest.restoreAllMocks());
+  const quota = (retryAt: unknown, window?: string) => ({
+    code: "functions/resource-exhausted", message: "private diagnostics", details: {retryAt, window},
+  });
+
+  it("keeps the server's daily reset in local time through normalization and chat fallback", () => {
+    const retryAt = Date.parse("2026-12-09T00:00:00Z");
+    const error = normalizeAuraAgentError(quota(retryAt, "day"));
+    expect(error.message).toContain("daily limit");
+    const reset = new Date(retryAt).toLocaleString(undefined, {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+    expect(buildAuraAgentFallbackMessage(error)).toContain(reset);
+    expect(buildAuraAgentFallbackMessage(error)).not.toContain("private diagnostics");
+  });
+
+  it("keeps brief waits distinct from daily exhaustion", () => {
+    expect(buildAuraAgentFallbackMessage(quota(now + 26000, "minute"))).toContain("26 seconds");
+    expect(buildAuraAgentFallbackMessage(quota(now + 1000, "minute"))).toContain("1 second.");
+    expect(buildAuraAgentFallbackMessage(quota(now + 3600000))).toContain("Try again after");
+  });
+
+  it.each([undefined, null, NaN, "private", now - 1, now + 172800000])("does not invent a reset for %s", value => {
+    const message = buildAuraAgentFallbackMessage(quota(value, "day"));
+    expect(message).toContain("daily limit");
+    expect(message).not.toMatch(/moment|after|private|invalid date/i);
+  });
+
+  it("preserves maintenance and consent guidance instead of retrying", () => {
+    expect(buildAuraAgentFallbackMessage({code:"functions/unavailable", details:{code:"AI_MAINTENANCE"}})).toContain("wardrobe");
+    expect(buildAuraAgentFallbackMessage({details:{code:"AI_CONSENT_REQUIRED"}})).toContain("Privacy & AI");
   });
 });

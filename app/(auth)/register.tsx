@@ -13,7 +13,8 @@ import { getAuthErrorMessage } from "@/src/auth/authErrors";
 import { getRegisterValidationError } from "@/src/auth/registerValidation";
 import { auth } from "@/src/lib/firebase";
 import { trackLaunchEvent } from "@/src/lib/analytics";
-import { EMPTY_USER_PROFILE_PREFERENCES, saveUserAccountProfile, saveUserProfilePreferences } from "@/src/lib/userProfile";
+import { saveNewUserProfile } from "@/src/auth/userProfile";
+import { withProfileSetup } from "@/src/auth/profileSetup";
 
 function normalize(value: string) {
   return value.trim();
@@ -44,24 +45,14 @@ export default function RegisterScreen() {
 
     try {
       setLoading(true);
-      const credential = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
-      await Promise.all([
-        saveUserAccountProfile(credential.user.uid, {
-          name: normalizedName,
-          displayName: normalizedName,
-        }),
-        saveUserProfilePreferences(credential.user.uid, {
-          ...EMPTY_USER_PROFILE_PREFERENCES,
-          firstName: normalizedName,
-          onboardingCompleted: false,
-        }),
-      ]);
-      void trackLaunchEvent({
-        userId: credential.user.uid,
-        eventName: "auth_signed_up",
-        properties: {
-          provider: "password",
-        },
+      await withProfileSetup(async () => {
+        const credential = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
+        await saveNewUserProfile(credential.user.uid, normalizedName, normalizedEmail);
+        void trackLaunchEvent({
+          userId: credential.user.uid,
+          eventName: "auth_signed_up",
+          properties: { provider: "password" },
+        });
       });
     } catch (error: any) {
       Alert.alert("Create account failed", getAuthErrorMessage(error));

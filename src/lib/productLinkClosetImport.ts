@@ -232,7 +232,7 @@ export function previewFromSafeHmClientFallback(
     brand: clean(preview.brand) || "H&M",
     confidence: 0.82,
     retailPrice: priceAmount,
-    purchasePrice: priceAmount,
+    purchasePrice: null,
     estimatedValue: priceAmount,
     currency: currency || null,
     originalCurrency: currency || null,
@@ -454,7 +454,7 @@ export function draftFromProductLinkPreview(
       preview.candidate.subCategory, title, ...(preview.metadata.categoryHints ?? []),
     ),
     color: clean(preview.candidate.displayColor) || clean(preview.candidate.color) || clean(preview.metadata.displayColor) || clean(preview.metadata.color),
-    size: clean(preview.metadata.sizeOptions?.[0]) || clean(preview.metadata.sizeHints?.[0]),
+    size: clean(preview.candidate.selectedSize) || clean(preview.metadata.selectedSize),
   };
 }
 
@@ -486,11 +486,9 @@ export function candidateFromProductLinkDraft(params: {
     preview.metadata.sizeHints,
   );
   const availableSizes = mergeSizeList(
-    draft.size,
+    "",
     candidate.availableSizes,
     preview.metadata.availableSizes,
-    candidate.sizeOptions,
-    preview.metadata.sizeOptions,
   );
 
   return {
@@ -513,7 +511,9 @@ export function candidateFromProductLinkDraft(params: {
       clean(candidate.color) ||
       clean(preview.metadata.displayColor) ||
       clean(preview.metadata.color),
-    displayColors: preview.metadata.displayColors?.length
+    displayColors: color && color !== clean(candidate.displayColor || candidate.color || preview.metadata.displayColor || preview.metadata.color)
+      ? [color]
+      : preview.metadata.displayColors?.length
       ? preview.metadata.displayColors
       : color
       ? [color]
@@ -526,6 +526,7 @@ export function candidateFromProductLinkDraft(params: {
     collar: candidate.collar ?? preview.metadata.collar ?? null,
     length: candidate.length ?? preview.metadata.length ?? null,
     sizeOptions,
+    selectedSize: clean(draft.size) || null,
     availableSizes,
     careInstructions: candidate.careInstructions?.length ? candidate.careInstructions : preview.metadata.careInstructions ?? [],
     productDescription: candidate.productDescription ?? preview.metadata.productDescription ?? preview.metadata.description ?? null,

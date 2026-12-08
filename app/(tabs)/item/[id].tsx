@@ -1,3 +1,4 @@
+import { setVisualSource, visualSourceForItem, visualSearchEnabled } from "@/src/lib/visualSearch";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
@@ -1126,7 +1127,7 @@ export default function ItemDetailsScreen() {
   async function onDelete() {
     if (!uid || !itemId) return router.replace("/(auth)/login");
 
-    Alert.alert("Delete item?", "This will remove the item from your wardrobe.", [
+    Alert.alert("Delete item?", "This will remove the item from your wardrobe. Purchase history remains until you remove its details from Purchase & wear history.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
@@ -1248,6 +1249,8 @@ export default function ItemDetailsScreen() {
         </View>
 
         <View style={styles.actionStack}>
+          <AuraButton label="Purchase & wear history" variant="secondary" fullWidth onPress={() => router.push({ pathname: "/purchase-history", params: { itemId } })} accessibilityLabel="Purchase and wear history" />
+          {visualSearchEnabled() && visualSourceForItem(item) ? <AuraButton label="Find Similar" iconLeft="search-outline" variant="secondary" fullWidth onPress={() => { setVisualSource(visualSourceForItem(item)); router.push("/visual-search"); }} accessibilityLabel="Find similar to this item" /> : null}
           <AuraButton
             label="Style with AURA"
             iconLeft="sparkles-outline"

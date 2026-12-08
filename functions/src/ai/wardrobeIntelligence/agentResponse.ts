@@ -1,3 +1,4 @@
+import { groundOutfitSurface, groundOutfitText, outfitEvidenceLimit } from "../../../../shared/auraGrounding";
 import type {
   AuraAgentExplanation,
   AuraAgentFeedbackResult,
@@ -5,7 +6,8 @@ import type {
   AuraStylingAgentResponse,
   AuraStylingAgentState,
 } from "./agentTypes";
-import type { OutfitLaundryNotices } from "./outfitTypes";
+import { normalizeOutfitRoleAlias } from "./outfitRole";
+import type { OutfitLaundryNotices, ValidatedOutfitItem } from "./outfitTypes";
 import { warmLayerItemIds } from "./outfitValidation";
 import type { StyleMemoryContextResponse } from "./styleMemoryTypes";
 
@@ -137,7 +139,7 @@ function coldWalkEditMessage(state: AuraStylingAgentState): string | undefined {
   const layer = outfit.items.find((item) => warmIds?.includes(item.itemId));
   if (!layer) return undefined;
 
-  const otherPieces = outfit.items.filter((item) => item.itemId !== layer.itemId).map((item) => item.name);
+  const otherPieces = outfit.items.filter((item) => item.itemId !== layer.itemId).map((item) => item.name.split(/\\s+[—–]\\s+/)[0]);
   const lead = (state.outfits?.length ?? 0) > 1 ? "For the first look, wear" : "Wear";
   return `${lead} your ${joinNames(otherPieces)} with the ${layer.name} for warmth.`;
 }
@@ -229,15 +231,60 @@ function suggestedActions(state: AuraStylingAgentState) {
   ];
 }
 
+// A mixed sentence about the old and new shoes may be removed during grounding.
+// Only reconstruct the change when the two cards prove an exact one-pair swap.
+function replacementShoe(previous: Record<string, unknown>[], current: ValidatedOutfitItem[]): string {
+  const isShoe = (item: {role?: unknown}) => normalizeOutfitRoleAlias(item.role) === "footwear";
+  const before = previous.filter(isShoe);
+  const after = current.filter(isShoe);
+  if (before.length !== 1 || after.length !== 1 || !text(before[0].itemId) ||
+      !after[0].itemId || before[0].itemId === after[0].itemId) return "";
+  const rest = (items: {role?: unknown; itemId?: unknown}[]) =>
+    items.filter(item => !isShoe(item)).map(item => text(item.itemId)).sort();
+  const left = rest(previous);
+  const right = rest(current);
+  if (!left.length || left.length !== right.length || left.some((id, i) => !id || id !== right[i])) return "";
+  return text(after[0].name).split(/\s+[—–]\s+/)[0];
+}
+
+function alreadyNamedShoe(message: string, shoe: string): boolean {
+  if (message.toLowerCase().includes(shoe.toLowerCase())) return true;
+  // "Brown leather boots" can describe "Brown Leather Chelsea Boots".
+  const words: string[] = shoe.toLowerCase().match(/[a-z]+/g) ?? [];
+  const kind = words.at(-1);
+  if (!kind || !/^(?:boots|flats|loafers|sneakers|heels|sandals|oxfords|shoes)$/.test(kind)) return false;
+  return message.toLowerCase().split(/[.!?,;]/).some(clause => {
+    const terms: string[] = clause.match(/[a-z]+/g) ?? [];
+    const at = terms.indexOf(kind);
+    return at > 0 && terms.slice(Math.max(0, at - 3), at).some(term => words.slice(0, -1).includes(term));
+  });
+}
+
 export function buildAgentResponse(state: AuraStylingAgentState): AuraStylingAgentResponse {
   if (!state.intent) {
     throw new Error("Cannot build agent response before intent classification.");
   }
   const memoryWarnings = state.diagnostics.warnings.filter((warning) => /style memory/i.test(warning));
-  const editMessage = coldWalkEditMessage(state);
+  const intent = state.intent;
+  const evidenceCandidates = state.context ? Object.values(state.context.candidates).flat() : [];
+  const brief = `${state.request.query ?? state.input?.query ?? ""} ${state.request.conversationContext?.session?.currentOccasion ?? ""} ${state.request.conversationContext?.session?.weather?.condition ?? ""} ${state.input?.weather ?? ""}`;
+  const evidence = {candidates: evidenceCandidates, query: [brief,state.input?.query?.split(". Recent chat/card context:")[0]].filter(Boolean).join(" "),
+    previousItems: objectArray(state.request.previousOutfit?.items), occasion: state.input?.occasion ?? intent.constraints.occasion,
+    requiredIds: state.input?.requiredItemIds,
+    hasEditBase: intent.mode === "refine_outfit" && Array.isArray(state.request.previousOutfit?.items) && state.request.previousOutfit.items.length > 0};
+  state = {...state, outfits: state.outfits?.map(outfit => groundOutfitSurface(outfit, evidence))};
+  const coldFallback = coldWalkEditMessage(state);
+  const first = state.outfits?.[0];
+  const groundedEdit = coldFallback && first && state.stylistMessage
+    ? groundOutfitText(state.stylistMessage, first.items, evidence) : "";
+  // Preserve the weather correction when a generator omits the actual warm layer.
+  const warmIds = coldFallback && state.input && state.context ? warmLayerItemIds(state.input, state.context) : null;
+  const warmLayer = first?.items.find(i=>warmIds?.includes(i.itemId));
+  const editMessage = groundedEdit && warmLayer && warmLayer.name.toLowerCase().split(/\s+/).slice(-1).some(n=>groundedEdit.toLowerCase().includes(n))
+    ? groundedEdit : coldFallback;
   const response: AuraStylingAgentResponse = {
-    mode: state.intent.mode,
-    intent: state.intent,
+    mode: intent.mode,
+    intent,
     message: buildMessage(state, editMessage),
     // Preserve grounded edit and laundry details when the app formats the chat reply.
     messageSource: (editMessage || state.stylistMessage || laundryNotice(state)) && state.outfits?.length ? "stylist" : "template",
@@ -249,6 +296,31 @@ export function buildAgentResponse(state: AuraStylingAgentState): AuraStylingAge
       : {}),
     ...(state.request.includeDiagnostics ? { diagnostics: state.diagnostics } : {}),
   };
+  if (response.outfits?.[0]) {
+    const items = response.outfits[0].items;
+    response.message = groundOutfitText(response.message, items, evidence) || response.outfits[0].explanation;
+    if (evidence.hasEditBase && response.outfits.length === 1) {
+      const shoe = replacementShoe(evidence.previousItems, items);
+      if (shoe && !alreadyNamedShoe(response.message, shoe)) {
+        const note = `I switched to ${shoe}.`;
+        if (groundOutfitText(note, items, evidence) === note) {
+          response.message = [response.message, note].filter(Boolean).join(" ");
+          response.messageSource = "stylist";
+        }
+      }
+    }
+    // Keep the caution once in chat and keep rendered cards from repeating it.
+    const warnings = new Set<string>();
+    for (const outfit of response.outfits) {
+      const caution = outfitEvidenceLimit(outfit.items, brief);
+      if (!caution) continue;
+      warnings.add(caution);
+      outfit.explanation = outfit.explanation.replace(caution, "").trim();
+    }
+    for (const warning of warnings) {
+      if (!response.message.includes(warning)) response.message += " " + warning;
+    }
+  }
   return sanitizeAgentResponse(response);
 }
 

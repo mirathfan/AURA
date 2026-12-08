@@ -27,6 +27,7 @@ function envString(key: string, fallback = "") {
 }
 
 async function fetchJson<T>(url: URL) {
+  logger.info("shopping_serpapi_request", { operation: url.searchParams.get("engine") });
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), SERPAPI_TIMEOUT_MS);
   try {

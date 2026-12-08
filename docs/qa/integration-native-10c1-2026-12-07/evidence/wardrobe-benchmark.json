@@ -1,0 +1,57 @@
+[
+  {
+    "garments": 10,
+    "coldMedianMs": 10.11,
+    "warmMedianMs": 0.23,
+    "evaluated": 54,
+    "validated": 54,
+    "method": "exact",
+    "providerRequests": 0,
+    "modelRequests": 0,
+    "firestoreReadsInEngine": 0
+  },
+  {
+    "garments": 50,
+    "coldMedianMs": 1112.54,
+    "warmMedianMs": 3.15,
+    "evaluated": 1536,
+    "validated": 1536,
+    "method": "sampled",
+    "providerRequests": 0,
+    "modelRequests": 0,
+    "firestoreReadsInEngine": 0
+  },
+  {
+    "garments": 100,
+    "coldMedianMs": 452.57,
+    "warmMedianMs": 1.32,
+    "evaluated": 1536,
+    "validated": 1536,
+    "method": "sampled",
+    "providerRequests": 0,
+    "modelRequests": 0,
+    "firestoreReadsInEngine": 0
+  },
+  {
+    "garments": 250,
+    "coldMedianMs": 600.87,
+    "warmMedianMs": 4.77,
+    "evaluated": 1536,
+    "validated": 1536,
+    "method": "sampled",
+    "providerRequests": 0,
+    "modelRequests": 0,
+    "firestoreReadsInEngine": 0
+  },
+  {
+    "garments": 500,
+    "coldMedianMs": 980.14,
+    "warmMedianMs": 16.69,
+    "evaluated": 1536,
+    "validated": 1536,
+    "method": "sampled",
+    "providerRequests": 0,
+    "modelRequests": 0,
+    "firestoreReadsInEngine": 0
+  }
+]

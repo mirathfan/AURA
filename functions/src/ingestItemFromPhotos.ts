@@ -1,3 +1,4 @@
+import { isPersonalStaging } from "./shared/personalStaging";
 import { retireUnreferencedMedia, removeRetiredUpload } from "./shared/mediaSafety";
 import { saveUserFile } from "./shared/accountStorage";
 import { isAccountDeleting } from "./shared/accountLifecycle";
@@ -1499,6 +1500,7 @@ async function extractWithOpenAI(photoUrls: string[]): Promise<RawExtraction> {
     },
     body: JSON.stringify({
       model: MODEL,
+      ...(isPersonalStaging() ? { max_completion_tokens: 3072, service_tier: "default", store: false } : {}),
       temperature: 0,
       response_format: { type: "json_object" },
       messages: [
@@ -1685,6 +1687,9 @@ export const ingestItemFromPhotos = onDocumentWritten(
       return;
     }
     if (status === "done") {
+      if (!event.data.before.exists && sourceType === "aura_product_link") {
+        logger.info("product_link_save_completed", { classificationSkipped: true });
+      }
       logger.info("[INGEST_VALIDATE] skipping active or terminal status", {
         uidHash,
         itemId,

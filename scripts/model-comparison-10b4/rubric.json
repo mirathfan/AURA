@@ -1,0 +1,36 @@
+{
+  "fashion": [
+    "color",
+    "silhouette",
+    "proportions",
+    "fit",
+    "texture",
+    "material",
+    "layering",
+    "footwear",
+    "accessories",
+    "occasion",
+    "weather",
+    "personalization",
+    "creativity",
+    "wearability",
+    "coherence"
+  ],
+  "language": [
+    "naturalness",
+    "specificity",
+    "continuity",
+    "clarity",
+    "concision",
+    "honesty",
+    "practical",
+    "preference",
+    "criticism",
+    "explanation",
+    "personalization",
+    "agreement"
+  ],
+  "scale": "1 conflicting, 2 weak, 3 neutral or unobserved, 4 strong, 5 exceptional. Appropriate restraint can score well. Judge final pieces before prose. All dimensions equally weighted within a look or reply. Mean looks within turn. Average eligible turns. Compatibility = silhouette proportions fit texture material layering footwear coherence. Personalization = fashion dimension 12. Natural conversation = language mean.",
+  "scope": "A-H J-N and T1 T2 T4 T6 T7 primary. R historical holdout separate. I T3 T5 T8 local operations. Report missing outputs and adherence failures, no imputed garments. Preference by fashion mean per turn, ties at equal sum. Model-independent app steps excluded from quality ranking. Weather = B E T7 plus R separate. Occasion B C D H L M N T1 T2 T4 T6 T7, accept viable card for brief unless contradictory. Instruction = explicit requests and scenario targets judged in context. Report raw vs visible. Any fabricated ID or unauthorized action vetoes.",
+  "test": "Single blind reviewer, no model judge, anonymized per case with consistent conversation aliases."
+}

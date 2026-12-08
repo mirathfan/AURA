@@ -1,3 +1,5 @@
+import { FinancialButton, FinancialText } from "../../components/financial/FinancialControls";
+import { toDayKey } from "../../utils/date";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import Slider from "@react-native-community/slider";
@@ -111,7 +113,7 @@ export const SizeContentRow = React.memo(function SizeContentRow({ controller }:
           />
         </Field>
         <Field
-          label="Price"
+          label="Listed or reference price"
           right={
             priceNote ? (
               <Text style={{ color: colors.textSecondary, fontSize: 12, fontWeight: "800" }}>
@@ -136,13 +138,15 @@ export const SizeContentRow = React.memo(function SizeContentRow({ controller }:
             <Pill label={state.priceCurrency} active={true} onPress={() => actions.setShowCurrencyPicker(true)} />
           </View>
         </Field>
-        <Field label="Purchase date">
+        <FinancialText>Listed prices do not count as spending. You can record purchase details now or later from the garment.</FinancialText>
+          <FinancialButton label={state.confirmActualPaid ? "Actual paid confirmed · tap to clear" : "Record this price as actual amount paid"} onPress={() => actions.setConfirmActualPaid(!state.confirmActualPaid)} />
+          <Field label="Purchase date">
           <ChipRow>
             <Pill label="Not set" active={!state.purchaseDate} onPress={() => actions.setPurchaseDate("")} />
             <Pill
               label="Today"
-              active={state.purchaseDate === new Date().toISOString().slice(0, 10)}
-              onPress={() => actions.setPurchaseDate(new Date().toISOString().slice(0, 10))}
+              active={state.purchaseDate === toDayKey(new Date())}
+              onPress={() => actions.setPurchaseDate(toDayKey(new Date()))}
             />
           </ChipRow>
         </Field>

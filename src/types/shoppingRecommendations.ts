@@ -21,9 +21,12 @@ export const SHOPPING_RECOMMENDATION_REASONS = [
   "preferred_brand",
   "preferred_style",
   "seasonally_relevant",
+  "weather_appropriate",
   "avoids_duplicate",
   "matches_occasion",
   "matches_saved_preference",
+  "matches_wardrobe",
+  "preferred_fit",
 ] as const;
 
 export type ShoppingRecommendationReason =
@@ -32,6 +35,7 @@ export type ShoppingRecommendationReason =
 export const SHOPPING_RECOMMENDATION_FEEDBACK_ACTIONS = [
   "viewed",
   "clicked",
+  "unsaved",
   "saved",
   "dismissed",
   "purchased",
@@ -67,6 +71,7 @@ export type ShoppingRecommendationSourceSurface =
   (typeof SHOPPING_RECOMMENDATION_SOURCE_SURFACES)[number];
 
 export type ShoppingProduct = {
+  selectedOptions?: { name: string; label: string }[];
   id: string;
   providerProductId?: string;
   retailer?: string;
@@ -75,6 +80,7 @@ export type ShoppingProduct = {
   imageUrl?: string;
   price?: number;
   currency?: string;
+  country?: string;
   brand?: string;
   category: string;
   subcategory?: string;
@@ -86,6 +92,16 @@ export type ShoppingProduct = {
   occasionTags: string[];
   inStock?: boolean;
   source?: string;
+  affiliateUrl?: string;
+  sourceProvider?: "channel3" | "serpapi";
+  merchantUrl?: string;
+  fit?: string;
+  condition?: "new" | "used";
+  sizeRegion?: string;
+  imageQuality?: number;
+  lastUpdatedAt?: string;
+  offerEvidence?: import('../../shared/productOffer').ProductOfferEvidence;
+  imageRetentionAllowed?: boolean;
   createdAt?: unknown;
   updatedAt?: unknown;
 };
@@ -93,10 +109,14 @@ export type ShoppingProduct = {
 export type ShoppingRecommendationContext = {
   sourceSurface: ShoppingRecommendationSourceSurface;
   outfitId?: string;
+  outfitItemIds?: string[];
   itemId?: string;
   occasion?: string;
   season?: string;
+  temperatureC?: number;
   limit?: number;
+  currency?: string;
+  allowOwnedDuplicates?: boolean;
 };
 
 export type ShoppingRecommendationDebugBreakdown = {
@@ -110,10 +130,14 @@ export type ShoppingRecommendationDebugBreakdown = {
   duplicatePenalty?: number;
   feedbackScore?: number;
   outfitContextScore?: number;
+  wardrobeCompatibilityScore?: number;
+  fitScore?: number;
+  qualityScore?: number;
   finalScore?: number;
 };
 
 export type ShoppingRecommendationCandidate = {
+  wardrobeBenefit?: ReturnType<typeof import("../../shared/wardrobeAnalysis").evaluateWardrobePurchase>;
   id?: string;
   product: ShoppingProduct;
   score: number;
@@ -138,6 +162,8 @@ export type ShoppingFeedbackRecord = {
 };
 
 export type WardrobeGap = {
+  evidenceItemIds?: string[];
+  evidenceKey?: string;
   id: string;
   type: string;
   category?: string;

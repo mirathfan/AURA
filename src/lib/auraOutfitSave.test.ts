@@ -57,3 +57,13 @@ it("handles no card, negation, unrelated asks and retries of older targets", () 
   expect(resolveOutfitSave("Save that one", [options, later], null, { kind: "target", messageId: options.id, outfitId: second.outfitId }))
     .toEqual({ kind: "save", source: options, outfit: second });
 });
+
+
+it('saves an explicitly selected historical batch without substituting a newer card', () => {
+  const newer = batch('newer', [edited]);
+  const selection = {messageId: options.id, outfitId: second.outfitId, historical: true};
+  expect(resolveOutfitSave('Save this outfit', [options, newer], selection)).toEqual({kind: 'save', source: options, outfit: second});
+  expect(resolveOutfitSave('Save option 1', [options, newer], selection)).toEqual({kind: 'save', source: options, outfit: first});
+  expect(resolveOutfitSave('What is this outfit?', [options, newer], selection)).toBeNull();
+  expect(resolveOutfitSave('Save this outfit', [newer], selection)).toMatchObject({kind: 'unavailable'});
+});

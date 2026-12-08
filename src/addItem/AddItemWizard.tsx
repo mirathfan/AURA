@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { useFocusEffect } from "@react-navigation/native";
+import { useAddItemFocus } from "./hooks/useAddItemFocus";
 import { router } from "expo-router";
 import {
   Keyboard,
@@ -111,17 +111,7 @@ export const AddItemWizard = React.memo(function AddItemWizard({
     onExit: handleExit,
   });
 
-  const onScreenFocus = actions.onScreenFocus;
-  const onScreenBlur = actions.onScreenBlur;
-
-  useFocusEffect(
-    React.useCallback(() => {
-      onScreenFocus();
-      return () => {
-        onScreenBlur();
-      };
-    }, [onScreenBlur, onScreenFocus])
-  );
+  useAddItemFocus(actions.onScreenFocus, actions.onScreenBlur);
 
   renderLog({
     step: wizard.currentStepKey,

@@ -1,0 +1,121 @@
+{
+  "mobile": 750,
+  "functions": 1218,
+  "financial": 75,
+  "agentEvaluation": 30,
+  "security": [
+    {
+      "suite": "beta-security",
+      "passed": 24
+    },
+    {
+      "suite": "shopping-ownership-security",
+      "passed": 11
+    },
+    {
+      "suite": "wardrobe-save-security",
+      "passed": 34
+    },
+    {
+      "suite": "ai-consent",
+      "passed": 12
+    },
+    {
+      "suite": "media-safety",
+      "passed": 22
+    },
+    {
+      "suite": "account-deletion",
+      "passed": 18
+    },
+    {
+      "suite": "photo-ingestion-race",
+      "passed": 23
+    },
+    {
+      "suite": "indexing-recovery",
+      "passed": 22
+    },
+    {
+      "suite": "aura-session-security",
+      "passed": 12
+    },
+    {
+      "suite": "wishlist",
+      "passed": 38
+    },
+    {
+      "suite": "wardrobe-financial",
+      "passed": 38
+    }
+  ],
+  "offline": [
+    {
+      "check": "intelligence-audit",
+      "exitCode": 0
+    },
+    {
+      "check": "intelligence-eval",
+      "exitCode": 0
+    },
+    {
+      "check": "agent-eval-gate",
+      "exitCode": 0
+    },
+    {
+      "check": "wardrobe-benchmark",
+      "exitCode": 0
+    },
+    {
+      "check": "financial-benchmark",
+      "exitCode": 0
+    },
+    {
+      "check": "personalized-shopping-recommendations-eval",
+      "exitCode": 0
+    },
+    {
+      "check": "shopping-wardrobe-gaps-eval",
+      "exitCode": 0
+    },
+    {
+      "check": "shopping-recommendation-scoring-eval",
+      "exitCode": 0
+    },
+    {
+      "check": "test-check-beta-local",
+      "exitCode": 0
+    },
+    {
+      "check": "test-cloud-recovery-guards",
+      "exitCode": 0
+    },
+    {
+      "check": "test-health-canary",
+      "exitCode": 0
+    },
+    {
+      "check": "test-cloud-rehearsal-preparation",
+      "exitCode": 0
+    },
+    {
+      "check": "firestore-performance",
+      "exitCode": 0
+    }
+  ],
+  "developmentAudit": {
+    "total": 249,
+    "pass": 213,
+    "fail": 0,
+    "unverified": 36,
+    "conversations": 20
+  },
+  "context": {
+    "turns": 28,
+    "requests": 21,
+    "uniqueBodies": 21,
+    "allAccepted": true
+  },
+  "historicalReplay": "Verified 92 pipeline cases, 76 authored responses and 33 persisted native turns.",
+  "budgetTests": 3
+}

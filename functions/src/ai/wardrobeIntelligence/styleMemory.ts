@@ -999,6 +999,7 @@ function typeSpecificBoost(memory: StyleMemory): number {
 }
 
 export type RetrieveStyleMemoryDeps = {
+  hasMemories?: (uid: string) => Promise<boolean>;
   createEmbedding?: (text: string) => Promise<number[]>;
   vectorSearchMemories?: (uid: string, queryVector: number[], limit: number) => Promise<StyleMemory[]>;
   getStyleProfile?: (uid: string) => Promise<StyleProfile | null>;
@@ -1053,11 +1054,17 @@ export async function retrieveStyleMemoryContextForUser(
     ...input,
     occasion: occasionResolution.resolvedOccasion ?? undefined,
   });
-  const queryVector = await (deps.createEmbedding ?? createTextEmbedding)(memoryQueryText);
+  // New profiles have nothing to search. Avoid an embedding (and its failure
+  // path) while still returning their stored aggregate style preferences.
+  const hasMemories = deps.hasMemories ? await deps.hasMemories(uid) : deps.vectorSearchMemories ? true :
+    !(await getFirestore().collection("users").doc(uid).collection("styleMemories").limit(1).get()).empty;
+  const queryVector = hasMemories ? await (deps.createEmbedding ?? createTextEmbedding)(memoryQueryText) : [];
+  const retrievedMemories = hasMemories
+    ? await (deps.vectorSearchMemories ?? defaultVectorSearchMemories)(uid, queryVector, Math.max(limit * 4, limit)) : [];
   const queryOccasion = occasionResolution.resolvedOccasion ?? normalizeOccasion(input.formality);
   const excludedMemoriesPreview: { id: string; text: string; reason: string }[] = [];
   let excludedMemoryCount = 0;
-  const scoredMemories = (await (deps.vectorSearchMemories ?? defaultVectorSearchMemories)(uid, queryVector, Math.max(limit * 4, limit)))
+  const scoredMemories = retrievedMemories
     .filter((memory) => memory.active !== false)
     .flatMap((memory) => {
       const memoryOccasion = memoryOccasionForCompatibility(memory);

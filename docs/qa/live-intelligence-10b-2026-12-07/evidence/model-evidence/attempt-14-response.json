@@ -1,0 +1,13 @@
+{
+  "result": {
+    "output": [
+      {
+        "content": [
+          {
+            "text": "{\"stylistMessage\":\"Swap in the tan suede loafers with the black fine-knit turtleneck and grey wool trousers. It keeps the dinner look smart-casual but a touch more streetwear, while staying sensible for the cold night.\",\"outfits\":[{\"title\":\"Streetwear-leaning Refined Dinner\",\"vibe\":\"classy, relaxed, polished, slightly streetwear\",\"occasion\":\"dinner\",\"formality\":\"smart_casual\",\"items\":[{\"itemId\":\"a-black-turtleneck\",\"role\":\"top\",\"reason\":\"Clean, slim black knit keeps the base sleek and works well for dinner.\"},{\"itemId\":\"a-wide-grey\",\"role\":\"bottom\",\"reason\":\"Grey wide-leg wool trousers keep the silhouette relaxed and elevated.\"},{\"itemId\":\"a-tan-suede-loafers\",\"role\":\"footwear\",\"reason\":\"A softer, cleaner shoe swap that adds a bit more streetwear ease than the boot while still fitting smart casual dinner.\"},{\"itemId\":\"a-faux-leather\",\"role\":\"outerwear\",\"reason\":\"Chocolate faux-leather jacket keeps the look weather-ready and adds texture.\"},{\"itemId\":\"a-scarf\",\"role\":\"accessory\",\"reason\":\"Charcoal scarf reinforces the cold-weather layer and keeps the palette cohesive.\"}],\"explanation\":\"This keeps every required piece in place and only changes the shoes, shifting the outfit slightly more streetwear without losing the polished dinner feel. The loafers are the cleanest available swap, but they offer less cold-weather protection than the boots, so the look is still better for short outdoor stretches.\",\"stylingTips\":[\"Keep the trouser hem clean over the loafers.\",\"Let the scarf sit close to the neck for a sharper line.\",\"Use the jacket open to show the turtleneck.\"],\"missingItems\":[],\"confidence\":0.92}]}"
+          }
+        ]
+      }
+    ]
+  }
+}

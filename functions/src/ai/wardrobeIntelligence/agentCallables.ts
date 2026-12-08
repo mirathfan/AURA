@@ -1,8 +1,12 @@
+import { normalizeAuraSessionContext } from "../../../../shared/auraMemory";
+import { withoutFinancialTurns } from "../../../../shared/wardrobeFinancialIntent";
 import { assertAiConsent, setAiConsentUser } from "../../shared/aiConsent";
+import { channel3Secrets } from "../../shared/channel3";
 import { normalizeOutfitLocalDate, normalizeOutfitWeatherContext } from "./outfitSignals";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "../../shared/stagingCallable";
 import { logger, setLogContext, tracedHandler } from "../../shared/logger";
 import { assertFunctionRateLimit, RATE_LIMITS, redactUid } from "../../shared/rateLimit";
+import { currentCatalogTurn, withCatalogScope } from "../../shared/catalogAuthority";
 import { runAuraStylingAgentGraph } from "./agentGraph";
 import { safeRecordAuraMetricEvent } from "./metrics";
 import type { AuraAgentDeps } from "./agentNodes";
@@ -52,7 +56,7 @@ function normalizeConversationContext(value: unknown): AuraStylingAgentRequest["
       const text = cleanText(turn.text).slice(0, 1200);
       if ((role !== "user" && role !== "assistant") || !text) return [];
       return [{ role: role as "user" | "assistant", text }];
-    }).slice(-8)
+    })
     : [];
   const priorOutfitRefs = Array.isArray(record.priorOutfitRefs)
     ? record.priorOutfitRefs.flatMap((entry) => {
@@ -82,7 +86,8 @@ function normalizeConversationContext(value: unknown): AuraStylingAgentRequest["
     return undefined;
   }
   return {
-    recentTurns,
+    ...(normalizeAuraSessionContext(record.session) ? {session: normalizeAuraSessionContext(record.session)!} : {}),
+    recentTurns: withoutFinancialTurns(recentTurns).slice(-8),
     priorOutfitRefs,
     ...(selectedOutfitId ? { selectedOutfitId } : {}),
     selectedItemIds,
@@ -98,6 +103,10 @@ function normalizeRequest(data: unknown): AuraStylingAgentRequest {
     ? record.previousOutfit as Record<string, unknown>
     : undefined;
   return {
+    turn: record.turn && typeof record.turn === "object" ? {
+      chatId: cleanText((record.turn as Record<string, unknown>).chatId),
+      messageId: cleanText((record.turn as Record<string, unknown>).messageId),
+    } : undefined,
     query: cleanText(record.query).slice(0, 2000),
     mode: cleanText(record.mode) as AuraStylingAgentRequest["mode"],
     count: Number.isFinite(Number(record.count)) ? Number(record.count) : undefined,
@@ -148,7 +157,7 @@ export async function handleRunAuraStylingAgent(
 }
 
 export const runAuraStylingAgent = onCall(
-  { secrets: ["OPENAI_API_KEY"], timeoutSeconds: 240, memory: "1GiB", concurrency: 4 },
+  { secrets: ["OPENAI_API_KEY", ...channel3Secrets], timeoutSeconds: 240, memory: "1GiB", concurrency: 4 },
   tracedHandler(async (request) => {
     const uid = requireAuthUid(request.auth?.uid);
     setLogContext({ uidHash: redactUid(uid) });
@@ -159,10 +168,8 @@ export const runAuraStylingAgent = onCall(
     const normalized = normalizeRequest(request.data);
     const startedAt = Date.now();
     try {
-      const response = await runAuraStylingAgentGraph(uid, {
-        ...normalized,
-        includeDiagnostics: true,
-      });
+      const response = await withCatalogScope(uid, currentCatalogTurn(uid, normalized.turn, normalized.query ?? ""),
+        () => runAuraStylingAgentGraph(uid, {...normalized, includeDiagnostics: true}));
       const diagnostics = response.diagnostics;
       await safeRecordAuraMetricEvent(uid, {
         type: "agent_run_completed",

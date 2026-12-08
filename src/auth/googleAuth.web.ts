@@ -1,3 +1,4 @@
+import { personalStaging } from "../lib/personalStaging";
 import { GoogleAuthProvider, getAdditionalUserInfo, signInWithPopup } from "firebase/auth";
 
 import { saveNewUserProfile } from "@/src/auth/userProfile";
@@ -9,6 +10,7 @@ export function configureGoogleSignIn(): void {
 }
 
 export async function signInWithGoogle(): Promise<void> {
+  if (personalStaging) throw new Error("Personal staging currently supports email sign-in. Use your separate staging account.");
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
 

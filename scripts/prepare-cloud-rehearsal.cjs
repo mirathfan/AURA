@@ -9,7 +9,13 @@ const PRODUCTION = 'closet-app-57146';
 const ALLOWED = [
   'functions/src', 'functions/scripts/write-main.cjs', 'functions/package.json',
   'functions/package-lock.json', 'functions/tsconfig.json', 'functions/tsconfig.dev.json', 'functions/.eslintrc.js',
-  'shared', 'firestore.rules', 'storage.rules',
+  // The stylist imports the common shopping scorer from the app tree. Keep the
+  // dependency list narrow so UI code and client configuration stay excluded.
+  'src/lib/shoppingRecommendationScoring.ts', 'src/lib/visualNormalization.ts',
+  'src/types/ClothingItem.ts', 'src/types/ProductImageQuality.ts',
+  'src/types/UserProfilePreferences.ts', 'src/types/shoppingRecommendations.ts',
+  'src/shared/wardrobeTaxonomy.ts',
+  'shared', 'firestore.rules', 'firestore.indexes.json', 'storage.rules',
 ];
 function validateTarget(project) {
   if (!/^aura-rehearsal-[a-z0-9-]{1,14}[a-z0-9]$/.test(project || '') || project === PRODUCTION) {
@@ -51,9 +57,6 @@ function prepare(project, output) {
     fs.writeFileSync(path.join(dest, file), bytes);
     hashes[file] = crypto.createHash('sha256').update(bytes).digest('hex');
   }
-  const indexes = fs.readFileSync(path.join(ROOT, 'docs/deployment/firestore.indexes.p109.proposed.json'));
-  fs.writeFileSync(path.join(dest, 'firestore.indexes.json'), indexes);
-  hashes['firestore.indexes.json'] = crypto.createHash('sha256').update(indexes).digest('hex');
   const config = {
     firestore: { database: '(default)', location: 'nam5', rules: 'firestore.rules', indexes: 'firestore.indexes.json' },
     storage: { rules: 'storage.rules' },

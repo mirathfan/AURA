@@ -1,0 +1,60 @@
+[
+  {
+    "label": "refusal gate",
+    "out": {
+      "mode": "refine_outfit",
+      "message": "I’ll stick to your closet.",
+      "visible": "I’ll stick to your closet.",
+      "outfits": [],
+      "intent": {
+        "mode": "refine_outfit",
+        "query": "Don't recommend anything I need to buy.",
+        "normalizedQuery": "don't recommend anything i need to buy.",
+        "confidence": 1,
+        "reason": "explicit mode",
+        "constraints": {
+          "occasion": "dinner",
+          "formality": "any",
+          "preferredColors": [],
+          "requiredColors": [],
+          "requiredCategories": [],
+          "styleHints": [],
+          "avoidItemIds": [],
+          "avoidCategories": [],
+          "avoidTerms": [],
+          "refinementInstruction": "Don't recommend anything I need to buy.",
+          "selectedItemIds": []
+        }
+      }
+    },
+    "ms": null
+  },
+  {
+    "label": "sparse closet gate",
+    "out": {
+      "mode": "generate_outfit",
+      "message": "There are not enough ready pieces in your closet for a complete outfit yet. Add or finish processing shoes, then try again.",
+      "visible": "There are not enough ready pieces in your closet for a complete outfit yet. Add or finish processing shoes, then try again.",
+      "outfits": [],
+      "intent": {
+        "mode": "generate_outfit",
+        "query": "Make the best outfit possible without recommending anything new to buy.",
+        "normalizedQuery": "make the best outfit possible without recommending anything new to buy.",
+        "confidence": 1,
+        "reason": "explicit mode",
+        "constraints": {
+          "formality": "any",
+          "preferredColors": [],
+          "requiredColors": [],
+          "requiredCategories": [],
+          "styleHints": [],
+          "avoidItemIds": [],
+          "avoidCategories": [],
+          "avoidTerms": [],
+          "selectedItemIds": []
+        }
+      }
+    },
+    "ms": null
+  }
+]

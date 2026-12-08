@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+require('./lib/offline-shopping-boundary.cjs');
+
 const assert = require("assert");
 const fs = require("fs");
 const Module = require("module");
@@ -124,13 +126,26 @@ const candidates = buildPersonalizedShoppingRecommendations({
 assert(candidates.length > 0, "Expected personalized candidates");
 assert(candidates.length <= 5, "Expected limit to be applied");
 assert(
-  candidates.some(
+  !candidates.some(
     (candidate) =>
       candidate.product.category === "outerwear" &&
       candidate.reasons.includes("fills_wardrobe_gap")
   ),
-  "Expected an outerwear candidate boosted by detected wardrobe gaps"
+  "A generic workwear preference must not fabricate an outerwear purchase gap"
 );
+const missingFootwear = buildPersonalizedShoppingRecommendations({
+  wardrobeItems: [
+    wardrobeItem({ id: 'top', name: 'Plain tee', category: 'top', primaryColor: 'black' }),
+    wardrobeItem({ id: 'bottom', name: 'Trousers', category: 'bottom', primaryColor: 'black' }),
+  ],
+  shoppingProducts: [
+    shoppingProduct({ id: 'shoes', title: 'Minimal sneakers', category: 'footwear', colours: ['black'] }),
+    shoppingProduct({ id: 'extra-tee', title: 'Extra tee', category: 'tops', colours: ['black'] }),
+  ],
+  context: { sourceSurface: 'home' },
+});
+assert.strictEqual(missingFootwear[0].product.id, 'shoes');
+assert(missingFootwear[0].reasons.includes('fills_wardrobe_gap'), 'The bridge must still reward a supported missing role');
 assert(
   candidates.every((candidate) => candidate.product.source === "curated_fallback"),
   "Expected candidates to come from local curated fallback products"

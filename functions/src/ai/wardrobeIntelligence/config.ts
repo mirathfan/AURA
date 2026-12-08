@@ -1,3 +1,4 @@
+import { isPersonalStaging } from "../../shared/personalStaging";
 export const AI_METADATA_VERSION = 3;
 export const EMBEDDING_TEXT_VERSION = 3;
 export const EMBEDDING_VERSION = 1;
@@ -21,6 +22,8 @@ export type WardrobeIntelligenceConfig = {
 
 export type OutfitGenerationConfig = {
   model: string;
+  internalLunaLow?: true;
+  liveLunaLow?: true;
   maxCandidatesPerCategory: number;
   maxOutfits: number;
   enableRepair: boolean;
@@ -53,9 +56,31 @@ function parsePositiveInt(value: string | undefined, fallback: number, max: numb
   return Math.min(parsed, max);
 }
 
+// This profile is only for injected, offline responses on the synthetic emulator project.
+function internalLunaLow(): boolean {
+  const profile = process.env.AURA_INTERNAL_STYLIST;
+  if (!profile) return false;
+  const project = "demo-aura-beta";
+  const { FUNCTIONS_EMULATOR, GCLOUD_PROJECT, GOOGLE_CLOUD_PROJECT, FIREBASE_CONFIG } = process.env;
+  const invalid = new Error("Internal stylist requires luna-low on the demo-aura-beta emulator.");
+  if (profile !== "luna-low" || FUNCTIONS_EMULATOR !== "true" || GCLOUD_PROJECT !== project ||
+      (GOOGLE_CLOUD_PROJECT && GOOGLE_CLOUD_PROJECT !== project)) throw invalid;
+  if (FIREBASE_CONFIG) {
+    let firebaseProject: unknown;
+    try { firebaseProject = JSON.parse(FIREBASE_CONFIG)?.projectId; } catch { throw invalid; }
+    if (firebaseProject !== project) throw invalid;
+  }
+  return true;
+}
+
 export function outfitGenerationConfig(): OutfitGenerationConfig {
+  const luna = internalLunaLow();
+  const live = isPersonalStaging();
   return {
-    model: String(process.env.AURA_OUTFIT_GENERATION_MODEL ?? "").trim() || DEFAULT_OUTFIT_GENERATION_MODEL,
+    model: luna || live ? "gpt-6-luna" :
+      String(process.env.AURA_OUTFIT_GENERATION_MODEL ?? "").trim() || DEFAULT_OUTFIT_GENERATION_MODEL,
+    ...(live ? {liveLunaLow:true as const} : {}),
+    ...(luna ? { internalLunaLow: true as const } : {}),
     maxCandidatesPerCategory: parsePositiveInt(
       process.env.AURA_OUTFIT_GENERATION_MAX_CANDIDATES_PER_CATEGORY,
       DEFAULT_OUTFIT_GENERATION_MAX_CANDIDATES_PER_CATEGORY,

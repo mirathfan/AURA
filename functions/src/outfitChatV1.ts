@@ -1,9 +1,10 @@
+import { isPersonalStaging, LUNA } from "./shared/personalStaging";
 import { setUserDocument } from "./shared/accountLifecycle";
 import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
 import { consentedProviderFetch } from "./shared/aiConsent";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "./shared/stagingCallable";
 import { logger, setLogContext, tracedHandler } from "./shared/logger";
 import {
   applyFollowupToIntent,
@@ -345,8 +346,7 @@ async function parseChatAction(params: {
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: MODEL,
-      temperature: 0,
+      ...(isPersonalStaging() ? {model:LUNA,reasoning_effort:"low",service_tier:"default",max_completion_tokens:4096} : {model:MODEL,temperature:0}),
       response_format: {type: "json_object"},
       messages: [
         {

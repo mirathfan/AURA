@@ -1,0 +1,63 @@
+{
+  "originalWorktrees": [
+    {
+      "worktree": 0,
+      "headUnchanged": true,
+      "statusUnchanged": true,
+      "modifiedOrUntrackedEntries": 1497,
+      "changedFilesMatch": true,
+      "indexUnchanged": true
+    },
+    {
+      "worktree": 1,
+      "headUnchanged": true,
+      "statusUnchanged": true,
+      "modifiedOrUntrackedEntries": 0,
+      "changedFilesMatch": true,
+      "indexUnchanged": true
+    },
+    {
+      "worktree": 2,
+      "headUnchanged": true,
+      "statusUnchanged": true,
+      "modifiedOrUntrackedEntries": 0,
+      "changedFilesMatch": true,
+      "indexUnchanged": true
+    },
+    {
+      "worktree": 3,
+      "headUnchanged": true,
+      "statusUnchanged": true,
+      "modifiedOrUntrackedEntries": 0,
+      "changedFilesMatch": true,
+      "indexUnchanged": true
+    },
+    {
+      "worktree": 4,
+      "headUnchanged": true,
+      "statusUnchanged": true,
+      "modifiedOrUntrackedEntries": 0,
+      "changedFilesMatch": true,
+      "indexUnchanged": true
+    },
+    {
+      "worktree": 5,
+      "headUnchanged": true,
+      "statusUnchanged": true,
+      "modifiedOrUntrackedEntries": 0,
+      "changedFilesMatch": true,
+      "indexUnchanged": true
+    },
+    {
+      "worktree": 6,
+      "headUnchanged": true,
+      "statusUnchanged": true,
+      "modifiedOrUntrackedEntries": 0,
+      "changedFilesMatch": true,
+      "indexUnchanged": true
+    }
+  ],
+  "historicalQADataAndSecretsMatch": true,
+  "historicalComparisonFilesMatch": true,
+  "workingTreeCheckpointVerified": true
+}

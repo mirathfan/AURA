@@ -1,0 +1,10 @@
+{
+  "temporaryServicesStopped": true,
+  "temporaryListeningPorts": [],
+  "disposableSimulatorsRemoved": 2,
+  "existingSimulatorUntouched": true,
+  "temporarySigningKeychainRemoved": true,
+  "originalSigningProfileRestored": true,
+  "releaseInputsRetired": true,
+  "privateBuildsRetained": true
+}

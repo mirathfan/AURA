@@ -1,3 +1,4 @@
+import { reduceAuraSessionContext } from "../../shared/auraConversationState";
 import {
   collection,
   doc,
@@ -190,41 +191,6 @@ async function loadItemsByIds(uid: string, itemIds: string[]) {
     .map((snap) => ({ ...(snap.data() as ClothingItem), id: snap.id }));
 }
 
-function buildSessionPatchFromPrompt(prompt: string) {
-  const text = prompt.toLowerCase();
-  const currentConstraints = uniqueTokens([
-    text.includes("only my closet") || text.includes("use my closet") ? "closet first" : null,
-    text.includes("dressier") ? "dressier" : null,
-    text.includes("casual") ? "casual" : null,
-    text.includes("comfortable") ? "comfortable" : null,
-    text.includes("weather") ? "weather aware" : null,
-  ], 4);
-  const currentOccasion = (() => {
-    if (text.includes("date")) return "date night";
-    if (text.includes("office") || text.includes("work")) return "work";
-    if (text.includes("wedding")) return "wedding";
-    if (text.includes("travel")) return "travel";
-    if (text.includes("party")) return "party";
-    if (text.includes("brunch")) return "brunch";
-    if (text.includes("gym")) return "gym";
-    return null;
-  })();
-  const vibeForThisSession = (() => {
-    if (text.includes("clean")) return "clean";
-    if (text.includes("sharp")) return "sharp";
-    if (text.includes("layered")) return "layered";
-    if (text.includes("bold")) return "bold";
-    if (text.includes("minimal")) return "minimal";
-    return null;
-  })();
-
-  return {
-    ...(currentOccasion ? { currentOccasion } : {}),
-    ...(currentConstraints.length ? { currentConstraints } : {}),
-    ...(vibeForThisSession ? { vibeForThisSession } : {}),
-  };
-}
-
 export async function loadStyleProfile(uid: string) {
   const explicitSnap = await getDoc(profileDocRef(uid, STYLE_PROFILE_DOC_ID));
   if (explicitSnap.exists()) {
@@ -304,11 +270,11 @@ export async function mergeAuraSessionContext(
   return merged;
 }
 
-export async function updateAuraSessionContextFromPrompt(uid: string, chatId: string, prompt: string) {
-  return mergeAuraSessionContext(uid, chatId, {
-    ...buildSessionPatchFromPrompt(prompt),
-    expiresAt: Date.now() + 1000 * 60 * 60 * 24,
-  });
+export async function updateAuraSessionContextFromPrompt(uid: string, chatId: string, prompt: string, resolved?: AuraSessionContext) {
+  const current = resolved ? null : await loadAuraSessionContext(uid, chatId);
+  const next = {...(resolved ?? reduceAuraSessionContext(current, prompt, Date.now())), updatedAt: Date.now(), expiresAt: Date.now() + 86400000};
+  await setDoc(sessionContextDocRef(uid, chatId), next);
+  return next;
 }
 
 export async function recomputeLearnedStyleMemory(uid: string, maxEvents = 200) {

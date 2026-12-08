@@ -1,0 +1,11 @@
+# Remaining blockers and next decision
+
+**Personal internal TestFlight · PASS.** Apple lists version 1.0.0 build 11 as Testing for the single owner. The verified staging backend remains online with a cumulative cutoff. No further Apple action was needed for internal eligibility.
+
+**Physical iPhone acceptance · UNVERIFIED.** Install the exact build and run the three-day checklist. Prioritize real photos, segmentation, the keyboard in multi-turn conversations, retries on weak reception and the exact saved outfit after relaunch. Simulator RSS does not establish battery, heat or memory-pressure behavior on the phone. The camera action displayed the real OS permission prompt and returned to the closet without a sensor capture in Simulator. Testing on the personal iPhone is still required for a camera image, a successful cutout and airplane-mode recovery. The Mac’s shared network was left unchanged.
+
+**External beta and production · NOT READY.** Production deletion still has the incompatible legacy contract, production routes are unchanged, the signed build is internal-only, APNs is absent, Apple/Google sign-in is disabled on staging, paid catalog and visual search have no authorized allowance, and provider-image retention is restricted. Resolve or explicitly scope these features before a different externally eligible build. Require separate authorization for broader distribution, new spend, production migration or deployment.
+
+**Operational risks.** Automatic wardrobe background classification uses the specialist model and is subject to the same AI consent, per-minute quota and shared lifetime authorization. The provider quote can refuse expensive operations. A transient native edit required Retry. A real photo cutout, full adverse-network testing and broad long-term quality remain open. Staging infrastructure is billed separately and a phase-specific invoice was unavailable.
+
+All three disposable staging identities and their temporary memberships were independently removed. The two deletion tombstones and cumulative spending ledger remain. Personal staging authentication, its membership, the verified backend and the automatic cutoff remain enabled. The isolated simulator and temporary local emulators were stopped, and signing setup was restored.

@@ -1,3 +1,4 @@
+import { classifyAuraStylingAgentIntent } from "../agentIntent";
 import {
   buildOutfitRetrievalPlan,
   canonicalizeOutfitCandidateBuckets,
@@ -242,4 +243,39 @@ describe("canonicalizeOutfitCandidateBuckets", () => {
     expect(normalized.top.find((item) => item.itemId === "shirt-1")?.allowedRole).toBe("top");
     expect(normalized.footwear.find((item) => item.itemId === "loafer-1")?.allowedRole).toBe("footwear");
   });
+});
+
+test("cold exposure removes open shoes only when closed alternatives exist and the choice is free",async()=>{
+ const shoes=[candidate("sandals","footwear","Leather sandals"),candidate("boot","footwear","Chelsea boots")];
+ const pool=async(query:string,count=2)=>(await retrieveOutfitGenerationContext("uid",{query},{
+   retrieveRoleCandidates:async({role})=>role==="footwear"?shoes.slice(0,count):[],
+ })).candidates.footwear.map(i=>i.itemId);
+ expect(await pool("A freezing walk outside")).toEqual(["boot"]);
+ expect(await pool("A freezing walk outside",1)).toEqual(["sandals"]);
+ expect(await pool("Use my sandals for a cold walk")).toContain("sandals");
+ expect(await pool("Indoor dinner")).toContain("sandals");
+});
+
+test("a cross-option shoe rejection and the current shoe are both excluded while the base is locked", () => {
+  const {constraints} = classifyAuraStylingAgentIntent({
+    query: "Those first shoes are getting repetitive. Use the third look as the base and choose different footwear, nothing else.",
+    previousOutfit: {items: [{itemId:"knit", role:"top"}, {itemId:"current", role:"footwear"}]},
+    conversationContext: {recentTurns: [], priorOutfitRefs: [], selectedItemIds: [], feedbackSignals: [],
+      session: {updatedAt: 1, rejectedItemIds: ["repeated"]}},
+  });
+  expect(constraints.avoidItemIds.sort()).toEqual(["current", "repeated"]);
+  expect(constraints.selectedItemIds).toContain("knit");
+});
+
+test.each([
+  [20,"snow","Walking outside",false], [31,"cold","Walking outdoors",false],
+  [36,"clear","Dinner tonight",false], [45,"rain","Walking outdoors",true],
+  [31,"cold","Warm indoor only dinner",true], [82,"clear","Summer lunch",true],
+])("offers practical bottoms at %s for %s %s", async (tempF, condition, query, thin) => {
+  const light=candidate("linen","bottom","Linen trousers"), heavy=candidate("wool","bottom","Wool trousers");
+  light.aiMetadata.warmth=1; heavy.aiMetadata.warmth=4;
+  const got=await retrieveOutfitGenerationContext("uid", {query:String(query),weatherContext:{tempF:Number(tempF),condition:String(condition)}},
+    {retrieveRoleCandidates: async ({role})=>role==="bottom"?[light,heavy]:[]});
+  expect(got.candidates.bottom.some(x=>x.itemId==="linen")).toBe(thin);
+  expect(got.candidates.bottom.some(x=>x.itemId==="wool")).toBe(true);
 });

@@ -1,0 +1,13 @@
+{
+  "result": {
+    "output": [
+      {
+        "content": [
+          {
+            "text": "{\"stylistMessage\":\"Bring back the black Chelsea boots with the black fine-knit turtleneck and grey wide-leg wool trousers. It keeps the dinner look sharp and warmer for the cold night.\",\"outfits\":[{\"title\":\"Refined Dark Date Night\",\"vibe\":\"classy, relaxed, polished\",\"occasion\":\"dinner\",\"formality\":\"smart_casual\",\"items\":[{\"itemId\":\"a-black-turtleneck\",\"role\":\"top\",\"reason\":\"The black fine-knit turtleneck gives you a sleek, warm base that suits dinner and the cold weather.\"},{\"itemId\":\"a-wide-grey\",\"role\":\"bottom\",\"reason\":\"The grey wide-leg wool trousers keep the silhouette relaxed and refined for smart casual dressing.\"},{\"itemId\":\"a-thin-boots\",\"role\":\"footwear\",\"reason\":\"The black Chelsea boots bring back the previous shoes and make the outfit feel sharper and more weather-appropriate.\"},{\"itemId\":\"a-faux-leather\",\"role\":\"outerwear\",\"reason\":\"The chocolate faux-leather boxy jacket adds warmth and texture while keeping the look modern.\"}],\"explanation\":\"This version restores the previous shoes and leans into a darker, more polished dinner outfit that works well in cold weather. The proportions stay balanced with a fitted knit up top and relaxed trousers below.\",\"stylingTips\":[\"Keep the turtleneck tucked cleanly into the trousers.\",\"Let the jacket sit open for a sharper line.\",\"Skip extra accessories and keep it minimal.\"],\"missingItems\":[],\"confidence\":0.96}]}"
+          }
+        ]
+      }
+    ]
+  }
+}

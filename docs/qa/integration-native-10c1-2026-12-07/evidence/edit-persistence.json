@@ -1,0 +1,43 @@
+{
+  "selected": [
+    "a-cream-hoodie",
+    "a-wide-grey",
+    "a-brown-boots",
+    "a-camel-coat",
+    "a-scarf"
+  ],
+  "edited": [
+    "a-cream-hoodie",
+    "a-wide-grey",
+    "a-tan-suede-loafers",
+    "a-camel-coat",
+    "a-scarf"
+  ],
+  "undone": [
+    "a-cream-hoodie",
+    "a-wide-grey",
+    "a-brown-boots",
+    "a-camel-coat",
+    "a-scarf"
+  ],
+  "saved": [
+    "a-cream-hoodie",
+    "a-wide-grey",
+    "a-brown-boots",
+    "a-camel-coat",
+    "a-scarf"
+  ],
+  "reopened": [
+    "a-cream-hoodie",
+    "a-wide-grey",
+    "a-brown-boots",
+    "a-camel-coat",
+    "a-scarf"
+  ],
+  "sameThread": true,
+  "sameSavedMessage": true,
+  "savedRecordCount": 1,
+  "reopenedMessages": 10,
+  "preFixIsolatedSaveCleared": 1,
+  "transientWriteFaults": 1
+}

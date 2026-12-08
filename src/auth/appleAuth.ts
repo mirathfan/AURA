@@ -1,3 +1,4 @@
+import { personalStaging } from "../lib/personalStaging";
 import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 import { OAuthProvider, getAdditionalUserInfo, signInWithCredential, reauthenticateWithCredential, type User } from "firebase/auth";
@@ -13,6 +14,7 @@ function createRawNonce() {
 }
 
 export async function signInWithApple(): Promise<void> {
+  if (personalStaging) throw new Error("Personal staging currently supports email sign-in. Use your separate staging account.");
   const rawNonce = createRawNonce();
   const hashedNonce = await Crypto.digestStringAsync(
     Crypto.CryptoDigestAlgorithm.SHA256,

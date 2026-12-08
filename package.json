@@ -12,10 +12,12 @@
     "typecheck": "tsc --noEmit",
     "test": "jest --passWithNoTests",
     "test:watch": "jest --watch",
+    "test:firestore-performance": "node --test scripts/firestore-limbo.test.cjs",
     "precommit": "npm test && cd functions && npm test",
     "aura:eval": "node scripts/aura-intelligence-eval.cjs",
     "eval:aura:gate": "npm --prefix functions run eval:aura:gate",
-    "check:eas-env": "node scripts/check-eas-public-env.cjs"
+    "check:eas-env": "node scripts/check-eas-public-env.cjs",
+    "eas-build-post-install": "if [ \"$EXPO_PUBLIC_APP_ENV\" = \"personal-staging\" ]; then python3 scripts/personal-staging/configure-ios.py; fi"
   },
   "dependencies": {
     "@d11/react-native-fast-image": "^8.13.0",
@@ -53,6 +55,7 @@
     "expo-linking": "~8.0.12",
     "expo-location": "~19.0.8",
     "expo-media-library": "~18.2.1",
+    "expo-notifications": "~0.32.17",
     "expo-router": "~6.0.21",
     "expo-splash-screen": "~31.0.13",
     "expo-status-bar": "~3.0.9",

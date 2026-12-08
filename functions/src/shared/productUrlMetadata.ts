@@ -2,6 +2,7 @@ import {
   extractProductFromUrl,
   type ProductExtraction,
 } from "./productLinkExtractor";
+import type { ProductImportImage } from "../../../shared/productImportIdentity";
 import {
   type ProductExtractionDiagnostics,
   type ProductFieldConfidence,
@@ -14,6 +15,13 @@ import { type ProductLinkWarningCode } from "./productLinkRelease";
  * available to released clients while Extraction V2 remains feature-flagged.
  */
 export type ProductUrlMetadata = {
+  providerImages?: ProductImportImage[];
+  selectedOptions?: Array<{ name: string; label: string }>;
+  colorFamily?: string | null;
+  providerVerified?: boolean;
+  providerProductId?: string;
+  manufacturerReference?: string;
+  gender?: string | null;
   sourceUrl: string;
   canonicalUrl?: string | null;
   title: string | null;
@@ -76,6 +84,13 @@ export function productUrlMetadataFromProductExtraction(
 ): ProductUrlMetadata {
   const metadata = extraction.metadata;
   return {
+    providerImages: metadata.providerImages,
+    selectedOptions: metadata.selectedOptions,
+    colorFamily: metadata.colorFamily,
+    providerVerified: metadata.providerVerified,
+    providerProductId: metadata.providerProductId,
+    manufacturerReference: metadata.manufacturerReference,
+    gender: metadata.gender,
     sourceUrl: metadata.sourceUrl,
     canonicalUrl: metadata.canonicalUrl ?? metadata.sourceUrl,
     title: metadata.title ?? null,

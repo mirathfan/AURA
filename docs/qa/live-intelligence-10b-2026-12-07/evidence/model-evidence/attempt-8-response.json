@@ -1,0 +1,13 @@
+{
+  "result": {
+    "output": [
+      {
+        "content": [
+          {
+            "text": "{\"stylistMessage\":\"The black fine-knit turtleneck with the grey wide-leg wool trousers and black Chelsea boots is the safest cold-weather move. Add the black down puffer for real snow protection and keep the look sharp.\",\"outfits\":[{\"title\":\"Snow-ready smart casual layers\",\"vibe\":\"practical, clean, and warm\",\"occasion\":\"tomorrow\",\"formality\":\"smart_casual\",\"items\":[{\"itemId\":\"h-black-turtleneck\",\"role\":\"top\",\"reason\":\"A warm, minimal top that stays polished in freezing weather.\"},{\"itemId\":\"h-wide-grey\",\"role\":\"bottom\",\"reason\":\"The wool trousers keep the outfit smart casual and are appropriate for cold weather.\"},{\"itemId\":\"h-thin-boots\",\"role\":\"footwear\",\"reason\":\"Chelsea boots keep the look clean and fully closed for snow day dressing.\"},{\"itemId\":\"h-black-puffer\",\"role\":\"outerwear\",\"reason\":\"The puffer is the warmest available outer layer and is the best substitute for snow conditions.\"}],\"explanation\":\"This keeps your smart casual outfit intact while upgrading it for snow with the warmest available outer layer. The slim knit balances the wider trousers, and the all-dark footwear and coat keep it cohesive.\",\"stylingTips\":[\"Tuck the knit cleanly into the trousers.\",\"Keep the puffer zipped for warmth and structure.\",\"If snow is heavy, brush boots off before heading inside.\"],\"missingItems\":[\"Snow-ready waterproof boots\"],\"confidence\":0.92}]}"
+          }
+        ]
+      }
+    ]
+  }
+}

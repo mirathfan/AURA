@@ -1,4 +1,4 @@
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "../shared/stagingCallable";
 import { logger, setLogContext, tracedHandler } from "../shared/logger";
 
 import { assertFunctionRateLimit, RATE_LIMITS, redactUid } from "../shared/rateLimit";
@@ -47,7 +47,7 @@ export function buildAffiliateUrl(
 ) {
   const safeProductUrl = normalizedHttpUrl(productUrl);
   const parsedProductUrl = new URL(safeProductUrl);
-  if (/skimresources\.com$/i.test(parsedProductUrl.hostname)) {
+  if (/(^|\.)skimresources\.com$|^(www\.)?buy\.trychannel3\.com$/i.test(parsedProductUrl.hostname)) {
     return safeProductUrl;
   }
   if (!isDirectMerchantUrl(safeProductUrl)) {
@@ -91,13 +91,11 @@ export const wrapAffiliateLinks = onCall(tracedHandler(async (request) => {
 
   return {
     ok: true,
-    links: productUrls.map((productUrl: string, index: number) => {
+    links: productUrls.map((productUrl: string) => {
       const safeProductUrl = normalizedHttpUrl(productUrl);
       return {
         productUrl: safeProductUrl,
-        affiliateUrl: buildAffiliateUrl(safeProductUrl, {
-          customId: `${uid}:${index}`,
-        }),
+        affiliateUrl: buildAffiliateUrl(safeProductUrl),
       };
     }),
   };

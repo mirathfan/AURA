@@ -1,7 +1,8 @@
 import { requireClientAiConsent } from "../privacy/consentClient";
 import * as FileSystem from "expo-file-system/legacy";
 import { getFunctions, httpsCallable } from "firebase/functions";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { ref } from "firebase/storage";
+import { getDownloadURLBounded as getDownloadURL, uploadBytesBounded as uploadBytes } from "./storageRetryBounds";
 
 import { app, storage } from "@/src/lib/firebase";
 import { getFriendlyErrorMessage } from "@/src/lib/errors";

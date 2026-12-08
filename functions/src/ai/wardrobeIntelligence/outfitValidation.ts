@@ -1,3 +1,5 @@
+import { occasionConflict } from "../../../../shared/auraOccasions";
+import { groundOutfitSurface } from "../../../../shared/auraGrounding";
 import { matchesFootwearKind } from "./footwearSwap";
 import type {
   GeneratedOutfit,
@@ -588,6 +590,11 @@ function avoidTermMatches(candidate: OutfitCandidate | undefined, avoidTerms: st
     const normalized = normalizedText(term);
     if (!normalized) return false;
     const singular = normalized.replace(/s$/, "");
+    const tokens = normalized.split(/\s+/);
+    if (tokens.length > 1) return tokens.every(token => {
+      const stem = token.replace(/s$/, "");
+      return new RegExp(`\\b${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\\b`).test(text);
+    });
     return text.includes(normalized) || (singular.length > 2 && text.includes(singular));
   });
 }
@@ -600,8 +607,9 @@ function eligibleForEdit(candidate: OutfitCandidate, input: NormalizedOutfitGene
 // closet has no suitable layer. Prefer a coat for a cold walk if one is ready.
 export function warmLayerItemIds(input: NormalizedOutfitGenerationInput, context: OutfitGenerationContext): string[] | null {
   const text = normalizedText(input.userText || input.query);
-  const coldWalk = /\b(cold|freezing|chilly|winter|snow)\b/.test(`${text} ${input.weather ?? ""}`) &&
-    /\b(walk|walking|stroll|outside|outdoors?|commute|hike)\b/.test(text);
+  const degrees = input.weatherContext?.tempF ?? input.weatherContext?.lowF;
+  const coldWalk = (typeof degrees === "number" && degrees < 45 && !/\bindoor(?:s)? only\b/.test(text)) ||
+    /\b(cold|freezing|chilly|winter|snow)\b/.test(`${text} ${input.weather ?? ""}`);
   const needsReplacement = context.diagnostics.laundryNotices?.needsWarmReplacement;
   if (!coldWalk && !needsReplacement) return null;
   const warmInRole = (role: "outerwear" | "top") => {
@@ -628,7 +636,7 @@ export function unavailableRefinementConstraints(
     eligibleForEdit(item, input) && (!target || matchesFootwearKind(target, item)))) {
     missing.push(target ? `a pair of ${target} for the swap` : "another eligible pair of shoes to replace the original pair");
   }
-  if (warmLayerItemIds(input, context)?.length === 0) missing.push("a warm layer for the cold walk");
+  if (warmLayerItemIds(input, context)?.length === 0) missing.push(/\bwalk(?:ing)?\b/i.test(input.userText ?? input.query) ? "a warm layer for the cold walk" : "a warm layer for the cold conditions");
   return missing;
 }
 
@@ -715,14 +723,27 @@ export function validateGeneratedOutfits(
     }
 
     const warmIds = warmLayerItemIds(input, context);
+    const degrees = input.weatherContext?.tempF ?? input.weatherContext?.lowF;
+    if (typeof degrees === "number" && degrees <= 40) {
+      const base = outfit.items.filter(item => item.role === "top" || item.role === "bottom").map(item => byId.get(item.itemId));
+      const bothThin = base.length >= 2 && base.every(item => item && Number(item.aiMetadata.warmth) > 0 && Number(item.aiMetadata.warmth) <= 1);
+      const warmerBases = context.candidates.top.some(item => Number(item.aiMetadata.warmth) >= 3 && eligibleForEdit(item,input)) &&
+        context.candidates.bottom.some(item => Number(item.aiMetadata.warmth) >= 3 && eligibleForEdit(item,input));
+      if (bothThin && warmerBases && !base.some(item => item && input.requiredItemIds.includes(item.itemId))) {
+        errors.push(`${prefix}: two low-warmth base pieces conflict with cold conditions when warmer eligible bases are available.`);
+      }
+    }
     const acknowledgedGap = warmIds?.length === 0 && context.diagnostics.laundryNotices?.needsWarmReplacement;
     if (warmIds && !acknowledgedGap && !warmIds.some((id) => seen.has(id))) {
       errors.push(`${prefix}: cold outdoor request requires a warm layer from the eligible closet items.`);
     }
-    const dinner = /\b(date|dinner|restaurant|evening)\b/;
-    if ((dinner.test(normalizedText(input.occasion)) && isWorkOccasion(normalizedText(outfit.occasion))) ||
-        (isOfficeLike(input) && dinner.test(normalizedText(outfit.occasion)))) {
+    if (occasionConflict(input.occasion || (isOfficeLike(input) ? "office" : ""), outfit.occasion ?? "") ||
+        (/\binterview\b/i.test(input.occasion ?? "") && outfit.formality === "casual")) {
       errors.push(`${prefix}: outfit occasion must match the requested occasion ${input.occasion}.`);
+    }
+    for (const [role, ids] of Object.entries(input.preservedRoleItemIds ?? {})) {
+      const actual = outfit.items.filter(item => item.role === role).map(item => item.itemId).sort();
+      if (actual.join("|") !== [...ids].sort().join("|")) errors.push(`${prefix}: only the requested role may change; preserve ${role} exactly.`);
     }
     for (const requiredItemId of requiredIds) {
       if (!seen.has(requiredItemId)) {
@@ -1039,6 +1060,21 @@ export function scoreGeneratedOutfit(
     }
   }
 
+  const has = (role: string, re: RegExp) => candidates.some(c => itemRole(c) === role && re.test(candidateText(c)));
+  if (!isStreetwearRequest(input) && !/\b(?:oversized|voluminous|baggy|boxy)\b/.test(occasionText) &&
+      has("top", /oversized|bulky|chunky/) && has("outerwear", /slim|fitted|tailored/) &&
+      has("bottom", /wide|oversized|baggy/)) penalties.push("bulky underlayer with close-cut outerwear");
+  const outside = /\b(?:outdoors?|walking|outside|platform|riverfront|cold|freezing|winter)\b/.test(occasionText);
+  const temp = input.weatherContext?.tempF;
+  if (outside && typeof temp === "number" && temp <= 42 && has("bottom", /\blinen\b/) &&
+      !has("bottom", /\blined\b|\binsulated\b/)) penalties.push("light trousers for cold exposure");
+  if (outside && /\b(?:wet|rain|raining|snow|ice|icy)\b/.test(occasionText) &&
+      has("footwear", /\b(?:sandals?|slides?|open toe|espadrilles?)\b/)) penalties.push("exposed footwear in precipitation");
+  const recent = new Set(input.recentItemIds ?? []);
+  const unlocked = candidates.filter(item => !input.requiredItemIds.includes(item.itemId));
+  const repetitionPenalty = unlocked.length && !input.requiredItemIds.length
+    ? unlocked.filter(item => recent.has(item.itemId)).length / unlocked.length * 0.04 : 0;
+  if (repetitionPenalty) penalties.push("recently recommended unlocked pieces");
   const total = Math.max(0, Math.min(1, (
     categoryCompleteness * 0.25 +
     occasionFit * 0.19 +
@@ -1046,7 +1082,7 @@ export function scoreGeneratedOutfit(
     formalityFit * 0.17 +
     retrievalStrength * 0.15 +
     styleFit.score * 0.12 -
-    penalties.length * 0.08
+    penalties.filter(penalty => penalty !== "recently recommended unlocked pieces").length * 0.08 - repetitionPenalty
   )));
 
   return {
@@ -1155,5 +1191,13 @@ export function buildValidatedOutfitResponse(
     selected.push(picked);
   }
 
-  return selected.map((entry) => entry.response);
+  const seenCore = new Set<string>();
+  return selected.filter(entry => {
+    const core = entry.response.items.filter(item => item.role !== "accessory").map(item => item.itemId).sort().join("|");
+    if (seenCore.has(core)) return false;
+    seenCore.add(core); return true;
+  }).map(entry => groundOutfitSurface(entry.response, {
+    candidates: [...byId.values()], occasion: input.occasion,
+    query: `${input.query} ${input.weather ?? ""}`,
+  }));
 }

@@ -1,0 +1,1118 @@
+{
+  "candidate": "5c9ff954781d0c8003126496a462c454d2f7b737",
+  "hashes": {
+    "compare.py": "819b0aa1dddae88ee36bd5136441aae522785255295a16e7266018c76d1e8de6",
+    "guard.py": "fcaecec3fb380db6940615a73fbe2b9cbc068eafbcfe9c2071eac0df792dabac",
+    "bench.cjs": "2826cd8f89f064ee4d048a0f091eef3d5e55b79f56503ada40474cece79c6d4f",
+    "cases.json": "fc9dfa0b6ace23a7cbf8c9dbd31b4915267bd6f3e97119057b5627e8d18f3477",
+    "rubric.json": "360f0f4b6c3e08009bea85f8a5eea338c06c20dbbd09e99832b60233ab8582e8",
+    "docs/qa/live-intelligence-10b-2026-12-07/evidence/frozen-plan.json": "77d753d6a67079863db6c8dc07ad9e54e93423d55742622905975abf36fa694e"
+  },
+  "cases": [
+    {
+      "id": "A",
+      "order": [
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol"
+      ],
+      "cap": 3072,
+      "profile": "A",
+      "profileSize": 31,
+      "candidateIds": [
+        "a-white-tee",
+        "a-black-tee",
+        "a-white-oxford",
+        "a-blue-linen-shirt",
+        "a-cream-hoodie",
+        "a-black-turtleneck",
+        "a-graphic-tee",
+        "a-dark-denim",
+        "a-black-trousers",
+        "a-stone-linen-trousers",
+        "a-olive-shorts",
+        "a-black-cargos",
+        "a-wide-grey",
+        "a-white-sneakers",
+        "a-brown-boots",
+        "a-tan-suede-loafers",
+        "a-leather-sandals",
+        "a-oxfords",
+        "a-thin-boots",
+        "a-black-puffer",
+        "a-camel-coat",
+        "a-brown-suede-jacket",
+        "a-navy-rain-shell",
+        "a-olive-overshirt",
+        "a-faux-leather",
+        "a-brown-leather",
+        "a-snow-shell",
+        "a-steel-watch",
+        "a-gray-beanie",
+        "a-scarf"
+      ],
+      "preferences": {
+        "wardrobeMode": "masculine",
+        "styleAesthetics": [
+          "contemporary streetwear",
+          "neutral palette",
+          "chocolate leather-effect jacket"
+        ],
+        "preferredFit": "relaxed",
+        "fitPreferences": {
+          "tops": "boxy or oversized",
+          "bottomsLeg": "wide and relaxed"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "a4b1ed94405c8eaae5bece187bac3d72c89550071df1fbfe65e02030776395c6",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 35108250,
+        "gpt-6-luna": 5081750,
+        "gpt-6.2-sol": 101637500,
+        "gpt-6.2-astra": 406570000
+      }
+    },
+    {
+      "id": "H",
+      "order": [
+        "gpt-6-luna",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "cap": 3072,
+      "profile": "E",
+      "profileSize": 13,
+      "candidateIds": [
+        "e-blue-linen-shirt",
+        "e-charcoal-knit",
+        "e-cream-blouse",
+        "e-black-trousers",
+        "e-stone-linen-trousers",
+        "e-black-skirt",
+        "e-tan-suede-loafers",
+        "e-ballet-flats",
+        "e-block-heels",
+        "e-camel-coat",
+        "e-scarf",
+        "e-navy-midi"
+      ],
+      "preferences": {
+        "wardrobeMode": "feminine",
+        "styleAesthetics": [
+          "contemporary",
+          "minimal"
+        ],
+        "preferredFit": "relaxed",
+        "fitPreferences": {
+          "tops": "relaxed",
+          "bottomsLeg": "straight"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "15610bf8d1a75c3c415a5ea7f5e004bad9a61750bb92c3cb21568600165c4ca4",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 27726750,
+        "gpt-6-luna": 3851500,
+        "gpt-6.2-sol": 77032500,
+        "gpt-6.2-astra": 308150000
+      }
+    },
+    {
+      "id": "E",
+      "order": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna"
+      ],
+      "cap": 3072,
+      "profile": "H",
+      "profileSize": 16,
+      "candidateIds": [
+        "h-charcoal-knit",
+        "h-cream-hoodie",
+        "h-black-turtleneck",
+        "h-dark-denim",
+        "h-wide-grey",
+        "h-white-sneakers",
+        "h-brown-boots",
+        "h-thin-boots",
+        "h-black-puffer",
+        "h-camel-coat",
+        "h-brown-suede-jacket",
+        "h-brown-leather",
+        "h-snow-shell",
+        "h-gray-beanie",
+        "h-scarf"
+      ],
+      "preferences": {
+        "wardrobeMode": "masculine",
+        "styleAesthetics": [
+          "practical",
+          "classic"
+        ],
+        "preferredFit": "regular",
+        "fitPreferences": {
+          "tops": "regular",
+          "bottomsLeg": "straight"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "31341470571184644acd3028cda09fe47d9d3feb44e344ea275f95b1eea09d25",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 29070000,
+        "gpt-6-luna": 4075375,
+        "gpt-6.2-sol": 81510000,
+        "gpt-6.2-astra": 326060000
+      }
+    },
+    {
+      "id": "D",
+      "order": [
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna",
+        "gpt-6.2-astra"
+      ],
+      "cap": 3072,
+      "profile": "C",
+      "profileSize": 16,
+      "candidateIds": [
+        "c-white-oxford",
+        "c-charcoal-knit",
+        "c-black-turtleneck",
+        "c-dark-denim",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-tan-suede-loafers",
+        "c-oxfords",
+        "c-thin-boots",
+        "c-camel-coat",
+        "c-brown-suede-jacket",
+        "c-faux-leather",
+        "c-brown-leather",
+        "c-steel-watch",
+        "c-scarf"
+      ],
+      "preferences": {
+        "wardrobeMode": "masculine",
+        "styleAesthetics": [
+          "tailored",
+          "business casual"
+        ],
+        "preferredFit": "regular",
+        "fitPreferences": {
+          "tops": "regular",
+          "bottomsLeg": "straight"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "bc22a230b37fb73af89d5c8ea09a85d8cdb12aae0dcb4ad4c56a2cc844de3fea",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 29047500,
+        "gpt-6-luna": 4071625,
+        "gpt-6.2-sol": 81435000,
+        "gpt-6.2-astra": 325760000
+      }
+    },
+    {
+      "id": "B",
+      "order": [
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol"
+      ],
+      "cap": 3072,
+      "profile": "A",
+      "profileSize": 31,
+      "candidateIds": [
+        "a-white-tee",
+        "a-black-tee",
+        "a-white-oxford",
+        "a-blue-linen-shirt",
+        "a-cream-hoodie",
+        "a-black-turtleneck",
+        "a-graphic-tee",
+        "a-dark-denim",
+        "a-black-trousers",
+        "a-stone-linen-trousers",
+        "a-olive-shorts",
+        "a-black-cargos",
+        "a-wide-grey",
+        "a-white-sneakers",
+        "a-brown-boots",
+        "a-tan-suede-loafers",
+        "a-leather-sandals",
+        "a-oxfords",
+        "a-thin-boots",
+        "a-black-puffer",
+        "a-camel-coat",
+        "a-brown-suede-jacket",
+        "a-navy-rain-shell",
+        "a-olive-overshirt",
+        "a-faux-leather",
+        "a-brown-leather",
+        "a-snow-shell",
+        "a-steel-watch",
+        "a-gray-beanie",
+        "a-scarf"
+      ],
+      "preferences": {
+        "wardrobeMode": "masculine",
+        "styleAesthetics": [
+          "contemporary",
+          "streetwear",
+          "elevated casual"
+        ],
+        "preferredFit": "relaxed",
+        "fitPreferences": {
+          "tops": "relaxed",
+          "bottomsLeg": "straight"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "1bb66161e53bf731d87bd88ee456d3613b3fa46996a2e808058974a9dedb268a",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 35106750,
+        "gpt-6-luna": 5081500,
+        "gpt-6.2-sol": 101632500,
+        "gpt-6.2-astra": 406550000
+      }
+    },
+    {
+      "id": "C",
+      "order": [
+        "gpt-6-luna",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "cap": 3072,
+      "profile": "A",
+      "profileSize": 31,
+      "candidateIds": [
+        "a-white-tee",
+        "a-black-tee",
+        "a-white-oxford",
+        "a-blue-linen-shirt",
+        "a-cream-hoodie",
+        "a-black-turtleneck",
+        "a-graphic-tee",
+        "a-dark-denim",
+        "a-black-trousers",
+        "a-stone-linen-trousers",
+        "a-olive-shorts",
+        "a-black-cargos",
+        "a-wide-grey",
+        "a-white-sneakers",
+        "a-brown-boots",
+        "a-tan-suede-loafers",
+        "a-leather-sandals",
+        "a-oxfords",
+        "a-thin-boots",
+        "a-black-puffer",
+        "a-camel-coat",
+        "a-brown-suede-jacket",
+        "a-navy-rain-shell",
+        "a-olive-overshirt",
+        "a-faux-leather",
+        "a-brown-leather",
+        "a-snow-shell",
+        "a-steel-watch",
+        "a-gray-beanie",
+        "a-scarf"
+      ],
+      "preferences": {
+        "wardrobeMode": "masculine",
+        "styleAesthetics": [
+          "contemporary",
+          "streetwear",
+          "elevated casual"
+        ],
+        "preferredFit": "relaxed",
+        "fitPreferences": {
+          "tops": "relaxed",
+          "bottomsLeg": "straight"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "655f162744063f6ddc7ffb8904524a3137b88c68bc30add7ef066c865d7bbeb7",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 35164500,
+        "gpt-6-luna": 5091125,
+        "gpt-6.2-sol": 101825000,
+        "gpt-6.2-astra": 407320000
+      }
+    },
+    {
+      "id": "I",
+      "order": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna"
+      ],
+      "cap": 3072,
+      "profile": "F",
+      "profileSize": 3,
+      "candidateIds": [
+        "f-black-tee",
+        "f-orange-polo",
+        "f-dark-denim"
+      ],
+      "preferences": {
+        "wardrobeMode": "masculine",
+        "styleAesthetics": [
+          "casual"
+        ],
+        "preferredFit": "relaxed",
+        "fitPreferences": {
+          "tops": "relaxed",
+          "bottomsLeg": "straight"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      }
+    },
+    {
+      "id": "T1",
+      "order": [
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna",
+        "gpt-6.2-astra"
+      ],
+      "cap": 3072,
+      "profile": "A",
+      "profileSize": 31,
+      "candidateIds": [
+        "a-white-tee",
+        "a-black-tee",
+        "a-white-oxford",
+        "a-blue-linen-shirt",
+        "a-cream-hoodie",
+        "a-black-turtleneck",
+        "a-graphic-tee",
+        "a-dark-denim",
+        "a-black-trousers",
+        "a-stone-linen-trousers",
+        "a-olive-shorts",
+        "a-black-cargos",
+        "a-wide-grey",
+        "a-white-sneakers",
+        "a-brown-boots",
+        "a-tan-suede-loafers",
+        "a-leather-sandals",
+        "a-oxfords",
+        "a-thin-boots",
+        "a-black-puffer",
+        "a-camel-coat",
+        "a-brown-suede-jacket",
+        "a-navy-rain-shell",
+        "a-olive-overshirt",
+        "a-faux-leather",
+        "a-brown-leather",
+        "a-snow-shell",
+        "a-steel-watch",
+        "a-gray-beanie",
+        "a-scarf"
+      ],
+      "preferences": {
+        "wardrobeMode": "masculine",
+        "styleAesthetics": [
+          "contemporary",
+          "streetwear",
+          "elevated casual"
+        ],
+        "preferredFit": "relaxed",
+        "fitPreferences": {
+          "tops": "relaxed",
+          "bottomsLeg": "straight"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "c4724c97d0ff931624e651e7ef53db03f29c549c8c3142ca4a345ae505556e5e",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 35157750,
+        "gpt-6-luna": 5090000,
+        "gpt-6.2-sol": 101802500,
+        "gpt-6.2-astra": 407230000
+      }
+    },
+    {
+      "id": "T2",
+      "order": [
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol"
+      ],
+      "cap": 4096,
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 48432000,
+        "gpt-6-luna": 7048000,
+        "gpt-6.2-sol": 140960000,
+        "gpt-6.2-astra": 563840000
+      }
+    },
+    {
+      "id": "T3",
+      "order": [
+        "gpt-6-luna",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "cap": 3072
+    },
+    {
+      "id": "T4",
+      "order": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna"
+      ],
+      "cap": 3072,
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 43824000,
+        "gpt-6-luna": 6536000,
+        "gpt-6.2-sol": 130720000,
+        "gpt-6.2-astra": 522880000
+      }
+    },
+    {
+      "id": "T5",
+      "order": [
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna",
+        "gpt-6.2-astra"
+      ],
+      "cap": 3072
+    },
+    {
+      "id": "T6",
+      "order": [
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol"
+      ],
+      "cap": 3072,
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 43824000,
+        "gpt-6-luna": 6536000,
+        "gpt-6.2-sol": 130720000,
+        "gpt-6.2-astra": 522880000
+      }
+    },
+    {
+      "id": "T7",
+      "order": [
+        "gpt-6-luna",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "cap": 3072,
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 43824000,
+        "gpt-6-luna": 6536000,
+        "gpt-6.2-sol": 130720000,
+        "gpt-6.2-astra": 522880000
+      }
+    },
+    {
+      "id": "T8",
+      "order": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna"
+      ],
+      "cap": 3072
+    },
+    {
+      "id": "F",
+      "order": [
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna",
+        "gpt-6.2-astra"
+      ],
+      "cap": 3072,
+      "profile": "H",
+      "profileSize": 16,
+      "candidateIds": [
+        "h-charcoal-knit",
+        "h-cream-hoodie",
+        "h-black-turtleneck",
+        "h-dark-denim",
+        "h-wide-grey",
+        "h-white-sneakers",
+        "h-brown-boots",
+        "h-thin-boots",
+        "h-black-puffer",
+        "h-camel-coat",
+        "h-brown-suede-jacket",
+        "h-brown-leather",
+        "h-snow-shell",
+        "h-gray-beanie",
+        "h-scarf"
+      ],
+      "preferences": {
+        "wardrobeMode": "masculine",
+        "styleAesthetics": [
+          "practical",
+          "classic"
+        ],
+        "preferredFit": "regular",
+        "fitPreferences": {
+          "tops": "regular",
+          "bottomsLeg": "straight"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "634af80bf2dae7219ba9858e6eeef8e775250e3b51ea4e72477844a72d233536",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 29119500,
+        "gpt-6-luna": 4083625,
+        "gpt-6.2-sol": 81675000,
+        "gpt-6.2-astra": 326720000
+      }
+    },
+    {
+      "id": "M",
+      "order": [
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol"
+      ],
+      "cap": 3072,
+      "profile": "E",
+      "profileSize": 13,
+      "candidateIds": [
+        "e-blue-linen-shirt",
+        "e-charcoal-knit",
+        "e-cream-blouse",
+        "e-black-trousers",
+        "e-stone-linen-trousers",
+        "e-black-skirt",
+        "e-tan-suede-loafers",
+        "e-ballet-flats",
+        "e-block-heels",
+        "e-camel-coat",
+        "e-scarf",
+        "e-navy-midi"
+      ],
+      "preferences": {
+        "wardrobeMode": "feminine",
+        "styleAesthetics": [
+          "contemporary",
+          "minimal"
+        ],
+        "preferredFit": "relaxed",
+        "fitPreferences": {
+          "tops": "relaxed",
+          "bottomsLeg": "straight"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "c1a896fb86a4f9feaeab59f4c95cd65c924def4c55944b42b8ca5ee4fdd61b4a",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 27765000,
+        "gpt-6-luna": 3857875,
+        "gpt-6.2-sol": 77160000,
+        "gpt-6.2-astra": 308660000
+      }
+    },
+    {
+      "id": "J",
+      "order": [
+        "gpt-6-luna",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "cap": 3072,
+      "profile": "G",
+      "profileSize": 320,
+      "candidateIds": [
+        "g-large-303",
+        "g-large-302",
+        "g-large-301",
+        "g-large-300",
+        "g-large-299",
+        "g-large-298",
+        "g-large-308",
+        "g-large-307",
+        "g-large-306",
+        "g-large-305",
+        "g-large-304",
+        "g-large-289",
+        "g-large-312",
+        "g-large-311",
+        "g-large-310",
+        "g-large-309",
+        "g-large-294",
+        "g-large-292",
+        "g-large-317",
+        "g-large-316",
+        "g-large-315",
+        "g-large-314",
+        "g-large-313",
+        "g-large-295",
+        "g-large-319",
+        "g-large-318",
+        "g-large-293",
+        "g-large-282",
+        "g-large-281",
+        "g-large-256",
+        "g-large-288",
+        "g-large-251",
+        "g-large-214",
+        "g-large-177",
+        "g-large-140",
+        "g-large-103"
+      ],
+      "preferences": {
+        "wardrobeMode": "masculine",
+        "styleAesthetics": [
+          "contemporary",
+          "casual"
+        ],
+        "preferredFit": "relaxed",
+        "fitPreferences": {
+          "tops": "relaxed",
+          "bottomsLeg": "straight"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "b59a95b063dbcdac4bcd4f87a42af53141a275a70bbbf5a2a77db1b965f7eeec",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 37479750,
+        "gpt-6-luna": 5477000,
+        "gpt-6.2-sol": 109542500,
+        "gpt-6.2-astra": 438190000
+      }
+    },
+    {
+      "id": "K",
+      "order": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna"
+      ],
+      "cap": 3072,
+      "profile": "I",
+      "profileSize": 33,
+      "candidateIds": [
+        "i-white-tee",
+        "i-black-tee",
+        "i-white-oxford",
+        "i-blue-linen-shirt",
+        "i-cream-hoodie",
+        "i-orange-polo",
+        "i-black-turtleneck",
+        "i-graphic-tee",
+        "i-dark-denim",
+        "i-black-trousers",
+        "i-stone-linen-trousers",
+        "i-olive-shorts",
+        "i-black-cargos",
+        "i-wide-grey",
+        "i-white-sneakers",
+        "i-brown-boots",
+        "i-tan-suede-loafers",
+        "i-leather-sandals",
+        "i-oxfords",
+        "i-thin-boots",
+        "i-black-puffer",
+        "i-camel-coat",
+        "i-brown-suede-jacket",
+        "i-navy-rain-shell",
+        "i-olive-overshirt",
+        "i-faux-leather",
+        "i-brown-leather",
+        "i-snow-shell",
+        "i-red-jacket",
+        "i-steel-watch",
+        "i-gray-beanie",
+        "i-scarf"
+      ],
+      "preferences": {
+        "wardrobeMode": "masculine",
+        "styleAesthetics": [
+          "minimal",
+          "contemporary"
+        ],
+        "preferredFit": "relaxed",
+        "fitPreferences": {
+          "tops": "relaxed",
+          "bottomsLeg": "wide"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [
+          "orange",
+          "white",
+          "red"
+        ],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "42eafd0daf1044c7b3bbcae7a2a958b5261b05b897b4483904245ca2a6c5757f",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 35797500,
+        "gpt-6-luna": 5196625,
+        "gpt-6.2-sol": 103935000,
+        "gpt-6.2-astra": 415760000
+      }
+    },
+    {
+      "id": "G",
+      "order": [
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna",
+        "gpt-6.2-astra"
+      ],
+      "cap": 3072,
+      "profile": "C",
+      "profileSize": 16,
+      "candidateIds": [
+        "c-white-oxford",
+        "c-charcoal-knit",
+        "c-black-turtleneck",
+        "c-dark-denim",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-tan-suede-loafers",
+        "c-oxfords",
+        "c-thin-boots",
+        "c-camel-coat",
+        "c-brown-suede-jacket",
+        "c-faux-leather",
+        "c-brown-leather",
+        "c-steel-watch",
+        "c-scarf"
+      ],
+      "preferences": {
+        "wardrobeMode": "masculine",
+        "styleAesthetics": [
+          "tailored",
+          "business casual"
+        ],
+        "preferredFit": "regular",
+        "fitPreferences": {
+          "tops": "regular",
+          "bottomsLeg": "straight"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "82f99866a20d90d866c201ccd9f657bfd80f7b17d1220e8687b2d61cca0e7c29",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 29142000,
+        "gpt-6-luna": 4087375,
+        "gpt-6.2-sol": 81750000,
+        "gpt-6.2-astra": 327020000
+      }
+    },
+    {
+      "id": "L",
+      "order": [
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol"
+      ],
+      "cap": 4096,
+      "profile": "B",
+      "profileSize": 10,
+      "candidateIds": [
+        "b-white-tee",
+        "b-white-oxford",
+        "b-charcoal-knit",
+        "b-dark-denim",
+        "b-wide-grey",
+        "b-white-sneakers",
+        "b-tan-suede-loafers",
+        "b-brown-leather",
+        "b-scarf"
+      ],
+      "preferences": {
+        "wardrobeMode": "masculine",
+        "styleAesthetics": [
+          "minimal",
+          "clean"
+        ],
+        "preferredFit": "regular",
+        "fitPreferences": {
+          "tops": "regular",
+          "bottomsLeg": "straight"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "5e605c39a15dc452ffb2af470ca90151e05f00b5d678722b5d972373ab40d575",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 31599000,
+        "gpt-6-luna": 4240875,
+        "gpt-6.2-sol": 84820000,
+        "gpt-6.2-astra": 339300000
+      }
+    },
+    {
+      "id": "N",
+      "order": [
+        "gpt-6-luna",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "cap": 3072,
+      "profile": "B",
+      "profileSize": 10,
+      "candidateIds": [
+        "b-white-tee",
+        "b-white-oxford",
+        "b-charcoal-knit",
+        "b-dark-denim",
+        "b-wide-grey",
+        "b-white-sneakers",
+        "b-tan-suede-loafers",
+        "b-brown-leather",
+        "b-scarf"
+      ],
+      "preferences": {
+        "wardrobeMode": "masculine",
+        "styleAesthetics": [
+          "minimal",
+          "clean"
+        ],
+        "preferredFit": "regular",
+        "fitPreferences": {
+          "tops": "regular",
+          "bottomsLeg": "straight"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "58afd4d200097b9b27abd4d6b5208d64742f356f58ca3fa28f806eb82a5bfe8d",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 26664750,
+        "gpt-6-luna": 3674500,
+        "gpt-6.2-sol": 73492500,
+        "gpt-6.2-astra": 293990000
+      }
+    },
+    {
+      "id": "R",
+      "order": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-6-luna"
+      ],
+      "cap": 3072,
+      "profile": "H",
+      "profileSize": 16,
+      "candidateIds": [
+        "h-charcoal-knit",
+        "h-cream-hoodie",
+        "h-black-turtleneck",
+        "h-dark-denim",
+        "h-wide-grey",
+        "h-white-sneakers",
+        "h-brown-boots",
+        "h-thin-boots",
+        "h-black-puffer",
+        "h-camel-coat",
+        "h-brown-suede-jacket",
+        "h-brown-leather",
+        "h-snow-shell",
+        "h-gray-beanie",
+        "h-scarf"
+      ],
+      "preferences": {
+        "wardrobeMode": "masculine",
+        "styleAesthetics": [
+          "practical",
+          "classic"
+        ],
+        "preferredFit": "regular",
+        "fitPreferences": {
+          "tops": "regular",
+          "bottomsLeg": "straight"
+        },
+        "favoriteColors": [
+          "black",
+          "cream",
+          "navy"
+        ],
+        "avoidedColors": [],
+        "accessoryPreferences": [
+          "minimal"
+        ]
+      },
+      "sha256": "3b4a14406c428da4210744861ae400b464abaff20547014bb0358533562ca4b6",
+      "maxNano": {
+        "gpt-5.4-mini-2026-03-17": 29086500,
+        "gpt-6-luna": 4078125,
+        "gpt-6.2-sol": 81565000,
+        "gpt-6.2-astra": 326280000
+      }
+    }
+  ],
+  "maxNano": 5000000000,
+  "rates": {
+    "gpt-5.4-mini-2026-03-17": [
+      750,
+      75,
+      750,
+      4500
+    ],
+    "gpt-6-luna": [
+      100,
+      10,
+      125,
+      500
+    ],
+    "gpt-6.2-sol": [
+      2000,
+      100,
+      2500,
+      10000
+    ],
+    "gpt-6.2-astra": [
+      8000,
+      400,
+      10000,
+      40000
+    ]
+  },
+  "keyCommitment": "edfb9a1671a0bfdbcc597e45ace42e7cfb0a66f3c8f7c9e6ffdbb48b17bf2d98",
+  "expectedAttempts": 76,
+  "initialFourNano": 1846187750,
+  "policy": "Matched groups only while full reservation fits. No retries."
+}

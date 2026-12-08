@@ -1,3 +1,7 @@
+import { productPriceLabel as offerPriceLabel } from "@/shared/productOffer";
+import { router } from "expo-router";
+import { setVisualSource, visualSearchEnabled } from "@/src/lib/visualSearch";
+import { Image as ExpoImage } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { Text, View } from "react-native";
@@ -30,7 +34,7 @@ type HomeShoppingRecommendationsProps = {
 function productPriceLabel(recommendation: ShoppingRecommendationCandidate) {
   const { price, currency } = recommendation.product;
   if (typeof price !== "number") return null;
-  return formatMoney(price, currency);
+  return offerPriceLabel(recommendation.product, formatMoney(price, currency));
 }
 
 function RecommendationThumb({
@@ -55,7 +59,9 @@ function RecommendationThumb({
         borderColor: colors.border,
       }}
     >
-      {imageUrl ? (
+      {imageUrl ? recommendation.product.sourceProvider === "channel3" ? (
+        <ExpoImage source={{ uri: imageUrl }} cachePolicy="memory" contentFit="contain" style={{ width: "100%", height: "100%" }} />
+      ) : (
         <AppImage
           source={{ uri: imageUrl }}
           resizeMode="cover"
@@ -106,6 +112,9 @@ function RecommendationRow({
           numberOfLines={1}
         >
           {recommendation.product.title}
+        </Text>
+        <Text style={[homeTypography.caption, { color: colors.textSecondary }]} numberOfLines={1}>
+          {[recommendation.product.brand, recommendation.product.retailer].filter(Boolean).join(" · ")}
         </Text>
         {price ? (
           <Text
@@ -188,6 +197,7 @@ export default function HomeShoppingRecommendations({
         gap: 12,
       }}
     >
+      {visualSearchEnabled() ? <AuraPressable accessibilityRole="button" accessibilityLabel="Search shopping by photo" onPress={() => { setVisualSource(); router.push("/visual-search"); }} style={{ flexDirection: "row", gap: 8, alignItems: "center", minHeight: 44 }}><Ionicons name="camera-outline" size={20} color={colors.ctaCream} /><Text style={{ color: colors.ctaCream, fontWeight: "600" }}>Search by photo</Text></AuraPressable> : null}
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 11 }}>
         <View
           style={{
@@ -282,11 +292,16 @@ export default function HomeShoppingRecommendations({
 
       {!loading && !error && !hasRecommendations ? (
         <Text style={[homeTypography.bodySmall, { color: colors.textSecondary }]}>
-          Add more closet items or shopping preferences to improve recommendations.
+          Find products using your shopping preferences. You can explore with an empty closet, too.
         </Text>
       ) : null}
 
-      {hasRecommendations ? (
+      {!loading && hasRecommendations ? (
+        <AuraPressable onPress={onRetry} accessibilityLabel="Refresh shopping picks" style={{ paddingVertical: 4 }}>
+          <Text style={[homeTypography.caption, { color: colors.textSecondary }]}>Refresh picks</Text>
+        </AuraPressable>
+      ) : null}
+      {!loading ? (
         <AuraPressable
           onPress={onOpen}
           haptic="selection"
@@ -304,7 +319,7 @@ export default function HomeShoppingRecommendations({
         >
           <Ionicons name="arrow-forward" size={16} color={colors.ctaText} />
           <Text style={[auraButtonTextStyle(colors, "primary"), { fontSize: 13, lineHeight: 17 }]}>
-            View picks
+            {hasRecommendations ? "View picks" : "Find shopping options"}
           </Text>
         </AuraPressable>
       ) : null}

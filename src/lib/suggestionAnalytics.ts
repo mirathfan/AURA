@@ -25,7 +25,7 @@ export type TrackSuggestionEventInput = {
   suggestion: Pick<WardrobeSuggestion, "id" | "itemType" | "category">;
   sourceScreen: SuggestionSourceScreen;
   merchant?: string | null;
-  provider?: "serpapi" | null;
+  provider?: "serpapi" | "channel3" | null;
   resultCount?: number | null;
   cacheHit?: boolean | null;
   errorCode?: string | null;

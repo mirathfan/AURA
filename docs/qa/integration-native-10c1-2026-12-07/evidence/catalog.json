@@ -1,0 +1,13 @@
+{
+  "refusal": "I’ll stick to your closet.",
+  "reply": "These are product options at their last listed prices. Confirm price, size, tax and shipping with the retailer.",
+  "fixtureCalls": 1,
+  "returned": [
+    1
+  ],
+  "productTitles": [
+    "Brown Utility Jacket"
+  ],
+  "refCount": 1,
+  "generationCalls": 0
+}

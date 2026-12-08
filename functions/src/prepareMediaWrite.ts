@@ -1,5 +1,5 @@
 import { assertFunctionRateLimit, RATE_LIMITS } from "./shared/rateLimit";
-import { onCall, HttpsError } from "firebase-functions/v2/https";
+import { onCall, HttpsError } from "./shared/stagingCallable";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import { assertActiveInTransaction } from "./shared/accountLifecycle";
 import { assertMediaAttachable, MEDIA_PERMIT_MS, MediaPatch } from "./shared/mediaSafety";

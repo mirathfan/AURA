@@ -1,0 +1,112 @@
+{
+  "mobile": {
+    "passed": 750,
+    "suites": 86
+  },
+  "functions": {
+    "passed": 1218,
+    "suites": 72
+  },
+  "lintWarnings": {
+    "mobile": 23,
+    "functions": 117
+  },
+  "typescript": {
+    "client": true,
+    "functions": true
+  },
+  "functionsBuild": "passed",
+  "nativeBuild": {
+    "scheme": "AURA",
+    "configuration": "Debug",
+    "xcode": "27.2",
+    "signed": false,
+    "succeeded": true
+  },
+  "extraCommands": [
+    {
+      "name": "intelligence-audit",
+      "exitCode": 0
+    },
+    {
+      "name": "intelligence-eval",
+      "exitCode": 0
+    },
+    {
+      "name": "agent-eval-gate",
+      "exitCode": 0
+    },
+    {
+      "name": "wardrobe-benchmark",
+      "exitCode": 0
+    },
+    {
+      "name": "financial-benchmark",
+      "exitCode": 0
+    },
+    {
+      "name": "personalized-shopping-recommendations-eval",
+      "exitCode": 0
+    },
+    {
+      "name": "shopping-wardrobe-gaps-eval",
+      "exitCode": 0
+    },
+    {
+      "name": "shopping-recommendation-scoring-eval",
+      "exitCode": 0
+    },
+    {
+      "name": "test-check-beta-local",
+      "exitCode": 0
+    },
+    {
+      "name": "test-cloud-recovery-guards",
+      "exitCode": 0
+    },
+    {
+      "name": "test-health-canary",
+      "exitCode": 0
+    },
+    {
+      "name": "test-cloud-rehearsal-preparation",
+      "exitCode": 0
+    },
+    {
+      "name": "firestore-performance",
+      "exitCode": 0
+    }
+  ],
+  "financial": 75,
+  "agent": {
+    "total": 30,
+    "passed": 30,
+    "llmJudgeUsed": false
+  },
+  "developmentAudit": {
+    "total": 249,
+    "pass": 213,
+    "fail": 0,
+    "unverified": 36,
+    "conversations": 20
+  },
+  "cost": {
+    "paidAuthorizationUSD": 0,
+    "forwardedGenerationRequests": 0,
+    "nativeGenerationFixtureBodies": 43,
+    "nativeEmbeddingFixtureEvents": 9,
+    "nativeCatalogFixtureEvents": 2,
+    "historicalSpendLedgerUnchanged": true
+  },
+  "beforeFailures": {
+    "occasionParser": 8,
+    "shoppingRefusal": 1,
+    "grounding": 4,
+    "additionalWeatherAndOccasion": 2,
+    "optionalItemAndCombinedProperties": 2,
+    "identicalInventoryWatch": 1,
+    "identicalDailyWatch": 1,
+    "cachedConsentRetry": 1,
+    "interviewSpecificity": 1
+  }
+}

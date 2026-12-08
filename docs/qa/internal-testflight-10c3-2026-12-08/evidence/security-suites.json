@@ -1,0 +1,68 @@
+[
+  {
+    "suite": "beta-security",
+    "expectedChecks": 24,
+    "exitCode": 0,
+    "seconds": 5.364867925643921
+  },
+  {
+    "suite": "shopping-ownership-security",
+    "expectedChecks": 11,
+    "exitCode": 0,
+    "seconds": 3.2298529148101807
+  },
+  {
+    "suite": "wardrobe-save-security",
+    "expectedChecks": 34,
+    "exitCode": 0,
+    "seconds": 0.6049840450286865
+  },
+  {
+    "suite": "ai-consent",
+    "expectedChecks": 12,
+    "exitCode": 0,
+    "seconds": 4.2298829555511475
+  },
+  {
+    "suite": "media-safety",
+    "expectedChecks": 22,
+    "exitCode": 0,
+    "seconds": 4.903646945953369
+  },
+  {
+    "suite": "account-deletion",
+    "expectedChecks": 18,
+    "exitCode": 0,
+    "seconds": 8.58964991569519
+  },
+  {
+    "suite": "photo-ingestion-race",
+    "expectedChecks": 23,
+    "exitCode": 0,
+    "seconds": 6.700689792633057
+  },
+  {
+    "suite": "indexing-recovery",
+    "expectedChecks": 22,
+    "exitCode": 0,
+    "seconds": 185.2922501564026
+  },
+  {
+    "suite": "aura-session-security",
+    "expectedChecks": 12,
+    "exitCode": 0,
+    "seconds": 3.8522119522094727
+  },
+  {
+    "suite": "wishlist",
+    "expectedChecks": 38,
+    "exitCode": 0,
+    "seconds": 17.7541561126709
+  },
+  {
+    "suite": "wardrobe-financial",
+    "expectedChecks": 38,
+    "exitCode": 0,
+    "seconds": 13.991131067276001
+  }
+]

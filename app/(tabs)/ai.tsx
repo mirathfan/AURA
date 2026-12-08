@@ -1,9 +1,12 @@
+import { wardrobeFinancialIntent } from "../../shared/wardrobeFinancialIntent";
+import { wishlistIntent } from "../../shared/wishlistIntent";
+import { wardrobeAnalysisIntent } from "../../shared/wardrobeAnalysisIntent";
 import { AiConsentGate } from "@/src/privacy/AiConsentProvider";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Clipboard from "expo-clipboard";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, AppState, Image, Keyboard, KeyboardEvent, Platform, Share, View } from "react-native";
+import { Alert, AppState, Image, Keyboard, KeyboardEvent, Platform, Pressable, Share, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import AuraHeader from "@/src/components/ai/AuraHeader";
@@ -26,6 +29,7 @@ import type {
 } from "@/src/components/ai/chatTypes";
 import { useAuth } from "@/src/hooks/useAuth";
 import { useAuraChatHydration } from "@/src/hooks/aura/useAuraChatHydration";
+import { useChatHistoryPage } from '@/src/hooks/aura/useChatHistoryPage';
 import { useAuraComposerState } from "@/src/hooks/aura/useAuraComposerState";
 import { useAuraStreamingState } from "@/src/hooks/aura/useAuraStreamingState";
 import { useAppTheme } from "@/src/hooks/useAppTheme";
@@ -36,14 +40,20 @@ import {
   buildAuraConversationContext,
 } from "@/src/lib/auraConversationContext";
 import { parseOutfitDateInstruction } from "@/shared/auraOutfitCalendar";
+import { priorGarmentReference } from "@/shared/auraReferences";
+import { isPreviousFootwearRequest } from "@/shared/auraConversationIntent";
 import {
   auraAgentActionStateKey,
+  auraAgentOutfitItemIds,
   auraAgentActionSuccessPatch,
   auraAgentFeedbackTypeFromAction,
   buildAuraAgentActionRequest,
   buildAuraAgentInitialRequest,
   firstAuraAgentOutfit,
   resolveReferencedOutfit,
+  resolveLocalOutfitAction,
+  referencedOutfitIndex,
+  restorePreviousFootwear,
   shouldRouteToAuraStylingAgent,
 } from "@/src/lib/auraAgentActions";
 import { resolveOutfitSave } from "@/src/lib/auraOutfitSave";
@@ -119,7 +129,7 @@ import { generateAuraSwipeBatch } from "@/src/lib/auraSwipe";
 import { getFriendlyErrorMessage, isRateLimitError } from "@/src/lib/errors";
 import { runHaptic } from "@/src/lib/haptics";
 import { getItemImageUrl } from "@/src/lib/itemImage";
-import { listenToItems, updateLaundryStatus } from "@/src/lib/items";
+import { isItemInLaundry, listenToItems, confirmChatLaundry } from "@/src/lib/items";
 import { buildMinimumClosetSummary } from "@/src/lib/minimumCloset";
 import {
   buildLiveClosetItemIdSet,
@@ -139,6 +149,7 @@ import { sanitizeMultilineDisplayText } from "@/src/lib/text";
 import { Colors } from "@/constants/theme";
 import {
   appendMessageToChat,
+  persistChatChoice,
   createChatThread,
   deleteChatThread,
   deleteMessagesFromChat,
@@ -173,7 +184,7 @@ import type {
 import type { ClothingItem } from "@/src/types/ClothingItem";
 import type { UserProfilePreferences } from "@/src/types/UserProfilePreferences";
 import { markAnalyzedOutfitWorn } from "@/src/utils/dailyOutfits";
-import { toDayKey } from "@/src/utils/date";
+import { formatPlannedToastMessage, toDayKey } from "@/src/utils/date";
 
 const TRAIN_AURA_CHIP_LABEL = "Train AURA faster";
 const AURA_TOP_CHIPS = [
@@ -753,7 +764,9 @@ function latestAuraAgentResponse(messages: AIMessage[]) {
 
 function latestAuraAgentOutfit(messages: AIMessage[]) {
   for (let index = messages.length - 1; index >= 0; index -= 1) {
-    const outfit = firstAuraAgentOutfit(messages[index]?.agentResponse);
+    const batch = messages[index]?.agentResponse;
+    if (batch?.selectedCardId) return batch.outfits?.find(card => card.outfitId === batch.selectedCardId) ?? null;
+    const outfit = firstAuraAgentOutfit(batch);
     if (outfit) return outfit;
   }
   return null;
@@ -879,11 +892,11 @@ function isPlanAction(action: AuraAgentSuggestedAction) {
   return action.payload?.action === "plan_outfit";
 }
 
-function findAgentMessageForOutfit(messages: AIMessage[], outfitId?: string | null) {
-  if (!outfitId) return null;
+function findAgentMessageForOutfit(messages: AIMessage[], target?: AuraAgentOutfit | null) {
+  if (!target) return null;
   for (let index = messages.length - 1; index >= 0; index -= 1) {
     const message = messages[index];
-    if (message?.agentResponse?.outfits?.some((outfit) => outfit.outfitId === outfitId)) return message;
+    if (message?.agentResponse?.outfits?.some((outfit) => outfit === target)) return message;
   }
   return null;
 }
@@ -1395,6 +1408,7 @@ function requiredItemIdsFromAuraHints(items: ClothingItem[], hints: string[]) {
       .map((item) => ({ item, score: requiredItemHintScore(item, hint) }))
       .filter((entry) => entry.score >= 0.85)
       .sort((a, b) => b.score - a.score || a.item.id.localeCompare(b.item.id));
+    if (ranked.length > 1 && ranked[0].score === ranked[1].score) continue;
     const best = ranked[0]?.item;
     if (!best) continue;
     used.add(best.id);
@@ -1536,7 +1550,8 @@ function recentOutfitAnchorItemIds(
   items: ClothingItem[],
   messages: AIMessage[],
 ) {
-  if (!RECENT_ITEM_ANCHOR_PROMPT_RE.test(String(prompt ?? ""))) return [];
+  if (!RECENT_ITEM_ANCHOR_PROMPT_RE.test(String(prompt ?? "")) ||
+      !/\b(?:just (?:added|uploaded)|most recent|latest (?:addition|upload|item)|newly added)\b/i.test(prompt)) return [];
   const now = Date.now();
   const sawRecentAdd = hasRecentWardrobeAddSignal(messages);
   const recentWindowMs = sawRecentAdd ? 6 * 60 * 60 * 1000 : 20 * 60 * 1000;
@@ -1547,7 +1562,7 @@ function recentOutfitAnchorItemIds(
     }))
     .filter((entry) => entry.itemId && entry.timestamp > 0 && now - entry.timestamp <= recentWindowMs)
     .sort((a, b) => b.timestamp - a.timestamp)[0];
-  return freshest ? [freshest.itemId] : [];
+  return freshest && items.filter(item => itemFreshnessMillis(item) === freshest.timestamp).length === 1 ? [freshest.itemId] : [];
 }
 
 function buildWardrobeBaseLine(items: ClothingItem[]) {
@@ -1611,7 +1626,7 @@ function buildWardrobeSuggestionReply(suggestions: WardrobeSuggestion[], items: 
   });
   return [
     "My call:",
-    `${buildWardrobeBaseLine(items)} Start with ${first.itemType}; it is the highest-leverage gap.`,
+    `${buildWardrobeBaseLine(items)} Start with ${first.itemType}; it is supported by the recorded inventory.`,
     "",
     "Top priorities:",
     ...priorityLines,
@@ -1621,7 +1636,7 @@ function buildWardrobeSuggestionReply(suggestions: WardrobeSuggestion[], items: 
     "",
     "Do this:",
     estimate > 0
-      ? `Find one strong ${first.itemType} before lower-impact buys; it should unlock about ${estimate} new outfit${estimate === 1 ? "" : "s"}.`
+      ? `A hypothetical matching role appeared in ${estimate} checked combinations. Confirm the actual garment’s compatibility before buying.`
       : `Find one strong ${first.itemType} before adding anything lower impact.`,
   ].join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
@@ -1941,7 +1956,7 @@ function AIScreenContent() {
   const [items, setItems] = useState<ClothingItem[]>([]);
   const [profilePreferences, setProfilePreferences] = useState<UserProfilePreferences | null>(null);
   const [lastAgentResponse, setLastAgentResponse] = useState<AuraAgentResponse | null>(null);
-  const lastCarouselSelection = React.useRef<{ messageId: string; outfitId: string } | null>(null);
+  const lastCarouselSelection = React.useRef<{ messageId: string; outfitId: string; historical?: boolean } | null>(null);
   const [selectedAgentOutfit, setSelectedAgentOutfit] = useState<AuraAgentOutfit | null>(null);
   const [lastAgentOutfit, setLastAgentOutfit] = useState<AuraAgentOutfit | null>(null);
   const [activeShopSuggestion, setActiveShopSuggestion] = useState<WardrobeSuggestion | null>(null);
@@ -2027,7 +2042,6 @@ function AIScreenContent() {
     activeChatId,
     hasStreamingMessage,
     isBooting,
-    latestMessagesRef,
     orderedMessages,
     recentThreads,
     refreshRecentThreads,
@@ -2043,15 +2057,57 @@ function AIScreenContent() {
     defaultChips: DEFAULT_CHIPS,
     debug: DEBUG_AURA_CLIENT,
   });
+  const history = useChatHistoryPage(uid, activeChatId, orderedMessages);
+  const {latest: showLatestHistory, updateMessage: updateHistoryMessage, page: historicalPage} = history;
+  const chatSelectionRequest = useRef(0);
+  const turnSequence = useRef(0);
+  const chatIdentityRef = useRef({uid, chatId: activeChatId});
+  chatIdentityRef.current = {uid, chatId: activeChatId};
+  const historyScope = `${uid}:${activeChatId}`;
+  const historicalContextRef = useRef<{scope: string; messages: AIMessage[]} | null>(null);
+  if (historicalContextRef.current?.scope !== historyScope) historicalContextRef.current = null;
+  if (history.page) historicalContextRef.current = {scope: historyScope, messages: history.page.messages};
+  const selectedHistoryRef = useRef<{scope: string; messages: AIMessage[]; latestId?: string} | null>(null);
+  if (selectedHistoryRef.current && (selectedHistoryRef.current.scope !== historyScope ||
+    selectedHistoryRef.current.latestId !== orderedMessages.at(-1)?.id)) {
+    selectedHistoryRef.current = null;
+    if (lastCarouselSelection.current?.historical) lastCarouselSelection.current = null;
+  }
+  // Retain one explicitly selected page while browsing another. New turns or a
+  // different account/chat release it: <=200 active + two 100-message pages.
+  const latestMessagesRef = useRef<AIMessage[]>([]);
+  latestMessagesRef.current = orderChatMessages([...new Map([
+    ...(selectedHistoryRef.current?.messages ?? []), ...(historicalContextRef.current?.messages ?? []), ...orderedMessages,
+  ].map(entry => [entry.id, entry])).values()]);
+  useEffect(() => { if (loading) showLatestHistory(); }, [loading, showLatestHistory]);
+  const patchConversationMessage = React.useCallback((id: string, update: (message: AIMessage) => AIMessage) => {
+    setMessages(previous => previous.map(message => message.id === id ? update(message) : message));
+    updateHistoryMessage(id, update);
+    if (historicalContextRef.current?.scope === historyScope) {
+      historicalContextRef.current.messages = historicalContextRef.current.messages.map(message => message.id === id ? update(message) : message);
+    }
+    if (selectedHistoryRef.current?.scope === historyScope) {
+      selectedHistoryRef.current.messages = selectedHistoryRef.current.messages.map(message => message.id === id ? update(message) : message);
+    }
+    latestMessagesRef.current = latestMessagesRef.current.map(message => message.id === id ? update(message) : message);
+  }, [setMessages, updateHistoryMessage, historyScope]);
   const itemsById = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
   const liveClosetItemIds = useMemo(() => buildLiveClosetItemIdSet(items), [items]);
   const minimumClosetSummary = useMemo(() => buildMinimumClosetSummary(items), [items]);
   const rememberAgentResponse = React.useCallback((response: AuraAgentResponse | null) => {
     setLastAgentResponse(response);
+    if (response?.selectionEffect === "preserve") return;
     const outfit = firstAuraAgentOutfit(response);
     setLastAgentOutfit(outfit);
     setSelectedAgentOutfit(outfit);
   }, []);
+
+  // Route hydration replaces messages independently of carousel selection.
+  // Release the prior chat's selection so subsequent turns use this chat's history.
+  useEffect(() => {
+    lastCarouselSelection.current = null;
+    rememberAgentResponse(null);
+  }, [uid, activeChatId, rememberAgentResponse]);
 
   useEffect(() => {
     if (!uid) {
@@ -2251,6 +2307,7 @@ function AIScreenContent() {
           })),
         });
       }
+      const turn = ++turnSequence.current;
       setLoading(true);
       let uploadedAttachments = outgoingAttachments;
       try {
@@ -2362,6 +2419,9 @@ function AIScreenContent() {
         items,
         intentContextMessages,
       );
+      const priorGarment = lastAgentOutfitForIntent || lastLookForIntent ? undefined : priorGarmentReference(
+        prompt, [...historyMessagesBeforeRequest].reverse().find(entry=>entry.type === "user")?.text ?? "",items,
+      );
       const preliminaryAnchorItemIds = uniquePromptItemIds([
         ...requiredItemIds,
         ...outfitAnchorItemIds,
@@ -2375,6 +2435,7 @@ function AIScreenContent() {
       const effectiveRequiredItemIds = uniquePromptItemIds([
         ...requiredItemIds,
         ...textRequiredItemIds,
+        ...(priorGarment ? [priorGarment] : []),
       ], 8);
       const promptAnchorItemIds = effectiveRequiredItemIds;
       const lockedOutfitAnchorItemIds = uniquePromptItemIds([
@@ -2475,6 +2536,8 @@ function AIScreenContent() {
       });
 
       let chatId = activeChatId;
+      const liveTurn = () => turnSequence.current === turn && chatIdentityRef.current.uid === uid &&
+        (chatIdentityRef.current.chatId === chatId || (!activeChatId && !chatIdentityRef.current.chatId));
       const startedAt = Date.now();
       void trackLaunchEvent({
         userId: uid,
@@ -2502,7 +2565,7 @@ function AIScreenContent() {
           await saveAuraChatSessionMeta(uid, chat.chatId);
         }
 
-        void updateAuraSessionContextFromPrompt(uid, chatId, prompt).catch(() => {
+        await updateAuraSessionContextFromPrompt(uid, chatId, prompt, buildAuraAgentConversationContext([...historyMessagesBeforeRequest, userMessage])?.session).catch(() => {
           logAuraChatState("session_context_update_failed", { chatId });
         });
         if (isRetry && activeChatId && removeMessageIds.size > 0) {
@@ -2513,6 +2576,7 @@ function AIScreenContent() {
           skipIfExists: isRetry,
         });
 
+        if (!liveTurn()) return;
         let immediateStructuredIntroText = "";
         let immediateStructuredIntroShown = false;
         const showImmediateStructuredIntro = async (introText: string) => {
@@ -2544,28 +2608,25 @@ function AIScreenContent() {
 
         const actionChatId = chatId;
         const latestAgentResponseForAction =
-          latestAuraAgentResponse(historyMessagesBeforeRequest) ?? lastAgentResponse;
-        const referencedOutfit = saveDecision?.kind === "save" ? saveDecision.outfit : resolveReferencedOutfit(
+          latestAuraAgentResponse(historyMessagesBeforeRequest);
+        const responseHistory = historyMessagesBeforeRequest.flatMap(entry => entry.agentResponse ? [entry.agentResponse] : []);
+        const resolvedOutfit = saveDecision?.kind === "save" ? saveDecision.outfit : resolveReferencedOutfit(
           prompt,
           latestAgentResponseForAction,
           selectedAgentOutfit ?? lastAgentOutfitForIntent,
+          responseHistory,
         );
+        const restoredFootwear = restorePreviousFootwear(prompt, resolvedOutfit, responseHistory);
+        const referencedOutfit = restoredFootwear ?? resolvedOutfit;
         const referencedAgentMessage = saveDecision?.kind === "save" ? saveDecision.source : findAgentMessageForOutfit(
           historyMessagesBeforeRequest,
-          referencedOutfit?.outfitId,
+          referencedOutfit,
         );
         const patchReferencedAgentState = async (patch: Partial<AuraAgentOutfitActionState>) => {
           if (!referencedOutfit || !referencedAgentMessage) return;
           const updatedSource = withAgentActionState(referencedAgentMessage, referencedOutfit.outfitId, patch);
-          setMessages((prev) =>
-            orderChatMessages(
-              prev.map((entry) =>
-                entry.id === referencedAgentMessage.id
-                  ? withAgentActionState(entry, referencedOutfit.outfitId, patch)
-                  : entry,
-              ),
-            ),
-          );
+          patchConversationMessage(referencedAgentMessage.id, entry =>
+            withAgentActionState(entry, referencedOutfit.outfitId, patch));
           await appendMessageToChat(uid, actionChatId, updatedSource);
         };
         const appendActionConfirmation = async (text: string, askForSaveChoice = false) => {
@@ -2585,6 +2646,41 @@ function AIScreenContent() {
           });
           await refreshRecentThreads();
         };
+        const localOutfitAction = auraAgentEnabled && uploadedAttachments.length === 0
+          ? resolveLocalOutfitAction(prompt, latestAgentResponseForAction,
+            selectedAgentOutfit ?? lastAgentOutfitForIntent, responseHistory) : null;
+        if (priorGarment === null && !localOutfitAction && !uploadedAttachments.length) {
+          await appendActionConfirmation("Which closet piece do you mean? I can’t match that reference to one item here.");
+          return;
+        }
+        if (referencedOutfit && auraAgentOutfitItemIds(referencedOutfit).some(id => !liveClosetItemIds.has(id)) &&
+            /\b(?:edit|swap|change|replace|keep|restore|same|use that)\b/i.test(prompt)) {
+          await appendActionConfirmation("That look has a piece I can’t find in your closet anymore. Which current look should I use?");
+          return;
+        }
+        if (localOutfitAction) {
+          const response = localOutfitAction.response;
+          const selected = response?.outfits?.[0];
+          if (!response || !selected) {
+            await appendActionConfirmation(localOutfitAction.clarification);
+            return;
+          }
+          if (auraAgentOutfitItemIds(selected).some(id => !liveClosetItemIds.has(id) || isItemInLaundry(itemsById.get(id)))) {
+            await appendActionConfirmation("One of those pieces is no longer available in your closet. Choose another look or ask me to update it.");
+            return;
+          }
+          const assistantMessage = createAgentAssistantMessage(response, {
+            id: streamingMessageId, createdAt: streamingMessageCreatedAt,
+            clientCreatedAt: streamingMessageCreatedAt, localSequence: streamingMessageLocalSequence,
+            replyToMessageId: userMessage.id, streaming: false,
+          });
+          rememberAgentResponse(response);
+          setMessages(orderChatMessages([...nextLocalMessages, assistantMessage]));
+          setQuickChips(DEFAULT_CHIPS);
+          await saveDisplayedChatReply(uid, chatId, assistantMessage, refreshRecentThreads,
+            deriveAssistantChatTitle(chatSeedText, assistantMessage));
+          return;
+        }
         if (saveDecision) {
           if (saveDecision.kind !== "save") {
             await appendActionConfirmation(saveDecision.text, saveDecision.kind === "choose");
@@ -2611,6 +2707,14 @@ function AIScreenContent() {
           return;
         }
 
+        if (referencedOutfitIndex(prompt) !== null && !referencedOutfit) {
+          await appendActionConfirmation("I couldn't find that outfit option in this chat. Choose an available card or give its option number.");
+          return;
+        }
+        if (isPreviousFootwearRequest(prompt) && !restoredFootwear) {
+          await appendActionConfirmation("I couldn't identify one earlier shoe choice for this outfit. Choose the earlier card or name the shoes to use.");
+          return;
+        }
         const dateInstruction = parseOutfitDateInstruction(prompt, new Date(), localTimezone());
         const actionOutfit = uploadedAttachments.length === 0 ? referencedOutfit : null;
         if (actionOutfit && dateInstruction.intent !== "unknown") {
@@ -2660,7 +2764,7 @@ function AIScreenContent() {
             ? ` ${result.weatherWarnings[0]?.message}`
             : "";
           await appendActionConfirmation(`Planned ${actionOutfit.title} for ${formatDateKeyForAura(result.dateKey)}.${warningText}`);
-          Toast.success("Outfit planned", result.message);
+          Toast.success("Outfit planned", formatPlannedToastMessage(result));
           void runHaptic("success");
           return;
         }
@@ -2747,7 +2851,7 @@ function AIScreenContent() {
           }
         }
 
-        if (promptRequestsWardrobeBuyingAdvice(prompt) && uploadedAttachments.length === 0) {
+        if (!wardrobeFinancialIntent(prompt) && !wishlistIntent(prompt) && !wardrobeAnalysisIntent(prompt) && process.env.EXPO_PUBLIC_AURA_STYLIST_SHOPPING_ENABLED !== "true" && promptRequestsWardrobeBuyingAdvice(prompt) && uploadedAttachments.length === 0) {
           const savedLookSignals = requestHistoryMessages.flatMap((entry) => {
             const looks = [
               entry.aura?.look,
@@ -2758,6 +2862,7 @@ function AIScreenContent() {
             }));
           });
           const suggestions = buildWardrobeSuggestions({
+            userId: uid,
             items,
             profilePreferences,
             savedLooks: savedLookSignals,
@@ -2809,9 +2914,12 @@ function AIScreenContent() {
           return;
         }
 
+        const previousShoppingContext = latestAgentResponseForAction?.shoppingContext
+          ?? (referencedOutfit)?.shoppingContext;
         const shouldUseAuraAgent = shouldRouteToAuraStylingAgent({
           enabled: auraAgentEnabled,
           prompt,
+          shoppingContext: previousShoppingContext,
           attachmentCount: uploadedAttachments.length,
           chatIntent,
           hasPreviousOutfit: !!lastAgentOutfitForIntent || !!lastLookForIntent,
@@ -2840,30 +2948,34 @@ function AIScreenContent() {
 
         if (shouldUseAuraAgent) {
           try {
-            if (__DEV__) {
+            if (__DEV__ && !wardrobeFinancialIntent(prompt)) {
               console.log(AURA_HARDENING_LOG_PREFIX, "user query raw:", prompt);
             }
+            const selectedItemIds = uniquePromptItemIds([...lockedOutfitAnchorItemIds, ...(restoredFootwear ? auraAgentOutfitItemIds(restoredFootwear) : [])], 20);
             const agentRequest = buildAuraAgentInitialRequest({
               prompt,
               chatIntent,
-              previousAgentOutfit: referencedOutfit ?? lastAgentOutfitForIntent,
+              previousAgentOutfit: referencedOutfit,
+              displayedOutfits: latestAgentResponseForAction?.outfits,
               previousAuraLook: lastLookForIntent,
-              selectedItemIds: lockedOutfitAnchorItemIds,
+              previousShoppingContext,
+              selectedItemIds,
               conversationContext: buildAuraAgentConversationContext(
                 historyMessagesBeforeRequest.filter((entry) => entry.id !== userMessage.id),
                 {
-                  selectedOutfit: referencedOutfit ?? selectedAgentOutfit ?? lastAgentOutfitForIntent,
-                  selectedItemIds: lockedOutfitAnchorItemIds,
+                  selectedOutfit: referencedOutfit,
+                  selectedItemIds,
                 },
               ),
             });
-            if (__DEV__) {
+            if (__DEV__ && !wardrobeFinancialIntent(prompt)) {
               console.log(AURA_HARDENING_LOG_PREFIX, "request query:", agentRequest.query);
             }
             const agentResponse = await runAuraStylingAgentClient(
-              agentRequest,
-              { onStage: setAgentRequestStage },
+              {...agentRequest, turn: {chatId, messageId: userMessage.id}},
+              { onStage: stage => { if (liveTurn()) setAgentRequestStage(stage); } },
             );
+            if (!liveTurn()) return;
             const assistantMessage = createAgentAssistantMessage(agentResponse, {
               id: streamingMessageId,
               createdAt: streamingMessageCreatedAt,
@@ -2907,6 +3019,7 @@ function AIScreenContent() {
               deriveAssistantChatTitle(chatSeedText, assistantMessage));
             return;
           } catch (agentError) {
+            if (!liveTurn()) return;
             const normalized = normalizeAuraAgentError(agentError);
             const fallbackText = buildAuraAgentFallbackMessage(normalized);
             recordAuraAgentRoute(
@@ -3219,7 +3332,7 @@ function AIScreenContent() {
           const nextText = pendingStreamText;
           pendingStreamText = "";
           if (!nextText) return;
-          if (streamFinalized) return;
+          if (streamFinalized || !liveTurn()) return;
           streamedTextSoFar += nextText;
           logAuraChatState("stream_delta_flush", {
             messageId: streamingMessageId,
@@ -3241,7 +3354,7 @@ function AIScreenContent() {
           });
         };
         const queueStreamingDelta = (delta: string) => {
-          if (streamFinalized) return;
+          if (streamFinalized || !liveTurn()) return;
           pendingStreamText += delta;
           if (streamFlushTimer) return;
           streamFlushTimer = setTimeout(flushStreamingText, STREAM_FLUSH_INTERVAL_MS);
@@ -3316,6 +3429,7 @@ function AIScreenContent() {
             },
           }
         );
+        if (!liveTurn()) return;
         flushStreamingText();
         let finalResult = result;
         if (
@@ -3369,6 +3483,7 @@ function AIScreenContent() {
         if (elapsed < 300) {
           await new Promise((resolve) => setTimeout(resolve, 300 - elapsed));
         }
+        if (!liveTurn()) return;
         const assistantMessage = createAssistantMessage(finalResult, {
           id: streamingMessageId,
           createdAt: streamingMessageCreatedAt,
@@ -3422,6 +3537,7 @@ function AIScreenContent() {
         }
         await refreshRecentThreads();
       } catch (error) {
+        if (!liveTurn()) return;
         const wasStopped = stopStreamingRequestedRef.current || isAuraStreamAbortError(error);
         if (wasStopped) {
           flushStreamingTextNow?.();
@@ -3530,8 +3646,10 @@ function AIScreenContent() {
         if (activeStreamController && streamAbortControllerRef.current === activeStreamController) {
           streamAbortControllerRef.current = null;
         }
-        stopStreamingRequestedRef.current = false;
-        setLoading(false);
+        if (turn === turnSequence.current) {
+          stopStreamingRequestedRef.current = false;
+          setLoading(false);
+        }
       }
     },
     [
@@ -3539,9 +3657,10 @@ function AIScreenContent() {
       auraAgentEnabled,
       clearComposer,
       items,
+      itemsById,
       lastAgentOutfit,
-      lastAgentResponse,
       latestMessagesRef,
+      patchConversationMessage,
       liveClosetItemIds,
       loading,
       message,
@@ -3691,13 +3810,24 @@ function AIScreenContent() {
 
   const handleAuraAgentOutfitSelect = React.useCallback(
     (outfit: AuraAgentOutfit, sourceMessage: AIMessage) => {
-      lastCarouselSelection.current = { messageId: sourceMessage.id, outfitId: outfit.outfitId };
+      const historical = !!historicalPage?.messages.some(message => message.id === sourceMessage.id);
+      if (historical && historicalPage) selectedHistoryRef.current = {
+        scope: historyScope, messages: historicalPage.messages, latestId: orderedMessages.at(-1)?.id,
+      };
+      lastCarouselSelection.current = { messageId: sourceMessage.id, outfitId: outfit.outfitId, historical };
       setSelectedAgentOutfit(outfit);
       setLastAgentOutfit(outfit);
       if (sourceMessage.agentResponse) setLastAgentResponse(sourceMessage.agentResponse);
+      if (uid && activeChatId && sourceMessage.agentResponse?.selectedCardId !== outfit.outfitId &&
+          sourceMessage.agentResponse?.outfits?.filter(card => card.outfitId === outfit.outfitId).length === 1) {
+        patchConversationMessage(sourceMessage.id, entry => entry.agentResponse
+          ? {...entry, agentResponse: {...entry.agentResponse, selectedCardId: outfit.outfitId}} : entry);
+        void persistChatChoice(uid,activeChatId,sourceMessage.id,outfit.outfitId)
+          .catch(() => logAuraChatState("selection_sync_failed",{messageId:sourceMessage.id}));
+      }
       void runHaptic("selection");
     },
-    [],
+    [historicalPage, historyScope, orderedMessages, uid, activeChatId, patchConversationMessage],
   );
 
   const handleAuraAgentAction = React.useCallback(
@@ -3752,15 +3882,7 @@ function AIScreenContent() {
           latestMessagesRef.current.find((entry) => entry.id === sourceMessage.id) ??
           sourceMessage;
         const updatedMessage = withAgentActionState(latestSource, outfitId, patch);
-        setMessages((prev) =>
-          orderChatMessages(
-            prev.map((entry) =>
-              entry.id === sourceMessage.id
-                ? withAgentActionState(entry, outfitId, patch)
-                : entry,
-            ),
-          ),
-        );
+        patchConversationMessage(sourceMessage.id, entry => withAgentActionState(entry, outfitId, patch));
         if (chatId) await appendMessageToChat(uid, chatId, updatedMessage);
       };
 
@@ -4017,6 +4139,7 @@ function AIScreenContent() {
       lastAgentOutfit,
       lastAgentResponse,
       latestMessagesRef,
+      patchConversationMessage,
       loading,
       pendingAuraAgentAction,
       refreshRecentThreads,
@@ -4044,7 +4167,7 @@ function AIScreenContent() {
         const missingPieces = look.addToComplete.filter(Boolean);
         const suggestion = missingPieces[0]
           ? buildAdHocWardrobeSuggestion(missingPieces[0])
-          : buildWardrobeSuggestions({ items, profilePreferences })[0] ?? null;
+          : buildWardrobeSuggestions({ userId: uid || undefined, items, profilePreferences })[0] ?? null;
         if (suggestion) {
           setActiveShopSuggestion(suggestion);
           return;
@@ -4088,19 +4211,9 @@ function AIScreenContent() {
           }
         : null;
       if (!nextAura) return;
-      setMessages((prev) =>
-        prev.map((entry) =>
-          entry.id === sourceMessage.id
-            ? {
-                ...entry,
-                aura: nextAura,
-                text: nextAura.reply,
-              }
-            : entry
-        )
-      );
+      patchConversationMessage(sourceMessage.id, entry => ({...entry, aura: nextAura, text: nextAura.reply}));
     },
-    [setMessages]
+    [patchConversationMessage]
   );
 
   const handleAuraCandidateAction = React.useCallback(
@@ -4250,13 +4363,22 @@ function AIScreenContent() {
   );
 
   const handleAuraLaundryAction = React.useCallback(
-    async (action: AuraLaundryConfirmationAction) => {
+    async (action: AuraLaundryConfirmationAction, source: AIMessage) => {
       if (!uid) {
         Alert.alert("AURA", "Please sign in to update laundry.");
         return;
       }
       try {
-        await updateLaundryStatus(uid, action.itemId, action.targetStatus);
+        const current = () => {
+          const latest = latestMessagesRef.current.at(-1);
+          const offer = latest?.aura?.laundryAction;
+          return !!activeChatId && chatIdentityRef.current.uid === uid && chatIdentityRef.current.chatId === activeChatId &&
+            latest?.id === source.id && offer?.targetStatus === action.targetStatus &&
+            offer.matches.some(match => match.itemId === action.itemId && match.revision === action.revision);
+        };
+        if (!action.revision || !current()) throw new Error("Expired selection");
+        await confirmChatLaundry(uid, action.itemId, action.targetStatus, action.revision, current);
+        if (!current()) return;
         const item = itemsById.get(action.itemId);
         const label = item?.name || item?.subCategory || item?.category || "that item";
         const statusLabel =
@@ -4406,6 +4528,7 @@ function AIScreenContent() {
       await refreshRecentThreads();
       if (activeChatId) {
         const threadMessages = await loadChatMessages(uid, activeChatId);
+        if (chatIdentityRef.current.uid !== uid || chatIdentityRef.current.chatId !== activeChatId) return;
         const orderedThreadMessages = orderChatMessages(threadMessages);
         setMessages(orderedThreadMessages);
         const agentResponse = latestAuraAgentResponse(orderedThreadMessages);
@@ -4550,7 +4673,7 @@ function AIScreenContent() {
         <View style={{ flex: 1, marginTop: 2, minHeight: 0 }}>
           <ChatList
           colors={colors}
-          messages={orderedMessages}
+          messages={history.page?.messages ?? orderedMessages}
           itemsById={itemsById}
           savingId={null}
           loading={loading}
@@ -4560,6 +4683,23 @@ function AIScreenContent() {
           autoScrollSignal={focusScrollSignal}
           focusMessageId={focusMessageId}
           emptyState={emptyChatState}
+          historyControls={history.hasEarlier || history.page || history.error ? (
+            <View style={{gap: 8, paddingVertical: 8}}>
+              {history.hasEarlier ? (
+                <Pressable accessibilityRole="button" accessibilityLabel="Load earlier messages"
+                  disabled={history.loading || loading} onPress={() => void history.earlier()} style={{padding: 12}}>
+                  <Text style={{color: colors.textSecondary}}>{history.loading ? 'Loading earlier messages…' : 'Earlier messages'}</Text>
+                </Pressable>
+              ) : null}
+              {history.page ? (
+                <Pressable accessibilityRole="button" accessibilityLabel="Return to latest messages"
+                  onPress={history.latest} style={{padding: 12}}>
+                  <Text style={{color: colors.textSecondary}}>Back to latest messages</Text>
+                </Pressable>
+              ) : null}
+              {history.error ? <Text accessibilityRole="alert" style={{color: colors.textSecondary}}>{history.error}</Text> : null}
+            </View>
+          ) : undefined}
           refreshing={chatRefreshing}
           onRefresh={handleChatRefresh}
           onSaveOutfit={handleSaveOutfitFromLegacyMessage}
@@ -4573,7 +4713,7 @@ function AIScreenContent() {
           onAuraAgentOutfitSelect={handleAuraAgentOutfitSelect}
           onRetryAuraResponse={handleRetryAuraResponse}
           onMessageLongPress={handleMessageLongPress}
-          selectedAgentOutfitId={selectedAgentOutfit?.outfitId ?? null}
+          selectedAgentOutfitId={null}
           auraAgentLoadingActionId={pendingAuraAgentAction?.actionId ?? null}
           auraAgentLoadingMessageId={pendingAuraAgentAction?.messageId ?? null}
           />
@@ -4653,7 +4793,13 @@ function AIScreenContent() {
         onDeleteChat={handleDeleteThread}
         onSelectChat={async (thread) => {
           if (!uid) return;
+          ++turnSequence.current;
+          setLoading(false);
+          const requestId = ++chatSelectionRequest.current;
+          const current = () => chatIdentityRef.current.uid === uid && chatSelectionRequest.current === requestId;
+          try {
           const cachedMessages = await getCachedRecentMessages(uid, thread.chatId);
+          if (!current()) return;
           if (cachedMessages?.data?.length) {
             const orderedCachedMessages = orderChatMessages(
               markAuraMessagesDebugSource(cachedMessages.data, "cached"),
@@ -4666,7 +4812,9 @@ function AIScreenContent() {
             setActiveChatId(thread.chatId);
           }
           await saveAuraChatSessionMeta(uid, thread.chatId);
+          if (!current()) return;
           const threadMessages = await loadChatMessages(uid, thread.chatId);
+          if (!current()) return;
           const orderedThreadMessages = orderChatMessages(threadMessages);
           setMessages(orderedThreadMessages);
           const threadAgentResponse = latestAuraAgentResponse(orderedThreadMessages);
@@ -4675,8 +4823,12 @@ function AIScreenContent() {
           setSelectedAgentOutfit(latestAuraAgentOutfit(orderedThreadMessages));
           setActiveChatId(thread.chatId);
           await saveLatestChatCache(uid, thread.chatId, thread.threadId, orderedThreadMessages);
+          if (!current()) return;
           await saveAuraChatSessionMeta(uid, thread.chatId);
-          setChatDrawerOpen(false);
+          if (current()) setChatDrawerOpen(false);
+          } catch {
+            if (current()) Toast.error('Chat could not be opened', 'Try again when your connection is available.');
+          }
         }}
         />
       </LinearGradient>

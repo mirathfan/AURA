@@ -3,6 +3,9 @@
     "module": "NodeNext",
     "esModuleInterop": true,
     "moduleResolution": "nodenext",
+    "paths": {
+      "firebase/firestore": ["./src/shared/firestoreTypes.ts"]
+    },
     "noImplicitReturns": true,
     "noUnusedLocals": true,
     "outDir": "lib",

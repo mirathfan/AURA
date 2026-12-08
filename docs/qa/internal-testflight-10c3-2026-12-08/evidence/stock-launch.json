@@ -1,0 +1,32 @@
+{
+  "cold": {
+    "processLaunchSeconds": 1.427,
+    "welcomeObservedWithinSeconds": 8.379,
+    "rssMiB": 431.9,
+    "visible": [
+      "4:19",
+      "AURA",
+      "Your personal Al stylist.",
+      "Get Started",
+      "Already have an account? Sign In",
+      "Forgot password",
+      "Privacy Policy"
+    ]
+  },
+  "relaunch": {
+    "processLaunchSeconds": 0.203,
+    "welcomeObservedWithinSeconds": 4.199,
+    "rssMiB": 445.4,
+    "visible": [
+      "4:19",
+      "AURA",
+      "Your personal Al stylist.",
+      "Get Started",
+      "Already have an account? Sign In",
+      "Forgot password",
+      "Privacy Policy"
+    ]
+  },
+  "fixture": false,
+  "stockBundleSHA256": "f934a119954205aa762cef0581ef4e2b47e33cf30f5d9950e3a0504179a4047e"
+}

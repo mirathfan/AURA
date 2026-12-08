@@ -1,0 +1,12 @@
+{
+  "source": "macOS vmmap summary of the simulator Debug process",
+  "initialCurrentAndPeak": [
+    "846.8M",
+    "882.0M"
+  ],
+  "repeatCurrentAndPeak": [
+    "1.0G",
+    "1.1G"
+  ],
+  "afterBoundaryOnTenItemClosetRSSMiB": 77.7
+}

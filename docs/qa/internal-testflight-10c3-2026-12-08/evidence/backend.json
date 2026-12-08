@@ -1,0 +1,440 @@
+{
+  "project": "closet-app-57146",
+  "localFunctions": 64,
+  "deployedFunctions": 55,
+  "localOnly": [
+    "continueAccountDeletion",
+    "getAccountDeletionStatus",
+    "purgeChannel3Previews",
+    "refreshShoppingProduct",
+    "revokeAppleForAccountDeletion",
+    "searchVisualProducts",
+    "wardrobeFinancialAction",
+    "wishlistAction",
+    "wishlistDevice"
+  ],
+  "deployedOnly": [],
+  "regionalRuntimes": [
+    "us-central1 nodejs22"
+  ],
+  "functions": [
+    {
+      "name": "askAura",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "askAuraStream",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": false
+    },
+    {
+      "name": "auditClosetDraftItems",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "backfillWardrobeIntelligence",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "backfillWardrobeIntelligenceAll",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "bulkDeleteAbandonedDrafts",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "cleanupAbandonedDraftClosetItems",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": false
+    },
+    {
+      "name": "deleteAccountData",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "deleteClosetItem",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": false
+    },
+    {
+      "name": "deleteDraftClosetItem",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "deleteStyleMemory",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "dislikeAuraAgentOutfit",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "extractOutfitItems",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "extractProductFromUrl",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "generateAuraSwipeBatch",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "generateOutfitRecommendations",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "generateOutfitsV1",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "getAuraMetrics",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "getAuraResumeMetrics",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "getStyleProfile",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "health",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": false
+    },
+    {
+      "name": "importProductLink",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "ingestItemFromPhotos",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": false
+    },
+    {
+      "name": "listStyleMemories",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "logAuraAgentOutfitWear",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "onClosetItemWriteIndexIntelligence",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": false
+    },
+    {
+      "name": "outfitChatV1",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "parseOutfitIntent",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": false
+    },
+    {
+      "name": "planAuraAgentOutfit",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "polishExtractedAccessory",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "polishProductImage",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "prepareMediaWrite",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "previewAbandonedDraftCleanup",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "previewClosetItemIntelligence",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "previewOutfitGenerationContext",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "previewProductLink",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "rebuildStyleProfileFromMemories",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "reconstructOutfitLayout",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "recordOutfitFeedback",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "recoverAccountDeletions",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": false
+    },
+    {
+      "name": "recoverWardrobeIndexJobs",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": false
+    },
+    {
+      "name": "refreshAuraMetricsSnapshot",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "reindexClosetItem",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "removeDeletedAccountUpload",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": false
+    },
+    {
+      "name": "resetAuraMetrics",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "resumeClosetAfterAiConsent",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": false
+    },
+    {
+      "name": "retrieveStyleMemoryContext",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "retrieveWardrobeContext",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "runAuraStylingAgent",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "saveAuraAgentOutfit",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "searchLiveProducts",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "setAiConsent",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "softDeleteAllStyleMemories",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "transcribeAuraAudio",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    },
+    {
+      "name": "wrapAffiliateLinks",
+      "region": "us-central1",
+      "runtime": "nodejs22",
+      "callable": true
+    }
+  ],
+  "authProviders": [
+    {
+      "apple.com": true
+    },
+    {
+      "google.com": true
+    }
+  ],
+  "emailEnabled": true,
+  "firestoreAndStorageRules": [
+    {
+      "file": "firestore.rules",
+      "status": 200,
+      "matchesLocal": false,
+      "sha256": "1adfb1663d58a544b90bffb90d3b9da3f0cc4899beab14fa92482db97469c58d"
+    },
+    {
+      "file": "storage.rules",
+      "status": 200,
+      "matchesLocal": true,
+      "sha256": "f59b9c2c34272d10e1a7ced7d1616c57222980e4f921f22cc9433b4563c2fe3b"
+    }
+  ],
+  "readyIndexCount": 8,
+  "matchingLocalIndexes": 8,
+  "expectedIndexCount": 13,
+  "missingIndexGroups": [
+    "wearEvents",
+    "wearEvents",
+    "wearEvents",
+    "wearEvents",
+    "wishlist"
+  ],
+  "overrideCounts": [
+    10,
+    10
+  ],
+  "scheduled": [
+    {
+      "name": "firebase-schedule-recoverWardrobeIndexJobs-us-central1",
+      "state": "ENABLED"
+    },
+    {
+      "name": "aura-recovery-5min",
+      "state": "ENABLED"
+    },
+    {
+      "name": "firebase-schedule-cleanupAbandonedDraftClosetItems-us-central1",
+      "state": "ENABLED"
+    }
+  ],
+  "secretMetadataOnly": [
+    "APPLE_REVOCATION_PRIVATE_KEY",
+    "OPENAI_API_KEY"
+  ],
+  "maintenanceDocumentStatus": 404,
+  "releaseGateDocumentStatus": 404,
+  "deletionActiveRevision": {
+    "status": 200,
+    "ready": "deleteaccountdata-00028-wal",
+    "traffic": [
+      {
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST",
+        "revision": "deleteaccountdata-00028-wal",
+        "percent": 100
+      }
+    ]
+  },
+  "deletionStatusService": 404,
+  "appleRevocationService": 404,
+  "deletionContinuationService": 404,
+  "activeDeletionSourceSHA256": "7870f54f1fe5b42f2bed1fe6806a64991d9b645314b2b9bcb50e18ffacb73670",
+  "clientDeletionProtocol": "durable-deletion-v1",
+  "deployedDeletionResponse": "ok and counts without durable state",
+  "stylistModel": "gpt-5.4-mini",
+  "generalAssistantModel": "gpt-5.4",
+  "stylistRevision": {
+    "status": 200,
+    "ready": "runaurastylingagent-00011-xac",
+    "traffic": [
+      {
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST",
+        "revision": "runaurastylingagent-00011-xac",
+        "percent": 100
+      }
+    ]
+  },
+  "liveProviderRequests": 0
+}
