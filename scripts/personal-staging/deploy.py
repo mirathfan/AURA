@@ -16,7 +16,13 @@ def deploy():
     parser.add_argument("--account", required=True, help="Expected active staging administrator")
     parser.add_argument("--package", type=Path, required=True)
     parser.add_argument("--only", required=True, choices=["functions", "firestore:rules", "firestore:indexes", "storage"])
+    allowed = ["previewProductLink", "extractProductFromUrl", "importProductLink", "searchLiveProducts", "refreshShoppingProduct", "searchVisualProducts", "runAuraStylingAgent"]
+    parser.add_argument("--shopping-only", action="store_true")
     args = parser.parse_args()
+    if args.shopping_only:
+        if args.only != "functions":
+            parser.error("--shopping-only requires --only functions")
+        args.only = ",".join("functions:" + name for name in allowed)
     path = args.package.resolve()
     manifest = json.loads((path / "personal-staging.json").read_text())
     if (manifest.get("project"), manifest.get("number")) != (PROJECT, NUMBER):

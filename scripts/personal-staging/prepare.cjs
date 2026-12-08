@@ -21,7 +21,7 @@ function preparePersonal(id,no,dir) {
   for(const name of ['firestore.rules','storage.rules']){
     const p=path.join(dir,name);fs.writeFileSync(p,stageRules(fs.readFileSync(p,'utf8'),name==='storage.rules'));
   }
-  fs.writeFileSync(path.join(dir,'functions','.env.'+id),'AURA_PERSONAL_STAGING=1\nAURA_STAGING_APPLE_REVOCATION=0\nCHANNEL3_ENABLED=false\nCHANNEL3_USE_API_KEY=false\n');
+  fs.writeFileSync(path.join(dir,'functions','.env.'+id),'AURA_PERSONAL_STAGING=1\nAURA_STAGING_APPLE_REVOCATION=0\nCHANNEL3_ENABLED=true\nCHANNEL3_USE_API_KEY=true\nCHANNEL3_VISUAL_SEARCH_ENABLED=true\nPRODUCT_LINK_PRIMARY_PROVIDER=channel3\nPRODUCT_SEARCH_ENABLED=true\nPRODUCT_SEARCH_PROVIDER=channel3\nAURA_STYLIST_SHOPPING_ENABLED=true\nCHANNEL3_IMAGE_RIGHTS_CONFIRMED=false\nPRODUCT_LINK_AI_ENRICHMENT=false\nCHANNEL3_LEGACY_UCP_FALLBACK=false\nPRODUCT_SEARCH_SERPAPI_FALLBACK=false\nWISHLIST_MONITORING_ENABLED=false\n');
   fs.writeFileSync(path.join(dir,'personal-staging.json'),JSON.stringify({project:id,number:no,source:manifest.sourceRevision,mode:'personal-staging',runtime:'aura-personal-runtime@'+id+'.iam.gserviceaccount.com'},null,2));
 }
 module.exports={PROJECT,NUMBER,stageRules,preparePersonal};

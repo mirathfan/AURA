@@ -57,7 +57,10 @@
       "autoIncrement": false,
       "env": {
         "EXPO_PUBLIC_APP_ENV": "personal-staging",
-        "EXPO_PUBLIC_AURA_AGENT_ENABLED": "1"
+        "EXPO_PUBLIC_AURA_AGENT_ENABLED": "1",
+        "EXPO_PUBLIC_LIVE_PRODUCT_SEARCH_ENABLED": "true",
+        "EXPO_PUBLIC_VISUAL_SEARCH_ENABLED": "true",
+        "EXPO_PUBLIC_AURA_STYLIST_SHOPPING_ENABLED": "true"
       },
       "ios": {
         "image": "macos-sequoia-15.6-xcode-26.0",
