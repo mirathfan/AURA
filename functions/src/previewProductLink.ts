@@ -1,3 +1,4 @@
+import { isPersonalStaging } from "./shared/personalStaging";
 import { channel3Secrets } from "./shared/channel3";
 import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
 import { HttpsError, onCall } from "./shared/stagingCallable";
@@ -304,7 +305,7 @@ const productLinkPreviewHandler = tracedHandler(async (request) => {
     }
     await assertFunctionRateLimit(uid, "productLink", RATE_LIMITS.productLink);
     const startedAt = Date.now();
-    const featureFlagEnabled = isProductLinkExtractionV2Enabled();
+    const featureFlagEnabled = isProductLinkExtractionV2Enabled() || isPersonalStaging();
     logProductLinkEvent("product_link_preview_started", buildProductLinkLogMetadata({
       rawUrl: url,
       featureFlagEnabled,
@@ -415,6 +416,7 @@ const productLinkPreviewHandler = tracedHandler(async (request) => {
         client,
         uid,
         metadata,
+        stagingRetailerMetadata: isPersonalStaging(),
         preferNikeFootwearLeftProfile: true,
       });
       throwIfCandidateMissingEvidence(built.candidate, metadata);

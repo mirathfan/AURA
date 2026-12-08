@@ -6,6 +6,7 @@ import {
   candidatePreviewResponse,
   extractImageCandidates,
   fallbackImageCandidates,
+  filterReachableProductImageUrls,
   productCategoryHintsFromText,
   rankProductLinkImages,
   type AuraCandidateItem,
@@ -431,6 +432,7 @@ export async function buildUrlCandidatePreview(params: {
   client: OpenAI | (() => OpenAI);
   uid?: string | null;
   metadata: UrlCandidateMetadata;
+  stagingRetailerMetadata?: boolean;
   preferNikeFootwearLeftProfile?: boolean;
 }) {
   const rawImageUrls = [
@@ -458,6 +460,21 @@ export async function buildUrlCandidatePreview(params: {
     logger.info("product_link_ai_skipped", { reason: "verified_provider_metadata", openaiRequests: 0 });
     return { data: candidatePreviewResponse([candidate]), candidate, rawImageUrls,
       rankedImages: [], rankedImageUrls: rawImageUrls, selectedImageReason: "verified_provider_media" };
+  }
+  if (params.stagingRetailerMetadata && params.metadata.title && "extractionSource" in params.metadata &&
+      ["structured_data", "retailer_adapter", "embedded_app_state"].includes(params.metadata.extractionSource ?? "")) {
+    // This flag is supplied only after server extraction. Use the existing safe image validation.
+    const { urls } = await filterReachableProductImageUrls(rawImageUrls);
+    if (urls.length) {
+      const candidate = mergeUrlMetadataIntoCandidate(fallbackImageCandidates([urls])[0], { ...params.metadata, imageUrl: urls[0], imageUrls: urls });
+      candidate.primaryImageUrl = urls[0];
+      candidate.imageUrls = urls;
+      candidate.secondaryImageUrls = urls.slice(1);
+      candidate.title = cleanProductTitle(candidate.title, candidate.brand);
+      logger.info("product_link_ai_skipped", { reason: "structured_retailer_metadata", openaiRequests: 0 });
+      return { data: candidatePreviewResponse([candidate]), candidate, rawImageUrls,
+        rankedImages: [], rankedImageUrls: urls, selectedImageReason: "structured_retailer_metadata" };
+    }
   }
   const client = typeof params.client === "function" ? params.client() : params.client;
   const rankedImages = await rankProductLinkImages({
