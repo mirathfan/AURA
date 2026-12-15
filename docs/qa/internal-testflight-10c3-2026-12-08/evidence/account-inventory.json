@@ -1,0 +1,11 @@
+{
+  "accounts": 10,
+  "existingGarmentsModified": 0,
+  "garmentsRemoved": 0,
+  "garmentsAdded": 1,
+  "savedOutfitDelta": 1,
+  "intentionalWrites": [
+    "one authorized shirt photo saved as a wardrobe item",
+    "one explicitly saved outfit"
+  ]
+}

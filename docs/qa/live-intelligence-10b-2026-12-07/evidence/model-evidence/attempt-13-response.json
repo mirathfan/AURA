@@ -1,0 +1,13 @@
+{
+  "result": {
+    "output": [
+      {
+        "content": [
+          {
+            "text": "{\"presentation\":\"card\",\"title\":\"Clean Everyday\",\"reply\":\"Best option:\\nThis is the easiest win in your closet—clean, relaxed, and fully in your lane.\",\"reason\":\"\",\"outfitItems\":[\"Black Boxy Tee\",\"Grey Wide-Leg Wool Trousers\",\"Black Chelsea Boots\",\"Olive Cotton Overshirt\",\"Steel Dive Watch\"],\"ownedPieces\":[\"Black Boxy Tee\",\"Grey Wide-Leg Wool Trousers\",\"Black Chelsea Boots — Sole Specification Unknown\",\"Olive Cotton Overshirt\",\"Steel Dive Watch\"],\"recommendedAdditions\":[],\"swapSuggestion\":\"Swap the overshirt for the chocolate faux-leather jacket if you want it sharper.\",\"missingPieces\":[],\"upgradeSuggestions\":[],\"upgradeSuggestionItems\":[],\"chips\":[\"Show me another one\",\"Make it dressier\",\"More casual\",\"What about shoes?\"],\"look\":{\"lookTitle\":\"Quiet Uniform\",\"vibe\":\"minimal everyday\",\"shortExplanation\":\"A dark base with one muted layer keeps it relaxed, modern, and easy to repeat.\",\"stylingNote\":\"The wide trouser and boxy tee balance each other well, and the olive layer softens the all-dark base.\",\"personalizationLabel\":\"Very your lane\",\"personalizationNote\":\"This feels like you without trying too hard—clean lines, relaxed shape, no noise.\",\"pieces\":[{\"role\":\"top\",\"itemName\":\"Black Boxy Tee\",\"source\":\"closet\",\"itemId\":\"i-black-tee\",\"imageUrl\":\"http://127.0.0.1:18088/aura-fixture-basic.png\"},{\"role\":\"bottom\",\"itemName\":\"Grey Wide-Leg Wool Trousers\",\"source\":\"closet\",\"itemId\":\"i-wide-grey\",\"imageUrl\":\"http://127.0.0.1:18088/aura-fixture-bottom.png\"},{\"role\":\"shoes\",\"itemName\":\"Black Chelsea Boots — Sole Specification Unknown\",\"source\":\"closet\",\"itemId\":\"i-thin-boots\",\"imageUrl\":\"http://127.0.0.1:18088/aura-fixture-shoe.png\"},{\"role\":\"outerwear\",\"itemName\":\"Olive Cotton Overshirt\",\"source\":\"closet\",\"itemId\":\"i-olive-overshirt\",\"imageUrl\":\"http://127.0.0.1:18088/aura-fixture-jacket.png\"},{\"role\":\"accessory\",\"itemName\":\"Steel Dive Watch\",\"source\":\"closet\",\"itemId\":\"i-steel-watch\",\"imageUrl\":\"http://127.0.0.1:18088/aura-fixture-basic.png\"}],\"fromCloset\":[\"Black Boxy Tee\",\"Grey Wide-Leg Wool Trousers\",\"Black Chelsea Boots — Sole Specification Unknown\",\"Olive Cotton Overshirt\",\"Steel Dive Watch\"],\"addToComplete\":[],\"alternates\":[\"Black Pleated Trousers instead of the grey wool trousers\",\"Chocolate Faux-Leather Boxy Jacket instead of the olive overshirt\"],\"actions\":[\"saveLook\",\"planForToday\",\"likeLook\",\"notMyVibe\",\"showMoreLikeThis\",\"lessLikeThis\"]},\"lookOptions\":[]}"
+          }
+        ]
+      }
+    ]
+  }
+}

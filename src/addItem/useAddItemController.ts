@@ -645,8 +645,12 @@ export function useAddItemController({
   }, [aiSuggestions]);
 
   const hasRequiredPhoto = !!photo.derived.previewPhotoUri;
-  const canSave = hasRequiredPhoto && !draft.state.loading;
-  const ctaStatusText = photo.state.uploadError
+  const canSave = hasRequiredPhoto && !draft.state.loading && !photo.state.uploadingPhoto &&
+    !photo.state.refiningCutout && !photo.state.uploadError && !draft.derived.invalidPrice;
+  const ctaStatusText = draft.state.loading ? "Loading item…"
+    : draft.derived.invalidPrice ? "Check the listed price"
+    : photo.state.refiningCutout ? "Removing background…"
+    : photo.state.uploadError
     ? "Upload failed. Retry below."
     : photo.state.uploadingPhoto
         ? "Uploading photo…"
@@ -721,6 +725,8 @@ export function useAddItemController({
   };
 
   const derived = {
+    validPrice: draft.derived.validPrice,
+    profileSize: !!draft.state.size && draft.state.size === autoAppliedSizeRef.current && !draft.refs.userEditedKeysRef.current.has("size"),
     CATEGORIES,
     SUB_CATEGORIES,
     OCCASION_OPTIONS,

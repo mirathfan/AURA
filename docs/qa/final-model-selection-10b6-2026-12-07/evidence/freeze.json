@@ -1,0 +1,116 @@
+{
+  "candidate": "b079b660e317083e3c6fca8b17a20049460d21e1",
+  "inputs": {
+    "scripts/final-model-selection-10b6/evaluate.py": "dd964029495bbe2820080dae7bfd90d04fb81a56fda0a9c5b6f7c5374c645513",
+    "docs/qa/application-intelligence-10b5-2026-12-07/evidence/future-plan.json": "48b25cdfc666f8bb7bde02d1493f26d3eceb9f5fed559f1932c99ca3f571d1c0",
+    "scripts/model-comparison-10b4/bench.cjs": "a05fe3fa0178fc4ef8d7899bdf031a0b24610b44eb3f7915765f84e6187fe170",
+    "scripts/model-comparison-10b4/rubric.json": "360f0f4b6c3e08009bea85f8a5eea338c06c20dbbd09e99832b60233ab8582e8",
+    "scripts/model-comparison-10b4/guard.py": "56be4220c084d5e01d9c711981f4c4b92398af1715f57926b480d1d2e0e6d9f5",
+    "scripts/model-comparison-10b4/cases.json": "fc9dfa0b6ace23a7cbf8c9dbd31b4915267bd6f3e97119057b5627e8d18f3477",
+    "scripts/application-intelligence-10b5/recorded.json": "fbc5943f567ab093fdf460ddd7fcd217f0296d194647b2b120cb430fcfed2fde",
+    "docs/qa/live-intelligence-10b-2026-12-07/evidence/frozen-plan.json": "77d753d6a67079863db6c8dc07ad9e54e93423d55742622905975abf36fa694e"
+  },
+  "source": {
+    "functions/src": "a02f804e85fdb92c732a7464d0b76db022bb7eac",
+    "src": "e1dedeb5eba669b4a60636ef04ea1aa49404a506",
+    "app": "25c1d333b5bfec705c132f630ec56e7d87158eb4",
+    "shared": "6e18f3bd625f774840e2d87eee00f8ab4ec47b00"
+  },
+  "order": [
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      1,
+      2,
+      3,
+      0
+    ],
+    [
+      2,
+      3,
+      0,
+      1
+    ],
+    [
+      3,
+      0,
+      1,
+      2
+    ],
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      1,
+      2,
+      3,
+      0
+    ],
+    [
+      2,
+      3,
+      0,
+      1
+    ],
+    [
+      3,
+      0,
+      1,
+      2
+    ],
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      1,
+      2,
+      3,
+      0
+    ],
+    [
+      2,
+      3,
+      0,
+      1
+    ],
+    [
+      3,
+      0,
+      1,
+      2
+    ]
+  ],
+  "arms": [
+    [
+      "gpt-5.4-mini-2026-03-17",
+      "none"
+    ],
+    [
+      "gpt-6-luna",
+      "low"
+    ],
+    [
+      "gpt-6-luna",
+      "medium"
+    ],
+    [
+      "gpt-6.2-sol",
+      "medium"
+    ]
+  ],
+  "limit": 2000000000,
+  "keyHash": "df442ae3c5bfc8bffce56f1223f469a904544b2f6de79e903f8484c6d9cbc94a",
+  "attempts": 48,
+  "upper": 1541992500,
+  "criteria": "20c22cd79d49671f48ae8bc3b4feef96bcb521cdd19a2575aac10626f202d7a6"
+}

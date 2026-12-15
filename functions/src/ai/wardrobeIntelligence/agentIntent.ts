@@ -1,4 +1,6 @@
+import { compoundOccasion } from "../../../../shared/auraOccasions";
 import { parseFootwearSwap } from "./footwearSwap";
+import { isContextualStylingFollowup, requestsTransitionLook, isNegativeOutfitFeedback, outfitExclusionClauses } from "../../../../shared/auraConversationIntent";
 import { normalizeOutfitRoleAlias } from "./outfitRole";
 import { isWorkOccasion } from "./outfitSignals";
 import type { WardrobeRetrievalFormality } from "./retrievalTypes";
@@ -49,7 +51,7 @@ const COUNT_WORDS: Record<string, number> = {
   four: 4,
   five: 5,
 };
-const COUNT_TARGET_RE = "(?:outfits?|looks?|options?|fits?)";
+const COUNT_TARGET_RE = "(?:outfits?|looks?|options?|fits?|directions?|alternatives?)";
 const BETWEEN_WORDS_RE = "(?:\\s+[a-z]+){0,3}";
 const NUMBER_COUNT_RE = new RegExp(`\\b(\\d{1,2})${BETWEEN_WORDS_RE}\\s+${COUNT_TARGET_RE}\\b`, "i");
 const WORD_COUNT_RE = new RegExp(
@@ -117,6 +119,8 @@ function clampRequestedOutfitCount(count: number): number {
 export function extractRequestedOutfitCount(query: string): number | undefined {
   const text = normalizedText(String(query ?? "").replace(/[^a-z0-9\s_-]/gi, " "));
   if (!text) return undefined;
+  const separate = text.match(/\bone (?:[\w-]+ ){1,3}(?:idea|look|outfit)\b/g);
+  if (separate && separate.length > 1) return Math.min(5, separate.length);
   const numeric = text.match(NUMBER_COUNT_RE);
   if (numeric?.[1]) {
     const count = Number.parseInt(numeric[1], 10);
@@ -181,10 +185,12 @@ function normalizedFormality(value: unknown, text: string): WardrobeRetrievalFor
 
 function inferOccasion(request: AuraStylingAgentRequest, text: string): string | undefined {
   const explicit = cleanText(request.occasion);
-  if (explicit) return explicit;
+  const combined = compoundOccasion(explicit) ?? compoundOccasion(text);
+  if (combined || explicit) return combined || explicit;
+  if (/\binterview\b/i.test(text)) return "interview";
   if (isWorkOccasion(text)) return "office";
-  if (/\b(date|date night|dinner|night out|evening|restaurant)\b/.test(text)) return "dinner";
-  if (/\b(streetwear|street)\b/.test(text)) return "streetwear";
+  if (/\b(date|date night|dinner|night out|restaurant)\b/.test(text)) return "dinner";
+  // Aesthetic is independent of occasion; "more streetwear" preserves dinner.
   if (/\b(summer|beach|vacation|resort|pool)\b/.test(text)) return "vacation";
   if (/\b(wedding|gala)\b/.test(text)) return "formal event";
   return undefined;
@@ -200,10 +206,12 @@ function inferWeather(request: AuraStylingAgentRequest, text: string): string | 
 }
 
 function inferColors(request: AuraStylingAgentRequest, text: string): string[] {
+  const exclusions = outfitExclusionClauses(text);
   return unique([
     ...stringArray(request.preferredColors),
     ...stringArray(request.requiredColors),
-    ...COLOR_WORDS.filter((color) => new RegExp(`\\b${color}\\b`).test(text)),
+    ...COLOR_WORDS.filter((color) => new RegExp(`\\b${color}\\b`).test(text) &&
+      !exclusions.some(clause => new RegExp(`\\b${color}\\b`).test(clause))),
   ], 10).map((color) => color === "grey" ? "gray" : color);
 }
 
@@ -235,6 +243,7 @@ function styleHints(text: string): string[] {
 
 function inferFeedbackType(request: AuraStylingAgentRequest, text: string): FeedbackType | undefined {
   if (request.feedbackType && VALID_FEEDBACK_TYPES.has(request.feedbackType)) return request.feedbackType;
+  if (isNegativeOutfitFeedback(text)) return "not_my_vibe";
   if (/\b(not my vibe|dislike|hate)\b/.test(text)) return "not_my_vibe";
   if (/\b(save|saved)\b/.test(text)) return "save";
   if (/\b(wore|wearing|wear this)\b/.test(text)) return "wear";
@@ -261,8 +270,8 @@ function previousItems(previousOutfit: unknown): Record<string, unknown>[] {
 // An instruction only governs roles in its own clause. In particular a later
 // "swap" must not undo the preceding "keep", even without a comma between them.
 const KEEP_VERBS = "do not (?:change|swap|replace)|don['’]?t (?:change|swap|replace)|keep|retain|preserve|stick with|same";
-const EXCLUDE_VERBS = "don['’]?t use|do not use|not those|not these|not with|avoid|without|no";
-const SWAP_VERBS = "swap(?: out)?|switch(?: out)?|replace|change|trade|different";
+const EXCLUDE_VERBS = "stop recommending|don['’]?t use|do not use|not those|not these|not with|avoid|without|no|remove|leave out|ditch";
+const SWAP_VERBS = "freshen up|swap(?: out)?|switch(?: out)?|replace|change|trade|different";
 const EDIT_VERBS = new RegExp(`\\b(${KEEP_VERBS}|${EXCLUDE_VERBS}|${SWAP_VERBS})\\b`, "g");
 const KEEP_ACTION = new RegExp(`^(?:${KEEP_VERBS})$`);
 const EXCLUDE_ACTION = new RegExp(`^(?:${EXCLUDE_VERBS})$`);
@@ -272,7 +281,7 @@ function refinementEdits(request: AuraStylingAgentRequest, text: string) {
   const keep = new Set<string>();
   const avoid = new Set<string>();
   const avoidTerms = stringArray((request as { avoidTerms?: unknown }).avoidTerms);
-  const clauses = text.split(EDIT_VERBS);
+  const clauses = text.replace(/\b(?:no need to|don['’]?t|do not) (?:keep|retain|preserve)\b/g, "release").replace(/\bkeep (?:everything|all)(?: else)? except (?:the )?/g, "change only the ").split(EDIT_VERBS);
   const footwearSwap = parseFootwearSwap(text);
   if (footwearSwap) {
     for (const item of items) {
@@ -283,6 +292,7 @@ function refinementEdits(request: AuraStylingAgentRequest, text: string) {
     }
   }
   let hasRoleInstruction = Boolean(footwearSwap);
+  const changedRoles = new Set<OutfitRole>();
   for (let index = 1; index < clauses.length; index += 2) {
     const action = clauses[index];
     const object = clauses[index + 1].split(/[.!?;]|\b(?:but|with|for|to|instead of)\b/)[0];
@@ -290,17 +300,32 @@ function refinementEdits(request: AuraStylingAgentRequest, text: string) {
       .filter(([, pattern]) => pattern.test(object)).map(([role]) => role);
     if (roles.length) hasRoleInstruction = true;
     const selected = KEEP_ACTION.test(action) ? keep : avoid;
+    const scopedColor = EXCLUDE_ACTION.test(action) && COLOR_WORDS.find(color => new RegExp(`\\b${color}\\b`).test(object));
+    if (selected === avoid) roles.forEach(role => changedRoles.add(role));
     for (const item of items) {
       const role = normalizeOutfitRoleAlias(item.role ?? item.allowedRole ?? item.category);
-      if (role !== "unknown" && roles.includes(role)) selected.add(cleanText(item.itemId));
+      const itemText = `${item.name || ""} ${stringArray(item.colors).join(" ")}`.toLowerCase();
+      if (role !== "unknown" && roles.includes(role) && (!scopedColor || new RegExp(`\\b${scopedColor}\\b`).test(itemText))) selected.add(cleanText(item.itemId));
     }
     if (EXCLUDE_ACTION.test(action)) {
       for (const [term, pattern] of Object.entries(AVOID_TERM_PATTERNS)) {
-        if (pattern.test(object)) avoidTerms.push(term);
+        if (pattern.test(object) && !scopedColor) avoidTerms.push(term);
       }
     }
   }
-  if (!hasRoleInstruction && /\b(different|try another|try again|not that|not this|not those|not these|swap|change|don'?t use that|do not use that)\b/.test(text)) {
+  for (const clause of outfitExclusionClauses(text)) {
+    for (const color of COLOR_WORDS.filter(color => new RegExp(`\\b${color}\\b`).test(clause))) {
+      const roleWord = clause.match(new RegExp(`\\b${color}\\s+(?:\\w+\\s+)?(sneakers?|shoes?|boots?|loafers?|shirts?|tops?|trousers|pants|jeans|jackets?|coats?)\\b`))?.[1];
+      avoidTerms.push(roleWord ? `${color} ${roleWord}` : color);
+    }
+  }
+  if (changedRoles.size && !/\b(?:start over|new outfit|completely different|redo everything)\b/.test(text)) {
+    for (const item of items) {
+      const role = normalizeOutfitRoleAlias(item.role ?? item.allowedRole ?? item.category);
+      if (role !== "unknown" && !changedRoles.has(role)) keep.add(cleanText(item.itemId));
+    }
+  }
+  if (!hasRoleInstruction && !/\b(?:no need to keep|normal palette|usual palette)\b/.test(text) && /\b(different|try another|try again|not that|not this|not those|not these|swap|change|don'?t use that|do not use that)\b/.test(text)) {
     for (const item of items) avoid.add(cleanText(item.itemId));
   }
   return { keep: [...keep], avoid: [...avoid], avoidTerms: unique(avoidTerms, 12) };
@@ -333,6 +358,9 @@ function classifyMode(request: AuraStylingAgentRequest, text: string): {
   if (/\b(why|explain|rationale|break down|breakdown|score)\b/.test(text)) {
     return { mode: "explain_outfit", confidence: 0.86, reason: "explanation language" };
   }
+  if (hasReference && isContextualStylingFollowup(text)) {
+    return { mode: "refine_outfit", confidence: 0.9, reason: "contextual styling instruction" };
+  }
   if (/\b(refine|less formal|more casual|more formal|too formal|too casual|not too formal|more streetwear|less streetwear|more color|less color|different|try another|try again|replace|switch|retain|preserve|swap|change|not those|not these|more like|like that|like this|second one|first one|third one)\b/.test(text)) {
     return { mode: "refine_outfit", confidence: 0.9, reason: "refinement language" };
   }
@@ -346,6 +374,9 @@ function classifyMode(request: AuraStylingAgentRequest, text: string): {
       reason: "styling request anchored to selected closet items",
     };
   }
+  if (compoundOccasion(text) && requestsTransitionLook(text)) {
+    return { mode: "generate_outfit", confidence: 0.88, reason: "explicit styling request across occasions" };
+  }
   if (isWorkOccasion(text) || /\b(outfits?|wear|looks?|style|fits?|dress me)\b/.test(text)) {
     return { mode: "generate_outfit", confidence: 0.88, reason: "outfit generation language" };
   }
@@ -356,9 +387,10 @@ export function classifyAuraStylingAgentIntent(request: AuraStylingAgentRequest)
   const query = cleanText(request.query);
   const text = normalizedText(query);
   const mode = classifyMode(request, text);
-  const formality = normalizedFormality(request.formality, text);
-  const occasion = inferOccasion(request, text) || (mode.mode === "refine_outfit" ? cleanText(request.previousOutfit?.occasion) : "");
-  const weather = inferWeather(request, text);
+  const session = request.conversationContext?.session;
+  const formality = normalizedFormality(request.formality || session?.formality, text);
+  const occasion = inferOccasion(request, text) || session?.currentOccasion || (mode.mode === "refine_outfit" ? cleanText(request.previousOutfit?.occasion) : "");
+  const weather = inferWeather(request, text) || session?.weather?.condition || (session?.weather?.tempF !== undefined && session.weather.tempF < 45 ? "cold" : undefined);
   const colors = inferColors(request, text);
   const requiredCategories = inferRequiredCategories(request, text);
   const requiredColors = unique(stringArray(request.requiredColors), 10);
@@ -367,8 +399,8 @@ export function classifyAuraStylingAgentIntent(request: AuraStylingAgentRequest)
   const feedbackType = inferFeedbackType(request, text);
   const edits = refinementEdits(request, text);
   const refining = mode.mode === "refine_outfit";
-  const avoidTerms = edits.avoidTerms;
-  const avoidItemIds = refining || avoidTerms.length ? uniqueExact(edits.avoid, 20) : [];
+  const avoidTerms = unique([...edits.avoidTerms, ...(session?.rejectedTerms ?? [])], 16);
+  const avoidItemIds = refining || avoidTerms.length ? uniqueExact([...edits.avoid, ...(session?.rejectedItemIds ?? [])], 20) : [];
   return {
     mode: mode.mode,
     query,

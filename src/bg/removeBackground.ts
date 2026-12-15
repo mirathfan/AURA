@@ -4,11 +4,11 @@ import {
 } from "@six33/react-native-bg-removal";
 import * as FileSystem from "expo-file-system/legacy";
 import {
-  // Legacy iOS-only — replaced by @six33/react-native-bg-removal
   isAvailable as isVisionBgNativeAvailable,
   type RemoveBackgroundOptions,
   removeBackground as removeBackgroundNative,
 } from "expo-vision-bg";
+import { DEFAULT_REFINE_VALUE, getRefineOptions } from "../lib/cutoutOptions";
 import { Image, Platform } from "react-native";
 
 type BackgroundRemovalResult = {
@@ -127,21 +127,22 @@ export async function ensureLocalImageUri(uri: string): Promise<string> {
 function normalizeOptions(
   options?: RemoveBackgroundOptions
 ): Required<RemoveBackgroundOptions> {
+  const defaults = getRefineOptions(DEFAULT_REFINE_VALUE);
   const threshold = Number.isFinite(options?.threshold)
     ? Number(options?.threshold)
-    : 0.64;
+    : defaults.threshold;
   const cleanupRadius = Number.isFinite(options?.cleanupRadius)
     ? Number(options?.cleanupRadius)
-    : 2;
+    : defaults.cleanupRadius;
   const feather = Number.isFinite(options?.feather)
     ? Number(options?.feather)
-    : 0;
+    : defaults.feather;
   const edgeTighten = Number.isFinite(options?.edgeTighten)
     ? Number(options?.edgeTighten)
-    : 0.45;
+    : defaults.edgeTighten;
   const edgePolish = Number.isFinite(options?.edgePolish)
     ? Number(options?.edgePolish)
-    : 0.5;
+    : defaults.edgePolish;
   const maskToAlpha =
     typeof options?.maskToAlpha === "boolean" ? options.maskToAlpha : true;
 

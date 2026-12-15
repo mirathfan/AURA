@@ -1,0 +1,60 @@
+[
+  {
+    "prompt": "Don't recommend anything I need to buy.",
+    "previousSelectedLookContainedCatalogProduct": true,
+    "firstGenerationAttempt": false,
+    "repair": false,
+    "outfits": 0,
+    "intent": {
+      "mode": "refine_outfit",
+      "query": "Don't recommend anything I need to buy.",
+      "normalizedQuery": "don't recommend anything i need to buy.",
+      "confidence": 1,
+      "reason": "explicit mode",
+      "constraints": {
+        "occasion": "dinner",
+        "formality": "any",
+        "preferredColors": [],
+        "requiredColors": [],
+        "requiredCategories": [],
+        "styleHints": [],
+        "avoidItemIds": [],
+        "avoidCategories": [],
+        "avoidTerms": [],
+        "refinementInstruction": "Don't recommend anything I need to buy.",
+        "selectedItemIds": []
+      }
+    },
+    "reply": "I’ll stick to your closet.",
+    "allCandidatesOwned": true
+  },
+  {
+    "prompt": "Use only my closet and give me another outfit.",
+    "previousSelectedLookContainedCatalogProduct": false,
+    "firstGenerationAttempt": true,
+    "repair": false,
+    "outfits": 1,
+    "intent": {
+      "mode": "refine_outfit",
+      "query": "Use only my closet and give me another outfit.",
+      "normalizedQuery": "use only my closet and give me another outfit.",
+      "confidence": 1,
+      "reason": "explicit mode",
+      "constraints": {
+        "occasion": "dinner",
+        "formality": "any",
+        "preferredColors": [],
+        "requiredColors": [],
+        "requiredCategories": [],
+        "styleHints": [],
+        "avoidItemIds": [],
+        "avoidCategories": [],
+        "avoidTerms": [],
+        "refinementInstruction": "Use only my closet and give me another outfit.",
+        "selectedItemIds": []
+      }
+    },
+    "reply": "The light blue linen shirt, black pleated trousers, and brown leather jacket give you a relaxed fit that still feels put together for a dinner date.",
+    "allCandidatesOwned": true
+  }
+]

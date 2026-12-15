@@ -708,7 +708,7 @@ export function usePhotoStep({
   const normalizeImageForCutout = useCallback(
     async (params: { uri: string; width?: number | null; height?: number | null }) => {
       const { uri, width, height } = params;
-      const maxDimension = 1536;
+      const maxDimension = 2048;
       const sourceW = width ?? 0;
       const sourceH = height ?? 0;
       const largest = Math.max(sourceW, sourceH);
@@ -1076,11 +1076,13 @@ export function usePhotoStep({
       imageWidth?: number | null;
       imageHeight?: number | null;
     }) => {
+      // Framing is optional. Keep the transparent PNG if rendering a preview fails.
       const normalized = await normalizeCutoutImage({
         ...params,
         category: selectedCategory,
         subCategory: selectedSubCategory,
-      });
+      }).catch(() => null);
+      if (!normalized?.uri) return params.cutoutUri;
       if (PHOTO_PREVIEW_DEBUG) {
         console.log("[AddItemPreview] normalized:success", {
           normalizedUri: normalized.uri,
@@ -2677,6 +2679,10 @@ export function usePhotoStep({
         return;
       }
 
+      // A failed native mask must leave the original available for Retry cutout.
+      if (!selectedPhotosRef.current.length && !nextEntries[0].cleanedLocalUri && isBackgroundRemovalAvailable()) {
+        setBgRemovalError(CUTOUT_ERROR_MESSAGE);
+      }
       lastCompletedRefineKeyRef.current = getRefineRequestKey(
         nextEntries[0].localUri,
         DEFAULT_REFINE_VALUE
@@ -2701,7 +2707,8 @@ export function usePhotoStep({
 
       if (!isEdit && uid) {
         if (previousDraftId) {
-          void extraction?.actions?.cleanupDraftDoc?.(previousDraftId);
+          // Photo replacement reuses the active draft. Only an inactive draft may be cleaned up.
+          void extraction?.actions?.cleanupDraftDocIfInactive?.(previousDraftId);
         }
       }
     } catch (e: any) {

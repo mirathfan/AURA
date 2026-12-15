@@ -1,9 +1,9 @@
 import { useAccountDeletion } from "../account/DeletionProvider";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Alert, Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { doc, onSnapshot } from "firebase/firestore";
+import { disableNetwork, doc, enableNetwork, onSnapshot } from "firebase/firestore";
 import { useAuth } from "../contexts/AuthContext";
-import { auth, db } from "../lib/firebase";
+import { auth, db, isUsingLocalEmulators } from "../lib/firebase";
 import { useAppTheme } from "../hooks/useAppTheme";
 import { AI_CONSENT_VERSION, isCurrentAiConsent, type AiConsentRecord, type AiConsentStatus } from "../../shared/aiConsent";
 import { AURA_PUBLIC_DETAILS, AI_CONSENT_DISCLOSURE, PRIVACY_SECTIONS, PRIVACY_UPDATED } from "../../shared/privacyPolicy";
@@ -12,7 +12,7 @@ import { allowAiLocally, blockAiLocally, isAiLocallyBlocked, saveAiConsent } fro
 type State = { uid: string; record: AiConsentRecord | null; confirmed: boolean; error: string | null };
 const ConsentContext = createContext<{
   approved: boolean; record: AiConsentRecord | null; confirmed: boolean;
-  review: () => void;
+  review: () => void; retry: () => void;
 } | null>(null);
 
 export function useAiConsent() {
@@ -73,6 +73,22 @@ export function AiConsentProvider({ children }: { children: React.ReactNode }) {
     return () => { live = false; unsubscribe(); };
   }, [uid, retryCount]);
 
+  const reconnecting = useRef(false);
+  function retry() {
+    if (!uid || reconnecting.current) return;
+    const owner = uid;
+    const refresh = () => {
+      if (auth.currentUser?.uid === owner) setRetryCount(count => count + 1);
+    };
+    if (!isUsingLocalEmulators()) { refresh(); return; }
+    // An emulator Listen stream can remain cache-only across an auth change.
+    // A user-initiated reconnect never grants consent. Only a server snapshot can.
+    reconnecting.current = true;
+    void disableNetwork(db).then(() => enableNetwork(db)).catch(() => {
+      if (auth.currentUser?.uid === owner) setMessage("Could not reconnect. Check your connection and retry.");
+    }).finally(() => { reconnecting.current = false; refresh(); });
+  }
+
   async function choose(status: AiConsentStatus) {
     if (saving.current || !uid) return;
     const owner = uid;
@@ -99,7 +115,7 @@ export function AiConsentProvider({ children }: { children: React.ReactNode }) {
     <Text style={{ color: colors.textPrimary, fontWeight: "700", textAlign: "center" }}>{label}</Text>
   </Pressable>;
 
-  return <ConsentContext.Provider value={{ approved, record, confirmed: !!current?.confirmed, review: () => { setMessage(""); setShowPolicy(false); setReviewUid(uid); } }}>
+  return <ConsentContext.Provider value={{ approved, record, confirmed: !!current?.confirmed, retry, review: () => { setMessage(""); setShowPolicy(false); setReviewUid(uid); } }}>
     {children}
     <Modal visible={visible} animationType="slide" onRequestClose={() => { if (!busy) { setDismissedUid(uid); setReviewUid(null); } }}>
       <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={{ flexGrow: 1, padding: 24, paddingTop: 64, paddingBottom: 44, gap: 18, backgroundColor: colors.background }}>
@@ -113,11 +129,11 @@ export function AiConsentProvider({ children }: { children: React.ReactNode }) {
             <Text accessibilityRole="alert" style={{ color: colors.textSecondary }}>{current.error === "permission-denied"
               ? "The server denied access to your privacy settings. AI stays off. Please contact support if retrying does not help."
               : "Privacy settings could not be loaded. Check your connection and retry. AI stays off."}</Text>
-            {button("Retry privacy settings", () => setRetryCount((count) => count + 1), busy)}
           </>}
+          {!current?.confirmed && button("Retry privacy settings", retry, busy)}
           {approved ? button("Revoke AI consent", () => void choose("revoked"), busy)
             : button(busy ? "Saving…" : "Accept AI sharing", () => void choose("accepted"), busy || !current?.confirmed)}
-          {!approved && isCurrentAiConsent(record) && button("Retry revocation", () => void choose("revoked"), busy)}
+          {!approved && isAiLocallyBlocked(uid) && isCurrentAiConsent(record) && button("Retry revocation", () => void choose("revoked"), busy)}
           {!approved && button("Not Now", () => void choose("declined"), busy)}
           {(approved || !!message || !current?.confirmed) && button("Close", () => { setDismissedUid(uid); setReviewUid(null); }, busy)}
         </>}
@@ -127,12 +143,13 @@ export function AiConsentProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function AiConsentGate({ children }: { children: React.ReactNode }) {
-  const { approved, review } = useAiConsent();
+  const { approved, confirmed, review, retry } = useAiConsent();
   const { colors } = useAppTheme();
   if (approved) return <>{children}</>;
   return <View style={{ flex: 1, justifyContent: "center", padding: 28, gap: 18, backgroundColor: colors.background }}>
     <Text style={{ color: colors.textPrimary, fontSize: 22, fontWeight: "700" }}>AI sharing is off</Text>
     <Text style={{ color: colors.textSecondary, fontSize: 16, lineHeight: 24 }}>Review how AURA uses OpenAI before using this feature. Your closet and saved outfits are still available.</Text>
     <Pressable accessibilityRole="button" onPress={review} style={{ paddingVertical: 16 }}><Text style={{ color: colors.textPrimary, fontWeight: "700" }}>Review Privacy & AI</Text></Pressable>
+    {!confirmed && <Pressable accessibilityRole="button" onPress={retry} style={{ paddingVertical: 16 }}><Text style={{ color: colors.textPrimary }}>Retry privacy settings</Text></Pressable>}
   </View>;
 }

@@ -1,4 +1,4 @@
-export const AI_CONSENT_VERSION = "2026-10-10";
+export const AI_CONSENT_VERSION = "2026-12-06";
 export const AI_CONSENT_DOCUMENT = "privacy/aiConsent";
 export const AI_CONSENT_REQUIRED = "AI_CONSENT_REQUIRED";
 export const AI_CONSENT_MESSAGE = "AI sharing is off. Review Privacy & AI in Profile to enable it. You can still upload photos and manage your closet manually.";

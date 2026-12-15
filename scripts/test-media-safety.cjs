@@ -71,7 +71,10 @@ function barrier() { let arrive, release; const entered = new Promise((r)=>arriv
   });
   await check('legacy ISO wear dates remain editable; counters cannot hide media references',async()=>{
     const uid=await owner('dates');const data={...itemData(),lastWornDate:'2026-10-09',lastWashedDate:'2026-10-09T10:20:30.000Z'};
-    await expectCode(await write(uid,'items/date',data),200);
+    // Wear dates are now server-owned. Seed the legacy stored shape with Admin,
+    // while retaining an explicit denial for a newly forged client wear date.
+    await expectCode(await write(uid,'items/date',data),403);
+    await db.doc(`users/${uid}/items/date`).set(data);
     await expectCode(await write(uid,'items/date',{...data,wearCountSinceWash:2},false),200);
     await expectCode(await write(uid,'items/date',{...data,updatedAt:{imageUrl:`users/${uid}/items/other/p.jpg`}},false),403);
   });

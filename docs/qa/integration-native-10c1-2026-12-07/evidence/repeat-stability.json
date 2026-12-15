@@ -1,0 +1,43 @@
+{
+  "activeSeconds": 1841.9,
+  "rounds": 46,
+  "completedFiveTurnEdits": 5,
+  "completedLocalHistoryCycles": 33,
+  "localHistoryRequests": 0,
+  "quotaRespected": true,
+  "activeSecondsAtHandoff": 424.6,
+  "errors": [
+    {
+      "round": 11,
+      "error": "Synthetic daily generation quota or dependent control"
+    },
+    {
+      "round": 13,
+      "error": "Synthetic daily generation quota or dependent control"
+    }
+  ],
+  "sameProcess": true,
+  "sampleCount": 282,
+  "processCount": 1,
+  "nativeClosetSamples": 141,
+  "partialHeadersObserved": 0,
+  "stableHeaderConfirmed": true,
+  "foreignWatches": 0,
+  "maxCopies": 1,
+  "wardrobeSizes": [
+    10,
+    31,
+    320
+  ],
+  "verifiedTurns": 138,
+  "historyMismatches": [],
+  "unsuccessfulCycles": 2,
+  "rssMiB": {
+    "first": 204.3,
+    "last": 793.9,
+    "min": 204.3,
+    "max": 820.5,
+    "first5MinMedian": 580.8,
+    "last5MinMedian": 735.9
+  }
+}

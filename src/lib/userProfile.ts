@@ -1,5 +1,7 @@
-import { doc, getDoc, setDoc } from "@/src/lib/mediaFirestore";
+import { doc, getDoc, setDoc, onSnapshot, runTransaction } from "@/src/lib/mediaFirestore";
 
+import { normalizeWardrobeDismissals } from "../../shared/wardrobeEvidence";
+import type { WardrobeDismissal } from "../../shared/wardrobeAnalysisTypes";
 import { db } from "./firebase";
 import {
   detectDeviceCurrency,
@@ -32,6 +34,7 @@ export const EMPTY_USER_PROFILE_PREFERENCES: UserProfilePreferences = {
   styleAesthetics: [],
   preferredFit: null,
   budgetPreference: null,
+  shoppingMaxPrice: null,
   preferredBrands: [],
   avoidedBrands: [],
   preferredStyles: [],
@@ -128,6 +131,7 @@ export function normalizeUserProfilePreferences(value: unknown): UserProfilePref
     : detectedCurrency;
 
   return {
+    wardrobeInsightDismissals: normalizeWardrobeDismissals(root.wardrobeInsightDismissals),
     onboardingCompleted: typeof root.onboardingCompleted === "boolean" ? root.onboardingCompleted : false,
     displayName: cleanString(root.displayName),
     firstName: cleanString(root.firstName),
@@ -158,6 +162,8 @@ export function normalizeUserProfilePreferences(value: unknown): UserProfilePref
       root.preferredFit === "oversized"
         ? root.preferredFit
         : null,
+    shoppingMaxPrice: typeof root.shoppingMaxPrice === "number" && Number.isFinite(root.shoppingMaxPrice) && root.shoppingMaxPrice >= 0
+      ? Math.min(root.shoppingMaxPrice, 100000) : null,
     budgetPreference:
       root.budgetPreference === "budget" ||
       root.budgetPreference === "mid" ||
@@ -304,6 +310,11 @@ export function normalizeUserProfilePreferences(value: unknown): UserProfilePref
       defaultSort: cleanString(closetPreferences.defaultSort),
     },
     notifications: {
+      shoppingEnabled: notifications.shoppingEnabled !== false,
+      shoppingPriceDrops: notifications.shoppingPriceDrops !== false,
+      shoppingTargets: notifications.shoppingTargets !== false,
+      shoppingRestocks: notifications.shoppingRestocks !== false,
+      shoppingPush: notifications.shoppingPush === true,
       laundryReminders:
         typeof notifications.laundryReminders === "boolean"
           ? notifications.laundryReminders
@@ -376,12 +387,14 @@ export async function saveUserProfilePreferences(
   profilePreferences: UserProfilePreferences,
 ) {
   const normalized = normalizeUserProfilePreferences(profilePreferences);
+  const persistedProfile = { ...normalized };
+  delete persistedProfile.wardrobeInsightDismissals; // Dedicated transaction owns this durable feedback.
   const timestamp = Date.now();
   await setDoc(
     doc(db, "users", uid),
     {
       profilePreferences: {
-        ...normalized,
+        ...persistedProfile,
         displayName: normalized.displayName ?? normalized.firstName ?? null,
         createdAt: normalized.createdAt ?? timestamp,
         updatedAt: timestamp,
@@ -500,4 +513,21 @@ export function getDefaultSizeForSelection(
     return defaults.tops ?? defaults.top ?? "";
   }
   return "";
+}
+
+/** Uses the existing profile document; no analytics or extra collection is involved. */
+export function subscribeUserProfilePreferences(uid: string, callback: (profile: UserProfilePreferences) => void, onError?: () => void) {
+  return onSnapshot(doc(db, "users", uid), (snapshot) => {
+    const profile = normalizeUserProfilePreferences(snapshot.data()?.profilePreferences);
+    void setCachedProfilePreferences(uid, profile); callback(profile);
+  }, () => { void getCachedProfilePreferences(uid).then((cached) => { if (cached?.data) callback(cached.data); else onError?.(); }); });
+}
+export async function saveWardrobeInsightDismissal(uid: string, dismissal: WardrobeDismissal) {
+  const ref = doc(db, "users", uid);
+  await runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    const current = normalizeWardrobeDismissals(snapshot.data()?.profilePreferences?.wardrobeInsightDismissals);
+    const next = normalizeWardrobeDismissals([dismissal, ...current.filter((d) => d.id !== dismissal.id)]);
+    transaction.update(ref, { "profilePreferences.wardrobeInsightDismissals": next });
+  });
 }

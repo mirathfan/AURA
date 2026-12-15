@@ -1,3 +1,4 @@
+import { personalStaging } from "./personalStaging";
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
@@ -51,7 +52,9 @@ function initializeFirebaseServices(): FirebaseServices | null {
   }
 
   try {
-    const app = getApps().length ? getApp() : initializeApp(firebaseConfigStatus.config);
+    const name = personalStaging ? "aura-personal-staging" : "[DEFAULT]";
+    const app = getApps().some(candidate=>candidate.name===name) ? getApp(name) : initializeApp(firebaseConfigStatus.config,name);
+    if (app.options.projectId !== firebaseConfigStatus.config.projectId) throw new Error("Firebase environment mismatch");
     return {
       app,
       auth: getAuth(app),

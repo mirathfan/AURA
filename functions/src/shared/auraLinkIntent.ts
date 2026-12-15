@@ -1,3 +1,5 @@
+import { catalogDirective } from "../../../shared/stylistShopping";
+
 export type AuraLinkIntent =
   | "none"
   | "analyze_link"
@@ -42,6 +44,9 @@ export function extractUrlsFromText(text: string): ExtractedUrl[] {
 export function classifyAuraLinkIntent(text: string): AuraLinkIntent {
   const urls = extractUrlsFromText(text);
   if (!urls.length) return "none";
+  const instruction = text.replace(URL_RE,"").replace(/[’]/g,"'");
+  if (/\b(?:do not|don't|never|stop|no need to)\b.{0,32}\b(?:add|save|open|import|visit|look up|analyze|fetch|store|follow)\b/i.test(instruction) ||
+      (catalogDirective(instruction).denied && !ADD_RE.test(instruction))) return "none";
   if (ADD_RE.test(text)) {
     return urls.length > 1 ? "add_from_links_batch" : "add_from_link";
   }

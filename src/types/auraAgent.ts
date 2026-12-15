@@ -56,6 +56,7 @@ export type AuraAgentWeatherContext = {
 };
 
 export type AuraAgentRequest = {
+  turn?: {chatId: string; messageId: string};
   query?: string;
   mode?: AuraAgentRequestMode;
   count?: number;
@@ -95,6 +96,7 @@ export type AuraAgentConversationOutfitRef = {
 };
 
 export type AuraAgentConversationContext = {
+  session?: import("../../shared/auraMemory").AuraSessionContext;
   recentTurns: AuraAgentConversationTurn[];
   priorOutfitRefs: AuraAgentConversationOutfitRef[];
   selectedOutfitId?: string;
@@ -133,7 +135,7 @@ export type AuraAgentSuggestedAction = {
   disabled?: boolean;
 };
 
-export type AuraAgentOutfitItem = {
+export type AuraAgentOutfitItem = import('../../shared/stylistShopping').ShoppingItemSource & {
   itemId: string;
   role: AuraAgentOutfitRole;
   reason: string;
@@ -153,6 +155,9 @@ export type AuraAgentOutfitItem = {
 };
 
 export type AuraAgentOutfit = {
+  shoppingContext?: import('../../shared/stylistShopping').StylistShoppingIntent;
+  additionalCost?: ReturnType<typeof import('../../shared/stylistShopping').additionalOutfitCost>;
+  ownedBaseline?: Omit<AuraAgentOutfit, 'ownedBaseline'>;
   outfitId: string;
   title: string;
   vibe: string;
@@ -205,10 +210,19 @@ export type AuraAgentFeedbackResult = {
 };
 
 export type AuraAgentResponse = {
+  selectionEffect?: "preserve";
+  selectedCardId?: string;
+  financialEvidence?: {itemIds: string[]; complete: boolean; providerRequests: number; modelRequests: number};
+  wishlistEvidence?: {itemIds: string[]; providerRequests: number; modelRequests: number};
+  wardrobeEvidence?: import("../../shared/wardrobeAnalysisIntent").WardrobeChatEvidence;
+  shoppingContext?: import('../../shared/stylistShopping').StylistShoppingIntent;
+  shoppingProducts?: import('../../shared/shoppingProducts').ProductOption[];
+  shoppingRefs?: import('../../shared/stylistShopping').ShoppingProductReference[];
+  visualSearchRole?: AuraAgentOutfitRole;
   mode: AuraAgentMode;
   intent: AuraAgentIntent;
   message: string;
-  messageSource?: "stylist" | "template";
+  messageSource?: "stylist" | "template" | "action";
   suggestedActions: AuraAgentSuggestedAction[];
   requestedCount?: number;
   outfits?: AuraAgentOutfit[];

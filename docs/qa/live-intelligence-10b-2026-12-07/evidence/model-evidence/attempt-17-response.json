@@ -1,0 +1,13 @@
+{
+  "result": {
+    "output": [
+      {
+        "content": [
+          {
+            "text": "{\"stylistMessage\":\"The bright orange polo with the black pleated trousers and tan suede loafers keeps the look relaxed but polished for dinner. The orange gives you the one-evening statement you asked for without overcomplicating it.\",\"outfits\":[{\"title\":\"Orange Statement Dinner\",\"vibe\":\"relaxed, polished, subtly bold\",\"occasion\":\"dinner\",\"formality\":\"casual\",\"items\":[{\"itemId\":\"i-orange-polo\",\"role\":\"top\",\"reason\":\"The bright orange adds the requested color statement while staying relaxed and casual.\"},{\"itemId\":\"i-black-trousers\",\"role\":\"bottom\",\"reason\":\"The black pleated trousers keep the outfit clean, relaxed, and dinner-appropriate.\"},{\"itemId\":\"i-tan-suede-loafers\",\"role\":\"footwear\",\"reason\":\"The tan suede loafers finish it in a refined casual way that works with the relaxed fit.\"},{\"itemId\":\"i-brown-leather\",\"role\":\"outerwear\",\"reason\":\"The brown leather relaxed jacket is a ready warm layer for the cool evening and adds a polished finish.\"},{\"itemId\":\"i-steel-watch\",\"role\":\"accessory\",\"reason\":\"The steel dive watch adds a subtle, clean detail without fighting the orange.\"}],\"explanation\":\"This builds around the orange polo so the color feels intentional, while the relaxed black trousers and suede loafers keep the silhouette easy and coherent. The leather jacket adds practical warmth for the 58°F evening, but the base still reads as a light casual dinner look rather than a cold-weather outfit.\",\"stylingTips\":[\"Keep the polo untucked or half-tucked only if it still hangs cleanly.\",\"Let the trousers break lightly over the loafers.\",\"Skip extra bright accessories so the orange stays the focal point.\"],\"missingItems\":[],\"confidence\":0.94}]}"
+          }
+        ]
+      }
+    ]
+  }
+}

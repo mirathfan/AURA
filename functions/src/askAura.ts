@@ -1,5 +1,10 @@
+import { channel3Secrets } from "./shared/channel3";
+import { conversationalModel } from "./shared/personalStaging";
+import { groundLegacyAuraResponse } from "../../shared/auraGrounding";
+import { withoutFinancialTurns } from "../../shared/wardrobeFinancialIntent";
+import { runFinancialAgent } from "./ai/wardrobeIntelligence/agentFinancial";
 import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "./shared/stagingCallable";
 import { logger, setLogContext, tracedHandler } from "./shared/logger";
 import OpenAI from "./shared/consentedOpenAI";
 import { getFirestore } from "firebase-admin/firestore";
@@ -813,6 +818,7 @@ function safeUrlHost(uri: string | undefined) {
 }
 
 function auraLinkErrorMessage(error: unknown) {
+  if (error instanceof ProductLinkError && error.details?.catalogLimit) return error.message;
   if (error instanceof ProductLinkError) {
     if (error.code === "invalid_url") return "That product link does not look valid.";
     if (error.code === "unsafe_url") return "I cannot fetch that kind of link.";
@@ -896,7 +902,7 @@ function logCallableCandidatePayload(
 }
 
 export const askAura = onCall(
-  { secrets: ["OPENAI_API_KEY"], timeoutSeconds: 120 },
+  { secrets: ["OPENAI_API_KEY", ...channel3Secrets], memory: "512MiB", concurrency: 2, timeoutSeconds: 120 },
   tracedHandler(async (request) => {
     logger.info("[AURA_BACKEND_VERSION] askAura callable entry", {
       version: AURA_BACKEND_VERSION,
@@ -920,7 +926,7 @@ export const askAura = onCall(
     const attachments = await parseAuraAttachments(uid, request.data?.attachments);
     const clientIntent = typeof request.data?.clientIntent === "string" ? request.data.clientIntent : null;
     const linkIntent = classifyAuraLinkIntent(userMessage);
-    const detectedUrls = extractUrlsFromText(userMessage);
+    const detectedUrls = linkIntent === "none" ? [] : extractUrlsFromText(userMessage);
     const uidHash = redactUid(uid);
     setLogContext({ uidHash });
     logger.info("[AURA_SEND] callable request received", {
@@ -943,7 +949,7 @@ export const askAura = onCall(
         uriHost: safeUrlHost(attachment.uri),
       })),
     });
-    const history: { role: "user" | "assistant"; text: string }[] = Array.isArray(request.data?.history)
+    const rawHistory: { role: "user" | "assistant"; text: string }[] = Array.isArray(request.data?.history)
       ? request.data.history
           .map((entry: unknown) => {
             if (!entry || typeof entry !== "object") return null;
@@ -957,8 +963,9 @@ export const askAura = onCall(
             (entry: { role: "user" | "assistant"; text: string } | null): entry is { role: "user" | "assistant"; text: string } =>
               !!entry
           )
-          .slice(-12)
+
       : [];
+    const history = withoutFinancialTurns(rawHistory).slice(-12);
     logger.info("[AURA_CONTEXT] callable conversation context parsed", {
       uidHash,
       historyCount: history.length,
@@ -970,6 +977,9 @@ export const askAura = onCall(
     if (!userMessage && attachments.length === 0) {
       throw new HttpsError("invalid-argument", "Message or attachment is required.");
     }
+
+    const financial = await runFinancialAgent(uid, { query: userMessage, mode: "auto" }, {});
+    if (financial) return { data: fallbackAuraResponse(financial.message) };
 
     const client = new OpenAI({
       apiKey: requireOpenAiApiKey(),
@@ -1118,8 +1128,8 @@ export const askAura = onCall(
 
     const itemsSnap = await db.collection("users").doc(uid).collection("items").get();
     const items = itemsSnap.docs.map((doc) => ({
-      id: doc.id,
       ...doc.data(),
+      id: doc.id,
     })) as (Record<string, unknown> & { id: string })[];
 
     const laundryResponse = await handleLaundryIntent({ db, uid, message: userMessage, items });
@@ -1174,7 +1184,7 @@ export const askAura = onCall(
 
     try {
       const response = await client.responses.create({
-        model: "gpt-5.4",
+        ...conversationalModel(),
         input: [
           {
             role: "developer",
@@ -1404,7 +1414,7 @@ export const askAura = onCall(
         rawOwnedPiecesCount: parsed.ownedPieces?.length ?? 0,
         rawOutfitItemsCount: parsed.outfitItems?.length ?? 0,
       });
-      const normalized = normalizeAuraResponse(parsed, userMessage, auraContext, items);
+      const normalized = groundLegacyAuraResponse(normalizeAuraResponse(parsed, userMessage, auraContext, items), items, userMessage);
       logger.info("[AURA_MULTI] structured response normalized", {
         uidHash,
         multiRequested: wantsMultipleLooks(userMessage),

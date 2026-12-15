@@ -1,0 +1,13 @@
+{
+  "result": {
+    "output": [
+      {
+        "content": [
+          {
+            "text": "{\"stylistMessage\":\"Lean into the black boxy tee with the grey wide-leg trousers and white leather sneakers, then finish with the black puffer for the cold. It keeps the look streetwear, relaxed, and weather-ready.\",\"outfits\":[{\"title\":\"Cold Streetwear Refine\",\"vibe\":\"streetwear, relaxed, polished\",\"occasion\":\"streetwear\",\"formality\":\"casual\",\"items\":[{\"itemId\":\"a-black-tee\",\"role\":\"top\",\"reason\":\"The oversized black tee adds the relaxed streetwear edge and balances the wide trousers well.\"},{\"itemId\":\"a-wide-grey\",\"role\":\"bottom\",\"reason\":\"The required grey wide-leg trousers keep the silhouette loose and modern while staying wearable in cold weather.\"},{\"itemId\":\"a-white-sneakers\",\"role\":\"footwear\",\"reason\":\"White leather sneakers push the outfit more streetwear and keep it casual.\"},{\"itemId\":\"a-black-puffer\",\"role\":\"outerwear\",\"reason\":\"The black puffer is the best cold-weather layer here and makes the look feel more streetwear.\"}],\"explanation\":\"This keeps your required trousers but swaps the vibe from refined to more streetwear with an oversized tee, sneakers, and a puffer. The palette stays clean and cohesive for a cold day.\",\"stylingTips\":[\"Wear the tee untucked for a looser streetwear shape.\",\"Let the trousers pool slightly over the sneakers.\",\"Keep accessories minimal so the silhouette does the work.\"],\"missingItems\":[],\"confidence\":0.84}]}"
+          }
+        ]
+      }
+    ]
+  }
+}

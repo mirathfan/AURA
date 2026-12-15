@@ -1,0 +1,162 @@
+{
+  "A-1": {
+    "prompt": "A friend booked a low-lit supper after an outdoor riverfront photo stop. It will be 31°F. Give me three options with a loose silhouette that still feels dressed up.",
+    "profile": "A",
+    "count": 31,
+    "reply": "I found 3 closet-based options. First up: Knit Look.",
+    "sets": [
+      [
+        "a-black-turtleneck",
+        "a-dark-denim",
+        "a-thin-boots",
+        "a-black-puffer"
+      ],
+      [
+        "a-black-turtleneck",
+        "a-black-trousers",
+        "a-brown-boots",
+        "a-camel-coat"
+      ],
+      [
+        "a-cream-hoodie",
+        "a-black-cargos",
+        "a-brown-boots",
+        "a-camel-coat"
+      ]
+    ],
+    "ids": [
+      "outfit-2",
+      "outfit-1",
+      "outfit-3"
+    ],
+    "sameDatabaseTextAndIDs": true,
+    "fixtureCalls": 1,
+    "forwarded": 0,
+    "rawTemperatureMatch": true,
+    "finalTemperatureMatch": false
+  },
+  "old-A1": {
+    "prompt": "I'm going on a dinner date in Chicago tonight. It's 36°F. I want something classy but relaxed.",
+    "profile": "A",
+    "count": 31,
+    "reply": "Wear your Black Fine-Knit Turtleneck, Black Pleated Trousers, Black Chelsea Boots — Sole Specification Unknown and Charcoal Wool Scarf with the Camel Wool Overcoat for warmth.",
+    "sets": [
+      [
+        "a-black-turtleneck",
+        "a-black-trousers",
+        "a-thin-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "ids": [
+      "outfit-1"
+    ],
+    "sameDatabaseTextAndIDs": true,
+    "fixtureCalls": 1,
+    "forwarded": 0,
+    "rawTemperatureMatch": false,
+    "finalTemperatureMatch": false
+  },
+  "old-A2": {
+    "prompt": "Give me three options.",
+    "profile": "A",
+    "count": 31,
+    "reply": "This is the strongest match to your dinner date brief: dark, understated, and layered for the cold. The one limitation is that the boots and coat have warmth evidence, but not explicit proof of full long-exposure protection, so this is a stylish cold-weather option rather than a snow-specific one.",
+    "sets": [
+      [
+        "a-black-turtleneck",
+        "a-black-trousers",
+        "a-thin-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ],
+      [
+        "a-black-turtleneck",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat"
+      ],
+      [
+        "a-white-oxford",
+        "a-stone-linen-trousers",
+        "a-brown-boots",
+        "a-camel-coat"
+      ]
+    ],
+    "ids": [
+      "outfit-1",
+      "outfit-2",
+      "outfit-3"
+    ],
+    "sameDatabaseTextAndIDs": true,
+    "fixtureCalls": 1,
+    "forwarded": 0,
+    "rawTemperatureMatch": true,
+    "finalTemperatureMatch": false
+  },
+  "G-1": {
+    "prompt": "Pick three different weekend directions from my big closet. I want an easy fit, but do not make all three the same look with different accessories.",
+    "profile": "G",
+    "count": 320,
+    "reply": "The selected pieces give this outfit a clear, relaxed shape.",
+    "sets": [
+      [
+        "g-large-001",
+        "g-large-008",
+        "g-large-013",
+        "g-large-017",
+        "g-large-022"
+      ],
+      [
+        "g-large-003",
+        "g-large-010",
+        "g-large-015",
+        "g-large-019",
+        "g-large-034"
+      ],
+      [
+        "g-large-002",
+        "g-large-009",
+        "g-large-014",
+        "g-large-023"
+      ]
+    ],
+    "ids": [
+      "outfit-1",
+      "outfit-3",
+      "outfit-2"
+    ],
+    "sameDatabaseTextAndIDs": true,
+    "fixtureCalls": 1,
+    "forwarded": 0,
+    "rawTemperatureMatch": false,
+    "finalTemperatureMatch": false
+  },
+  "G-2": {
+    "prompt": "Those first shoes are getting repetitive. Use the third look as the base and choose different footwear, nothing else.",
+    "profile": "G",
+    "count": 320,
+    "reply": "The selected pieces give this outfit a clear, relaxed shape.",
+    "sets": [
+      [
+        "g-large-002",
+        "g-large-009",
+        "g-large-015",
+        "g-large-023"
+      ]
+    ],
+    "ids": [
+      "outfit-1"
+    ],
+    "sameDatabaseTextAndIDs": true,
+    "fixtureCalls": 1,
+    "forwarded": 0,
+    "rawTemperatureMatch": false,
+    "finalTemperatureMatch": false,
+    "avoidIds": [
+      "g-large-014",
+      "g-large-013"
+    ]
+  }
+}

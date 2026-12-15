@@ -1,0 +1,36 @@
+{
+  "verifiedThrough": "4715aaf4f69297ceb9651e54742922a259d83996",
+  "branch": "integration/aura-intelligence-2026-12-07",
+  "fetchedGitHead": "4715aaf4f69297ceb9651e54742922a259d83996",
+  "pullRequest": 11,
+  "pullRequestState": {
+    "autoMerge": null,
+    "draft": true,
+    "head": "4715aaf4f69297ceb9651e54742922a259d83996",
+    "merged": false,
+    "state": "open"
+  },
+  "newCommits": [
+    "27e19020b79bc06d7f05aa0e8854fbe91bd23dbe",
+    "68bbb79579f5dcc77267c5e10eff3b654c62cc6c",
+    "e60e8515a1fa2859f62ec38ceeff242f4c3e1f30",
+    "bf2c74af961cfb103cc2f6310b40647552894438",
+    "02ddd24ae4c4a5968fa9d2b3f47c6f90e7bd53d5",
+    "969ed04a520aacd7b51488940bef7f541e5ce1b3",
+    "086c999e0d50b1a2a3779ceed11fb2a0a47bb390",
+    "4715aaf4f69297ceb9651e54742922a259d83996"
+  ],
+  "applicationSource": "086c999e0d50b1a2a3779ceed11fb2a0a47bb390",
+  "repositoryWorkflowCount": 0,
+  "checks": 0,
+  "statuses": 0,
+  "actionsRuns": 0,
+  "sensitiveScan": {
+    "base": "c01f7ffdb2009e819d14f979498649c5d4efaef3",
+    "head": "4715aaf4f69297ceb9651e54742922a259d83996",
+    "reviewedBlobPathPairs": 70,
+    "forbiddenFileTypesOrProtectedValuesFound": 0,
+    "noRawProviderEnvelopes": true
+  },
+  "receiptScope": "This receipt covers the application, integration and acceptance-report commits. Its documentation-only follow-up is independently fetched after publication."
+}

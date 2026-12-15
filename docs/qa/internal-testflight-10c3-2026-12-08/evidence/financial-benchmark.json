@@ -1,0 +1,75 @@
+{
+  "method": "30 cold and warm samples; separate one-time event summarization; heap delta includes fixtures and transient allocations, not retained-memory attribution",
+  "results": [
+    {
+      "garments": 10,
+      "syntheticHistoricalEvents": 520,
+      "summarizationMs": 0.11116600000000076,
+      "coldMedianMs": 0.22541599999999917,
+      "coldP95Ms": 0.6750840000000018,
+      "cacheMedianMs": 0.009291000000004601,
+      "cacheP95Ms": 0.012208000000001107,
+      "heapDeltaBytes": 665672,
+      "serializedInputBytes": 7460,
+      "calculationFirestoreReads": 0,
+      "providerRequests": 0,
+      "modelRequests": 0
+    },
+    {
+      "garments": 50,
+      "syntheticHistoricalEvents": 2600,
+      "summarizationMs": 0.2747090000000014,
+      "coldMedianMs": 0.872833,
+      "coldP95Ms": 1.4279579999999967,
+      "cacheMedianMs": 0.04291700000000276,
+      "cacheP95Ms": 0.0574579999999969,
+      "heapDeltaBytes": 992016,
+      "serializedInputBytes": 37040,
+      "calculationFirestoreReads": 0,
+      "providerRequests": 0,
+      "modelRequests": 0
+    },
+    {
+      "garments": 100,
+      "syntheticHistoricalEvents": 5200,
+      "summarizationMs": 0.44366599999999323,
+      "coldMedianMs": 1.6827499999999986,
+      "coldP95Ms": 2.2422090000000026,
+      "cacheMedianMs": 0.08712500000000034,
+      "cacheP95Ms": 0.2480419999999981,
+      "heapDeltaBytes": 3267576,
+      "serializedInputBytes": 74028,
+      "calculationFirestoreReads": 0,
+      "providerRequests": 0,
+      "modelRequests": 0
+    },
+    {
+      "garments": 250,
+      "syntheticHistoricalEvents": 13000,
+      "summarizationMs": 0.6471249999999884,
+      "coldMedianMs": 3.67266699999999,
+      "coldP95Ms": 5.811292000000009,
+      "cacheMedianMs": 0.2229159999999979,
+      "cacheP95Ms": 0.23666700000001129,
+      "heapDeltaBytes": 2146880,
+      "serializedInputBytes": 185860,
+      "calculationFirestoreReads": 0,
+      "providerRequests": 0,
+      "modelRequests": 0
+    },
+    {
+      "garments": 500,
+      "syntheticHistoricalEvents": 26000,
+      "summarizationMs": 0.4841250000000059,
+      "coldMedianMs": 7.3154160000000275,
+      "coldP95Ms": 10.148666999999989,
+      "cacheMedianMs": 0.4350420000000099,
+      "cacheP95Ms": 0.48158300000000054,
+      "heapDeltaBytes": 22722144,
+      "serializedInputBytes": 372258,
+      "calculationFirestoreReads": 0,
+      "providerRequests": 0,
+      "modelRequests": 0
+    }
+  ]
+}

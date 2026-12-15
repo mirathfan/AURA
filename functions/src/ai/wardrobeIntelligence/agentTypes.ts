@@ -24,6 +24,7 @@ export type AuraStylingAgentMode =
 export type AuraStylingAgentRequestMode = AuraStylingAgentMode | "auto";
 
 export type AuraStylingAgentRequest = {
+  turn?: {chatId: string; messageId: string};
   query?: string;
   mode?: AuraStylingAgentRequestMode;
   count?: number;
@@ -63,6 +64,7 @@ export type AuraAgentConversationOutfitRef = {
 };
 
 export type AuraAgentConversationContext = {
+  session?: import("../../../../shared/auraMemory").AuraSessionContext;
   recentTurns: AuraAgentConversationTurn[];
   priorOutfitRefs: AuraAgentConversationOutfitRef[];
   selectedOutfitId?: string;
@@ -166,6 +168,14 @@ export type AuraAgentFeedbackResult = {
 };
 
 export type AuraStylingAgentResponse = {
+  selectionEffect?: "preserve";
+  financialEvidence?: {itemIds: string[]; complete: boolean; providerRequests: number; modelRequests: number};
+  wishlistEvidence?: {itemIds: string[]; providerRequests: number; modelRequests: number};
+  wardrobeEvidence?: import("../../../../shared/wardrobeAnalysisIntent").WardrobeChatEvidence;
+  shoppingContext?: import("../../../../shared/stylistShopping").StylistShoppingIntent;
+  shoppingProducts?: import("../../../../shared/shoppingProducts").ProductOption[];
+  shoppingRefs?: import("../../../../shared/stylistShopping").ShoppingProductReference[];
+  visualSearchRole?: OutfitRole;
   mode: AuraStylingAgentMode;
   intent: AuraStylingAgentIntent;
   message: string;

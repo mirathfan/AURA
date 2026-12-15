@@ -20,6 +20,7 @@ import {
   saveLatestChatCache,
 } from "@/src/lib/localChatCache";
 import { markAuraMessagesDebugSource } from "@/src/lib/auraMessageDebugSource";
+import { boundChatMessages } from '@/src/lib/chatHistoryWindow';
 
 type UseAuraChatHydrationOptions = {
   uid: string | null;
@@ -71,6 +72,8 @@ function messageSignature(messages: AIMessage[]) {
         message.streaming ? "streaming" : "done",
         message.aura?.lookOptions?.length ?? 0,
         message.aura?.look ? 1 : 0,
+        (message.aura?.candidateItems ?? message.aura?.candidates ?? [])
+          .map(item => [item.candidateId, item.status].join(":")).join(","),
         message.agentResponse?.outfits?.length ?? 0,
         message.agentResponse?.mode ?? "",
       ].join("|"),
@@ -90,14 +93,29 @@ export function useAuraChatHydration({
   defaultChips,
   debug,
 }: UseAuraChatHydrationOptions) {
-  const [messages, setMessages] = useState<AIMessage[]>([]);
+  const [messages, setMessageState] = useState<AIMessage[]>([]);
+  const setMessages = React.useCallback((next: React.SetStateAction<AIMessage[]>) => {
+    setMessageState(previous => boundChatMessages(typeof next === 'function' ? next(previous) : next));
+  }, []);
+  // A cached chat can accept a prompt before the server history arrives.
+  // A late snapshot must never overwrite the newer local turn or its preview.
+  const revision = useRef(0);
+  const editMessages = React.useCallback((next: React.SetStateAction<AIMessage[]>) => {
+    revision.current += 1;
+    setMessages(next);
+  }, [setMessages]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [isBooting, setIsBooting] = useState(true);
   const [, setQuickChips] = useState<string[]>(defaultChips);
   const [recentThreads, setRecentThreads] = useState<AIChatThread[]>([]);
   const latestMessagesRef = useRef<AIMessage[]>([]);
   const lastHydratedUidRef = useRef<string | null>(null);
-  const consumedChatTokens = useRef(new Set<string>());
+  // Only the current route needs consumption tracking. Keeping every navigation
+  // token retained history indefinitely and incorrectly shared tokens across users.
+  const consumedChatToken = useRef<string | null>(null);
+  const currentUid = useRef(uid);
+  currentUid.current = uid;
+  useEffect(() => () => { currentUid.current = null; }, []);
   const orderedMessages = useMemo(() => orderChatMessages(messages), [messages]);
   const hasStreamingMessage = useMemo(() => orderedMessages.some((entry) => entry.streaming), [orderedMessages]);
 
@@ -107,9 +125,11 @@ export function useAuraChatHydration({
 
   useEffect(() => {
     let cancelled = false;
+    const initialRevision = revision.current;
 
     async function hydrate() {
       if (!uid) {
+        consumedChatToken.current = null;
         setMessages([]);
         setActiveChatId(null);
         setRecentThreads([]);
@@ -119,6 +139,7 @@ export function useAuraChatHydration({
       }
 
       if (lastHydratedUidRef.current !== uid) {
+        consumedChatToken.current = null;
         setMessages([]);
         setActiveChatId(null);
         setRecentThreads([]);
@@ -132,10 +153,10 @@ export function useAuraChatHydration({
       }
 
       try {
-        const shouldLoadSpecificChat =
-          !!routeChatId && !consumedChatTokens.current.has(`${routeChatKey}:${routeChatId}`);
+        const routeToken = JSON.stringify([uid, routeChatKey, routeChatId]);
+        const shouldLoadSpecificChat = !!routeChatId && consumedChatToken.current !== routeToken;
         if (shouldLoadSpecificChat) {
-          consumedChatTokens.current.add(`${routeChatKey}:${routeChatId}`);
+          consumedChatToken.current = routeToken;
           const cachedMessages = await getCachedRecentMessages(uid, routeChatId);
           if (!cancelled && cachedMessages?.data?.length) {
             setMessages(recoverStaleStreamingMessages(markAuraMessagesDebugSource(cachedMessages.data, "cached")));
@@ -146,7 +167,7 @@ export function useAuraChatHydration({
             loadChatMessages(uid, routeChatId),
             loadRecentChatThreads(uid, recentChatLimit),
           ]);
-          if (!cancelled) {
+          if (!cancelled && revision.current === initialRevision) {
             const orderedThreadMessages = recoverStaleStreamingMessages(threadMessages);
             if (shouldReplaceMessages(latestMessagesRef.current, orderedThreadMessages)) {
               setMessages(orderedThreadMessages);
@@ -192,7 +213,7 @@ export function useAuraChatHydration({
             loadRecentChatThreads(uid, recentChatLimit),
             loadChatMessages(uid, session.chatId),
           ]);
-          if (!cancelled) {
+          if (!cancelled && revision.current === initialRevision) {
             const orderedThreadMessages = recoverStaleStreamingMessages(threadMessages);
             setRecentThreads(recent);
             setActiveChatId(session.chatId);
@@ -225,7 +246,7 @@ export function useAuraChatHydration({
             loadRecentChatThreads(uid, recentChatLimit),
             loadChatMessages(uid, cachedLatest.chatId),
           ]);
-          if (!cancelled) {
+          if (!cancelled && revision.current === initialRevision) {
             const orderedThreadMessages = recoverStaleStreamingMessages(threadMessages);
             setRecentThreads(recent);
             setActiveChatId(cachedLatest.chatId);
@@ -280,6 +301,7 @@ export function useAuraChatHydration({
   const refreshRecentThreads = React.useCallback(async () => {
     if (!uid) return [];
     const recent = await loadRecentChatThreads(uid, recentChatLimit);
+    if (currentUid.current !== uid) return [];
     setRecentThreads(recent);
     return recent;
   }, [recentChatLimit, uid]);
@@ -294,7 +316,7 @@ export function useAuraChatHydration({
     recentThreads,
     refreshRecentThreads,
     setActiveChatId,
-    setMessages,
+    setMessages: editMessages,
     setQuickChips,
     setRecentThreads,
   };

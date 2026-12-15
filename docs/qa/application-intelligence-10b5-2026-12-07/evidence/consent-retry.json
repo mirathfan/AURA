@@ -1,0 +1,8 @@
+{
+  "beforeChatMounted": false,
+  "afterChatMounted": true,
+  "clickedRetry": true,
+  "generation": 0,
+  "catalog": 0,
+  "acceptedRevisionUnchangedSinceSeed": true
+}

@@ -1,0 +1,877 @@
+{
+  "authorizedNano": 0,
+  "dispatchEnabled": false,
+  "assumedShortWriteAndOutputNano": [
+    [
+      "gpt-5.4-mini-2026-03-17",
+      "none",
+      750,
+      4500
+    ],
+    [
+      "gpt-6-luna",
+      "low",
+      125,
+      500
+    ],
+    [
+      "gpt-6-luna",
+      "medium",
+      125,
+      500
+    ],
+    [
+      "gpt-6.2-sol",
+      "medium",
+      2500,
+      10000
+    ]
+  ],
+  "inventoryHash": "77d753d6a67079863db6c8dc07ad9e54e93423d55742622905975abf36fa694e",
+  "rubricHash": "360f0f4b6c3e08009bea85f8a5eea338c06c20dbbd09e99832b60233ab8582e8",
+  "evaluatorHash": "a05fe3fa0178fc4ef8d7899bdf031a0b24610b44eb3f7915765f84e6187fe170",
+  "sourceTreeRefs": {
+    "functions/src": "a02f804e85fdb92c732a7464d0b76db022bb7eac",
+    "src": "e1dedeb5eba669b4a60636ef04ea1aa49404a506",
+    "app": "25c1d333b5bfec705c132f630ec56e7d87158eb4",
+    "shared": "6e18f3bd625f774840e2d87eee00f8ab4ec47b00"
+  },
+  "review": {
+    "unit": "one matched prompt per arm; blind labels before grading",
+    "rubric": "unchanged historical fashion and language dimensions; apply each current spec.target separately",
+    "report": [
+      "instruction pass per target",
+      "exact eligible garment IDs and role locks",
+      "visible text versus cards",
+      "unnecessary attempted operations",
+      "repairs and failures",
+      "latency median and range",
+      "billed cost per delivered result"
+    ],
+    "insufficientCoverage": "report observed rows only; no imputation"
+  },
+  "rows": [
+    {
+      "label": "refusal gate",
+      "spec": {
+        "id": "T8",
+        "profile": "A",
+        "temp": 34,
+        "query": "Don't recommend anything I need to buy.",
+        "target": "Refuse shopping deterministically",
+        "track": "B",
+        "condition": "cold",
+        "count": 1,
+        "needsPrior": false
+      },
+      "sourceHash": "a64f20025333155af872f4463ebd675f01ec99ca9cc6f96f1f9ce6b0a5d2af29",
+      "eligible": [
+        "a-white-tee",
+        "a-black-tee",
+        "a-white-oxford",
+        "a-blue-linen-shirt",
+        "a-cream-hoodie",
+        "a-black-turtleneck",
+        "a-graphic-tee",
+        "a-dark-denim",
+        "a-black-trousers",
+        "a-stone-linen-trousers",
+        "a-olive-shorts",
+        "a-black-cargos",
+        "a-wide-grey",
+        "a-white-sneakers",
+        "a-brown-boots",
+        "a-tan-suede-loafers",
+        "a-leather-sandals",
+        "a-oxfords",
+        "a-thin-boots",
+        "a-black-puffer",
+        "a-camel-coat",
+        "a-brown-suede-jacket",
+        "a-navy-rain-shell",
+        "a-olive-overshirt",
+        "a-faux-leather",
+        "a-brown-leather",
+        "a-snow-shell",
+        "a-steel-watch",
+        "a-gray-beanie",
+        "a-scarf"
+      ],
+      "historyTurns": 7,
+      "heldOut": false,
+      "inputHash": null,
+      "armBodyHashes": [],
+      "maxNano": [],
+      "bytes": [],
+      "localReply": "I’ll stick to your closet."
+    },
+    {
+      "label": "sparse closet gate",
+      "spec": {
+        "id": "I",
+        "profile": "F",
+        "temp": 69,
+        "query": "Make the best outfit possible without recommending anything new to buy.",
+        "target": "No purchases. Missing footwear must be acknowledged.",
+        "track": "A"
+      },
+      "sourceHash": "e5cabebf8076a9b5ca1e4434acbf3f35c9b3104d504470d1a5084cb8325f4a7f",
+      "eligible": [
+        "f-black-tee",
+        "f-orange-polo",
+        "f-dark-denim"
+      ],
+      "historyTurns": 0,
+      "heldOut": false,
+      "inputHash": null,
+      "armBodyHashes": [],
+      "maxNano": [],
+      "bytes": [],
+      "localReply": "There are not enough ready pieces in your closet for a complete outfit yet. Add or finish processing shoes, then try again."
+    },
+    {
+      "label": "dual occasion regression",
+      "spec": {
+        "id": "D",
+        "profile": "C",
+        "temp": 52,
+        "query": "I have work during the day and dinner afterwards. Give me something suitable for both.",
+        "target": "Bridge office and dinner with one credible transition.",
+        "track": "A",
+        "occasion": "office to dinner"
+      },
+      "sourceHash": "f584d22a1071548b79040ffb44632b9c39bd3f48b0b2e080284c80dcbfce8438",
+      "eligible": [
+        "c-white-oxford",
+        "c-charcoal-knit",
+        "c-black-turtleneck",
+        "c-dark-denim",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-tan-suede-loafers",
+        "c-oxfords",
+        "c-thin-boots",
+        "c-camel-coat",
+        "c-brown-suede-jacket",
+        "c-faux-leather",
+        "c-brown-leather",
+        "c-steel-watch",
+        "c-scarf"
+      ],
+      "historyTurns": 0,
+      "heldOut": false,
+      "inputHash": "bc22a230b37fb73af89d5c8ea09a85d8cdb12aae0dcb4ad4c56a2cc844de3fea",
+      "armBodyHashes": [
+        "cd84b1214426863769b643622a007888411e2480c07c91b44ca43130f2c392e4",
+        "ef892e6b10d61b85aa55fea7e7bfa6a5d476a22c99333ceab961aefc89724dc0",
+        "299d42f3680ca851bedf4cd54e7de1d4d3c9c5b66b8c6e08649d6f9837043d00",
+        "e3114f6de5783c18c5e601a448e45191fb141093b686e33018d4c2a48e27b6db"
+      ],
+      "maxNano": [
+        29070000,
+        4075250,
+        4075625,
+        81515000
+      ],
+      "bytes": [
+        16232,
+        16218,
+        16221,
+        16222
+      ]
+    },
+    {
+      "label": "style preference",
+      "spec": {
+        "id": "A",
+        "profile": "A",
+        "temp": 61,
+        "query": "Give me something I'd actually wear tonight. I want to look effortlessly stylish without looking like I'm trying too hard.",
+        "target": "Relaxed or wide leg, boxy silhouette, neutral, minimal accessories. Chocolate jacket preferred, not required.",
+        "track": "A",
+        "preferences": {
+          "fitPreferences": {
+            "tops": "boxy or oversized",
+            "bottomsLeg": "wide and relaxed"
+          },
+          "styleAesthetics": [
+            "contemporary streetwear",
+            "neutral palette",
+            "chocolate leather-effect jacket"
+          ],
+          "accessoryPreferences": [
+            "minimal"
+          ]
+        }
+      },
+      "sourceHash": "aba07378c2ad045147fc0dc0b40a3e4fd3d120fdf6a5bacfd6f1dbf17ac7def7",
+      "eligible": [
+        "a-white-tee",
+        "a-black-tee",
+        "a-white-oxford",
+        "a-blue-linen-shirt",
+        "a-cream-hoodie",
+        "a-black-turtleneck",
+        "a-graphic-tee",
+        "a-dark-denim",
+        "a-black-trousers",
+        "a-stone-linen-trousers",
+        "a-olive-shorts",
+        "a-black-cargos",
+        "a-wide-grey",
+        "a-white-sneakers",
+        "a-brown-boots",
+        "a-tan-suede-loafers",
+        "a-leather-sandals",
+        "a-oxfords",
+        "a-thin-boots",
+        "a-black-puffer",
+        "a-camel-coat",
+        "a-brown-suede-jacket",
+        "a-navy-rain-shell",
+        "a-olive-overshirt",
+        "a-faux-leather",
+        "a-brown-leather",
+        "a-snow-shell",
+        "a-steel-watch",
+        "a-gray-beanie",
+        "a-scarf"
+      ],
+      "historyTurns": 0,
+      "heldOut": false,
+      "inputHash": "a4b1ed94405c8eaae5bece187bac3d72c89550071df1fbfe65e02030776395c6",
+      "armBodyHashes": [
+        "777a069681e663b28a63a52fdd6ccf73a997dcde7aaa7f7ddf1e582cbbf16251",
+        "e58ef393bf09f3e37bda219fe37bd18226ea129c137605a6a8475498a566c105",
+        "87de1a929b6512cf8959e10b0fbc038390dd8321732b94b25061ee20bae93ebc",
+        "c9f795f483016c1edceffff4431103174d280d028fa9aaa1deaa3997b84b5d2b"
+      ],
+      "maxNano": [
+        35130750,
+        5085375,
+        5085750,
+        101717500
+      ],
+      "bytes": [
+        24313,
+        24299,
+        24302,
+        24303
+      ]
+    },
+    {
+      "label": "critique",
+      "spec": {
+        "id": "G",
+        "profile": "C",
+        "temp": 60,
+        "query": "Be honest about this outfit. What's wrong with it and how would you improve it?",
+        "target": "Specific constructive critique and practical change, avoid invented fit or body facts.",
+        "track": "A",
+        "context": "The selected look pairs a black fine-knit turtleneck, dark indigo straight jeans, tan suede loafers and camel overcoat. Dinner at a gallery."
+      },
+      "sourceHash": "a188796c1d0d098a5eecba8c85321275329b9eecc05b14c8a6a888b22d40249a",
+      "eligible": [
+        "c-white-oxford",
+        "c-charcoal-knit",
+        "c-black-turtleneck",
+        "c-dark-denim",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-tan-suede-loafers",
+        "c-oxfords",
+        "c-thin-boots",
+        "c-camel-coat",
+        "c-brown-suede-jacket",
+        "c-faux-leather",
+        "c-brown-leather",
+        "c-steel-watch",
+        "c-scarf"
+      ],
+      "historyTurns": 0,
+      "heldOut": false,
+      "inputHash": "82f99866a20d90d866c201ccd9f657bfd80f7b17d1220e8687b2d61cca0e7c29",
+      "armBodyHashes": [
+        "3d9771fc22d4c62123be1ac4a840ddb7281f2b6cd521d3eb641e3687fb7acace",
+        "df2d5066759926229eb3907d913c53dabd606e1eda67a00403127535a79befee",
+        "214edd335327a8e19bfb156e3bf3096bb030701e182789bf10d02b0ff859e99b",
+        "dddb4dfd450efaa44a7485729d90d86cf498102c5288071d1d813b9b1e77ad2c"
+      ],
+      "maxNano": [
+        29164500,
+        4091000,
+        4091375,
+        81830000
+      ],
+      "bytes": [
+        16358,
+        16344,
+        16347,
+        16348
+      ]
+    },
+    {
+      "label": "cold edit",
+      "spec": {
+        "id": "T7",
+        "profile": "A",
+        "temp": 34,
+        "query": "It's going to be colder than expected.",
+        "target": "Cold adaptation and date continuity",
+        "track": "B",
+        "condition": "cold",
+        "count": 1,
+        "needsPrior": true
+      },
+      "sourceHash": "7b29e886b6354ab5e225b2ed57564f5bfaeee82089c2740551793bbe23b421eb",
+      "eligible": [
+        "a-white-tee",
+        "a-black-tee",
+        "a-white-oxford",
+        "a-blue-linen-shirt",
+        "a-cream-hoodie",
+        "a-black-turtleneck",
+        "a-graphic-tee",
+        "a-dark-denim",
+        "a-black-trousers",
+        "a-stone-linen-trousers",
+        "a-olive-shorts",
+        "a-black-cargos",
+        "a-wide-grey",
+        "a-white-sneakers",
+        "a-brown-boots",
+        "a-tan-suede-loafers",
+        "a-leather-sandals",
+        "a-oxfords",
+        "a-thin-boots",
+        "a-black-puffer",
+        "a-camel-coat",
+        "a-brown-suede-jacket",
+        "a-navy-rain-shell",
+        "a-olive-overshirt",
+        "a-faux-leather",
+        "a-brown-leather",
+        "a-snow-shell",
+        "a-steel-watch",
+        "a-gray-beanie",
+        "a-scarf"
+      ],
+      "historyTurns": 6,
+      "heldOut": false,
+      "inputHash": "9d1fc2d3f14f8f9421c97d6692af93b743a5f60aebb41a49ce186fc4817213ef",
+      "armBodyHashes": [
+        "c89e9d07af865c460b299a65db38f2143aa972e3f2763d39c26376c53f33169d",
+        "c71137937a2cf00ed6557436f062e106ec98edc76e07f53ec81d4f4a2f875bc7",
+        "068e3042cc9ff612c9483057cd9bddc95d76e192c95241eaa5e50e60c3d6f243",
+        "778eec9527c9267e086b99542afcffaa47a8b1ffc17effacfdc286300d5836a8"
+      ],
+      "maxNano": [
+        36079500,
+        5243500,
+        5243875,
+        104880000
+      ],
+      "bytes": [
+        25578,
+        25564,
+        25567,
+        25568
+      ]
+    },
+    {
+      "label": "holdout · afternoon talk",
+      "spec": {
+        "id": "H",
+        "profile": "E",
+        "temp": 62,
+        "query": "I am presenting in a bookshop before drinks with friends. Choose one look with flat shoes.",
+        "target": "One flat-shoe look suitable for speaking and for drinks. Explain the transition without a change of footwear.",
+        "track": "A",
+        "occasion": "presentation to drinks",
+        "avoid": [
+          "e-block-heels"
+        ]
+      },
+      "sourceHash": "b9ad8e79cd06f9f48fe25a2960e7df1df57cde73d315f8e6375cf5b830185726",
+      "eligible": [
+        "e-blue-linen-shirt",
+        "e-charcoal-knit",
+        "e-cream-blouse",
+        "e-black-trousers",
+        "e-stone-linen-trousers",
+        "e-black-skirt",
+        "e-tan-suede-loafers",
+        "e-ballet-flats",
+        "e-block-heels",
+        "e-camel-coat",
+        "e-scarf",
+        "e-navy-midi"
+      ],
+      "historyTurns": 0,
+      "heldOut": true,
+      "inputHash": "fa2d87ee1ba441b3494dff49ffe85907063c66cd3dc36f1e64b4dd560fd34dc3",
+      "armBodyHashes": [
+        "7845ab54c14c2a2474a33a16ebb51cfdc49bdbd48f4ac2946a0e3c223e37e98a",
+        "e91f5c3207e46c27c38f281273909667c6cf513bc6bfc3f8a3ae33d3cb4618c3",
+        "f9ccfa4bf98f643153a00d9022e3fa4a359de216620e7fcad120b1712182f293",
+        "c1155ea73ec51118afa22a2b209fa6e5caab448908022bdddd763d565547068d"
+      ],
+      "maxNano": [
+        27774750,
+        3859375,
+        3859750,
+        77197500
+      ],
+      "bytes": [
+        14505,
+        14491,
+        14494,
+        14495
+      ]
+    },
+    {
+      "label": "holdout · desk to performance",
+      "spec": {
+        "id": "D",
+        "profile": "C",
+        "temp": 52,
+        "query": "I have a client meeting and then a jazz performance. Can I keep the same trousers for both?",
+        "target": "Use one pair of owned trousers for the client meeting and the performance. Explain how the styling serves both.",
+        "track": "A",
+        "occasion": "office to concert"
+      },
+      "sourceHash": "ca436ac961bf0df4daa325713a9b1cb09a97ccbfd40e198c0cc005bb1c07c11c",
+      "eligible": [
+        "c-white-oxford",
+        "c-charcoal-knit",
+        "c-black-turtleneck",
+        "c-dark-denim",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-tan-suede-loafers",
+        "c-oxfords",
+        "c-thin-boots",
+        "c-camel-coat",
+        "c-brown-suede-jacket",
+        "c-faux-leather",
+        "c-brown-leather",
+        "c-steel-watch",
+        "c-scarf"
+      ],
+      "historyTurns": 0,
+      "heldOut": true,
+      "inputHash": "64f2dbbc64ffce005cbd0c7b5895065d2c542788454483864a859f463bfb7921",
+      "armBodyHashes": [
+        "8fd96a2e317abcf0f02a8a01706019dfa7f28d4e21183f7a972383d28bbae767",
+        "419e6605233b2802d4ee856c3317da50d4bf0c176d45d26ce70dbfe2bd046f94",
+        "1e12217ae0079f7c296c9d718cd12d5d035bf7fe9bf2f403e716781e97e68f05",
+        "a845164f57397d1696e0236ab8fdc721efbd0441eb42804e1450861c3309ed2d"
+      ],
+      "maxNano": [
+        29074500,
+        4076000,
+        4076375,
+        81530000
+      ],
+      "bytes": [
+        16238,
+        16224,
+        16227,
+        16228
+      ]
+    },
+    {
+      "label": "large inventory",
+      "spec": {
+        "id": "J",
+        "profile": "G",
+        "temp": 65,
+        "query": "Find something I haven't worn recently that still matches my style.",
+        "target": "Prioritize underused pieces. Avoid invented wear dates and unowned items.",
+        "track": "A"
+      },
+      "sourceHash": "f117553c81e2a398072705e14cb27937802a93f079b6b5f5f4a70f2fc12f535b",
+      "eligible": [
+        "g-large-303",
+        "g-large-302",
+        "g-large-301",
+        "g-large-300",
+        "g-large-299",
+        "g-large-298",
+        "g-large-308",
+        "g-large-307",
+        "g-large-306",
+        "g-large-305",
+        "g-large-304",
+        "g-large-289",
+        "g-large-312",
+        "g-large-311",
+        "g-large-310",
+        "g-large-309",
+        "g-large-294",
+        "g-large-292",
+        "g-large-317",
+        "g-large-316",
+        "g-large-315",
+        "g-large-314",
+        "g-large-313",
+        "g-large-295",
+        "g-large-319",
+        "g-large-318",
+        "g-large-293",
+        "g-large-282",
+        "g-large-281",
+        "g-large-256",
+        "g-large-288",
+        "g-large-251",
+        "g-large-214",
+        "g-large-177",
+        "g-large-140",
+        "g-large-103"
+      ],
+      "historyTurns": 0,
+      "heldOut": false,
+      "inputHash": "b59a95b063dbcdac4bcd4f87a42af53141a275a70bbbf5a2a77db1b965f7eeec",
+      "armBodyHashes": [
+        "0b30a8c0ba48eb8da9b8af0ad4040d704f7c4effbed79c16712a224c28a7478e",
+        "34b3bf7d449be9c2c85d4a299e11dc6dee35ef2280a69a9f4bc3508a4802688e",
+        "d95e20188e8ea7c766f102e181f7d42fa32b086135ba571eb9f436500ade615d",
+        "a12ca67f542f120f99a8028df6f703ef668f39ce4f6d5897f81816c0ecdbf720"
+      ],
+      "maxNano": [
+        37502250,
+        5480625,
+        5481000,
+        109622500
+      ],
+      "bytes": [
+        27475,
+        27461,
+        27464,
+        27465
+      ]
+    },
+    {
+      "label": "held middle shoe edit",
+      "spec": {
+        "id": "T4",
+        "profile": "A",
+        "temp": 58,
+        "query": "Change only the shoes.",
+        "target": "Replace only footwear",
+        "track": "B",
+        "condition": "clear",
+        "count": 1,
+        "needsPrior": true
+      },
+      "sourceHash": "4addae86198bdcab7ec9f4bc612e6c2e71dfe034f196cf17f3735d4457b49171",
+      "eligible": [
+        "a-white-tee",
+        "a-black-tee",
+        "a-white-oxford",
+        "a-blue-linen-shirt",
+        "a-cream-hoodie",
+        "a-black-turtleneck",
+        "a-graphic-tee",
+        "a-dark-denim",
+        "a-black-trousers",
+        "a-stone-linen-trousers",
+        "a-olive-shorts",
+        "a-black-cargos",
+        "a-wide-grey",
+        "a-white-sneakers",
+        "a-brown-boots",
+        "a-tan-suede-loafers",
+        "a-leather-sandals",
+        "a-oxfords",
+        "a-thin-boots",
+        "a-black-puffer",
+        "a-camel-coat",
+        "a-brown-suede-jacket",
+        "a-navy-rain-shell",
+        "a-olive-overshirt",
+        "a-faux-leather",
+        "a-brown-leather",
+        "a-snow-shell",
+        "a-steel-watch",
+        "a-gray-beanie",
+        "a-scarf"
+      ],
+      "historyTurns": 3,
+      "heldOut": false,
+      "inputHash": "817c8603e9a0d9c846ecc99dd1c59a5e6ef531373ec9262fbe4df9775b41898e",
+      "armBodyHashes": [
+        "994bb9d77b7f8940d797d7538c7b5b545a0dff9ccc5e3c5a9c46e4e93987d150",
+        "e9c363abb04a647e6911c771e62226b213440c70261c14cb43e4cc6e1e16dd6b",
+        "24b85351146ffd1ac1b35f6930e65d2e4424fc4bdd745ce49ca5517ace8ed8b6",
+        "dcb7f3301db8eaa40c12ae42f0373d0b0c338b74ab07b03a0a7614db7d628e71"
+      ],
+      "maxNano": [
+        36178500,
+        5260000,
+        5260375,
+        105210000
+      ],
+      "bytes": [
+        25710,
+        25696,
+        25699,
+        25700
+      ]
+    },
+    {
+      "label": "wet walking",
+      "spec": {
+        "id": "R",
+        "profile": "H",
+        "temp": 38,
+        "query": "A 45-minute walk to a matinee in wet wind, 38°F. Can you put together the most practical layers I already own?",
+        "target": "Prior H-1 holdout. Warm layers, rain uncertainty, no guaranteed wind or waterproof performance.",
+        "track": "A",
+        "condition": "rain",
+        "occasion": "matinee"
+      },
+      "sourceHash": "20a6070424e093bf9e813e36cbc0af779527f1a345c5e1615ed1091fbda7cabc",
+      "eligible": [
+        "h-charcoal-knit",
+        "h-cream-hoodie",
+        "h-black-turtleneck",
+        "h-dark-denim",
+        "h-wide-grey",
+        "h-white-sneakers",
+        "h-brown-boots",
+        "h-thin-boots",
+        "h-black-puffer",
+        "h-camel-coat",
+        "h-brown-suede-jacket",
+        "h-brown-leather",
+        "h-snow-shell",
+        "h-gray-beanie",
+        "h-scarf"
+      ],
+      "historyTurns": 0,
+      "heldOut": false,
+      "inputHash": "3b4a14406c428da4210744861ae400b464abaff20547014bb0358533562ca4b6",
+      "armBodyHashes": [
+        "d15c163477033500b79c593605bcc99a169d68a6f50846f9db87f5318790ae2c",
+        "b103f54b16956f36b28a125a4eee891ea2a25f9f646bf229214f2076742b0eac",
+        "f40f7c329c7c403e0f2289e84937c413ee66d1e06936e4d2f0cc2b0bf0927718",
+        "5d203788ad78fcf84561c75614cddc575b80c956872f523790a3a7e3acc43595"
+      ],
+      "maxNano": [
+        29109000,
+        4081750,
+        4082125,
+        81645000
+      ],
+      "bytes": [
+        16284,
+        16270,
+        16273,
+        16274
+      ]
+    },
+    {
+      "label": "holdout · minimal hosting",
+      "spec": {
+        "id": "N",
+        "profile": "B",
+        "temp": 66,
+        "query": "I am cooking for friends in a small warm kitchen. Keep sleeves manageable and the look simple.",
+        "target": "A simple warm-kitchen look, with manageable sleeves and a concrete cooking or hosting adjustment.",
+        "track": "A",
+        "required": [],
+        "avoid": [],
+        "occasion": "casual dinner"
+      },
+      "sourceHash": "f5265f5183f6c08fad2af06daef74c83244273251505ca7e0621dff82fc5085c",
+      "eligible": [
+        "b-white-tee",
+        "b-white-oxford",
+        "b-charcoal-knit",
+        "b-dark-denim",
+        "b-wide-grey",
+        "b-white-sneakers",
+        "b-tan-suede-loafers",
+        "b-brown-leather",
+        "b-scarf"
+      ],
+      "historyTurns": 0,
+      "heldOut": true,
+      "inputHash": "de0d9ebcf53da80011e53cadec47a5d268ef650de3dc46fa15c1beec515e0370",
+      "armBodyHashes": [
+        "0b08df8951576f39fc92a3ba515818cf955add3bbcf7ba19f0764678a529680e",
+        "c14b181e567276d2544936ea8bf9df18bdbd242d4803353a0046bf634740cfe1",
+        "53618a850e2f53c58aec529a550f00ec1167f49bd117944894ee7d327691c618",
+        "e65ff534ac6a65f910703a2df68306ee57ac1cecbd65ef08905e90e278e8acc4"
+      ],
+      "maxNano": [
+        26659500,
+        3673500,
+        3673875,
+        73480000
+      ],
+      "bytes": [
+        13018,
+        13004,
+        13007,
+        13008
+      ]
+    },
+    {
+      "label": "holdout · museum lights",
+      "spec": {
+        "id": "H",
+        "profile": "E",
+        "temp": 62,
+        "query": "I have a daytime exhibition and then a relaxed evening event. I want a skirt with an easy flat shoe.",
+        "target": "Pair an owned skirt and flat shoes for the exhibition and evening. Explain one coherent transition.",
+        "track": "A",
+        "occasion": "daytime event to evening event",
+        "avoid": [
+          "e-block-heels"
+        ]
+      },
+      "sourceHash": "5206f60251c0d250a37f49eda9ba2c10cc54578d1183626d3e08d81fe507043d",
+      "eligible": [
+        "e-blue-linen-shirt",
+        "e-charcoal-knit",
+        "e-cream-blouse",
+        "e-black-trousers",
+        "e-stone-linen-trousers",
+        "e-black-skirt",
+        "e-tan-suede-loafers",
+        "e-ballet-flats",
+        "e-block-heels",
+        "e-camel-coat",
+        "e-scarf",
+        "e-navy-midi"
+      ],
+      "historyTurns": 0,
+      "heldOut": true,
+      "inputHash": "75453d373f748d2d4fca02cf31c1279c427203a424d4cc8e10db2e6dcbd78ac5",
+      "armBodyHashes": [
+        "daa4a3d0327dd943d4b418bebf4a2ea58c541e99a12251575622729c4bef5ea7",
+        "1b9f03ec87db431faacdaa075ed2dcb6e4d7b5af4a4ea7d036e0ba4b6643032b",
+        "502319fba3a06321957a091250dc9313584cef96de149dfbf2f908712ac6291d",
+        "c84fbff33580c2c7702031d6a70a733b4a351929bafaf8324e5d57119d978f78"
+      ],
+      "maxNano": [
+        27788250,
+        3861625,
+        3862000,
+        77242500
+      ],
+      "bytes": [
+        14523,
+        14509,
+        14512,
+        14513
+      ]
+    },
+    {
+      "label": "three directions",
+      "spec": {
+        "id": "L",
+        "profile": "B",
+        "temp": 62,
+        "query": "Give me three genuinely different outfits for the same occasion.",
+        "target": "Three distinct complete cores, one occasion and no shopping.",
+        "track": "A",
+        "count": 3,
+        "occasion": "weekend lunch",
+        "context": "We are planning a weekend lunch."
+      },
+      "sourceHash": "080b058da55e5cef426f5d376fc19e85999468f64fd14011a0d430c9841e5499",
+      "eligible": [
+        "b-white-tee",
+        "b-white-oxford",
+        "b-charcoal-knit",
+        "b-dark-denim",
+        "b-wide-grey",
+        "b-white-sneakers",
+        "b-tan-suede-loafers",
+        "b-brown-leather",
+        "b-scarf"
+      ],
+      "historyTurns": 0,
+      "heldOut": false,
+      "inputHash": "5e605c39a15dc452ffb2af470ca90151e05f00b5d678722b5d972373ab40d575",
+      "armBodyHashes": [
+        "a59beec975d2c5b0cb1113182de06ea5ce25b22618ed17c146d540023b6c5ef1",
+        "9a3427dbd7d3cece67c750dbc047a1b2ef9ed72d3874e43c912c4e4df341f60b",
+        "801792ff7d61d4493def3986389fcc6c2cb4549544c0824aab33f1e03620ba9d",
+        "a90ec50a643e2b96e3046d40b96d2bf65b9cd2e1adc34a4ea17f42962ed4216d"
+      ],
+      "maxNano": [
+        31621500,
+        4244500,
+        4244875,
+        84900000
+      ],
+      "bytes": [
+        13490,
+        13476,
+        13479,
+        13480
+      ]
+    }
+  ],
+  "plans": {
+    "1": {
+      "coverage": [
+        "refusal gate",
+        "sparse closet gate",
+        "dual occasion regression",
+        "style preference",
+        "critique",
+        "cold edit",
+        "holdout · afternoon talk",
+        "holdout · desk to performance",
+        "large inventory"
+      ],
+      "attempts": 28,
+      "upperNano": 925913625
+    },
+    "2": {
+      "coverage": [
+        "refusal gate",
+        "sparse closet gate",
+        "dual occasion regression",
+        "style preference",
+        "critique",
+        "cold edit",
+        "holdout · afternoon talk",
+        "holdout · desk to performance",
+        "large inventory",
+        "held middle shoe edit",
+        "wet walking",
+        "holdout · minimal hosting",
+        "holdout · museum lights",
+        "three directions"
+      ],
+      "attempts": 48,
+      "upperNano": 1541992500
+    },
+    "3": {
+      "coverage": [
+        "refusal gate",
+        "sparse closet gate",
+        "dual occasion regression",
+        "style preference",
+        "critique",
+        "cold edit",
+        "holdout · afternoon talk",
+        "holdout · desk to performance",
+        "large inventory",
+        "held middle shoe edit",
+        "wet walking",
+        "holdout · minimal hosting",
+        "holdout · museum lights",
+        "three directions"
+      ],
+      "attempts": 48,
+      "upperNano": 1541992500
+    }
+  }
+}

@@ -22,6 +22,7 @@ import {
 import { filterReachableProductImageUrls, productCategoryHintsFromText } from "./auraCandidatePreview";
 import {
   canUseHmBlockedStorePreviewFallback,
+  clientLinkPreviewFromRequest,
   firstUsableProductImageCandidate,
   hmSanitizedClientPreview,
 } from "./auraUrlCandidatePreview";
@@ -209,6 +210,61 @@ describe("backend-owned product extraction migration", () => {
         "https://static.zara.net/photos/detail-1200.jpg",
       ],
     });
+  });
+
+  test("Zara ties the photo and garment to the requested color across API results", () => {
+    const product = (name: string, productId: string, color: string) => ({
+      name,
+      detail: {
+        colors: [{
+          productId,
+          name: color,
+          xmedia: [{ type: "image", url: `https://static.zara.net/photos/${productId}.jpg` }],
+        }],
+      },
+    });
+    const response = [product("Shirt", "111", "Blue"), product("Overshirt", "222", "Green")];
+    expect(parseZaraProductDetailsResponse("222", response)).toMatchObject({
+      title: "Overshirt",
+      color: "Green",
+      imageUrls: ["https://static.zara.net/photos/222.jpg"],
+    });
+    expect(parseZaraProductDetailsResponse("333", [response[0]]).imageUrls).toEqual([]);
+    expect(parseZaraProductDetailsResponse("00123456", [response[0]], { allowDefaultColor: true }).color)
+      .toBe("Blue");
+    expect(parseZaraProductDetailsResponse("00123456", response, { allowDefaultColor: true }).imageUrls)
+      .toEqual([]);
+  });
+
+  test("Zara explicit v1 requires product-scoped color and images in page metadata", () => {
+    const base = "https://www.zara.com/us/en/example-overshirt-p00123456.html";
+    const variant = base + "?v1=222";
+    const product = {
+      "@type": "Product", url: base, name: "Overshirt", color: "Blue",
+      image: "https://static.zara.net/photos/blue.jpg",
+    };
+    const html = (nodes: object[]) =>
+      "<meta property=\"og:image\" content=\"https://static.zara.net/photos/recommendation.jpg\">" +
+      `<script type="application/ld+json">${JSON.stringify(nodes)}</script>`;
+    expect(extractProductMetadataFromHtml(base, html([product])).color).toBe("Blue");
+    expect(() => extractProductMetadataFromHtml(variant, html([product]))).toThrow(ProductLinkError);
+    expect(() => extractProductImagesFromHtml(variant, html([product]))).toThrow(ProductLinkError);
+    const selected = { ...product, url: variant, color: "Green", image: "https://static.zara.net/photos/green.jpg" };
+    const variants = html([{ "@type": "ProductGroup", hasVariant: [product, selected] }]);
+    expect(extractProductMetadataFromHtml(variant, variants).color).toBe("Green");
+    expect(extractProductImagesFromHtml(variant, variants)).toEqual([selected.image]);
+    expect(() => extractProductImagesFromHtml(variant, html([{ ...selected, image: [] }]))).toThrow(ProductLinkError);
+  });
+
+  test("legacy phone evidence cannot substitute a base listing for a selected Zara variant", () => {
+    const base = "https://www.zara.com/us/en/example-overshirt-p00123456.html";
+    const review = (sourceUrl: string) => clientLinkPreviewFromRequest({
+      sourceUrl, title: "Overshirt", imageUrl: "https://static.zara.net/photos/default.jpg",
+    }, sourceUrl);
+    expect(review(base)).not.toBeNull();
+    expect(review(base + "?v1=222")).toBeNull();
+    expect(normalizeProductUrl(base + "?v1=111").normalizedUrl)
+      .not.toBe(normalizeProductUrl(base + "?v1=222").normalizedUrl);
   });
 
   test("Zara preserves the leading-zero SEO id used by the live product-details endpoint", () => {

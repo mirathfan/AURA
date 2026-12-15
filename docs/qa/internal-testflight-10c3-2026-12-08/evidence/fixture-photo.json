@@ -1,0 +1,41 @@
+{
+  "authorizedFixture": true,
+  "providerImage": false,
+  "readableMedia": [
+    {
+      "encoding": "JPEG",
+      "bytes": 26231,
+      "sha256": "2ff230c8271497e8dcb9b106bed2ad5904ce3d68db2e94b2631e0e50e0926212"
+    },
+    {
+      "encoding": "PNG",
+      "bytes": 22101,
+      "sha256": "fd70346aed734250f6b7f58e15359512c8ae5c056f810a78f38d0ece8c3e4e13"
+    },
+    {
+      "encoding": "JPEG",
+      "bytes": 29114,
+      "sha256": "9b66878e49ac3399ad83512a7f216a7cb0eadf194ffb8e4498dac484d90a1db4"
+    },
+    {
+      "encoding": "JPEG",
+      "bytes": 26231,
+      "sha256": "2ff230c8271497e8dcb9b106bed2ad5904ce3d68db2e94b2631e0e50e0926212"
+    },
+    {
+      "encoding": "PNG",
+      "bytes": 22101,
+      "sha256": "fd70346aed734250f6b7f58e15359512c8ae5c056f810a78f38d0ece8c3e4e13"
+    },
+    {
+      "encoding": "JPEG",
+      "bytes": 29114,
+      "sha256": "9b66878e49ac3399ad83512a7f216a7cb0eadf194ffb8e4498dac484d90a1db4"
+    }
+  ],
+  "newItemCount": 1,
+  "newItemReferencesStorage": true,
+  "savedNonDraft": true,
+  "persistedName": "Top",
+  "persistedColor": "White"
+}

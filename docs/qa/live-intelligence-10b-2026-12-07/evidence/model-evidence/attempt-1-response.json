@@ -1,0 +1,13 @@
+{
+  "result": {
+    "output": [
+      {
+        "content": [
+          {
+            "text": "{\"stylistMessage\":\"The black fine-knit turtleneck, black pleated trousers, and black Chelsea boots give you a clean, classy base, while the charcoal wool scarf adds warmth for Chicago tonight.\",\"outfits\":[{\"title\":\"Refined Dark Date Night\",\"vibe\":\"classy, relaxed, polished\",\"occasion\":\"dinner\",\"formality\":\"smart_casual\",\"items\":[{\"itemId\":\"a-black-turtleneck\",\"role\":\"top\",\"reason\":\"A sleek dark knit that feels elevated for dinner and works well in cold weather.\"},{\"itemId\":\"a-black-trousers\",\"role\":\"bottom\",\"reason\":\"Pleated trousers keep it smart, relaxed, and balanced with the fitted knit.\"},{\"itemId\":\"a-thin-boots\",\"role\":\"footwear\",\"reason\":\"Black Chelsea boots ground the look with a clean, versatile finish for a dinner date.\"},{\"itemId\":\"a-faux-leather\",\"role\":\"outerwear\",\"reason\":\"The oversized jacket adds warmth and a subtle statement without breaking the relaxed polish.\"},{\"itemId\":\"a-scarf\",\"role\":\"accessory\",\"reason\":\"A minimal wool scarf adds extra insulation and keeps the look understated.\"}],\"explanation\":\"This outfit leans into your darker, elevated casual style while staying warm enough for 36°F. The fitted turtleneck and relaxed trousers create the right proportion balance, and the leather outer layer makes it feel date-ready without getting too dressed up.\",\"stylingTips\":[\"Keep the turtleneck smooth and tucked cleanly.\",\"Let the trousers fall over the boots for a longer line.\",\"Use the scarf loosely rather than wrapped tight.\"],\"missingItems\":[],\"confidence\":0.91}]}"
+          }
+        ]
+      }
+    ]
+  }
+}

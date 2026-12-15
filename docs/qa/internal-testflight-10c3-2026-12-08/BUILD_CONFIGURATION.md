@@ -1,0 +1,13 @@
+# Release configuration
+
+| Item | Verified setting |
+| --- | --- |
+| App and destination | AURA, `com.kasat.aura`, intended App Store Connect record `6768546665`. Existing authenticated Apple inventory was unavailable. |
+| Version sources | Marketing version 1.0.0. The base had Expo/plist build 10 and Xcode build 9. Commit `969ed04` aligns Expo and both Xcode configurations at 11 and makes the plist read the native build setting. |
+| Candidate number | EAS records include finished build 10. Apple-side highest uploaded, processing and previously submitted numbers are **unverified**. Build 11 is provisional until App Store Connect confirms availability. |
+| EAS | The new personal-testflight profile inherits production settings and disables auto-increment. Other profiles remain unchanged. No hosted EAS build, submission or purchase was started. Local export also disabled automatic number management. |
+| Native tooling | Pinned Expo SDK 54 and checked-in native project and Podfile.lock. The Podfile fallback is iOS 15.1. Local signing used Xcode 27.2 with SDK 27.2. The exact deployed minimum and Xcode build identifier are in the [archive receipt](evidence/archive.json). |
+| EAS image | The existing SDK 54 image `macos-sequoia-15.6-xcode-26.0` is listed by [Expo](https://docs.expo.dev/build-reference/infrastructure/). The local SDK and listed image meet [Apple’s published minimum build requirements](https://developer.apple.com/support/upcoming-requirements/). No image or native project regeneration was needed. |
+| Environment | EAS production public client configuration was read privately for this build. Eight Firebase and Google sign-in values were verified in the release bundle. Firebase project identity was matched independently against the native plist. Provider credentials and raw environment files were excluded from Git. |
+
+Two earlier Xcode exports were rejected. Their signatures and plist were valid, while their embedded JavaScript had missing public Firebase values. The first stock smoke test showed an update screen. The pinned Expo exporter suppresses its automatic Metro cache reset when CI is set. The working procedure exported fresh production JavaScript and its assets with the cache cleared outside CI, verified the expected public environment, and embedded that exact output during the standard React Native/Hermes Xcode phase. The build adapter checked the source commit, bundle digest, iOS platform, Release mode and output locations. The final archive and exported IPA were checked independently. Recheck the actual embedded bundle for every future upload. The available evidence does not isolate which cache key originally retained the empty values.

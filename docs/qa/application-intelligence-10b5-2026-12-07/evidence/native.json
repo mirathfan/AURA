@@ -1,0 +1,1238 @@
+{
+  "turns": [
+    {
+      "step": "pre-date",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "the relaxed tailoring keeps it easy but still sharp for a dinner date in cool weather.",
+      "cards": [
+        {
+          "title": "Relaxed tailored dinner date",
+          "ids": [
+            "a-white-oxford",
+            "a-black-trousers",
+            "a-thin-boots",
+            "a-steel-watch"
+          ],
+          "explanation": "This pairing uses your relaxed fit preference while staying smart casual for dinner."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "pre-refusal",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "White Oxford Shirt, Black Pleated Trousers, Black Leather Oxford Shoes, Brown Leather Relaxed Jacket, Charcoal Wool Scarf.",
+      "cards": [
+        {
+          "title": "Quiet contrast",
+          "ids": [
+            "a-white-oxford",
+            "a-black-trousers",
+            "a-oxfords",
+            "a-brown-leather",
+            "a-scarf"
+          ],
+          "explanation": "The selected pieces give this outfit a clear, relaxed shape."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "v2-large",
+      "profile": "G",
+      "inventory": 320,
+      "reply": "The selected pieces give this outfit a clear, relaxed shape.",
+      "cards": [
+        {
+          "title": "Quiet contrast",
+          "ids": [
+            "g-large-001",
+            "g-large-008",
+            "g-large-013",
+            "g-large-017",
+            "g-large-022"
+          ],
+          "explanation": "The selected pieces give this outfit a clear, relaxed shape."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "v2-D-original",
+      "profile": "C",
+      "inventory": 16,
+      "reply": "The white oxford, grey wool trousers, and brown Chelsea boots are sharp for office and still relaxed enough for dinner. The camel overcoat adds a polished finish for the cool weather.",
+      "cards": [
+        {
+          "title": "Office-to-dinner tailored layers",
+          "ids": [
+            "c-white-oxford",
+            "c-wide-grey",
+            "c-brown-boots",
+            "c-camel-coat",
+            "c-steel-watch"
+          ],
+          "explanation": "This is a straightforward smart casual outfit that reads professional during the day and polished later on. The structured trousers and boots do the heavy lifting, while the oxford and overcoat keep it crisp for both settings. It suits the cool forecast better than the lighter footwear options, though the coat and boots are still not presented as protection beyond ordinary cool-weather wear."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "v2-critique",
+      "profile": "C",
+      "inventory": 16,
+      "reply": "The black turtleneck, dark indigo jeans and camel coat are strong, but the tan suede loafers feel too light for a cool dinner at a gallery. Swap in the black Chelsea boots to make it sharper and more weather-appropriate.",
+      "cards": [
+        {
+          "title": "Sharper gallery dinner edit",
+          "ids": [
+            "c-black-turtleneck",
+            "c-dark-denim",
+            "c-thin-boots",
+            "c-camel-coat"
+          ],
+          "explanation": "What is wrong with the original look is mostly the footwear: tan suede loafers read lighter and less anchored than the rest of the outfit, and suede is a weaker choice when the weather is cool. The black Chelsea boots tighten the color palette, make the outfit feel more deliberate, and work better with the black knit and camel coat."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "v2-snow",
+      "profile": "H",
+      "inventory": 16,
+      "reply": "The black down puffer, black turtleneck, dark indigo jeans, and brown Chelsea boots are your strongest snow option. It’s the most practical way to stay covered while walking outside in freezing weather. Waterproofing and icy-surface traction are not verified for Brown Leather Chelsea Boots; check before the outdoor walk.",
+      "cards": [
+        {
+          "title": "Winter walk in black and indigo",
+          "ids": [
+            "h-black-puffer",
+            "h-black-turtleneck",
+            "h-dark-denim",
+            "h-brown-boots"
+          ],
+          "explanation": "This is the best closet-only snow outfit because it combines the warmest outer layer with a warm knit base, simple straight jeans, and boots. The outfit is practical and classic."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "final-office",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "White Oxford Shirt, Black Pleated Trousers, Black Leather Oxford Shoes, Brown Leather Relaxed Jacket, Charcoal Wool Scarf.",
+      "cards": [
+        {
+          "title": "Quiet contrast",
+          "ids": [
+            "a-white-oxford",
+            "a-black-trousers",
+            "a-oxfords",
+            "a-brown-leather",
+            "a-scarf"
+          ],
+          "explanation": "The selected pieces give this outfit a clear, relaxed shape."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 1,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "final-evening",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "White Oxford Shirt, Black Pleated Trousers, Black Leather Oxford Shoes, Brown Leather Relaxed Jacket, Charcoal Wool Scarf.",
+      "cards": [
+        {
+          "title": "Quiet contrast",
+          "ids": [
+            "a-white-oxford",
+            "a-black-trousers",
+            "a-oxfords",
+            "a-brown-leather",
+            "a-scarf"
+          ],
+          "explanation": "The selected pieces give this outfit a clear, relaxed shape."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 1,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "final-refusal",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "I’ll stick to your closet.",
+      "cards": [],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 0,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "final-owned",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "White Oxford Shirt, Black Pleated Trousers, Tan Suede Loafers, Brown Leather Relaxed Jacket, Charcoal Wool Scarf.",
+      "cards": [
+        {
+          "title": "Quiet contrast",
+          "ids": [
+            "a-white-oxford",
+            "a-black-trousers",
+            "a-tan-suede-loafers",
+            "a-brown-leather",
+            "a-scarf"
+          ],
+          "explanation": "The selected pieces give this outfit a clear, relaxed shape."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 1,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "final-auth",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "I couldn't find suitable products within those constraints. Your budget has not changed.",
+      "cards": [],
+      "selected": null,
+      "generationFixtureRequests": 0,
+      "catalogFixtureRequests": 1,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "final-three",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "I found 3 closet-based options. First up: Textured relaxed dinner option.",
+      "cards": [
+        {
+          "title": "Textured relaxed dinner option",
+          "ids": [
+            "a-white-oxford",
+            "a-wide-grey",
+            "a-tan-suede-loafers",
+            "a-brown-suede-jacket"
+          ],
+          "explanation": "This version is the most fashion-forward of the three, with a roomier trouser shape and softer texture from the suede jacket and loafers. It stays dinner-appropriate without going formal."
+        },
+        {
+          "title": "Modern dark dinner look",
+          "ids": [
+            "a-black-turtleneck",
+            "a-dark-denim",
+            "a-brown-boots",
+            "a-brown-leather"
+          ],
+          "explanation": "This option leans darker and more streamlined, with enough structure for dinner without feeling dressed up. The leather jacket is the actual outer layer here, so the outfit stays cohesive for the cool forecast."
+        },
+        {
+          "title": "Relaxed tailored dinner date",
+          "ids": [
+            "a-white-oxford",
+            "a-black-trousers",
+            "a-thin-boots",
+            "a-camel-coat",
+            "a-steel-watch"
+          ],
+          "explanation": "This is the most classic dinner option: crisp white on top, tailored black below, and dark boots to keep it refined. The camel coat adds a clean outer layer for the cool evening, while the watch stays understated."
+        }
+      ],
+      "selected": "outfit-3",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 1,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "final-middle",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "Selected Modern dark dinner look.",
+      "cards": [
+        {
+          "title": "Modern dark dinner look",
+          "ids": [
+            "a-black-turtleneck",
+            "a-dark-denim",
+            "a-brown-boots",
+            "a-brown-leather"
+          ],
+          "explanation": "This option leans darker and more streamlined, with enough structure for dinner without feeling dressed up. The leather jacket is the actual outer layer here, so the outfit stays cohesive for the cool forecast."
+        }
+      ],
+      "selected": "outfit-2",
+      "generationFixtureRequests": 0,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "final-swap",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "Black Fine-Knit Turtleneck, Dark Indigo Straight Jeans, Black Leather Oxford Shoes, Brown Leather Relaxed Jacket.",
+      "cards": [
+        {
+          "title": "Quiet contrast",
+          "ids": [
+            "a-black-turtleneck",
+            "a-dark-denim",
+            "a-oxfords",
+            "a-brown-leather"
+          ],
+          "explanation": "The selected pieces give this outfit a clear, relaxed shape."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 1,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "final-undo",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "Restored the previous shoes: Brown Leather Chelsea Boots; the other pieces stay the same.",
+      "cards": [
+        {
+          "title": "Quiet contrast",
+          "ids": [
+            "a-black-turtleneck",
+            "a-dark-denim",
+            "a-brown-leather",
+            "a-brown-boots"
+          ],
+          "explanation": "Restored the previous shoes: Brown Leather Chelsea Boots; the other pieces stay the same."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 0,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "final-save",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "That outfit was already saved.",
+      "cards": [],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 0,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "clear-date",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "Try the white oxford with the black pleated trousers and black Chelsea boots; the relaxed tailoring keeps it easy but still sharp for a dinner date in cool weather.",
+      "cards": [
+        {
+          "title": "Relaxed tailored dinner date",
+          "ids": [
+            "a-white-oxford",
+            "a-black-trousers",
+            "a-thin-boots",
+            "a-steel-watch"
+          ],
+          "explanation": "This pairing uses your relaxed fit preference while staying smart casual for dinner."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 1,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "clear-refusal",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "I’ll stick to your closet.",
+      "cards": [],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 0,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "clear-D",
+      "profile": "C",
+      "inventory": 16,
+      "reply": "The white oxford, grey wool trousers, and brown Chelsea boots are sharp for office and still relaxed enough for dinner. The camel overcoat adds a polished finish for the cool weather.",
+      "cards": [
+        {
+          "title": "Office-to-dinner tailored layers",
+          "ids": [
+            "c-white-oxford",
+            "c-wide-grey",
+            "c-brown-boots",
+            "c-camel-coat",
+            "c-steel-watch"
+          ],
+          "explanation": "This is a straightforward smart casual outfit that reads professional during the day and polished later on. The structured trousers and boots do the heavy lifting, while the oxford and overcoat keep it crisp for both settings. It suits the cool forecast better than the lighter footwear options, though the coat and boots are still not presented as protection beyond ordinary cool-weather wear."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "clear-G",
+      "profile": "C",
+      "inventory": 16,
+      "reply": "The black turtleneck, dark indigo jeans and camel coat are strong, but the tan suede loafers feel too light for a cool dinner at a gallery. Swap in the black Chelsea boots to make it sharper and more weather-appropriate.",
+      "cards": [
+        {
+          "title": "Sharper gallery dinner edit",
+          "ids": [
+            "c-black-turtleneck",
+            "c-dark-denim",
+            "c-thin-boots",
+            "c-camel-coat"
+          ],
+          "explanation": "What is wrong with the original look is mostly the footwear: tan suede loafers read lighter and less anchored than the rest of the outfit, and suede is a weaker choice when the weather is cool. The black Chelsea boots tighten the color palette, make the outfit feel more deliberate, and work better with the black knit and camel coat."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "clear-E",
+      "profile": "H",
+      "inventory": 16,
+      "reply": "The black down puffer, black turtleneck, dark indigo jeans, and brown Chelsea boots are your strongest snow option. It’s the most practical way to stay covered while walking outside in freezing weather. Waterproofing and icy-surface traction are not verified for Brown Leather Chelsea Boots; check before the outdoor walk.",
+      "cards": [
+        {
+          "title": "Winter walk in black and indigo",
+          "ids": [
+            "h-black-puffer",
+            "h-black-turtleneck",
+            "h-dark-denim",
+            "h-brown-boots"
+          ],
+          "explanation": "This is the best closet-only snow outfit because it combines the warmest outer layer with a warm knit base, simple straight jeans, and boots. The outfit is practical and classic."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "screen-date",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "Try the white oxford with the black pleated trousers and black Chelsea boots; the relaxed tailoring keeps it easy but still sharp for a dinner date in cool weather.",
+      "cards": [
+        {
+          "title": "Relaxed tailored dinner date",
+          "ids": [
+            "a-white-oxford",
+            "a-black-trousers",
+            "a-thin-boots",
+            "a-steel-watch"
+          ],
+          "explanation": "This pairing uses your relaxed fit preference while staying smart casual for dinner."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 1,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "screen-refusal",
+      "profile": "A",
+      "inventory": 31,
+      "reply": "I’ll stick to your closet.",
+      "cards": [],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 0,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "screen-D",
+      "profile": "C",
+      "inventory": 16,
+      "reply": "The white oxford, grey wool trousers, and brown Chelsea boots are sharp for office and still relaxed enough for dinner. The camel overcoat adds a polished finish for the cool weather.",
+      "cards": [
+        {
+          "title": "Office-to-dinner tailored layers",
+          "ids": [
+            "c-white-oxford",
+            "c-wide-grey",
+            "c-brown-boots",
+            "c-camel-coat",
+            "c-steel-watch"
+          ],
+          "explanation": "This is a straightforward smart casual outfit that reads professional during the day and polished later on. The structured trousers and boots do the heavy lifting, while the oxford and overcoat keep it crisp for both settings. It suits the cool forecast better than the lighter footwear options, though the coat and boots are still not presented as protection beyond ordinary cool-weather wear."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "screen-G",
+      "profile": "C",
+      "inventory": 16,
+      "reply": "The black turtleneck, dark indigo jeans and camel coat are strong, but the tan suede loafers feel too light for a cool dinner at a gallery. Swap in the black Chelsea boots to make it sharper and more weather-appropriate.",
+      "cards": [
+        {
+          "title": "Sharper gallery dinner edit",
+          "ids": [
+            "c-black-turtleneck",
+            "c-dark-denim",
+            "c-thin-boots",
+            "c-camel-coat"
+          ],
+          "explanation": "What is wrong with the original look is mostly the footwear: tan suede loafers read lighter and less anchored than the rest of the outfit, and suede is a weaker choice when the weather is cool. The black Chelsea boots tighten the color palette, make the outfit feel more deliberate, and work better with the black knit and camel coat."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "screen-E",
+      "profile": "H",
+      "inventory": 16,
+      "reply": "The black down puffer, black turtleneck, dark indigo jeans, and brown Chelsea boots are your strongest snow option. It’s the most practical way to stay covered while walking outside in freezing weather. Waterproofing and icy-surface traction are not verified for Brown Leather Chelsea Boots; check before the outdoor walk.",
+      "cards": [
+        {
+          "title": "Winter walk in black and indigo",
+          "ids": [
+            "h-black-puffer",
+            "h-black-turtleneck",
+            "h-dark-denim",
+            "h-brown-boots"
+          ],
+          "explanation": "This is the best closet-only snow outfit because it combines the warmest outer layer with a warm knit base, simple straight jeans, and boots. The outfit is practical and classic."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "release-D",
+      "profile": "C",
+      "inventory": 16,
+      "reply": "The white oxford, grey wool trousers, and brown Chelsea boots are sharp for office and still relaxed enough for dinner. The camel overcoat adds a polished finish for the cool weather.",
+      "cards": [
+        {
+          "title": "Office-to-dinner tailored layers",
+          "ids": [
+            "c-white-oxford",
+            "c-wide-grey",
+            "c-brown-boots",
+            "c-camel-coat",
+            "c-steel-watch"
+          ],
+          "explanation": "This is a straightforward smart casual outfit that reads professional during the day and polished later on. The structured trousers and boots do the heavy lifting, while the oxford and overcoat keep it crisp for both settings. It suits the cool forecast better than the lighter footwear options, though the coat and boots are still not presented as protection beyond ordinary cool-weather wear."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "release-interview",
+      "profile": "C",
+      "inventory": 16,
+      "reply": "The white oxford, grey wool trousers, and brown Chelsea boots are sharp for office and still relaxed enough for dinner. The camel overcoat adds a polished finish for the cool weather.",
+      "cards": [
+        {
+          "title": "Office-to-dinner tailored layers",
+          "ids": [
+            "c-white-oxford",
+            "c-wide-grey",
+            "c-brown-boots",
+            "c-camel-coat",
+            "c-steel-watch"
+          ],
+          "explanation": "This is a straightforward smart casual outfit that reads professional during the day and polished later on. The structured trousers and boots do the heavy lifting, while the oxford and overcoat keep it crisp for both settings. It suits the cool forecast better than the lighter footwear options, though the coat and boots are still not presented as protection beyond ordinary cool-weather wear."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "release-current-interview",
+      "profile": "C",
+      "inventory": 16,
+      "reply": "I found one closet-based option: Quiet contrast.",
+      "cards": [
+        {
+          "title": "Quiet contrast",
+          "ids": [
+            "c-black-turtleneck",
+            "c-wide-grey",
+            "c-oxfords",
+            "c-brown-leather",
+            "c-scarf"
+          ],
+          "explanation": "The selected pieces give this outfit a clear, relaxed shape."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 2,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "release-current-D",
+      "profile": "C",
+      "inventory": 16,
+      "reply": "The white oxford, grey wool trousers, and brown Chelsea boots are sharp for office and still relaxed enough for dinner. The camel overcoat adds a polished finish for the cool weather.",
+      "cards": [
+        {
+          "title": "Office-to-dinner tailored layers",
+          "ids": [
+            "c-white-oxford",
+            "c-wide-grey",
+            "c-brown-boots",
+            "c-camel-coat",
+            "c-steel-watch"
+          ],
+          "explanation": "This is a straightforward smart casual outfit that reads professional during the day and polished later on. The structured trousers and boots do the heavy lifting, while the oxford and overcoat keep it crisp for both settings. It suits the cool forecast better than the lighter footwear options, though the coat and boots are still not presented as protection beyond ordinary cool-weather wear."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "release-current-G",
+      "profile": "C",
+      "inventory": 16,
+      "reply": "The black turtleneck, dark indigo jeans and camel coat are strong, but the tan suede loafers feel too light for a cool dinner at a gallery. Swap in the black Chelsea boots to make it sharper and more weather-appropriate.",
+      "cards": [
+        {
+          "title": "Sharper gallery dinner edit",
+          "ids": [
+            "c-black-turtleneck",
+            "c-dark-denim",
+            "c-thin-boots",
+            "c-camel-coat"
+          ],
+          "explanation": "What is wrong with the original look is mostly the footwear: tan suede loafers read lighter and less anchored than the rest of the outfit, and suede is a weaker choice when the weather is cool. The black Chelsea boots tighten the color palette, make the outfit feel more deliberate, and work better with the black knit and camel coat."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "release-current-refusal",
+      "profile": "C",
+      "inventory": 16,
+      "reply": "I’ll stick to your closet.",
+      "cards": [],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 0,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    },
+    {
+      "step": "release-current-snow",
+      "profile": "H",
+      "inventory": 16,
+      "reply": "The black down puffer, black turtleneck, dark indigo jeans, and brown Chelsea boots are your strongest snow option. It’s the most practical way to stay covered while walking outside in freezing weather. Waterproofing and icy-surface traction are not verified for Brown Leather Chelsea Boots; check before the outdoor walk.",
+      "cards": [
+        {
+          "title": "Winter walk in black and indigo",
+          "ids": [
+            "h-black-puffer",
+            "h-black-turtleneck",
+            "h-dark-denim",
+            "h-brown-boots"
+          ],
+          "explanation": "This is the best closet-only snow outfit because it combines the warmest outer layer with a warm knit base, simple straight jeans, and boots. The outfit is practical and classic."
+        }
+      ],
+      "selected": "outfit-1",
+      "generationFixtureRequests": 1,
+      "catalogFixtureRequests": 0,
+      "embeddingFixtureRequests": 0,
+      "persistedText": true,
+      "persistedCardOrderAndIds": true,
+      "allIdsInOwnProfile": true
+    }
+  ],
+  "transitions": [
+    {
+      "step": "pre-switchA",
+      "ok": true,
+      "observedProfile": "A",
+      "items": 31,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "pre-switchG",
+      "ok": false,
+      "observedProfile": "A",
+      "items": 31,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "pre-switchA2",
+      "ok": true,
+      "observedProfile": "A",
+      "items": 31,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-open-A",
+      "ok": false,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-reset",
+      "ok": false,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-office",
+      "ok": false,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-evening",
+      "ok": false,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-refusal",
+      "ok": false,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-shoes",
+      "ok": false,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-reauthorize",
+      "ok": false,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-reset-2",
+      "ok": false,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-three",
+      "ok": false,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-middle",
+      "ok": false,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-swap",
+      "ok": false,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-undo",
+      "ok": false,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-save",
+      "ok": false,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-closet",
+      "ok": true,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-reopen",
+      "ok": true,
+      "observedProfile": "A",
+      "items": 31,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-to-G",
+      "ok": true,
+      "observedProfile": "G",
+      "items": 320,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-to-C",
+      "ok": true,
+      "observedProfile": "C",
+      "items": 16,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-reset-C",
+      "ok": true,
+      "observedProfile": "C",
+      "items": 16,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-to-H",
+      "ok": true,
+      "observedProfile": "H",
+      "items": 16,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "v2-back-A",
+      "ok": true,
+      "observedProfile": "A",
+      "items": 31,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "final-thread-0",
+      "ok": true,
+      "observedProfile": "A",
+      "items": 31,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "final-thread-1",
+      "ok": true,
+      "observedProfile": "A",
+      "items": 31,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "final-thread-2",
+      "ok": true,
+      "observedProfile": "A",
+      "items": 31,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "final-thread-3",
+      "ok": true,
+      "observedProfile": "A",
+      "items": 31,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "matrix-G",
+      "ok": true,
+      "observedProfile": "G",
+      "items": 320,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "snapshot-G",
+      "ok": null,
+      "observedProfile": "G",
+      "items": 320,
+      "messages": 4,
+      "selected": null
+    },
+    {
+      "step": "matrix-B",
+      "ok": true,
+      "observedProfile": "B",
+      "items": 10,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "snapshot-B",
+      "ok": null,
+      "observedProfile": "B",
+      "items": 10,
+      "messages": 0,
+      "selected": null
+    },
+    {
+      "step": "matrix-A",
+      "ok": true,
+      "observedProfile": "A",
+      "items": 31,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "snapshot-A",
+      "ok": null,
+      "observedProfile": "A",
+      "items": 31,
+      "messages": 10,
+      "selected": null
+    },
+    {
+      "step": "matrix-B",
+      "ok": true,
+      "observedProfile": "B",
+      "items": 10,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "snapshot-B",
+      "ok": null,
+      "observedProfile": "B",
+      "items": 10,
+      "messages": 0,
+      "selected": null
+    },
+    {
+      "step": "matrix-inflight",
+      "ok": true,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "matrix-after-inflight",
+      "ok": true,
+      "observedProfile": "G",
+      "items": 320,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "matrix-network-down",
+      "ok": true,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "matrix-open-closet-offline",
+      "ok": true,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "matrix-signout",
+      "ok": true,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "matrix-online",
+      "ok": true,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "matrix-immediate-login",
+      "ok": true,
+      "observedProfile": "B",
+      "items": 10,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "matrix-end-A",
+      "ok": true,
+      "observedProfile": "A",
+      "items": 31,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "retry-disconnect",
+      "ok": true,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "retry-offline-J",
+      "ok": true,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "retry-disconnect",
+      "ok": true,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "retry-offline-I",
+      "ok": true,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "retry-network-restored",
+      "ok": true,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "retry-hydrated-I",
+      "ok": false,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "retry-after-native-tap-I",
+      "ok": true,
+      "observedProfile": "I",
+      "items": 32,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "retry-consent-network-off",
+      "ok": true,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    },
+    {
+      "step": "retry-consent-network-on",
+      "ok": true,
+      "observedProfile": null,
+      "items": null,
+      "messages": null,
+      "selected": null
+    }
+  ],
+  "saveSummary": {
+    "A": {
+      "saved": 1,
+      "allSavedItemsOwned": true
+    },
+    "B": {
+      "saved": 0,
+      "allSavedItemsOwned": true
+    },
+    "C": {
+      "saved": 0,
+      "allSavedItemsOwned": true
+    },
+    "G": {
+      "saved": 0,
+      "allSavedItemsOwned": true
+    },
+    "H": {
+      "saved": 0,
+      "allSavedItemsOwned": true
+    }
+  },
+  "restoredSelectionSaved": true,
+  "liveCalls": 0
+}

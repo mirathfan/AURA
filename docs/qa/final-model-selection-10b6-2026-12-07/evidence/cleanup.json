@@ -1,0 +1,15 @@
+{
+  "stoppedOwnedServices": {
+    "emu": true,
+    "metro": true,
+    "images": true,
+    "replay": true,
+    "command": true
+  },
+  "checkedPortCount": 17,
+  "newlyOccupiedPorts": [],
+  "disposableSimulatorRemoved": true,
+  "originalSimulatorStillBooted": true,
+  "clipboardUnchanged": true,
+  "temporaryBuildInputsRemovedFromCheckout": true
+}

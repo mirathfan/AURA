@@ -1,0 +1,182 @@
+[
+  {
+    "id": "A-1",
+    "requestBytes": [
+      27541
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "A-2",
+    "requestBytes": [
+      30485
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "H-1",
+    "requestBytes": [
+      17638
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "H-2",
+    "requestBytes": [
+      19652
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "E-1",
+    "requestBytes": [
+      15829
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "E-2",
+    "requestBytes": [
+      16858,
+      17463
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "B-1",
+    "requestBytes": [
+      14518
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "B-2",
+    "requestBytes": [],
+    "passGuard": true
+  },
+  {
+    "id": "C-1",
+    "requestBytes": [
+      17890
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "C-2",
+    "requestBytes": [],
+    "passGuard": true
+  },
+  {
+    "id": "D-1",
+    "requestBytes": [],
+    "passGuard": true
+  },
+  {
+    "id": "D-2",
+    "requestBytes": [],
+    "passGuard": true
+  },
+  {
+    "id": "G-1",
+    "requestBytes": [
+      33935
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "G-2",
+    "requestBytes": [
+      34549
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "F-1",
+    "requestBytes": [],
+    "passGuard": true
+  },
+  {
+    "id": "F-2",
+    "requestBytes": [],
+    "passGuard": true
+  },
+  {
+    "id": "I-1",
+    "requestBytes": [
+      23858
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "I-2",
+    "requestBytes": [
+      29576
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "J-1",
+    "requestBytes": [],
+    "passGuard": true
+  },
+  {
+    "id": "J-2",
+    "requestBytes": [
+      18198
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "old-A1",
+    "requestBytes": [
+      29348
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "old-A2",
+    "requestBytes": [
+      30316
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "old-A3",
+    "requestBytes": [],
+    "passGuard": true
+  },
+  {
+    "id": "old-A4",
+    "requestBytes": [
+      30970,
+      31656
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "old-A5",
+    "requestBytes": [],
+    "passGuard": true
+  },
+  {
+    "id": "old-A6",
+    "requestBytes": [
+      30220
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "old-holdout-rain",
+    "requestBytes": [
+      17621
+    ],
+    "passGuard": true
+  },
+  {
+    "id": "old-holdout-override",
+    "requestBytes": [
+      25907
+    ],
+    "passGuard": true
+  }
+]

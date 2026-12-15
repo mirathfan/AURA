@@ -198,21 +198,15 @@ function normalizeColor(value: string): string | null {
 }
 
 function normalizeColors(item: ClosetItemDocument): string[] {
-  const raw = collectStrings([
-    item.primaryColor,
-    item.displayColor,
-    item.colorLabel,
-    item.aiColorLabel,
-    item.colors,
-    item.displayColors,
-    item.aiColors,
-    item.pixelColors,
+  const confirmed = collectStrings([item.primaryColor, item.colors]);
+  const raw = confirmed.length ? confirmed : collectStrings([
+    item.displayColor, item.displayColors, item.colorLabel, item.aiColorLabel, item.aiColors,
   ]);
   const fromText = normalizeText([item.name, item.title].filter(Boolean).join(" "))
     .split(" ")
     .map((token) => normalizeColor(token))
     .filter((value): value is string => Boolean(value));
-  return [...new Set([...raw.map(normalizeColor), ...fromText].filter((value): value is string => Boolean(value)))]
+  return [...new Set([...raw.map(normalizeColor), ...(raw.length ? [] : fromText)].filter((value): value is string => Boolean(value)))]
     .sort((left, right) => left.localeCompare(right))
     .slice(0, 6);
 }
@@ -259,7 +253,8 @@ function inferFormality(item: ClosetItemDocument, category: ClosetItemIntelligen
 function inferWarmth(item: ClosetItemDocument, category: ClosetItemIntelligenceCategory, text: string, indexedWarmth?: number): number {
   const numeric =
     (item.warmthScore == null ? null : toNumberRange(item.warmthScore, 1, 5)) ??
-    (item.warmthPreference == null ? null : toNumberRange(item.warmthPreference, 1, 5));
+    (item.warmthPreference == null ? null : toNumberRange(item.warmthPreference, 1, 5)) ??
+    (typeof item.warmth === "number" && Number.isInteger(item.warmth) && item.warmth >= 1 && item.warmth <= 5 ? item.warmth : null);
   if (numeric) return numeric;
 
   const warmth = normalizeText(item.warmth);

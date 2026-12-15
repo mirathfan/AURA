@@ -1,0 +1,72 @@
+{
+  "suites": [
+    {
+      "suite": "beta-security",
+      "expectedChecks": 24,
+      "exitCode": 0,
+      "seconds": 9.128325700759888
+    },
+    {
+      "suite": "shopping-ownership-security",
+      "expectedChecks": 11,
+      "exitCode": 0,
+      "seconds": 1.208817958831787
+    },
+    {
+      "suite": "wardrobe-save-security",
+      "expectedChecks": 34,
+      "exitCode": 0,
+      "seconds": 1.685025930404663
+    },
+    {
+      "suite": "ai-consent",
+      "expectedChecks": 12,
+      "exitCode": 0,
+      "seconds": 5.817799091339111
+    },
+    {
+      "suite": "media-safety",
+      "expectedChecks": 22,
+      "exitCode": 0,
+      "seconds": 6.3767688274383545
+    },
+    {
+      "suite": "account-deletion",
+      "expectedChecks": 18,
+      "exitCode": 0,
+      "seconds": 9.782491207122803
+    },
+    {
+      "suite": "photo-ingestion-race",
+      "expectedChecks": 23,
+      "exitCode": 0,
+      "seconds": 8.987875938415527
+    },
+    {
+      "suite": "indexing-recovery",
+      "expectedChecks": 22,
+      "exitCode": 0,
+      "seconds": 244.76453280448914
+    },
+    {
+      "suite": "aura-session-security",
+      "expectedChecks": 12,
+      "exitCode": 0,
+      "seconds": 3.651681661605835
+    },
+    {
+      "suite": "wishlist",
+      "expectedChecks": 38,
+      "exitCode": 0,
+      "seconds": 27.75782084465027
+    },
+    {
+      "suite": "wardrobe-financial",
+      "expectedChecks": 38,
+      "exitCode": 0,
+      "seconds": 75.91417217254639
+    }
+  ],
+  "network": "Local emulators. Stock packaged Functions callable worker for wishlist and finance.",
+  "rehearsalRecoveryAndCanaryChecks": 45
+}

@@ -1,3 +1,6 @@
+import { useAccountProfileState, useProfilePreferencesState } from './useProfileState';
+import { updateBodyMeasurement, updateMeasurementUnits } from './profileMeasurements';
+import { enableWishlistPush, revokeWishlistPush, wishlistPushAvailable } from "../lib/wishlistPush";
 import { AURA_PUBLIC_DETAILS } from "@/shared/privacyPolicy";
 import { router } from "expo-router";
 import * as Clipboard from "expo-clipboard";
@@ -5,7 +8,8 @@ import Constants from "expo-constants";
 import * as ImagePicker from "expo-image-picker";
 import { sendEmailVerification, sendPasswordResetEmail, signOut, updateProfile } from "firebase/auth";
 import { collection, doc, getDoc, getDocs, limit, orderBy, query } from "firebase/firestore";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { ref } from "firebase/storage";
+import { getDownloadURLBounded as getDownloadURL, uploadBytesBounded as uploadBytes } from "../lib/storageRetryBounds";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -47,12 +51,8 @@ import { signOutGoogle } from "@/src/auth/googleAuth";
 import { Storage } from "@/src/lib/storage";
 import { clearAssistantMemory, buildCompactMemorySummary, loadAssistantProfile, loadBehaviorProfile } from "@/src/lib/assistantMemory";
 import { loadStyleProfile, loadLearnedStyleMemory, saveLearnedStyleMemory, saveStyleProfile } from "@/src/lib/auraMemory";
-import { getCachedProfilePreferences, setCachedProfilePreferences } from "@/src/lib/localCache";
 import {
   EMPTY_USER_ACCOUNT_PROFILE,
-  EMPTY_USER_PROFILE_PREFERENCES,
-  loadUserAccountProfile,
-  loadUserProfilePreferences,
   saveUserAccountProfile,
   saveUserProfilePreferences,
 } from "@/src/lib/userProfile";
@@ -63,6 +63,8 @@ import type {
   UserProfilePreferences,
 } from "@/src/types/UserProfilePreferences";
 import { emptyLearnedStyleMemory, emptyStyleProfile, type StyleProfile } from "@/shared/auraMemory";
+
+export { useAccountProfileState, useProfilePreferencesState } from './useProfileState';
 
 const BODY_FIELDS: { key: keyof UserProfilePreferences["body"]; label: string }[] = [
   { key: "height", label: "Height" },
@@ -130,7 +132,7 @@ function parseCommaText(value: string) {
 }
 
 function toInputNumber(value: number | null | undefined) {
-  return value == null ? "" : String(value);
+  return value == null ? "" : String(Math.round(value * 100) / 100);
 }
 
 function parseInputNumber(value: string) {
@@ -152,120 +154,10 @@ function firstSupportedPreferredFit(
   return (next as UserProfilePreferences["preferredFit"]) ?? null;
 }
 
-export function useProfilePreferencesState() {
-  const { user } = useAuth();
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [profile, setProfile] = useState<UserProfilePreferences>(EMPTY_USER_PROFILE_PREFERENCES);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!user?.uid) {
-      setProfile(EMPTY_USER_PROFILE_PREFERENCES);
-      setLoading(false);
-      return;
-    }
-    setProfile(EMPTY_USER_PROFILE_PREFERENCES);
-    setLoading(true);
-    void getCachedProfilePreferences(user.uid).then((cached) => {
-      if (!cancelled && cached?.data) {
-        setProfile(cached.data);
-        setLoading(false);
-      }
-    });
-    void loadUserProfilePreferences(user.uid)
-      .then((nextProfile) => {
-        if (!cancelled) setProfile(nextProfile);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          Alert.alert("Profile", "Unable to load profile.");
-          setProfile(EMPTY_USER_PROFILE_PREFERENCES);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.uid]);
-
-  const save = useCallback(async () => {
-    if (!user?.uid) {
-      Alert.alert("Profile", "Please sign in first.");
-      return;
-    }
-    try {
-      setSaving(true);
-      await saveUserProfilePreferences(user.uid, profile);
-      void setCachedProfilePreferences(user.uid, profile);
-      Alert.alert("Saved", "Profile updated.");
-    } catch {
-      Alert.alert("Save failed", "Unable to save profile.");
-    } finally {
-      setSaving(false);
-    }
-  }, [profile, user?.uid]);
-
-  return { user, loading, saving, profile, setProfile, save };
-}
-
-export function useAccountProfileState() {
-  const { user } = useAuth();
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [accountProfile, setAccountProfile] = useState<UserAccountProfile>(EMPTY_USER_ACCOUNT_PROFILE);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!user?.uid) {
-      setAccountProfile(EMPTY_USER_ACCOUNT_PROFILE);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    void loadUserAccountProfile(user.uid)
-      .then((nextProfile) => {
-        if (!cancelled) setAccountProfile(nextProfile);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          Alert.alert("Account", "Unable to load account.");
-          setAccountProfile(EMPTY_USER_ACCOUNT_PROFILE);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.uid]);
-
-  const save = useCallback(async () => {
-    if (!user?.uid) {
-      Alert.alert("Account", "Please sign in first.");
-      return;
-    }
-    try {
-      setSaving(true);
-      await saveUserAccountProfile(user.uid, accountProfile);
-      Alert.alert("Saved", "Account updated.");
-    } catch {
-      Alert.alert("Save failed", "Unable to save account.");
-    } finally {
-      setSaving(false);
-    }
-  }, [accountProfile, user?.uid]);
-
-  return { user, loading, saving, accountProfile, setAccountProfile, save };
-}
-
 export function formatBodyFitSummary(profile: UserProfilePreferences) {
   const parts = [
-    profile.body.height != null ? `${profile.body.height} ${profile.units.length}` : "",
-    profile.body.weight != null ? `${profile.body.weight} ${profile.units.weight}` : "",
+    profile.body.height != null ? `${toInputNumber(profile.body.height)} ${profile.units.length}` : "",
+    profile.body.weight != null ? `${toInputNumber(profile.body.weight)} ${profile.units.weight}` : "",
     profile.fitPreferences.tops ? humanize(profile.fitPreferences.tops) : "",
   ].filter(Boolean);
   return parts.join(" • ") || "Not set";
@@ -680,6 +572,7 @@ export function AccountScreen() {
     const uid = auth.currentUser?.uid ?? user?.uid ?? null;
     try {
       setLoggingOut(true);
+      await revokeWishlistPush();
       await signOutGoogle();
       if (uid) await Storage.clearUserScopedData(uid);
       await signOut(auth);
@@ -962,10 +855,7 @@ export function BodyFitScreen() {
               suffix={field.key === "weight" ? weightUnit : lengthUnit}
               value={toInputNumber(profile.body[field.key])}
               onChangeText={(value) =>
-                setProfile((prev) => ({
-                  ...prev,
-                  body: { ...prev.body, [field.key]: parseInputNumber(value) },
-                }))
+                setProfile((prev) => updateBodyMeasurement(prev, field.key, parseInputNumber(value)))
               }
               keyboardType="numeric"
             />
@@ -1270,7 +1160,7 @@ export function UnitsRegionScreen() {
   return (
     <ProfileSectionScreen
       title="Units & Region"
-      subtitle="Measurement labels, size regions, and money display."
+      subtitle="Measurement units, size regions, and money display."
       onSave={save}
       saving={saving}
     >
@@ -1283,7 +1173,7 @@ export function UnitsRegionScreen() {
             value={profile.units.length}
             options={LENGTH_UNIT_OPTIONS}
             onSelect={(value) =>
-              setProfile((prev) => ({ ...prev, units: { ...prev.units, length: value } }))
+              setProfile((prev) => updateMeasurementUnits(prev, { length: value }))
             }
           />
           <ProfilePillField
@@ -1291,7 +1181,7 @@ export function UnitsRegionScreen() {
             value={profile.units.weight}
             options={WEIGHT_UNIT_OPTIONS}
             onSelect={(value) =>
-              setProfile((prev) => ({ ...prev, units: { ...prev.units, weight: value } }))
+              setProfile((prev) => updateMeasurementUnits(prev, { weight: value }))
             }
           />
           <ProfilePillField
@@ -1569,11 +1459,16 @@ export function ShoppingPreferencesScreen() {
   const { user, profile, setProfile, loading } = useProfilePreferencesState();
   const { colors } = useAppTheme();
   const [saving, setSaving] = useState(false);
+  const [maximumPriceText, setMaximumPriceText] = useState<string | undefined>();
   const [status, setStatus] = useState<{ tone: "success" | "error"; message: string } | null>(null);
 
   const saveShoppingPreferences = useCallback(async () => {
     if (!user?.uid) {
       setStatus({ tone: "error", message: "Please sign in before saving shopping preferences." });
+      return;
+    }
+    if (maximumPriceText?.trim() && (!Number.isFinite(Number(maximumPriceText)) || Number(maximumPriceText) <= 0 || Number(maximumPriceText) > 100000)) {
+      setStatus({ tone: "error", message: "Enter a maximum price between 0 and 100,000, or leave it empty." });
       return;
     }
     try {
@@ -1586,7 +1481,7 @@ export function ShoppingPreferencesScreen() {
     } finally {
       setSaving(false);
     }
-  }, [profile, user?.uid]);
+  }, [maximumPriceText, profile, user?.uid]);
 
   return (
     <ProfileSectionScreen
@@ -1683,6 +1578,17 @@ export function ShoppingPreferencesScreen() {
               }))
             }
             labelFormatter={(value) => humanize(value)}
+          />
+          <ProfileInputRow
+            label={`Maximum item price (${profile.preferredCurrency ?? profile.detectedCurrency ?? "USD"})`}
+            value={maximumPriceText ?? (profile.shoppingMaxPrice == null ? "" : String(profile.shoppingMaxPrice))}
+            onChangeText={(value) => {
+              setMaximumPriceText(value);
+              setProfile((prev) => ({ ...prev,
+                shoppingMaxPrice: value.trim() && Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : null,
+              }));
+            }}
+            placeholder="Optional strict limit"
           />
           <NullableProfilePillField<SustainabilityPreference>
             label="Sustainability preference"
@@ -1841,6 +1747,12 @@ export function NotificationsScreen() {
         <ActivityIndicator color={colors.accent} />
       ) : (
         <>
+          {([["shoppingEnabled", "Shopping updates"], ["shoppingPriceDrops", "Price-drop alerts"], ["shoppingTargets", "Target-price alerts"], ["shoppingRestocks", "Restock alerts"]] as const).map(([key, label]) => <ProfileBooleanRow key={key} label={label} value={profile.notifications[key] !== false} onSet={value => setProfile(prev => ({ ...prev, notifications: { ...prev.notifications, [key]: value } }))} />)}
+          {wishlistPushAvailable() ? <ProfileBooleanRow label="Push shopping updates" value={!!profile.notifications.shoppingPush} onSet={value => {
+            if (!value) { void revokeWishlistPush().then(() => setProfile(prev => ({ ...prev, notifications: { ...prev.notifications, shoppingPush: false } }))).catch(() => Alert.alert("Push preferences", "Unable to disable push. Please try again.")); return; }
+            void enableWishlistPush().then(result => { if (result === "enabled") setProfile(prev => ({ ...prev, notifications: { ...prev.notifications, shoppingPush: true } })); else Alert.alert("Notifications are off", "You can still view shopping updates inside AURA."); }).catch(error => Alert.alert("Push preferences", error instanceof Error ? error.message : "Please try again."));
+          }} /> : null}
+          <Text style={{ color: colors.textSecondary, marginBottom: 16 }}>Choose alerts for individual products in your wishlist. Push delivery is not enabled yet; verified updates appear inside AURA.</Text>
           <ProfileBooleanRow
             label="Outfit reminders"
             value={!!profile.notifications.outfitReminders}

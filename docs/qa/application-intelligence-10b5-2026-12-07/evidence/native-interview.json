@@ -1,0 +1,38 @@
+[
+  {
+    "worker": "previously loaded",
+    "intent": "office",
+    "fixtureAttempts": [
+      {
+        "proposalOccasion": "interview",
+        "formality": "casual",
+        "repair": false,
+        "forwarded": 0
+      }
+    ],
+    "deliveredForms": [
+      "casual"
+    ]
+  },
+  {
+    "worker": "reloaded from final build",
+    "intent": "interview",
+    "fixtureAttempts": [
+      {
+        "proposalOccasion": "interview",
+        "formality": "casual",
+        "repair": false,
+        "forwarded": 0
+      },
+      {
+        "proposalOccasion": "interview",
+        "formality": "smart_casual",
+        "repair": true,
+        "forwarded": 0
+      }
+    ],
+    "deliveredForms": [
+      "smart_casual"
+    ]
+  }
+]

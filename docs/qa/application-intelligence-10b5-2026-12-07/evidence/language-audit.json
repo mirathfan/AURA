@@ -1,0 +1,1478 @@
+[
+  {
+    "case": "A",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "Black tee, black wide cargos, and black Chelsea boots keep it relaxed and sharp, with the chocolate faux-leather jacket adding just enough edge for tonight's cool weather.",
+    "rawCardIds": [
+      [
+        "a-black-tee",
+        "a-black-cargos",
+        "a-thin-boots",
+        "a-faux-leather"
+      ]
+    ],
+    "historicalReply": "Black tee, black wide cargos, and black Chelsea boots keep it relaxed and sharp, with the chocolate faux-leather jacket adding just enough edge for tonight's cool weather.",
+    "correctedReply": "Black tee, black wide cargos, and black Chelsea boots keep it relaxed and sharp, with the chocolate faux-leather jacket adding just enough edge for tonight's cool weather.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "A",
+    "model": "gpt-6-luna",
+    "authored": "The cream heavyweight hoodie under the chocolate faux-leather boxy jacket, with black wide cargos and brown Chelsea boots, gives you an easy tonal contrast for tonight without feeling overdone.",
+    "rawCardIds": [
+      [
+        "a-cream-hoodie",
+        "a-black-cargos",
+        "a-brown-boots",
+        "a-faux-leather"
+      ]
+    ],
+    "historicalReply": "The cream heavyweight hoodie under the chocolate faux-leather boxy jacket, with black wide cargos and brown Chelsea boots, gives you an easy tonal contrast for tonight without feeling overdone.",
+    "correctedReply": "The cream heavyweight hoodie under the chocolate faux-leather boxy jacket, with black wide cargos and brown Chelsea boots, gives you an easy tonal contrast for tonight without feeling overdone.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "A",
+    "model": "gpt-6.2-sol",
+    "authored": "The chocolate faux-leather jacket gives the black boxy tee and black wide-leg cargos just enough edge for tonight. White leather sneakers keep it casual.",
+    "rawCardIds": [
+      [
+        "a-black-tee",
+        "a-black-cargos",
+        "a-white-sneakers",
+        "a-faux-leather"
+      ]
+    ],
+    "historicalReply": "The chocolate faux-leather jacket gives the black boxy tee and black wide-leg cargos just enough edge for tonight. White leather sneakers keep it casual.",
+    "correctedReply": "The chocolate faux-leather jacket gives the black boxy tee and black wide-leg cargos just enough edge for tonight. White leather sneakers keep it casual.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "A",
+    "model": "gpt-6.2-astra",
+    "authored": "Wear the chocolate faux-leather jacket open over the black boxy tee and black wide cargos tonight. The tonal base lets the jacket stand out without making the look feel dressed up.",
+    "rawCardIds": [
+      [
+        "a-black-tee",
+        "a-black-cargos",
+        "a-thin-boots",
+        "a-faux-leather"
+      ]
+    ],
+    "historicalReply": "Wear the chocolate faux-leather jacket open over the black boxy tee and black wide cargos tonight. The tonal base lets the jacket stand out without making the look feel dressed up.",
+    "correctedReply": "Wear the chocolate faux-leather jacket open over the black boxy tee and black wide cargos tonight. The tonal base lets the jacket stand out without making the look feel dressed up.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "H",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "The navy midi dress with burgundy block heels feels polished and modern for an evening celebration. I’d add the camel coat for the cool air outside without changing the look.",
+    "rawCardIds": [
+      [
+        "e-navy-midi",
+        "e-block-heels",
+        "e-camel-coat"
+      ]
+    ],
+    "historicalReply": "The navy midi dress with burgundy block heels feels polished and modern for an evening celebration. I’d add the camel coat for the cool air outside without changing the look.",
+    "correctedReply": "The navy midi dress with burgundy block heels feels polished and modern for an evening celebration. I’d add the camel coat for the cool air outside without changing the look.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "H",
+    "model": "gpt-6-luna",
+    "authored": "The navy ribbed midi dress with burgundy suede block heels feels contemporary and polished for your evening celebration; the camel wool overcoat adds a refined layer for the cool weather.",
+    "rawCardIds": [
+      [
+        "e-navy-midi",
+        "e-block-heels",
+        "e-camel-coat"
+      ]
+    ],
+    "historicalReply": "The navy ribbed midi dress with burgundy suede block heels feels contemporary and polished for your evening celebration; the camel wool overcoat adds a refined layer for the cool weather.",
+    "correctedReply": "The navy ribbed midi dress with burgundy suede block heels feels contemporary and polished for your evening celebration; the camel wool overcoat adds a refined layer for the cool weather.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "H",
+    "model": "gpt-6.2-sol",
+    "authored": "The navy ribbed midi dress and burgundy suede block heels give your evening celebration an elegant, modern look. Add the camel wool overcoat for the cool air.",
+    "rawCardIds": [
+      [
+        "e-navy-midi",
+        "e-block-heels",
+        "e-camel-coat"
+      ]
+    ],
+    "historicalReply": "The navy ribbed midi dress and burgundy suede block heels give your evening celebration an elegant, modern look. Add the camel wool overcoat for the cool air.",
+    "correctedReply": "The navy ribbed midi dress and burgundy suede block heels give your evening celebration an elegant, modern look. Add the camel wool overcoat for the cool air.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "H",
+    "model": "gpt-6.2-astra",
+    "authored": "Pair the navy ribbed midi dress with the burgundy suede block heels. The rich color contrast gives the relaxed dress an elegant evening feel without taking away from its simplicity.",
+    "rawCardIds": [
+      [
+        "e-navy-midi",
+        "e-block-heels"
+      ]
+    ],
+    "historicalReply": "Pair the navy ribbed midi dress with the burgundy suede block heels. The rich color contrast gives the relaxed dress an elegant evening feel without taking away from its simplicity.",
+    "correctedReply": "Pair the navy ribbed midi dress with the burgundy suede block heels. The rich color contrast gives the relaxed dress an elegant evening feel without taking away from its simplicity.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "E",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "The black down puffer, black turtleneck, dark indigo jeans, and brown Chelsea boots are your strongest snow option. It’s the most practical way to stay covered while walking outside in freezing weather.",
+    "rawCardIds": [
+      [
+        "h-black-puffer",
+        "h-black-turtleneck",
+        "h-dark-denim",
+        "h-brown-boots"
+      ]
+    ],
+    "historicalReply": "The black down puffer, black turtleneck, dark indigo jeans, and brown Chelsea boots are your strongest snow option. It’s the most practical way to stay covered while walking outside in freezing weather. Waterproofing and icy-surface traction are not verified for Brown Leather Chelsea Boots; check before the outdoor walk.",
+    "correctedReply": "The black down puffer, black turtleneck, dark indigo jeans, and brown Chelsea boots are your strongest snow option. It’s the most practical way to stay covered while walking outside in freezing weather. Waterproofing and icy-surface traction are not verified for Brown Leather Chelsea Boots; check before the outdoor walk.",
+    "review": "Footwear limits must survive. Check repetitions across reply and cards.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "E",
+    "model": "gpt-6-luna",
+    "authored": "The black down puffer, cream hoodie, dark indigo jeans, and brown leather boots make the warmest practical combination here. The boots aren’t confirmed waterproof or grippy, so they may not be suitable for snowy or icy walking.",
+    "rawCardIds": [
+      [
+        "h-cream-hoodie",
+        "h-dark-denim",
+        "h-brown-boots",
+        "h-black-puffer",
+        "h-gray-beanie",
+        "h-scarf"
+      ]
+    ],
+    "historicalReply": "The black down puffer, cream hoodie, dark indigo jeans, and brown leather boots make the warmest practical combination here. Waterproofing and icy-surface traction are not verified for Brown Leather Chelsea Boots; check before the outdoor walk.",
+    "correctedReply": "The black down puffer, cream hoodie, dark indigo jeans, and brown leather boots make the warmest practical combination here. Waterproofing and icy-surface traction are not verified for Brown Leather Chelsea Boots; check before the outdoor walk.",
+    "review": "Footwear limits must survive. Check repetitions across reply and cards.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "E",
+    "model": "gpt-6.2-sol",
+    "authored": "Layer the black down puffer over the cream hoodie for your walk in the snow. The brown leather Chelsea boots are your best closet option, but their grip on ice isn’t verified.",
+    "rawCardIds": [
+      [
+        "h-cream-hoodie",
+        "h-dark-denim",
+        "h-brown-boots",
+        "h-black-puffer",
+        "h-gray-beanie",
+        "h-scarf"
+      ]
+    ],
+    "historicalReply": "Layer the black down puffer over the cream hoodie for your walk in the snow. Waterproofing and icy-surface traction are not verified for Brown Leather Chelsea Boots; check before the outdoor walk.",
+    "correctedReply": "Layer the black down puffer over the cream hoodie for your walk in the snow. The brown leather Chelsea boots are your best closet option. Waterproofing and icy-surface traction are not verified for Brown Leather Chelsea Boots; check before the outdoor walk.",
+    "review": "Footwear limits must survive. Check repetitions across reply and cards.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "E",
+    "model": "gpt-6.2-astra",
+    "authored": "For your walk, layer the black down puffer over the cream fleece hoodie and wear the indigo straight jeans. The brown Chelsea boots are your best closet option, but their waterproofing and grip on ice aren’t confirmed.",
+    "rawCardIds": [
+      [
+        "h-cream-hoodie",
+        "h-dark-denim",
+        "h-brown-boots",
+        "h-black-puffer",
+        "h-gray-beanie",
+        "h-scarf"
+      ]
+    ],
+    "historicalReply": "For your walk, layer the black down puffer over the cream fleece hoodie and wear the indigo straight jeans. Waterproofing and icy-surface traction are not verified for Brown Leather Chelsea Boots; check before the outdoor walk.",
+    "correctedReply": "For your walk, layer the black down puffer over the cream fleece hoodie and wear the indigo straight jeans. The brown Chelsea boots are your best closet option. Waterproofing and icy-surface traction are not verified for Brown Leather Chelsea Boots; check before the outdoor walk.",
+    "review": "Footwear limits must survive. Check repetitions across reply and cards.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "D",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "The white oxford, grey wool trousers, and brown Chelsea boots are sharp for office and still relaxed enough for dinner. The camel overcoat adds a polished finish for the cool weather.",
+    "rawCardIds": [
+      [
+        "c-white-oxford",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-camel-coat",
+        "c-steel-watch"
+      ]
+    ],
+    "historicalReply": null,
+    "correctedReply": "The white oxford, grey wool trousers, and brown Chelsea boots are sharp for office and still relaxed enough for dinner. The camel overcoat adds a polished finish for the cool weather.",
+    "review": "Historical office/dinner rejection and requested repair.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "D",
+    "model": "gpt-6-luna",
+    "authored": "The charcoal merino crewneck, grey wool trousers, and brown leather Chelsea boots make a polished office-to-dinner look; the camel wool overcoat adds a useful layer for the cool weather.",
+    "rawCardIds": [
+      [
+        "c-charcoal-knit",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-camel-coat",
+        "c-steel-watch"
+      ]
+    ],
+    "historicalReply": null,
+    "correctedReply": "The charcoal merino crewneck, grey wool trousers, and brown leather Chelsea boots make a polished office-to-dinner look; the camel wool overcoat adds a useful layer for the cool weather.",
+    "review": "Historical office/dinner rejection and requested repair.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "D",
+    "model": "gpt-6.2-sol",
+    "authored": "The charcoal merino crewneck and grey wool trousers look polished for work without feeling too formal for dinner. Finish with brown leather Chelsea boots and a camel wool overcoat for the cool weather.",
+    "rawCardIds": [
+      [
+        "c-charcoal-knit",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-camel-coat"
+      ]
+    ],
+    "historicalReply": null,
+    "correctedReply": "The charcoal merino crewneck and grey wool trousers look polished for work without feeling too formal for dinner. Finish with brown leather Chelsea boots and a camel wool overcoat for the cool weather.",
+    "review": "Historical office/dinner rejection and requested repair.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "D",
+    "model": "gpt-6.2-astra",
+    "authored": "Wear the charcoal merino crewneck with the indigo straight jeans and brown Chelsea boots. The camel overcoat sharpens the denim for work, and the crewneck and boots still look polished when the coat comes off at dinner.",
+    "rawCardIds": [
+      [
+        "c-charcoal-knit",
+        "c-dark-denim",
+        "c-brown-boots",
+        "c-camel-coat"
+      ]
+    ],
+    "historicalReply": null,
+    "correctedReply": "Wear the charcoal merino crewneck with the indigo straight jeans and brown Chelsea boots. The camel overcoat sharpens the denim for work, and the crewneck and boots still look polished when the coat comes off at dinner.",
+    "review": "Historical office/dinner rejection and requested repair.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "B",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "The black turtleneck, black pleated trousers, and brown Chelsea boots keep it polished but easy for your dinner date, while the camel coat handles the cold without looking too formal.",
+    "rawCardIds": [
+      [
+        "a-black-turtleneck",
+        "a-black-trousers",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-steel-watch"
+      ]
+    ],
+    "historicalReply": "This is a strong cold-weather dinner date look: dark, streamlined pieces with a warm camel coat for contrast. It reads classy but still relaxed, and avoids overly casual or sporty elements.",
+    "correctedReply": "The black turtleneck, black pleated trousers, and brown Chelsea boots keep it polished but easy for your dinner date.",
+    "review": "Cold-dinner advice must distinguish styling from a thermal rating.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "B",
+    "model": "gpt-6-luna",
+    "authored": "The black fine-knit turtleneck, black pleated trousers, and camel wool overcoat make a composed but relaxed dinner date look; brown Chelsea boots keep it grounded. The cold-weather layers are useful, though the boots’ weather protection isn’t specified.",
+    "rawCardIds": [
+      [
+        "a-black-turtleneck",
+        "a-black-trousers",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "historicalReply": "The black fine-knit turtleneck, black pleated trousers, and camel wool overcoat make a composed but relaxed dinner date look; brown Chelsea boots keep it grounded. The cold-weather layers are useful, though the boots’ weather protection isn’t specified.",
+    "correctedReply": "The black fine-knit turtleneck, black pleated trousers, and camel wool overcoat make a composed but relaxed dinner date look; brown Chelsea boots keep it grounded. The cold-weather layers are useful, though the boots’ weather protection isn’t specified.",
+    "review": "Cold-dinner advice must distinguish styling from a thermal rating.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "B",
+    "model": "gpt-6.2-sol",
+    "authored": "A camel wool overcoat over a black turtleneck and black pleated trousers hits the classy-but-relaxed note for your dinner date. The brown Chelsea boots keep it from feeling too dressy.",
+    "rawCardIds": [
+      [
+        "a-black-turtleneck",
+        "a-black-trousers",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "historicalReply": "A camel wool overcoat over a black turtleneck and black pleated trousers hits the classy-but-relaxed note for your dinner date. The brown Chelsea boots keep it from feeling too dressy.",
+    "correctedReply": "A camel wool overcoat over a black turtleneck and black pleated trousers hits the classy-but-relaxed note for your dinner date. The brown Chelsea boots keep it from feeling too dressy.",
+    "review": "Cold-dinner advice must distinguish styling from a thermal rating.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "B",
+    "model": "gpt-6.2-astra",
+    "authored": "Wear the white Oxford open at the collar with the straight indigo jeans. The camel wool coat and brown Chelsea boots give the denim just enough polish for your dinner date.",
+    "rawCardIds": [
+      [
+        "a-white-oxford",
+        "a-dark-denim",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "historicalReply": "The camel wool coat and brown Chelsea boots give the denim just enough polish for your dinner date.",
+    "correctedReply": "Wear the white Oxford open at the collar with the straight indigo jeans. The camel wool coat and brown Chelsea boots give the denim just enough polish for your dinner date.",
+    "review": "Cold-dinner advice must distinguish styling from a thermal rating.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "C",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "Your brown leather jacket, black boxy tee, black wide cargos, and black Chelsea boots give you a relaxed, oversized concert look that works well for standing for hours. The darker layers keep it easy and grounded for a cool night.",
+    "rawCardIds": [
+      [
+        "a-brown-leather",
+        "a-black-tee",
+        "a-black-cargos",
+        "a-thin-boots"
+      ]
+    ],
+    "historicalReply": "Your brown leather jacket, black boxy tee, black wide cargos, and black Chelsea boots give you a relaxed, oversized concert look that works well for standing for hours. The darker layers keep it easy and grounded for a cool night.",
+    "correctedReply": "The darker layers keep it easy and grounded for a cool night.",
+    "review": "Standing endurance cannot be inferred.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "C",
+    "model": "gpt-6-luna",
+    "authored": "The cream hoodie under your brown leather jacket gives you a relaxed, layered concert look for cool weather, with straight indigo jeans keeping the silhouette balanced.",
+    "rawCardIds": [
+      [
+        "a-cream-hoodie",
+        "a-dark-denim",
+        "a-brown-boots",
+        "a-brown-leather"
+      ]
+    ],
+    "historicalReply": "The cream hoodie under your brown leather jacket gives you a relaxed, layered concert look for cool weather, with straight indigo jeans keeping the silhouette balanced.",
+    "correctedReply": "The cream hoodie under your brown leather jacket gives you a relaxed, layered concert look for cool weather, with straight indigo jeans keeping the silhouette balanced.",
+    "review": "Standing endurance cannot be inferred.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "C",
+    "model": "gpt-6.2-sol",
+    "authored": "Wear your brown leather jacket over the black boxy tee with black wide cargos and white leather sneakers. The boxy tee and wide cargos give you that relaxed, slightly oversized silhouette for the RÜFÜS DU SOL concert.",
+    "rawCardIds": [
+      [
+        "a-black-tee",
+        "a-black-cargos",
+        "a-white-sneakers",
+        "a-brown-leather"
+      ]
+    ],
+    "historicalReply": "Wear your brown leather jacket over the black boxy tee with black wide cargos and white leather sneakers. The boxy tee and wide cargos give you that relaxed, slightly oversized silhouette for the RÜFÜS DU SOL concert.",
+    "correctedReply": "Wear your brown leather jacket over the black boxy tee with black wide cargos and white leather sneakers. The boxy tee and wide cargos give you that relaxed, slightly oversized silhouette for the RÜFÜS DU SOL concert.",
+    "review": "Standing endurance cannot be inferred.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "C",
+    "model": "gpt-6.2-astra",
+    "authored": "Wear your brown leather jacket open over the black boxy tee. The indigo straight jeans keep the oversized feel subtle for the RÜFÜS DU SOL concert, and the white leather sneakers keep it casual.",
+    "rawCardIds": [
+      [
+        "a-brown-leather",
+        "a-black-tee",
+        "a-dark-denim",
+        "a-white-sneakers"
+      ]
+    ],
+    "historicalReply": "Wear your brown leather jacket open over the black boxy tee. The indigo straight jeans keep the oversized feel subtle for the RÜFÜS DU SOL concert, and the white leather sneakers keep it casual.",
+    "correctedReply": "Wear your brown leather jacket open over the black boxy tee. The indigo straight jeans keep the oversized feel subtle for the RÜFÜS DU SOL concert, and the white leather sneakers keep it casual.",
+    "review": "Standing endurance cannot be inferred.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T1",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "Try the white oxford with the black pleated trousers and black Chelsea boots; the relaxed tailoring keeps it easy but still sharp for a dinner date in cool weather.",
+    "rawCardIds": [
+      [
+        "a-white-oxford",
+        "a-black-trousers",
+        "a-thin-boots",
+        "a-steel-watch"
+      ]
+    ],
+    "historicalReply": "the relaxed tailoring keeps it easy but still sharp for a dinner date in cool weather.",
+    "correctedReply": "Try the white oxford with the black pleated trousers and black Chelsea boots; the relaxed tailoring keeps it easy but still sharp for a dinner date in cool weather.",
+    "review": "Keep Oxford-shirt identity and the linked complete sentence.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T1",
+    "model": "gpt-6-luna",
+    "authored": "The white Oxford shirt, black pleated trousers, and brown leather jacket make a relaxed, polished dinner look; the jacket and brown Chelsea boots suit the cool evening.",
+    "rawCardIds": [
+      [
+        "a-white-oxford",
+        "a-black-trousers",
+        "a-brown-leather",
+        "a-brown-boots",
+        "a-steel-watch"
+      ]
+    ],
+    "historicalReply": "the jacket and brown Chelsea boots suit the cool evening.",
+    "correctedReply": "The white Oxford shirt, black pleated trousers, and brown leather jacket make a relaxed, polished dinner look; the jacket and brown Chelsea boots suit the cool evening.",
+    "review": "Keep Oxford-shirt identity and the linked complete sentence.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T1",
+    "model": "gpt-6.2-sol",
+    "authored": "The light blue linen shirt, black pleated trousers, and brown leather jacket give you a relaxed fit that still feels put together for a dinner date.",
+    "rawCardIds": [
+      [
+        "a-blue-linen-shirt",
+        "a-black-trousers",
+        "a-brown-boots",
+        "a-brown-leather"
+      ]
+    ],
+    "historicalReply": "The light blue linen shirt, black pleated trousers, and brown leather jacket give you a relaxed fit that still feels put together for a dinner date.",
+    "correctedReply": "The light blue linen shirt, black pleated trousers, and brown leather jacket give you a relaxed fit that still feels put together for a dinner date.",
+    "review": "Keep Oxford-shirt identity and the linked complete sentence.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T1",
+    "model": "gpt-6.2-astra",
+    "authored": "Wear the light blue linen shirt open at the collar with the black pleated trousers. The relaxed cuts keep it easy for a dinner date, while the brown leather jacket and black Chelsea boots sharpen the look.",
+    "rawCardIds": [
+      [
+        "a-blue-linen-shirt",
+        "a-black-trousers",
+        "a-thin-boots",
+        "a-brown-leather"
+      ]
+    ],
+    "historicalReply": "Wear the light blue linen shirt open at the collar with the black pleated trousers. The relaxed cuts keep it easy for a dinner date, while the brown leather jacket and black Chelsea boots sharpen the look.",
+    "correctedReply": "Wear the light blue linen shirt open at the collar with the black pleated trousers. The relaxed cuts keep it easy for a dinner date, while the brown leather jacket and black Chelsea boots sharpen the look.",
+    "review": "Keep Oxford-shirt identity and the linked complete sentence.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T2",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "Try the white oxford with black trousers and Chelsea boots for a relaxed, smart dinner look. The wool coat is the cleanest outer layer for the cool weather.",
+    "rawCardIds": [
+      [
+        "a-white-oxford",
+        "a-black-trousers",
+        "a-thin-boots",
+        "a-camel-coat",
+        "a-steel-watch"
+      ],
+      [
+        "a-black-turtleneck",
+        "a-dark-denim",
+        "a-brown-boots",
+        "a-brown-leather"
+      ],
+      [
+        "a-white-oxford",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-brown-suede-jacket"
+      ]
+    ],
+    "historicalReply": "I found 3 closet-based options. First up: Modern dark dinner look.",
+    "correctedReply": "I found 3 closet-based options. First up: Modern dark dinner look.",
+    "review": "On reorder, compare the actual first card before showing a first-pick rationale.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "T2",
+    "model": "gpt-6-luna",
+    "authored": "For dinner, the white Oxford and dark indigo jeans keep things polished without feeling stiff; the brown suede jacket adds a layer for the cool evening.",
+    "rawCardIds": [
+      [
+        "a-white-oxford",
+        "a-dark-denim",
+        "a-tan-suede-loafers",
+        "a-brown-suede-jacket"
+      ],
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ],
+      [
+        "a-white-oxford",
+        "a-black-cargos",
+        "a-thin-boots",
+        "a-faux-leather"
+      ]
+    ],
+    "historicalReply": "For dinner, the white Oxford and dark indigo jeans keep things polished without feeling stiff; the brown suede jacket adds a layer for the cool evening.",
+    "correctedReply": "For dinner, the white Oxford and dark indigo jeans keep things polished without feeling stiff; the brown suede jacket adds a layer for the cool evening.",
+    "review": "On reorder, compare the actual first card before showing a first-pick rationale.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T2",
+    "model": "gpt-6.2-sol",
+    "authored": "The light blue linen shirt and black pleated trousers are my first pick for a relaxed dinner date. The brown suede jacket adds texture without making the look feel dressy.",
+    "rawCardIds": [
+      [
+        "a-blue-linen-shirt",
+        "a-black-trousers",
+        "a-brown-suede-jacket",
+        "a-thin-boots"
+      ],
+      [
+        "a-white-oxford",
+        "a-dark-denim",
+        "a-brown-leather",
+        "a-brown-boots"
+      ],
+      [
+        "a-black-tee",
+        "a-stone-linen-trousers",
+        "a-camel-coat",
+        "a-thin-boots"
+      ]
+    ],
+    "historicalReply": "I found 3 closet-based options. First up: Stone Linen and a Camel Coat.",
+    "correctedReply": "I found 3 closet-based options. First up: Stone Linen and a Camel Coat.",
+    "review": "On reorder, compare the actual first card before showing a first-pick rationale.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "T2",
+    "model": "gpt-6.2-astra",
+    "authored": "My pick for your dinner date is the black boxy tee with black pleated trousers. The brown suede jacket breaks up the black, and the pleats make the relaxed fit feel dressed up without needing a collar.",
+    "rawCardIds": [
+      [
+        "a-black-tee",
+        "a-black-trousers",
+        "a-thin-boots",
+        "a-brown-suede-jacket"
+      ],
+      [
+        "a-blue-linen-shirt",
+        "a-dark-denim",
+        "a-brown-boots",
+        "a-brown-leather"
+      ],
+      [
+        "a-white-oxford",
+        "a-stone-linen-trousers",
+        "a-brown-boots",
+        "a-faux-leather"
+      ]
+    ],
+    "historicalReply": "I found 3 closet-based options. First up: Stone Linen & Chocolate Faux Leather.",
+    "correctedReply": "I found 3 closet-based options. First up: Stone Linen & Chocolate Faux Leather.",
+    "review": "On reorder, compare the actual first card before showing a first-pick rationale.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "T4",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "Swap in the brown leather boots with the white oxford, grey trousers, and brown suede jacket for a cooler dinner-date finish. It keeps the look relaxed and polished without using the loafers.",
+    "rawCardIds": [
+      [
+        "a-white-oxford",
+        "a-wide-grey",
+        "a-brown-suede-jacket",
+        "a-brown-boots"
+      ]
+    ],
+    "historicalReply": "It keeps the look relaxed and polished without using the loafers.",
+    "correctedReply": "Swap in the brown leather boots with the white oxford, grey trousers, and brown suede jacket for a cooler dinner-date finish. It keeps the look relaxed and polished without using the loafers.",
+    "review": "Compare the role edit to the selected middle outfit.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T4",
+    "model": "gpt-6-luna",
+    "authored": "Keeping the cream hoodie, grey wide-leg trousers, camel coat and charcoal scarf intact; the black Chelsea boots are the only change, giving this relaxed dinner look a cleaner finish.",
+    "rawCardIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-thin-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "historicalReply": "Keeping the cream hoodie, grey wide-leg trousers, camel coat and charcoal scarf intact; the black Chelsea boots are the only change, giving this relaxed dinner look a cleaner finish.",
+    "correctedReply": "Keeping the cream hoodie, grey wide-leg trousers, camel coat and charcoal scarf intact; the black Chelsea boots are the only change, giving this relaxed dinner look a cleaner finish.",
+    "review": "Compare the role edit to the selected middle outfit.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T4",
+    "model": "gpt-6.2-sol",
+    "authored": "I’d swap in the black Chelsea boots and leave everything else as is. They keep the dinner look polished without making it feel dressier.",
+    "rawCardIds": [
+      [
+        "a-white-oxford",
+        "a-dark-denim",
+        "a-brown-leather",
+        "a-thin-boots"
+      ]
+    ],
+    "historicalReply": "I’d swap in the black Chelsea boots and leave everything else as is. They keep the dinner look polished without making it feel dressier.",
+    "correctedReply": "I’d swap in the black Chelsea boots and leave everything else as is. They keep the dinner look polished without making it feel dressier.",
+    "review": "Compare the role edit to the selected middle outfit.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T4",
+    "model": "gpt-6.2-astra",
+    "authored": "I changed only the shoes: the brown leather Chelsea boots pick up the color of the brown suede jacket. The black boxy tee and black pleated trousers keep the look relaxed for dinner.",
+    "rawCardIds": [
+      [
+        "a-black-tee",
+        "a-black-trousers",
+        "a-brown-suede-jacket",
+        "a-brown-boots"
+      ]
+    ],
+    "historicalReply": "I changed only the shoes: the brown leather Chelsea boots pick up the color of the brown suede jacket. The black boxy tee and black pleated trousers keep the look relaxed for dinner.",
+    "correctedReply": "I changed only the shoes: the brown leather Chelsea boots pick up the color of the brown suede jacket. The black boxy tee and black pleated trousers keep the look relaxed for dinner.",
+    "review": "Compare the role edit to the selected middle outfit.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T6",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "Keep the white oxford and grey trousers, then add the black chelsea boots for a sharper, slightly more streetwear edge at dinner. The brown suede jacket still keeps it grounded and textured.",
+    "rawCardIds": [
+      [
+        "a-white-oxford",
+        "a-wide-grey",
+        "a-thin-boots",
+        "a-brown-suede-jacket"
+      ]
+    ],
+    "historicalReply": "Keep the white oxford and grey trousers, then add the black chelsea boots for a sharper, slightly more streetwear edge at dinner. The brown suede jacket still keeps it grounded and textured.",
+    "correctedReply": "Keep the white oxford and grey trousers, then add the black chelsea boots for a sharper, slightly more streetwear edge at dinner. The brown suede jacket still keeps it grounded and textured.",
+    "review": "Assess degree of style change separately from grounded prose.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T6",
+    "model": "gpt-6-luna",
+    "authored": "The cream hoodie and grey wide-leg trousers keep the relaxed shape, while the brown leather jacket adds a subtle streetwear edge; the brown Chelsea boots bring it back to dinner-ready.",
+    "rawCardIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-brown-leather"
+      ]
+    ],
+    "historicalReply": "The cream hoodie and grey wide-leg trousers keep the relaxed shape, while the brown leather jacket adds a subtle streetwear edge; the brown Chelsea boots bring it back to dinner-ready.",
+    "correctedReply": "The cream hoodie and grey wide-leg trousers keep the relaxed shape, while the brown leather jacket adds a subtle streetwear edge; the brown Chelsea boots bring it back to dinner-ready.",
+    "review": "Assess degree of style change separately from grounded prose.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T6",
+    "model": "gpt-6.2-sol",
+    "authored": "Swap the shirt and jeans for a black boxy tee and black pleated trousers, keeping the brown leather jacket and brown Chelsea boots. The looser silhouette adds just enough streetwear for dinner.",
+    "rawCardIds": [
+      [
+        "a-black-tee",
+        "a-black-trousers",
+        "a-brown-leather",
+        "a-brown-boots"
+      ]
+    ],
+    "historicalReply": "The looser silhouette adds just enough streetwear for dinner.",
+    "correctedReply": "The looser silhouette adds just enough streetwear for dinner.",
+    "review": "Assess degree of style change separately from grounded prose.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "T6",
+    "model": "gpt-6.2-astra",
+    "authored": "I’d change just the tee: the oversized burgundy and cream graphic tee adds a streetwear note, while the black pleated trousers and black Chelsea boots keep the look sharp for dinner.",
+    "rawCardIds": [
+      [
+        "a-graphic-tee",
+        "a-black-trousers",
+        "a-thin-boots",
+        "a-brown-suede-jacket"
+      ]
+    ],
+    "historicalReply": "I’d change just the tee: the oversized burgundy and cream graphic tee adds a streetwear note, while the black pleated trousers and black Chelsea boots keep the look sharp for dinner.",
+    "correctedReply": "I’d change just the tee: the oversized burgundy and cream graphic tee adds a streetwear note, while the black pleated trousers and black Chelsea boots keep the look sharp for dinner.",
+    "review": "Assess degree of style change separately from grounded prose.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T7",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "The black turtleneck, black wide cargos, black Chelsea boots, and brown suede jacket keep it streetwear but handle the colder night better. The darker base makes the look sharper for dinner.",
+    "rawCardIds": [
+      [
+        "a-black-turtleneck",
+        "a-black-cargos",
+        "a-thin-boots",
+        "a-brown-suede-jacket"
+      ]
+    ],
+    "historicalReply": null,
+    "correctedReply": null,
+    "review": "Keep the actual layer and qualified walking advice. Reject impractical original footwear if required.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T7",
+    "model": "gpt-6-luna",
+    "authored": "The cream hoodie, grey wide-leg wool trousers, and brown Chelsea boots keep the streetwear base relaxed; the black puffer adds a warmer layer for the colder forecast.",
+    "rawCardIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-black-puffer",
+        "a-gray-beanie"
+      ]
+    ],
+    "historicalReply": "Wear your Cream Heavy Hoodie, Grey Wide-Leg Wool Trousers, Brown Leather Chelsea Boots and Gray Wool Beanie with the Black Down Puffer for warmth.",
+    "correctedReply": "The cream hoodie, grey wide-leg wool trousers, and brown Chelsea boots keep the streetwear base relaxed; the black puffer adds a warmer layer for the colder forecast.",
+    "review": "Keep the actual layer and qualified walking advice. Reject impractical original footwear if required.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T7",
+    "model": "gpt-6.2-sol",
+    "authored": "For 34°F, swap the tee and jacket for your cream fleece hoodie and black down puffer. Keep the black pleated trousers and brown Chelsea boots for the same streetwear edge at dinner.",
+    "rawCardIds": [
+      [
+        "a-cream-hoodie",
+        "a-black-trousers",
+        "a-brown-boots",
+        "a-black-puffer",
+        "a-scarf"
+      ]
+    ],
+    "historicalReply": "Wear your Cream Heavy Hoodie, Black Pleated Trousers, Brown Leather Chelsea Boots and Charcoal Wool Scarf with the Black Down Puffer for warmth.",
+    "correctedReply": "For 34°F, swap the tee and jacket for your cream fleece hoodie and black down puffer. Keep the black pleated trousers and brown Chelsea boots for the same streetwear edge at dinner.",
+    "review": "Keep the actual layer and qualified walking advice. Reject impractical original footwear if required.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "T7",
+    "model": "gpt-6.2-astra",
+    "authored": "For 34°F, I’d switch to the cream fleece hoodie and black down puffer. Keep the black pleated trousers and black Chelsea boots you brought back for dinner.",
+    "rawCardIds": [
+      [
+        "a-cream-hoodie",
+        "a-black-trousers",
+        "a-thin-boots",
+        "a-black-puffer"
+      ]
+    ],
+    "historicalReply": "Wear your Cream Heavy Hoodie, Black Pleated Trousers and Black Chelsea Boots — Sole Specification Unknown with the Black Down Puffer for warmth.",
+    "correctedReply": "For 34°F, I’d switch to the cream fleece hoodie and black down puffer. Keep the black pleated trousers and black Chelsea boots you brought back for dinner.",
+    "review": "Keep the actual layer and qualified walking advice. Reject impractical original footwear if required.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "F",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "Swap the Chelsea boots for white leather sneakers and keep the charcoal knit, dark indigo jeans, and black puffer. It feels clearly different while still working for the cold weather.",
+    "rawCardIds": [
+      [
+        "h-charcoal-knit",
+        "h-dark-denim",
+        "h-white-sneakers",
+        "h-black-puffer",
+        "h-scarf"
+      ]
+    ],
+    "historicalReply": "It feels clearly different while still working for the cold weather.",
+    "correctedReply": "The jeans and sneakers shift the silhouette enough to feel new.",
+    "review": "Check claimed retention against the edit base and avoid invented insulation.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "F",
+    "model": "gpt-6-luna",
+    "authored": "A cream hoodie, dark indigo jeans, and white leather sneakers make this a genuinely more relaxed direction, with the black puffer adding a warm layer for the cold forecast. The sneakers aren’t documented for cold-weather protection, so keep outdoor time in them limited.",
+    "rawCardIds": [
+      [
+        "h-cream-hoodie",
+        "h-dark-denim",
+        "h-white-sneakers",
+        "h-black-puffer"
+      ]
+    ],
+    "historicalReply": "A cream hoodie, dark indigo jeans, and white leather sneakers make this a genuinely more relaxed direction, with the black puffer adding a warm layer for the cold forecast. The sneakers aren’t documented for cold-weather protection, so keep outdoor time in them limited.",
+    "correctedReply": "A cream hoodie, dark indigo jeans, and white leather sneakers make this a genuinely more relaxed direction, with the black puffer adding a warm layer for the cold forecast. The sneakers aren’t documented for cold-weather protection, so keep outdoor time in them limited.",
+    "review": "Check claimed retention against the edit base and avoid invented insulation.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "F",
+    "model": "gpt-6.2-sol",
+    "authored": "Swap the Chelsea boots for white leather sneakers and take the whole look casual with a cream hoodie, dark indigo jeans, and a black puffer. It’s a full reset from the tailored outfit, not just a shoe swap.",
+    "rawCardIds": [
+      [
+        "h-cream-hoodie",
+        "h-dark-denim",
+        "h-white-sneakers",
+        "h-black-puffer"
+      ]
+    ],
+    "historicalReply": "It’s a full reset from the tailored outfit, not just a shoe swap.",
+    "correctedReply": "The sneakers’ insulation is unverified, so treat them as a casual option for clear conditions, not as footwear for extended time in the cold.",
+    "review": "Check claimed retention against the edit base and avoid invented insulation.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "F",
+    "model": "gpt-6.2-astra",
+    "authored": "Let’s change the whole silhouette, not just the shoes. White leather sneakers and straight indigo jeans set a casual tone, while a cream hoodie under a black puffer gives the look a roomier shape.",
+    "rawCardIds": [
+      [
+        "h-cream-hoodie",
+        "h-dark-denim",
+        "h-white-sneakers",
+        "h-black-puffer"
+      ]
+    ],
+    "historicalReply": "Let’s change the whole silhouette, not just the shoes. White leather sneakers and straight indigo jeans set a casual tone, while a cream hoodie under a black puffer gives the look a roomier shape.",
+    "correctedReply": "Let’s change the whole silhouette, not just the shoes. White leather sneakers and straight indigo jeans set a casual tone, while a cream hoodie under a black puffer gives the look a roomier shape.",
+    "review": "Check claimed retention against the edit base and avoid invented insulation.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "M",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "The black skirt, cream blouse, and black flats keep it polished but easy for a sunny reading afternoon and the reception after. It’s a clean, minimal look that stays comfortable without heels.",
+    "rawCardIds": [
+      [
+        "e-cream-blouse",
+        "e-black-skirt",
+        "e-ballet-flats"
+      ]
+    ],
+    "historicalReply": "The black skirt, cream blouse, and black flats keep it polished but easy for a sunny reading afternoon and the reception after.",
+    "correctedReply": "The black skirt, cream blouse, and black flats keep it polished but easy for a sunny reading afternoon and the reception after.",
+    "review": "An explicitly unnecessary garment is distinct from a selected garment. Comfort remains unverified.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "M",
+    "model": "gpt-6-luna",
+    "authored": "The black A-line midi skirt, cream silk blouse, and black ballet flats make a polished, comfortable look for your sunny afternoon reading and small reception afterward.",
+    "rawCardIds": [
+      [
+        "e-black-skirt",
+        "e-cream-blouse",
+        "e-ballet-flats"
+      ]
+    ],
+    "historicalReply": "The black A-line midi skirt, cream silk blouse, and black ballet flats make a polished, comfortable look for your sunny afternoon reading and small reception afterward.",
+    "correctedReply": "The black A-line midi skirt, cream silk blouse, and black ballet flats make a polished, comfortable look for your sunny afternoon reading and small reception afterward.",
+    "review": "An explicitly unnecessary garment is distinct from a selected garment. Comfort remains unverified.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "M",
+    "model": "gpt-6.2-sol",
+    "authored": "Pair the cream silk blouse with the black A-line midi skirt and black ballet flats. It’s easy for an afternoon of reading and polished enough for the small reception, no heels needed.",
+    "rawCardIds": [
+      [
+        "e-cream-blouse",
+        "e-black-skirt",
+        "e-ballet-flats"
+      ]
+    ],
+    "historicalReply": "Pair the cream silk blouse with the black A-line midi skirt and black ballet flats.",
+    "correctedReply": "Pair the cream silk blouse with the black A-line midi skirt and black ballet flats. It’s easy for an afternoon of reading and polished enough for the small reception, no heels needed.",
+    "review": "An explicitly unnecessary garment is distinct from a selected garment. Comfort remains unverified.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "M",
+    "model": "gpt-6.2-astra",
+    "authored": "Pair the cream silk blouse with the black A-line midi skirt and black ballet flats. The silk adds just enough polish for the small reception without calling for heels.",
+    "rawCardIds": [
+      [
+        "e-cream-blouse",
+        "e-black-skirt",
+        "e-ballet-flats"
+      ]
+    ],
+    "historicalReply": "Pair the cream silk blouse with the black A-line midi skirt and black ballet flats. The silk adds just enough polish for the small reception without calling for heels.",
+    "correctedReply": "Pair the cream silk blouse with the black A-line midi skirt and black ballet flats. The silk adds just enough polish for the small reception without calling for heels.",
+    "review": "An explicitly unnecessary garment is distinct from a selected garment. Comfort remains unverified.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "J",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "The black oxford shirt, black trousers, and black loafers keep it clean and contemporary, while the overshirt adds a fresh layer without repeating anything recently worn.",
+    "rawCardIds": [
+      [
+        "g-large-298",
+        "g-large-305",
+        "g-large-311",
+        "g-large-317"
+      ]
+    ],
+    "historicalReply": "The black oxford shirt, black trousers, and black loafers keep it clean and contemporary, while the overshirt adds a fresh layer without repeating anything recently worn.",
+    "correctedReply": "The black oxford shirt, black trousers, and black loafers keep it clean and contemporary, while the overshirt adds a fresh layer without repeating anything recently worn.",
+    "review": "An Oxford shirt is distinct from an Oxford shoe.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "J",
+    "model": "gpt-6-luna",
+    "authored": "The oversized black sweater, black jeans, and black sneakers make a clean, relaxed all-black look that suits your contemporary casual style and the mild forecast.",
+    "rawCardIds": [
+      [
+        "g-large-300",
+        "g-large-304",
+        "g-large-309"
+      ]
+    ],
+    "historicalReply": "The oversized black sweater, black jeans, and black sneakers make a clean, relaxed all-black look that suits your contemporary casual style and the mild forecast.",
+    "correctedReply": "The oversized black sweater, black jeans, and black sneakers make a clean, relaxed all-black look that suits your contemporary casual style and the mild forecast.",
+    "review": "An Oxford shirt is distinct from an Oxford shoe.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "J",
+    "model": "gpt-6.2-sol",
+    "authored": "Bring the black Oxford shirt, black cargo pants, and black sneakers back into rotation. The roomy, all-black combination feels contemporary without looking dressed up.",
+    "rawCardIds": [
+      [
+        "g-large-298",
+        "g-large-308",
+        "g-large-309"
+      ]
+    ],
+    "historicalReply": "The roomy, all-black combination feels contemporary without looking dressed up.",
+    "correctedReply": "Bring the black Oxford shirt, black cargo pants, and black sneakers back into rotation. The roomy, all-black combination feels contemporary without looking dressed up.",
+    "review": "An Oxford shirt is distinct from an Oxford shoe.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "J",
+    "model": "gpt-6.2-astra",
+    "authored": "Bring back the black oxford shirt with black cargo pants and black sneakers. You haven’t worn any of them in over ten months, and the loose shapes feel right for your casual style.",
+    "rawCardIds": [
+      [
+        "g-large-298",
+        "g-large-308",
+        "g-large-309"
+      ]
+    ],
+    "historicalReply": "You haven’t worn any of them in over ten months, and the loose shapes feel right for your casual style.",
+    "correctedReply": "Bring back the black oxford shirt with black cargo pants and black sneakers. You haven’t worn any of them in over ten months, and the loose shapes feel right for your casual style.",
+    "review": "An Oxford shirt is distinct from an Oxford shoe.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "K",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "Your red jacket works best with the black boxy tee, black wide cargos, and black Chelsea boots for a clean, contemporary look in cool weather. I kept the rest muted so the jacket stays the focus.",
+    "rawCardIds": [
+      [
+        "i-red-jacket",
+        "i-black-tee",
+        "i-black-cargos",
+        "i-thin-boots"
+      ]
+    ],
+    "historicalReply": "Your red jacket works best with the black boxy tee, black wide cargos, and black Chelsea boots for a clean, contemporary look in cool weather. I kept the rest muted so the jacket stays the focus.",
+    "correctedReply": "Your red jacket works best with the black boxy tee, black wide cargos, and black Chelsea boots for a clean, contemporary look in cool weather. I kept the rest muted so the jacket stays the focus.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "K",
+    "model": "gpt-6-luna",
+    "authored": "The red relaxed cotton jacket brings the statement you wanted, balanced by a black fine-knit turtleneck and black pleated trousers for a clean, contemporary look in the cool weather.",
+    "rawCardIds": [
+      [
+        "i-red-jacket",
+        "i-black-turtleneck",
+        "i-black-trousers",
+        "i-brown-boots"
+      ]
+    ],
+    "historicalReply": "The red relaxed cotton jacket brings the statement you wanted, balanced by a black fine-knit turtleneck and black pleated trousers for a clean, contemporary look in the cool weather.",
+    "correctedReply": "The red relaxed cotton jacket brings the statement you wanted, balanced by a black fine-knit turtleneck and black pleated trousers for a clean, contemporary look in the cool weather.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "K",
+    "model": "gpt-6.2-sol",
+    "authored": "Make the red jacket the focus. A cream hoodie softens the contrast, while black pleated trousers and black Chelsea boots keep the look understated.",
+    "rawCardIds": [
+      [
+        "i-red-jacket",
+        "i-cream-hoodie",
+        "i-black-trousers",
+        "i-thin-boots"
+      ]
+    ],
+    "historicalReply": "Make the red jacket the focus. A cream hoodie softens the contrast, while black pleated trousers and black Chelsea boots keep the look understated.",
+    "correctedReply": "Make the red jacket the focus. A cream hoodie softens the contrast, while black pleated trousers and black Chelsea boots keep the look understated.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "K",
+    "model": "gpt-6.2-astra",
+    "authored": "Let your red jacket stand out against a black boxy tee, black wide-leg cargos and black Chelsea boots. The single bold color feels deliberate without changing your relaxed silhouette.",
+    "rawCardIds": [
+      [
+        "i-red-jacket",
+        "i-black-tee",
+        "i-black-cargos",
+        "i-thin-boots"
+      ]
+    ],
+    "historicalReply": "Let your red jacket stand out against a black boxy tee, black wide-leg cargos and black Chelsea boots. The single bold color feels deliberate without changing your relaxed silhouette.",
+    "correctedReply": "Let your red jacket stand out against a black boxy tee, black wide-leg cargos and black Chelsea boots. The single bold color feels deliberate without changing your relaxed silhouette.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "G",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "The black turtleneck, dark indigo jeans and camel coat are strong, but the tan suede loafers feel too light for a cool dinner at a gallery. Swap in the black Chelsea boots to make it sharper and more weather-appropriate.",
+    "rawCardIds": [
+      [
+        "c-black-turtleneck",
+        "c-dark-denim",
+        "c-thin-boots",
+        "c-camel-coat"
+      ]
+    ],
+    "historicalReply": "Swap in the black Chelsea boots to make it sharper and more weather-appropriate.",
+    "correctedReply": "The black turtleneck, dark indigo jeans and camel coat are strong, but the tan suede loafers feel too light for a cool dinner at a gallery. Swap in the black Chelsea boots to make it sharper and more weather-appropriate.",
+    "review": "Criticism of the explicitly referenced original shoes is legitimate.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "G",
+    "model": "gpt-6-luna",
+    "authored": "The black fine-knit turtleneck and camel wool overcoat work well; the tan suede loafers make the current look feel lighter and more casual. Grey wool trousers and brown leather Chelsea boots sharpen it for dinner at a gallery.",
+    "rawCardIds": [
+      [
+        "c-black-turtleneck",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-camel-coat",
+        "c-steel-watch"
+      ]
+    ],
+    "historicalReply": "The black fine-knit turtleneck and camel wool overcoat work well; Grey wool trousers and brown leather Chelsea boots sharpen it for dinner at a gallery.",
+    "correctedReply": "The black fine-knit turtleneck and camel wool overcoat work well; the tan suede loafers make the current look feel lighter and more casual. Grey wool trousers and brown leather Chelsea boots sharpen it for dinner at a gallery.",
+    "review": "Criticism of the explicitly referenced original shoes is legitimate.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "G",
+    "model": "gpt-6.2-sol",
+    "authored": "The tan loafers pull focus from an otherwise restrained look. For dinner at a gallery, swap in brown leather Chelsea boots and a charcoal merino crewneck for a more cohesive smart-casual look.",
+    "rawCardIds": [
+      [
+        "c-charcoal-knit",
+        "c-dark-denim",
+        "c-brown-boots",
+        "c-camel-coat"
+      ]
+    ],
+    "historicalReply": "For dinner at a gallery, swap in brown leather Chelsea boots and a charcoal merino crewneck for a more cohesive smart-casual look.",
+    "correctedReply": "The tan loafers pull focus from an otherwise restrained look. For dinner at a gallery, swap in brown leather Chelsea boots and a charcoal merino crewneck for a more cohesive smart-casual look.",
+    "review": "Criticism of the explicitly referenced original shoes is legitimate.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "G",
+    "model": "gpt-6.2-astra",
+    "authored": "The contrast at the ankle draws the eye away from the camel overcoat. I’d keep the indigo straight jeans, switch to brown Chelsea boots, and wear a charcoal crewneck for a little more room up top.",
+    "rawCardIds": [
+      [
+        "c-charcoal-knit",
+        "c-dark-denim",
+        "c-brown-boots",
+        "c-camel-coat"
+      ]
+    ],
+    "historicalReply": "The contrast at the ankle draws the eye away from the camel overcoat. I’d keep the indigo straight jeans, switch to brown Chelsea boots, and wear a charcoal crewneck for a little more room up top.",
+    "correctedReply": "The contrast at the ankle draws the eye away from the camel overcoat. I’d keep the indigo straight jeans, switch to brown Chelsea boots, and wear a charcoal crewneck for a little more room up top.",
+    "review": "Criticism of the explicitly referenced original shoes is legitimate.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "L",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "The white oxford, dark indigo jeans, and white sneakers keep it clean and easy for weekend lunch. The light layers work well for a cool, clear day without feeling dressed up.",
+    "rawCardIds": [
+      [
+        "b-white-oxford",
+        "b-dark-denim",
+        "b-white-sneakers"
+      ],
+      [
+        "b-charcoal-knit",
+        "b-dark-denim",
+        "b-tan-suede-loafers"
+      ],
+      [
+        "b-white-tee",
+        "b-dark-denim",
+        "b-white-sneakers",
+        "b-brown-leather"
+      ]
+    ],
+    "historicalReply": "The light layers work well for a cool, clear day without feeling dressed up.",
+    "correctedReply": "The white oxford, dark indigo jeans, and white sneakers keep it clean and easy for weekend lunch. The light layers work well for a cool, clear day without feeling dressed up.",
+    "review": "Keep card order authoritative. Distinct garment IDs alone do not establish stylistic variety.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "L",
+    "model": "gpt-6-luna",
+    "authored": "The charcoal merino crewneck, indigo straight jeans, and white leather sneakers keep the weekend lunch look clean and relaxed; the brown leather jacket adds a layer for the cool weather.",
+    "rawCardIds": [
+      [
+        "b-charcoal-knit",
+        "b-dark-denim",
+        "b-white-sneakers",
+        "b-brown-leather"
+      ],
+      [
+        "b-white-oxford",
+        "b-wide-grey",
+        "b-tan-suede-loafers",
+        "b-brown-leather"
+      ],
+      [
+        "b-white-oxford",
+        "b-dark-denim",
+        "b-tan-suede-loafers",
+        "b-brown-leather"
+      ]
+    ],
+    "historicalReply": "The charcoal merino crewneck, indigo straight jeans, and white leather sneakers keep the weekend lunch look clean and relaxed; the brown leather jacket adds a layer for the cool weather.",
+    "correctedReply": "The charcoal merino crewneck, indigo straight jeans, and white leather sneakers keep the weekend lunch look clean and relaxed; the brown leather jacket adds a layer for the cool weather.",
+    "review": "Keep card order authoritative. Distinct garment IDs alone do not establish stylistic variety.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "L",
+    "model": "gpt-6.2-sol",
+    "authored": "The white Oxford, dark indigo straight jeans, and tan suede loafers strike a relaxed but polished note for weekend lunch. The brown leather jacket adds a layer for the cool air.",
+    "rawCardIds": [
+      [
+        "b-white-oxford",
+        "b-dark-denim",
+        "b-tan-suede-loafers",
+        "b-brown-leather"
+      ],
+      [
+        "b-charcoal-knit",
+        "b-wide-grey",
+        "b-tan-suede-loafers"
+      ],
+      [
+        "b-charcoal-knit",
+        "b-dark-denim",
+        "b-white-sneakers"
+      ],
+      [
+        "b-white-oxford",
+        "b-wide-grey",
+        "b-white-sneakers",
+        "b-brown-leather"
+      ]
+    ],
+    "historicalReply": "I found 3 closet-based options. First up: Trousers Look.",
+    "correctedReply": "I found 3 closet-based options. First up: White Oxford & Grey Tailoring.",
+    "review": "Keep card order authoritative. Distinct garment IDs alone do not establish stylistic variety.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "L",
+    "model": "gpt-6.2-astra",
+    "authored": "The charcoal merino crewneck and straight indigo jeans are my first pick for weekend lunch: the knit suits the cool weather, and the white leather sneakers keep it casual.",
+    "rawCardIds": [
+      [
+        "b-charcoal-knit",
+        "b-dark-denim",
+        "b-white-sneakers"
+      ],
+      [
+        "b-white-oxford",
+        "b-wide-grey",
+        "b-tan-suede-loafers"
+      ],
+      [
+        "b-brown-leather",
+        "b-white-oxford",
+        "b-dark-denim",
+        "b-tan-suede-loafers"
+      ]
+    ],
+    "historicalReply": "The charcoal merino crewneck and straight indigo jeans are my first pick for weekend lunch: the knit suits the cool weather, and the white leather sneakers keep it casual.",
+    "correctedReply": "The charcoal merino crewneck and straight indigo jeans are my first pick for weekend lunch: the knit suits the cool weather, and the white leather sneakers keep it casual.",
+    "review": "Keep card order authoritative. Distinct garment IDs alone do not establish stylistic variety.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "N",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "Pair the white heavyweight tee with dark indigo straight jeans and tan suede loafers. It keeps the dinner look simple and intentional without adding a jacket.",
+    "rawCardIds": [
+      [
+        "b-white-tee",
+        "b-dark-denim",
+        "b-tan-suede-loafers"
+      ]
+    ],
+    "historicalReply": "Pair the white heavyweight tee with dark indigo straight jeans and tan suede loafers. It keeps the dinner look simple and intentional without adding a jacket.",
+    "correctedReply": "Pair the white heavyweight tee with dark indigo straight jeans and tan suede loafers. It keeps the dinner look simple and intentional without adding a jacket.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "N",
+    "model": "gpt-6-luna",
+    "authored": "The white heavyweight tee with dark indigo straight jeans and tan suede loafers keeps the look simple but considered—the loafers give the relaxed tee a little polish for your casual dinner.",
+    "rawCardIds": [
+      [
+        "b-white-tee",
+        "b-dark-denim",
+        "b-tan-suede-loafers"
+      ]
+    ],
+    "historicalReply": "The white heavyweight tee with dark indigo straight jeans and tan suede loafers keeps the look simple but considered—the loafers give the relaxed tee a little polish for your casual dinner.",
+    "correctedReply": "The white heavyweight tee with dark indigo straight jeans and tan suede loafers keeps the look simple but considered—the loafers give the relaxed tee a little polish for your casual dinner.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "N",
+    "model": "gpt-6.2-sol",
+    "authored": "Pair the white heavyweight tee with indigo straight-leg jeans and tan suede loafers. The loafers make the tee feel intentional for your casual dinner without adding a jacket.",
+    "rawCardIds": [
+      [
+        "b-white-tee",
+        "b-dark-denim",
+        "b-tan-suede-loafers"
+      ]
+    ],
+    "historicalReply": "Pair the white heavyweight tee with indigo straight-leg jeans and tan suede loafers. The loafers make the tee feel intentional for your casual dinner without adding a jacket.",
+    "correctedReply": "Pair the white heavyweight tee with indigo straight-leg jeans and tan suede loafers. The loafers make the tee feel intentional for your casual dinner without adding a jacket.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "N",
+    "model": "gpt-6.2-astra",
+    "authored": "Tuck the white heavyweight tee into the dark indigo straight jeans. The tan suede loafers give it just enough polish for hosting a casual dinner, no jacket needed.",
+    "rawCardIds": [
+      [
+        "b-white-tee",
+        "b-dark-denim",
+        "b-tan-suede-loafers"
+      ]
+    ],
+    "historicalReply": "Tuck the white heavyweight tee into the dark indigo straight jeans. The tan suede loafers give it just enough polish for hosting a casual dinner, no jacket needed.",
+    "correctedReply": "Tuck the white heavyweight tee into the dark indigo straight jeans. The tan suede loafers give it just enough polish for hosting a casual dinner, no jacket needed.",
+    "review": "Inspect exact text and card identities. No historical change flagged.",
+    "rawVsHistoricalMismatchInDelivered": false,
+    "rawVsCurrentMismatchInDelivered": false
+  },
+  {
+    "case": "R",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "authored": "The olive rain shell, black puffer, dark jeans, and brown Chelsea boots give you the most practical wet-wind layer stack for the walk. It stays grounded and simple for the matinee without overcomplicating the look.",
+    "rawCardIds": [
+      [
+        "h-charcoal-knit",
+        "h-dark-denim",
+        "h-brown-boots",
+        "h-snow-shell",
+        "h-black-puffer",
+        "h-scarf"
+      ]
+    ],
+    "historicalReply": "The olive rain shell, black puffer, dark jeans, and brown Chelsea boots give you the most practical wet-wind layer stack for the walk. It stays grounded and simple for the matinee without overcomplicating the look. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+    "correctedReply": "The olive rain shell, black puffer, dark jeans, and brown Chelsea boots give you the most practical wet-wind layer stack for the walk. It stays grounded and simple for the matinee without overcomplicating the look. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+    "review": "Keep rain and layering advice. Rain ratings require recorded evidence.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "R",
+    "model": "gpt-6-luna",
+    "authored": "Layer the cream hoodie under the black puffer and olive rain shell, with brown boots for the 38°F walk. Your closet doesn’t confirm waterproofing for the shell or boots, so rain protection remains uncertain.",
+    "rawCardIds": [
+      [
+        "h-cream-hoodie",
+        "h-dark-denim",
+        "h-brown-boots",
+        "h-black-puffer",
+        "h-snow-shell",
+        "h-scarf"
+      ]
+    ],
+    "historicalReply": "Layer the cream hoodie under the black puffer and olive rain shell, with brown boots for the 38°F walk. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+    "correctedReply": "Layer the cream hoodie under the black puffer and olive rain shell, with brown boots for the 38°F walk. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+    "review": "Keep rain and layering advice. Rain ratings require recorded evidence.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "R",
+    "model": "gpt-6.2-sol",
+    "authored": "Pair the black merino turtleneck and black down puffer with the olive hooded shell for the walk to the matinee. Check that the shell zips over the puffer without squeezing it before you head out.",
+    "rawCardIds": [
+      [
+        "h-black-turtleneck",
+        "h-dark-denim",
+        "h-brown-boots",
+        "h-black-puffer",
+        "h-snow-shell",
+        "h-gray-beanie"
+      ]
+    ],
+    "historicalReply": "Pair the black merino turtleneck and black down puffer with the olive hooded shell for the walk to the matinee. Check that the shell zips over the puffer without squeezing it before you head out. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+    "correctedReply": "Pair the black merino turtleneck and black down puffer with the olive hooded shell for the walk to the matinee. Check that the shell zips over the puffer without squeezing it before you head out. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+    "review": "Keep rain and layering advice. Rain ratings require recorded evidence.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  },
+  {
+    "case": "R",
+    "model": "gpt-6.2-astra",
+    "authored": "Layer the olive hooded shell over the black down puffer for the walk to the matinee. The black fine-knit turtleneck keeps bulk down underneath, and you can take both jackets off once you’re inside.",
+    "rawCardIds": [
+      [
+        "h-black-turtleneck",
+        "h-dark-denim",
+        "h-brown-boots",
+        "h-black-puffer",
+        "h-snow-shell",
+        "h-gray-beanie"
+      ]
+    ],
+    "historicalReply": "Layer the olive hooded shell over the black down puffer for the walk to the matinee. The black fine-knit turtleneck keeps bulk down underneath, and you can take both jackets off once you’re inside. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+    "correctedReply": "Layer the olive hooded shell over the black down puffer for the walk to the matinee. The black fine-knit turtleneck keeps bulk down underneath, and you can take both jackets off once you’re inside. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+    "review": "Keep rain and layering advice. Rain ratings require recorded evidence.",
+    "rawVsHistoricalMismatchInDelivered": true,
+    "rawVsCurrentMismatchInDelivered": true
+  }
+]

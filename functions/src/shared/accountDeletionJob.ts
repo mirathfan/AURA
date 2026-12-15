@@ -1,8 +1,10 @@
+import { cleanupWishlistSubscriptions } from "../products/wishlistNotifications";
 import { createHash, randomUUID } from "node:crypto";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { HttpsError } from "firebase-functions/v2/https";
+import { isPersonalStaging } from "./personalStaging";
 import { deletionRef } from "./accountLifecycle";
 import { deleteDocumentTree } from "./deleteDocumentTree";
 import { RATE_LIMITS, redactUid } from "./rateLimit";
@@ -31,6 +33,11 @@ export async function beginAccountDeletion(uid: string, allowAppleFallback: bool
       throw new HttpsError("failed-precondition", "Apple authorization needs attention. You may continue with manual Apple revocation.", { code: "APPLE_REVOCATION_REQUIRED" });
     }
     const status: DeletionStatus = { state: "deleting", stage: "firestore", apple };
+    // Storage can read only membership and the per-item fence for item creates.
+    // Close uploads atomically with acceptance. Keep deletion status accessible.
+    if (isPersonalStaging()) {
+      tx.update(getFirestore().doc(`stagingMembers/${uid}`), { itemUploadsEnabled: false });
+    }
     tx.create(ref, { ...status, createdAt: Timestamp.now(), dueAt: Timestamp.now(), attempts: 0 });
     return status;
   });
@@ -53,7 +60,7 @@ async function deleteRateLimits(uid: string) {
 }
 export type CleanupOperations = Record<DeletionStage, (uid: string) => Promise<unknown>>;
 export const cleanupOperations: CleanupOperations = {
-  firestore: (uid) => deleteDocumentTree(getFirestore().doc(`users/${uid}`)),
+  firestore: async (uid) => { await cleanupWishlistSubscriptions(uid); await deleteDocumentTree(getFirestore().doc(`users/${uid}`)); },
   storage: deleteUserStorageFiles,
   rate_limits: deleteRateLimits,
   settle: async () => undefined,
@@ -63,6 +70,7 @@ export const cleanupOperations: CleanupOperations = {
     }
   },
   verify: async (uid) => {
+    await cleanupWishlistSubscriptions(uid);
     // Final sweep also covers an object completing during the earlier pass.
     await deleteUserStorageFiles(uid);
     await deleteDocumentTree(getFirestore().doc(`users/${uid}`));

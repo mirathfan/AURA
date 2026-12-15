@@ -5,7 +5,7 @@ const CUTOUT_NORMALIZE_LOG = "[CUTOUT_NORMALIZE]";
 const DEBUG_CUTOUT_NORMALIZE =
   __DEV__ && process.env.EXPO_PUBLIC_CUTOUT_NORMALIZE_DEBUG === "1";
 const MIN_CANVAS_EDGE = 640;
-const MAX_CANVAS_EDGE = 1400;
+const MAX_CANVAS_EDGE = 2048;
 
 export type CutoutBoundsInput = {
   cutoutUri: string;

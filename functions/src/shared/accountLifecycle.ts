@@ -1,3 +1,4 @@
+import { isPersonalStaging } from "./personalStaging";
 import { assertMediaUnlocked, assertMediaAttachable } from "./mediaSafety";
 import { getFirestore, type DocumentReference, type DocumentData, type SetOptions, type Transaction, type Firestore } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
@@ -14,6 +15,7 @@ export function isAccountDeleting(error: unknown): boolean {
   return (error as { details?: { code?: string } })?.details?.code === "ACCOUNT_DELETING";
 }
 export async function assertAccountActive(uid: string) {
+  if (isPersonalStaging() && (await getFirestore().doc("stagingMembers/"+uid).get()).get("enabled")!==true) throw new HttpsError("permission-denied","Personal staging access required.");
   if ((await deletionRef(uid).get()).exists) throw accountDeleting();
 }
 // Reading the fence inside the SAME transaction as writes serializes them with

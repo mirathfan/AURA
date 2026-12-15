@@ -5,6 +5,25 @@ import {
 import { resolveReferencedOutfit } from "@/src/lib/auraAgentActions";
 import type { AuraAgentOutfit, AuraAgentResponse } from "@/src/types/auraAgent";
 
+it.each([
+  "Give me a different everyday outfit using clothes I have not worn recently.",
+  "What should I wear today?", "Can I wear sneakers for dinner?",
+  "Which clothes have I worn the least?", "I have not worn this today.",
+  "Don't log this outfit as worn.", "Style something I wore last week differently.",
+])("does not mutate wear/calendar state for an advisory request: %s", (query) => {
+  expect(parseOutfitDateInstruction(query).intent).toBe("unknown");
+});
+
+it.each([
+  ["Please log this outfit as worn today", "wore"],
+  ["Can you mark this as worn yesterday?", "wore"],
+  ["I have worn this today", "wore"],
+  ["Please plan this for tomorrow", "plan"],
+  ["I want to wear this next Friday", "plan"],
+])("retains explicit calendar actions: %s", (query, intent) => {
+  expect(parseOutfitDateInstruction(query).intent).toBe(intent);
+});
+
 const NOW = new Date("2026-06-01T17:00:00.000Z");
 
 function outfit(id: string): AuraAgentOutfit {

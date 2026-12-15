@@ -21,7 +21,7 @@ export const AddItemDetailsPanel = React.memo(function AddItemDetailsPanel({
   const categoryLabel = state.category ? titleCaseLabel(state.category) : "Choose category";
   const subCategoryOptions = derived.SUB_CATEGORIES[derived.selectedCategory] ?? [];
   const visibleSubCategories = compactOptions(subCategoryOptions, state.subCategory, showAllSubCategories ? 100 : 5);
-  const colorOptions = compactOptions(derived.colorOptions, state.selectedColors[0], showAllColors ? 100 : 6);
+  const colorOptions = Array.from(new Set<string>([...compactOptions(derived.colorOptions, state.selectedColors[0], showAllColors ? 100 : 6), ...state.selectedColors]));
   const selectedColorLabel = state.selectedColors.length ? state.selectedColors.join(" / ") : "Choose color";
   const aiStatusColor =
     derived.aiStatusPill.tone === "error"
@@ -44,26 +44,12 @@ export const AddItemDetailsPanel = React.memo(function AddItemDetailsPanel({
                 Details
               </Text>
               <Text style={{ color: colors.textSecondary, fontSize: 13, lineHeight: 18 }} numberOfLines={2}>
-                Required fields are grouped here.
+                Check the name, category and colors.
               </Text>
             </View>
-            <View
-              style={{
-                maxWidth: 190,
-                minHeight: 30,
-                paddingHorizontal: 10,
-                borderRadius: 999,
-                alignItems: "center",
-                justifyContent: "center",
-                borderWidth: 1,
-                borderColor: "rgba(251,228,216,0.10)",
-                backgroundColor: "rgba(43,18,76,0.34)",
-              }}
-            >
-              <Text style={{ color: aiStatusColor, fontSize: 11.5, lineHeight: 15, fontWeight: "900" }} numberOfLines={1}>
-                {derived.aiStatusPill.label}
-              </Text>
-            </View>
+            <Text style={{ color: aiStatusColor, fontSize: 12, fontWeight: "700", flexShrink: 1 }}>
+              {derived.aiStatusPill.tone === "ready" ? "AI suggestions" : derived.aiStatusPill.label}
+            </Text>
           </View>
 
           {derived.canApplyAiSuggestions ? (
@@ -91,7 +77,7 @@ export const AddItemDetailsPanel = React.memo(function AddItemDetailsPanel({
 
         <View style={{ gap: 12 }}>
           <Field
-            label="Brand"
+            label="Brand (optional)"
             right={
               !String(state.brand ?? "").trim() ? (
                 <InlineTextAction
@@ -110,7 +96,7 @@ export const AddItemDetailsPanel = React.memo(function AddItemDetailsPanel({
                 actions.markUserEdited("brand");
                 actions.setBrand(value);
               }}
-              placeholder="e.g., Uniqlo"
+              placeholder="Unknown"
             />
             {state.detectedBrand ? (
               <Text style={{ color: colors.textSecondary, fontSize: 12, lineHeight: 17 }}>
@@ -120,7 +106,6 @@ export const AddItemDetailsPanel = React.memo(function AddItemDetailsPanel({
                   : ""}
               </Text>
             ) : null}
-            {!String(state.brand ?? "").trim() ? <InlineWarning message="Brand is required." /> : null}
           </Field>
 
           <Field label="Item name">
@@ -225,21 +210,6 @@ export const AddItemDetailsPanel = React.memo(function AddItemDetailsPanel({
           ) : null}
         </SelectorBlock>
 
-        <Field label="Display color">
-          <MemoTextInputField
-            value={state.displayColor}
-            onCommit={(value) => {
-              actions.markUserEdited("displayColor");
-              actions.setDisplayColor(value);
-            }}
-            placeholder="e.g., light blue"
-          />
-          {state.displayColors.length ? (
-            <Text style={{ color: colors.textSecondary, fontSize: 12, lineHeight: 17 }}>
-              Visible colors: {state.displayColors.join(" / ")}
-            </Text>
-          ) : null}
-        </Field>
       </View>
     </SectionCard>
   );
@@ -295,6 +265,8 @@ const CompactChip = React.memo(function CompactChip({
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
       onPress={onPress}
       hitSlop={4}
       style={({ pressed }) => ({
@@ -303,14 +275,14 @@ const CompactChip = React.memo(function CompactChip({
         paddingHorizontal: 12,
         borderRadius: 999,
         borderWidth: 1,
-        borderColor: active ? colors.purpleBorder : colors.border,
-        backgroundColor: active ? colors.purpleSurface : colors.chipBackground,
+        borderColor: active ? colors.ctaCream : colors.border,
+        backgroundColor: active ? colors.ctaCream : colors.chipBackground,
         opacity: pressed ? 0.76 : 1,
       })}
     >
       <Text
         style={{
-          color: active ? colors.ctaCream : colors.textSecondary,
+          color: active ? colors.primaryText : colors.textSecondary,
           fontSize: 12.5,
           lineHeight: 16,
           fontWeight: "900",

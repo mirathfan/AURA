@@ -1,31 +1,7 @@
 import type { NormalizedSearchRequest, ProductOption, ProductTier } from "./types";
 
 const BLOCKED_RE =
-  /\b(kids?|toddler|baby|costume|cosplay|doll|toy|sewing pattern|wholesale|replica|fake|dupe|used|pre-owned|preowned|refurbished|ebay|poshmark|mercari)\b/i;
-
-const KNOWN_FASHION_MERCHANTS = [
-  "Nike",
-  "Adidas",
-  "Nordstrom",
-  "Macy's",
-  "H&M",
-  "Zara",
-  "ASOS",
-  "SSENSE",
-  "Farfetch",
-  "Net-a-Porter",
-  "Bloomingdale's",
-  "Uniqlo",
-  "Abercrombie",
-  "Urban Outfitters",
-  "Revolve",
-  "END Clothing",
-  "Gap",
-  "Banana Republic",
-  "J.Crew",
-  "COS",
-  "Mango",
-];
+  /\b(kids?|toddler|baby|costume|cosplay|doll|toy|sewing pattern|wholesale|replica|fake|dupe)\b/i;
 
 const CATEGORY_TERMS: Record<NonNullable<NormalizedSearchRequest["category"]>, string[]> = {
   tops: ["shirt", "tee", "t-shirt", "top", "polo", "sweater", "blouse", "oxford"],
@@ -46,11 +22,6 @@ function clean(value: unknown) {
 
 function tokens(value: string) {
   return clean(value).split(/\s+/).filter((token) => token.length > 2);
-}
-
-function merchantKnown(merchant: string) {
-  const cleanMerchant = clean(merchant);
-  return KNOWN_FASHION_MERCHANTS.some((known) => cleanMerchant.includes(clean(known)));
 }
 
 function hasAny(text: string, values: string[]) {
@@ -76,16 +47,17 @@ function scoreProduct(product: ProductOption, request: NormalizedSearchRequest) 
   const merchant = clean(product.merchant);
   const badText = `${title} ${merchant}`;
   if (BLOCKED_RE.test(badText)) return -999;
+  if (product.inStock === false || !product.imageUrl || product.currency !== request.currency) return -999;
+  if (request.maxPrice != null && (typeof product.price !== "number" || product.price > request.maxPrice)) return -999;
+  if (request.category && !hasAny(product.title, CATEGORY_TERMS[request.category])) return -999;
 
   let score = 0;
-  if (product.affiliateEligible) score += 14;
   if (product.imageUrl) score += 10;
   if (typeof product.price === "number") score += 9;
   score += titleWordScore(product.title, request.itemType);
   if (request.preferredColors.some((color) => title.includes(clean(color)))) score += 8;
   if (request.category && hasAny(product.title, CATEGORY_TERMS[request.category])) score += 9;
   if (request.styleTags.some((tag) => title.includes(clean(tag)))) score += 4;
-  if (merchantKnown(product.merchant)) score += 9;
   if (typeof product.rating === "number" && product.rating >= 4) score += 4;
   if (typeof product.reviews === "number" && product.reviews > 20) score += 3;
   score += priceTierScore(product.tier, request);

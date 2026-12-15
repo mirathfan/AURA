@@ -1,0 +1,149 @@
+{
+  "before": [
+    {
+      "id": "museum-luna-medium",
+      "recordingHash": "1657df4bec368c828cffd1c9c32f9d6d2902645d4312021389afaf5367dfea78",
+      "visible": "",
+      "ids": [],
+      "occasion": null,
+      "repairRequested": true
+    },
+    {
+      "id": "museum-sol-medium",
+      "recordingHash": "fcde8eddb710db8b5a9b3dcc75e584b2e18d8b8af8655aeb1537ee51d6eec3b5",
+      "visible": "",
+      "ids": [],
+      "occasion": null,
+      "repairRequested": true
+    },
+    {
+      "id": "shoe-luna-low",
+      "recordingHash": "a8d53f8268248af6540b3f907e7df7ae6c4695f08fb8c906144cb278351ec4e0",
+      "visible": "Keep the cream hoodie, grey wide-leg trousers, camel coat and charcoal scarf.",
+      "ids": [
+        [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-tan-suede-loafers",
+          "a-camel-coat",
+          "a-scarf"
+        ]
+      ],
+      "occasion": "dinner",
+      "repairRequested": false
+    },
+    {
+      "id": "office-luna-low",
+      "recordingHash": "b24a6aabc555123631a81a89065564cad305e03e7e5076799acfba51f9ac6d8c",
+      "visible": "The charcoal merino crewneck, grey wool trousers, and brown leather Chelsea boots make a polished office-to-dinner look, with the camel wool overcoat adding a refined layer for the cool weather.",
+      "ids": [
+        [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ]
+      ],
+      "occasion": "office to dinner",
+      "repairRequested": false
+    },
+    {
+      "id": "wet-walk-luna-low",
+      "recordingHash": "fd9a2fb96508949470a50d1fd8f55b810cc45889297e645f0e138cf613d2c96c",
+      "visible": "The black down puffer, cream heavy hoodie, and brown leather Chelsea boots make a practical cold-weather matinee outfit. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+      "ids": [
+        [
+          "h-cream-hoodie",
+          "h-dark-denim",
+          "h-brown-boots",
+          "h-black-puffer",
+          "h-snow-shell",
+          "h-gray-beanie"
+        ]
+      ],
+      "occasion": "matinee",
+      "repairRequested": false
+    }
+  ],
+  "after": [
+    {
+      "id": "museum-luna-medium",
+      "recordingHash": "1657df4bec368c828cffd1c9c32f9d6d2902645d4312021389afaf5367dfea78",
+      "visible": "The charcoal merino crewneck, black A-line midi skirt, and black leather ballet flats make a polished, easy look for both events; the camel wool overcoat adds a useful layer for the cool weather.",
+      "ids": [
+        [
+          "e-charcoal-knit",
+          "e-black-skirt",
+          "e-ballet-flats",
+          "e-camel-coat"
+        ]
+      ],
+      "occasion": "daytime event to evening event",
+      "repairRequested": false
+    },
+    {
+      "id": "museum-sol-medium",
+      "recordingHash": "fcde8eddb710db8b5a9b3dcc75e584b2e18d8b8af8655aeb1537ee51d6eec3b5",
+      "visible": "The black A-line midi skirt, black ballet flats, and charcoal merino crewneck feel polished for the daytime exhibition without looking too dressed up for the relaxed evening event.",
+      "ids": [
+        [
+          "e-charcoal-knit",
+          "e-black-skirt",
+          "e-ballet-flats"
+        ]
+      ],
+      "occasion": "daytime event to evening event",
+      "repairRequested": false
+    },
+    {
+      "id": "shoe-luna-low",
+      "recordingHash": "a8d53f8268248af6540b3f907e7df7ae6c4695f08fb8c906144cb278351ec4e0",
+      "visible": "Keep the cream hoodie, grey wide-leg trousers, camel coat and charcoal scarf. I switched to Tan Suede Loafers.",
+      "ids": [
+        [
+          "a-cream-hoodie",
+          "a-wide-grey",
+          "a-tan-suede-loafers",
+          "a-camel-coat",
+          "a-scarf"
+        ]
+      ],
+      "occasion": "dinner",
+      "repairRequested": false
+    },
+    {
+      "id": "office-luna-low",
+      "recordingHash": "b24a6aabc555123631a81a89065564cad305e03e7e5076799acfba51f9ac6d8c",
+      "visible": "The charcoal merino crewneck, grey wool trousers, and brown leather Chelsea boots make a polished office-to-dinner look, with the camel wool overcoat adding a refined layer for the cool weather.",
+      "ids": [
+        [
+          "c-charcoal-knit",
+          "c-wide-grey",
+          "c-brown-boots",
+          "c-camel-coat",
+          "c-steel-watch"
+        ]
+      ],
+      "occasion": "office to dinner",
+      "repairRequested": false
+    },
+    {
+      "id": "wet-walk-luna-low",
+      "recordingHash": "fd9a2fb96508949470a50d1fd8f55b810cc45889297e645f0e138cf613d2c96c",
+      "visible": "The black down puffer, cream heavy hoodie, and brown leather Chelsea boots make a practical cold-weather matinee outfit. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain.",
+      "ids": [
+        [
+          "h-cream-hoodie",
+          "h-dark-denim",
+          "h-brown-boots",
+          "h-black-puffer",
+          "h-snow-shell",
+          "h-gray-beanie"
+        ]
+      ],
+      "occasion": "matinee",
+      "repairRequested": false
+    }
+  ]
+}

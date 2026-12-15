@@ -1,0 +1,162 @@
+[
+  {
+    "name": "Mini none",
+    "attempts": 12,
+    "success": 12,
+    "delivered": 11,
+    "outfits": 13,
+    "repair": 1,
+    "fashion": 4.01010101010101,
+    "compatibility": 4.003787878787879,
+    "personalization": 4.181818181818182,
+    "language": 3.8484848484848486,
+    "creativity": 3.303030303030303,
+    "instruction": [
+      10,
+      12
+    ],
+    "weather": [
+      1,
+      2
+    ],
+    "occasion": [
+      9,
+      10
+    ],
+    "trajectory": [
+      1,
+      2
+    ],
+    "diversity": 0,
+    "median": 3.3612399999999996,
+    "maximum": 4.89834,
+    "validation": 72.0355,
+    "available": 3.75956,
+    "tokens": 4421.333333333333,
+    "input": 4016.8333333333335,
+    "output": 404.5,
+    "reasoning": 0,
+    "spend": 0.0579945,
+    "upper": 0.0579945
+  },
+  {
+    "name": "Luna low",
+    "attempts": 12,
+    "success": 12,
+    "delivered": 12,
+    "outfits": 14,
+    "repair": 0,
+    "fashion": 3.9925925925925925,
+    "compatibility": 3.954861111111111,
+    "personalization": 4.166666666666667,
+    "language": 4.020833333333333,
+    "creativity": 3.5833333333333335,
+    "instruction": [
+      12,
+      12
+    ],
+    "weather": [
+      2,
+      2
+    ],
+    "occasion": [
+      10,
+      10
+    ],
+    "trajectory": [
+      2,
+      2
+    ],
+    "diversity": 1,
+    "median": 2.9424,
+    "maximum": 5.31052,
+    "validation": 57.471000000000004,
+    "available": 3.6032200000000003,
+    "tokens": 4430.333333333333,
+    "input": 4016.8333333333335,
+    "output": 413.5,
+    "reasoning": 44.833333333333336,
+    "spend": 0.006915245,
+    "upper": 0.00850625
+  },
+  {
+    "name": "Luna medium",
+    "attempts": 12,
+    "success": 12,
+    "delivered": 11,
+    "outfits": 13,
+    "repair": 1,
+    "fashion": 3.991919191919192,
+    "compatibility": 3.9356060606060606,
+    "personalization": 4.2727272727272725,
+    "language": 3.962121212121212,
+    "creativity": 3.4242424242424243,
+    "instruction": [
+      10,
+      12
+    ],
+    "weather": [
+      2,
+      2
+    ],
+    "occasion": [
+      9,
+      10
+    ],
+    "trajectory": [
+      2,
+      2
+    ],
+    "diversity": 0,
+    "median": 5.730110000000001,
+    "maximum": 12.94197,
+    "validation": 57.7885,
+    "available": 6.019700000000001,
+    "tokens": 4872.416666666667,
+    "input": 4016.8333333333335,
+    "output": 855.5833333333334,
+    "reasoning": 489.5833333333333,
+    "spend": 0.009567745,
+    "upper": 0.01115875
+  },
+  {
+    "name": "Sol medium",
+    "attempts": 12,
+    "success": 12,
+    "delivered": 11,
+    "outfits": 13,
+    "repair": 1,
+    "fashion": 4.0,
+    "compatibility": 3.965909090909091,
+    "personalization": 4.2727272727272725,
+    "language": 4.613636363636363,
+    "creativity": 3.4242424242424243,
+    "instruction": [
+      10,
+      12
+    ],
+    "weather": [
+      2,
+      2
+    ],
+    "occasion": [
+      9,
+      10
+    ],
+    "trajectory": [
+      2,
+      2
+    ],
+    "diversity": 0,
+    "median": 7.1515,
+    "maximum": 21.39947,
+    "validation": 71.85,
+    "available": 7.462035,
+    "tokens": 4644.416666666667,
+    "input": 4116.833333333333,
+    "output": 527.5833333333334,
+    "reasoning": 38.666666666666664,
+    "spend": 0.154229,
+    "upper": 0.186815
+  }
+]

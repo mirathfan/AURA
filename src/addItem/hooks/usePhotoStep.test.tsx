@@ -153,16 +153,18 @@ function polishResult() {
   };
 }
 
-function createHarness() {
+function createHarness(draftItemId: string | null = null) {
   let latest: ReturnType<typeof usePhotoStep> | null = null;
   const extractionRef = {
     current: {
       state: {
-        draftItemId: null,
+        draftItemId,
         draftPhotoHash: null,
       },
       actions: {
         prepareForNewPhoto: jest.fn(),
+        cleanupDraftDoc: jest.fn(),
+        cleanupDraftDocIfInactive: jest.fn(),
         setIngestionStatus: jest.fn(),
         setAutofillRunningState: jest.fn(),
       },
@@ -198,6 +200,7 @@ function createHarness() {
   render(<Harness />);
 
   return {
+    extractionRef,
     get latest() {
       if (!latest) throw new Error("Hook did not render.");
       return latest;
@@ -235,6 +238,46 @@ describe("usePhotoStep AI Polish flow", () => {
     );
     jest.spyOn(console, "warn").mockImplementation(() => {});
     mockRunProductPolishForLocalImage.mockResolvedValue(polishResult());
+  });
+
+  it("refines the source photo with a different edge setting and commits the result", async () => {
+    const h = createHarness();
+    await pickPhoto(h);
+    const remove = removeBackground as jest.Mock;
+    const [input, initial] = remove.mock.calls[0];
+    remove.mockResolvedValueOnce({
+      uri: "file://detail.png", hasTransparency: true, transparentPixelRatio: 0.55,
+    });
+    await act(async () => { h.latest.actions.handleRefineValueComplete(0); });
+    await waitFor(() => expect(h.latest.state.selectedPhotos[0].cleanedLocalUri).toBe("file://detail.png"));
+    expect(remove).toHaveBeenLastCalledWith(input, expect.objectContaining({ edgeTighten: 0 }));
+    expect(initial.threshold).toBeGreaterThan(remove.mock.calls[1][1].threshold);
+  });
+
+  it("offers a retry when Vision returns the original and saves the retried cutout", async () => {
+    const h = createHarness();
+    (removeBackground as jest.Mock).mockResolvedValueOnce({ uri: "file://original.jpg", hasTransparency: false, transparentPixelRatio: 0 });
+    await act(async () => { await h.latest.actions.pickPhoto("library"); });
+    expect(h.latest.state.bgRemovalError).toMatch(/background/i);
+    expect(h.latest.state.pendingCleanedPhotoUri).toBeNull();
+    await act(async () => { await h.latest.actions.retryBackgroundRemoval(); });
+    expect(h.latest.state.bgRemovalError).toBeNull();
+    expect(h.latest.state.selectedPhotos[0].cleanedLocalUri).toBe("file://cleaned.png");
+  });
+
+  it("keeps a usable transparent cutout when preview framing fails", async () => {
+    const h = createHarness();
+    const { normalizeCutoutImage } = jest.requireMock("../../lib/cutoutNormalize");
+    normalizeCutoutImage.mockRejectedValueOnce(new Error("preview failed"));
+    await act(async () => { await h.latest.actions.pickPhoto("library"); });
+    expect(h.latest.state.selectedPhotos[0].cleanedLocalUri).toBe("file://cleaned.png");
+  });
+
+  it("retains the active upload draft when a photo is selected", async () => {
+    const h = createHarness("active-draft");
+    await pickPhoto(h);
+    expect(h.extractionRef.current.actions.cleanupDraftDoc).not.toHaveBeenCalled();
+    expect(h.extractionRef.current.actions.cleanupDraftDocIfInactive).toHaveBeenCalledWith("active-draft");
   });
 
   afterEach(() => {

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { getStorage } from "firebase-admin/storage";
 import { logger, setLogContext, tracedHandler } from "./shared/logger";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "./shared/stagingCallable";
 import OpenAI from "./shared/consentedOpenAI";
 import { toFile } from "openai";
 

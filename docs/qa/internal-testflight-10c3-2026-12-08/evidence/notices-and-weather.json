@@ -1,0 +1,38 @@
+[
+  {
+    "stage": "weather-native",
+    "passed": true,
+    "result": "The black down puffer, cream heavy hoodie, and brown leather Chelsea boots make a practical cold-weather matinee outfit. Waterproofing is not verified for Brown Leather Chelsea Boots; check before walking in rain."
+  },
+  {
+    "stage": "day-native",
+    "passed": true,
+    "result": {
+      "text": "You’ve reached the daily limit. Try again after Dec 8 at 6:00 PM.",
+      "generation": 0
+    }
+  },
+  {
+    "stage": "minute-native",
+    "passed": true,
+    "result": {
+      "text": "You’ve reached the short-term limit. Try again in 24 seconds.",
+      "generation": 0
+    }
+  },
+  {
+    "stage": "maintenance-native",
+    "passed": true,
+    "result": {
+      "text": "AURA AI is temporarily unavailable. You can still manage your wardrobe and account settings.",
+      "generation": 0
+    }
+  },
+  {
+    "stage": "revoked-consent-native",
+    "passed": true,
+    "result": {
+      "termsDetected": true
+    }
+  }
+]

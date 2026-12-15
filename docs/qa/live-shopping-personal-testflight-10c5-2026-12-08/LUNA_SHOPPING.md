@@ -1,0 +1,3 @@
+# Stylist shopping · PARTIAL
+
+An explicit refusal returned no catalog reservation and no new OpenAI receipt. A subsequent closet-only outfit used one confirmed gpt-6-luna request plus embeddings with no Channel3 use. Reauthorizing shopping and requesting black wide-leg trousers under USD 70 produced 12 shopping products at listed prices from USD 19.50 to USD 63.00. The agent used three catalog reservations. Its response was marked template and incurred no new OpenAI request. This demonstrates AURA shopping orchestration alongside live Luna. It does not prove model-authored commentary on those products.

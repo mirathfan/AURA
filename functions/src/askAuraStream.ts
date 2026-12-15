@@ -1,3 +1,9 @@
+import { retailLinkHint } from "../../shared/retailLink";
+import { channel3Secrets } from "./shared/channel3";
+import { conversationalModel } from "./shared/personalStaging";
+import { groundLegacyAuraResponse } from "../../shared/auraGrounding";
+import { withoutFinancialTurns } from "../../shared/wardrobeFinancialIntent";
+import { runFinancialAgent } from "./ai/wardrobeIntelligence/agentFinancial";
 import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
@@ -877,6 +883,7 @@ function normalizeSuggestionItems(
 }
 
 function auraLinkErrorMessage(error: unknown) {
+  if (error instanceof ProductLinkError && error.details?.catalogLimit) return error.message;
   if (error instanceof ProductLinkError) {
     if (error.code === "invalid_url") return "That product link does not look valid.";
     if (error.code === "unsafe_url") return "I cannot fetch that kind of link.";
@@ -973,7 +980,7 @@ function fallbackLinkPreviewFromUrl(sourceUrl: string): AuraLinkPreview | null {
     const hostLabel = url.hostname.replace(/^www\d*\./i, "");
     return {
       sourceUrl: url.toString(),
-      title: brand ? `${brand} product link` : `${hostLabel} product link`,
+      title: retailLinkHint(sourceUrl)?.title || (brand ? `${brand} product link` : `${hostLabel} product link`),
       imageUrl: null,
       imageUrls: [],
       description: articleId ? `Product ${articleId}` : null,
@@ -1079,12 +1086,14 @@ async function emitUrlCandidatePreview(params: {
   client: OpenAI;
   uid: string;
   metadata: Awaited<ReturnType<typeof extractProductUrlMetadata>> | AuraLinkPreview;
+  limitNotice?: string;
 }) {
   const { data } = await buildUrlCandidatePreview({
     client: params.client,
     uid: params.uid,
     metadata: params.metadata,
   });
+  if (params.limitNotice) data.reply = params.limitNotice;
   logger.info("[AURA_STREAM_PRE_EMIT] URL candidate final object", {
     uidHash: redactUid(params.uid),
     branchChosen: "url_candidate_preview",
@@ -1100,7 +1109,7 @@ async function emitUrlCandidatePreview(params: {
 }
 
 export const askAuraStream = onRequest(
-  { cors: ALLOWED_ORIGINS, secrets: ["OPENAI_API_KEY"], timeoutSeconds: 120 },
+  { cors: ALLOWED_ORIGINS, secrets: ["OPENAI_API_KEY", ...channel3Secrets], memory: "512MiB", concurrency: 2, timeoutSeconds: 120 },
   tracedHandler(async (req, res) => {
     if (req.method === "OPTIONS") {
       res.status(204).end();
@@ -1146,7 +1155,7 @@ export const askAuraStream = onRequest(
       const attachments = await parseAuraAttachments(uid, req.body?.attachments);
       const clientIntent = typeof req.body?.clientIntent === "string" ? req.body.clientIntent : null;
       const linkIntent = classifyAuraLinkIntent(userMessage);
-      const detectedUrls = extractUrlsFromText(userMessage);
+      const detectedUrls = linkIntent === "none" ? [] : extractUrlsFromText(userMessage);
       const firstDetectedUrl = detectedUrls[0]?.normalized ?? null;
       const rawClientLinkPreview = clientLinkPreviewFromRequest(req.body?.linkPreview, firstDetectedUrl);
       const hmClientFallback = hmSanitizedClientPreview(rawClientLinkPreview) ?? hmSingleImageClientPreview(rawClientLinkPreview);
@@ -1203,7 +1212,7 @@ export const askAuraStream = onRequest(
           uriHost: safeUrlHost(attachment.uri),
         })),
       });
-      const history: { role: "user" | "assistant"; text: string }[] = Array.isArray(req.body?.history)
+      const rawHistory: { role: "user" | "assistant"; text: string }[] = Array.isArray(req.body?.history)
         ? req.body.history
             .map((entry: unknown) => {
               if (!entry || typeof entry !== "object") return null;
@@ -1222,8 +1231,9 @@ export const askAuraStream = onRequest(
               (entry: { role: "user" | "assistant"; text: string } | null): entry is { role: "user" | "assistant"; text: string } =>
                 !!entry
             )
-            .slice(-12)
+
         : [];
+      const history = withoutFinancialTurns(rawHistory).slice(-12);
       logger.info("[AURA_CONTEXT] stream conversation context parsed", {
         uidHash,
         historyCount: history.length,
@@ -1232,6 +1242,15 @@ export const askAuraStream = onRequest(
 
       if (!userMessage && attachments.length === 0) {
         res.status(400).json({ error: "Message or attachment is required." });
+        return;
+      }
+
+      const financial = await runFinancialAgent(uid, { query: userMessage, mode: "auto" }, {});
+      if (financial) {
+        const data = fallbackAuraResponse(financial.message);
+        writeTextDelta(res, data.reply);
+        writeFinal(res, data);
+        res.end();
         return;
       }
 
@@ -1358,6 +1377,7 @@ export const askAuraStream = onRequest(
               client,
               uid,
               metadata: fallbackPreview,
+              limitNotice: error instanceof ProductLinkError && error.details?.catalogLimit ? error.message : undefined,
             });
             return;
           }
@@ -1551,7 +1571,7 @@ export const askAuraStream = onRequest(
 
         let streamedText = "";
         const stream = client.responses.stream({
-          model: "gpt-5.4",
+          ...conversationalModel(),
           input: [
             {
               role: "developer",
@@ -1592,8 +1612,8 @@ export const askAuraStream = onRequest(
 
       const itemsSnap = await db.collection("users").doc(uid).collection("items").get();
       const items = itemsSnap.docs.map((doc) => ({
-        id: doc.id,
         ...doc.data(),
+        id: doc.id,
       })) as (Record<string, unknown> & { id: string })[];
 
       const laundryResponse = await handleLaundryIntent({ db, uid, message: userMessage, items });
@@ -1668,49 +1688,14 @@ export const askAuraStream = onRequest(
         attachmentCount: attachments.length,
       });
 
-      let streamedText = "";
-      const stream = client.responses.stream({
-        model: "gpt-5.4",
-        input: [
-          {
-            role: "developer",
-            content: AURA_STREAM_INSTRUCTIONS,
-          },
-          {
-            role: "user",
-            content: [
-              {
-                type: "input_text",
-                text: requestText,
-              },
-              ...buildAuraVisionImageInputs(attachments),
-            ],
-          },
-        ],
-      });
-
-      for await (const event of stream) {
-        if (event.type === "response.output_text.delta" && event.delta) {
-          streamedText += event.delta;
-          writeTextDelta(res, event.delta);
-        }
-      }
-
-      const finalReply = streamedText.trim();
-      logger.info("[AURA_STREAM] OpenAI stream finished", {
-        uidHash,
-        textLength: finalReply.length,
-      });
-
-      logger.info("[AURA_ROUTE] structured finalizer starting", {
-        uidHash,
-        path: "structured",
-        contextMode: "full",
-        secondModelCall: "used",
-        textLength: finalReply.length,
+      // Emit outfit prose only after card validation. The previous draft
+      // duplicated model work and exposed claims before final grounding.
+      const finalReply = "";
+      logger.info("[AURA_ROUTE] structured generation starting", {
+        uidHash, path: "structured", contextMode: "full", secondModelCall: "skipped",
       });
       const structured = await client.responses.create({
-        model: "gpt-5.4",
+        ...conversationalModel(),
         input: [
           {
             role: "developer",
@@ -1721,10 +1706,7 @@ export const askAuraStream = onRequest(
             content: [
               {
                 type: "input_text",
-                text:
-                  `${requestText}\n\n` +
-                  `Draft assistant reply already shown to the user:\n${finalReply}\n\n` +
-                  "Use that draft reply as the final reply unless a tiny cleanup is needed. Do not materially rewrite the response.",
+                text: requestText,
               },
               ...buildAuraVisionImageInputs(attachments),
             ],
@@ -1886,7 +1868,7 @@ export const askAuraStream = onRequest(
         rawOwnedPiecesCount: parsed.ownedPieces?.length ?? 0,
         rawOutfitItemsCount: parsed.outfitItems?.length ?? 0,
       });
-      parsed = normalizeAuraResponse(parsed, userMessage, auraContext, items, outfitDiversity);
+      parsed = groundLegacyAuraResponse(normalizeAuraResponse(parsed, userMessage, auraContext, items, outfitDiversity), items, userMessage);
       logger.info("[AURA_MULTI] stream structured response normalized", {
         uidHash,
         multiRequested: wantsMultipleLooks(userMessage),

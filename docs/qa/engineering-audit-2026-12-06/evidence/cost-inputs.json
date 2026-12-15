@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-06",
+  "userCounts": [
+    20,
+    100,
+    1000,
+    10000,
+    100000
+  ],
+  "assumptions": [
+    "All active users perform the listed daily usage for 30 days; this is conservative relative to MAU-only usage.",
+    "No live tokens or provider latency were measured. All token quantities and request durations are planning inputs.",
+    "USD list prices, no discounts, tax, revenue offsets or prompt-cache savings. One default us-central1 Firestore database and request-billed second-generation functions.",
+    "Storage prices model the legacy appspot bucket. Actual bucket region, billing tier, free allowances, Identity Platform charges and contracts remain unverified.",
+    "Compute uses summed request seconds without assuming concurrency savings; minimum instances and maximum scaling are not modelled.",
+    "Fixed ancillary allowance is a configurable placeholder for logs, build, scheduler, secret operations and unmeasured network. This is not a comprehensive upper bound.",
+    "AI photo polishing, provider-image permanent storage, recurring wishlist monitoring and SerpAPI fallback are off. Owned images remain billable Storage usage.",
+    "Firestore reads include ordinary document and estimated vector-index reads; security-rule evaluation, retries, listener reconnects and TTL cleanup can add usage.",
+    "GPT-5.4 model page lists $2.50/$15 while a search-rendered pricing table showed $1.25/$7.50; this model conservatively uses the explicit model-page rates pending billing confirmation."
+  ],
+  "prices": {
+    "miniInputPerMillion": 0.75,
+    "miniOutputPerMillion": 4.5,
+    "flagshipInputPerMillion": 2.5,
+    "flagshipOutputPerMillion": 15,
+    "embeddingPerMillion": 0.13,
+    "audioInputPerMillion": 1.25,
+    "audioOutputPerMillion": 5,
+    "channel3Credit": 0.007,
+    "channel3FreeMonthlyCredits": 1000,
+    "readPer100k": 0.03,
+    "writePer100k": 0.09,
+    "deletePer100k": 0.01,
+    "firestoreGiBMonth": 0.15,
+    "vcpuSecond": 2.4e-05,
+    "gibSecond": 2.5e-06,
+    "invocationPerMillion": 0.4,
+    "storageGBMonth": 0.026,
+    "storageEgressGB": 0.12,
+    "storageUploadPer10k": 0.05,
+    "storageDownloadPer10k": 0.004
+  },
+  "actions": {
+    "styling": {
+      "inputTokens": 6000,
+      "outputTokens": 1500,
+      "meanCalls": 1.2,
+      "embeddingTokens": 2800,
+      "maximumInputTokens": 30000,
+      "maximumEmbeddingTokens": 400
+    },
+    "photo": {
+      "inputTokens": 3000,
+      "outputTokens": 700,
+      "meanCalls": 1,
+      "embeddingTokens": 500
+    },
+    "textChat": {
+      "inputTokens": 4000,
+      "outputTokens": 800,
+      "meanCalls": 1
+    },
+    "search": {
+      "cacheHitRate": 0.4
+    },
+    "visual": {
+      "cacheHitRate": 0.2
+    },
+    "productImport": {
+      "cacheHitRate": 0.4,
+      "retailerAiFallbackFraction": 0.1,
+      "inputTokens": 3000,
+      "outputTokens": 700
+    },
+    "voice": {
+      "audioInputTokens": 1200,
+      "outputTokens": 150
+    },
+    "saveOutfit": {
+      "embeddingTokens": 500
+    }
+  },
+  "fixedMonthlyAllowance": 10,
+  "usage": {
+    "light": {
+      "actionsPerDay": {
+        "styling": 0.5,
+        "photo": 0.1,
+        "textChat": 0.1,
+        "search": 0.1,
+        "visual": 0.03,
+        "productImport": 0.05,
+        "voice": 0.05,
+        "saveOutfit": 0.2
+      },
+      "firestoreReadsPerDay": 400,
+      "firestoreWritesPerDay": 25,
+      "firestoreDeletesPerDay": 2,
+      "vcpuSecondsPerDay": 15,
+      "gibSecondsPerDay": 15,
+      "functionCallsPerDay": 10,
+      "storedImageGB": 0.1,
+      "imageEgressGBPerDay": 0.005,
+      "storageUploadsPerDay": 0.3,
+      "storageDownloadsPerDay": 20,
+      "firestoreStoredGiB": 0.001
+    },
+    "average": {
+      "actionsPerDay": {
+        "styling": 2,
+        "photo": 0.5,
+        "textChat": 0.5,
+        "search": 0.5,
+        "visual": 0.15,
+        "productImport": 0.2,
+        "voice": 0.2,
+        "saveOutfit": 1
+      },
+      "firestoreReadsPerDay": 1800,
+      "firestoreWritesPerDay": 100,
+      "firestoreDeletesPerDay": 8,
+      "vcpuSecondsPerDay": 60,
+      "gibSecondsPerDay": 60,
+      "functionCallsPerDay": 40,
+      "storedImageGB": 0.4,
+      "imageEgressGBPerDay": 0.02,
+      "storageUploadsPerDay": 1.5,
+      "storageDownloadsPerDay": 80,
+      "firestoreStoredGiB": 0.004
+    },
+    "heavy": {
+      "actionsPerDay": {
+        "styling": 8,
+        "photo": 2,
+        "textChat": 2,
+        "search": 3,
+        "visual": 1,
+        "productImport": 1,
+        "voice": 1,
+        "saveOutfit": 4
+      },
+      "firestoreReadsPerDay": 7500,
+      "firestoreWritesPerDay": 450,
+      "firestoreDeletesPerDay": 30,
+      "vcpuSecondsPerDay": 250,
+      "gibSecondsPerDay": 250,
+      "functionCallsPerDay": 180,
+      "storedImageGB": 1.2,
+      "imageEgressGBPerDay": 0.1,
+      "storageUploadsPerDay": 6,
+      "storageDownloadsPerDay": 400,
+      "firestoreStoredGiB": 0.012
+    }
+  },
+  "sources": {
+    "mini": "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
+    "flagship": "https://developers.openai.com/api/docs/models/gpt-5.4",
+    "embeddings": "https://developers.openai.com/api/docs/models/text-embedding-3-large",
+    "audio": "https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe",
+    "channel3": "https://channel3.ai/docs/pricing",
+    "firestore": "https://cloud.google.com/firestore/pricing",
+    "compute": "https://cloud.google.com/run/pricing",
+    "storage": "https://firebase.google.com/pricing"
+  }
+}

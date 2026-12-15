@@ -1,3 +1,8 @@
+import { editableSeasons, garmentPalette } from "../../../shared/garmentReview";
+import { linkReviewForSession } from "../linkReview";
+import { purchaseMinor } from "../../../shared/wardrobeMoney";
+import { currencyDigits } from "../../../shared/stylistShopping";
+import { calendarDate } from "../../../shared/wardrobeFinancial";
 import { router } from "expo-router";
 import {
   collection,
@@ -48,6 +53,15 @@ function isUnbrandedValue(value: unknown) {
   return cleanBrandInput(value).toLowerCase() === UNBRANDED_LABEL.toLowerCase();
 }
 
+// An explicit deselection must clear the stored field. A missing prediction
+// should leave a value written by a newer snapshot alone.
+function shapeAndStyle(
+  values: Record<"style" | "fit" | "rise" | "legShape", string | null>,
+  edited: ReadonlySet<string>,
+) {
+  return Object.fromEntries(Object.entries(values).filter(([key, value]) => value || edited.has(key)));
+}
+
 export function useItemDraft({
   uid,
   mode,
@@ -84,6 +98,7 @@ export function useItemDraft({
   const [addingCustomColor, setAddingCustomColor] = useState(false);
   const [size, setSize] = useState("");
   const [notes, setNotes] = useState("");
+  const [confirmActualPaid, setConfirmActualPaid] = useState(false);
   const [priceAmount, setPriceAmount] = useState("");
   const [priceCurrency, setPriceCurrency] = useState<string>("USD");
   const [priceSource, setPriceSource] = useState<"product_link" | "manual" | "estimated" | null>(null);
@@ -97,6 +112,7 @@ export function useItemDraft({
   const [careTags, setCareTags] = useState<string[]>([]);
   const [occasionTags, setOccasionTags] = useState<string[]>([]);
   const [seasonTags, setSeasonTags] = useState<string[]>([]);
+  const [garmentStyle, setGarmentStyle] = useState<string | null>(null);
   const [fit, setFit] = useState<string | null>(null);
   const [rise, setRise] = useState<string | null>(null);
   const [legShape, setLegShape] = useState<string | null>(null);
@@ -111,6 +127,7 @@ export function useItemDraft({
   const [fitExpanded, setFitExpanded] = useState(false);
 
   const userEditedKeysRef = useRef<Set<string>>(new Set());
+  const priceEditedThisSession = useRef(false);
   const saveInFlightRef = useRef(false);
   // A failed save may already have created the draft or uploaded its media.
   // Keep retries in this mounted form session attached to the same item.
@@ -119,6 +136,7 @@ export function useItemDraft({
   const selectedCategory = category ?? Category.TOP;
 
   const markUserEdited = useCallback((...keys: string[]) => {
+    if (keys.includes("price")) priceEditedThisSession.current = true;
     keys.forEach((key) => userEditedKeysRef.current.add(key));
   }, []);
 
@@ -182,7 +200,7 @@ export function useItemDraft({
 
   const parsePriceToNumber = useCallback((s: string) => {
     const t = norm(s);
-    if (!t) return null;
+    if (!t || /[-()]/.test(t)) return null;
     const match = t.match(/\d(?:[\d,.]*\d)?/);
     if (!match) return null;
     const remainder = `${t.slice(0, match.index)}${t.slice((match.index ?? 0) + match[0].length)}`;
@@ -206,18 +224,11 @@ export function useItemDraft({
       normalized = decimalDigits === 2 ? numeric.replace(",", ".") : numeric.replace(/,/g, "");
     }
     normalized = normalized.replace(/[^0-9.]/g, "");
-    const num = Number(normalized);
-    return Number.isFinite(num) && num > 0 && num <= 1_000_000
-      ? Math.round(num * 100) / 100
-      : null;
-  }, []);
+    try { const minor = purchaseMinor(normalized, priceCurrency); return minor === null ? null : minor / 10 ** (currencyDigits(priceCurrency) ?? 2); } catch { return null; }
+  }, [priceCurrency]);
 
   const parsePurchaseDate = useCallback((s: string) => {
-    const t = norm(s);
-    if (!t) return null;
-    const ok = /^\d{4}-\d{2}-\d{2}$/.test(t);
-    if (!ok) return "INVALID";
-    return t;
+    try { return calendarDate(norm(s)); } catch { return "INVALID"; }
   }, []);
 
   const buildPricePayload = useCallback(
@@ -227,7 +238,7 @@ export function useItemDraft({
         return {
           priceAmount: null,
           price: null,
-          purchasePrice: null,
+          ...(!isEdit ? { purchasePrice: null } : {}),
           retailPrice: null,
           estimatedValue: null,
           currency: normalizedCurrency,
@@ -244,16 +255,16 @@ export function useItemDraft({
       return {
         priceAmount: priceNum,
         price: priceNum,
-        purchasePrice: priceNum,
-        retailPrice: priceNum,
-        estimatedValue: priceNum,
+        ...(!isEdit ? { purchasePrice: null } : {}),
+        retailPrice: source === "product_link" ? priceNum : null,
+        estimatedValue: source === "estimated" ? priceNum : null,
         currency: normalizedCurrency,
         priceCurrency: normalizedCurrency,
         priceSource: source,
         priceDisplay: display,
       };
     },
-    [priceCurrency, priceDisplay, priceSource]
+    [isEdit, priceCurrency, priceDisplay, priceSource]
   );
 
   const syncDraftProgress = useCallback(async () => {
@@ -262,12 +273,12 @@ export function useItemDraft({
     if (!uid || isEdit || !draftItemId) return;
     try {
       const draftRef = doc(db, "users", uid, "items", draftItemId);
-      const effectiveBrand = cleanBrandInput(brand) || UNBRANDED_LABEL;
+      const effectiveBrand = cleanBrandInput(brand);
       await updateDoc(draftRef, {
         ...buildUserEditMetadata(),
         brand: effectiveBrand,
         isUnbranded: isUnbrandedValue(effectiveBrand),
-        brandSource: userEditedKeysRef.current.has("brand")
+        brandSource: !effectiveBrand ? "unknown" : userEditedKeysRef.current.has("brand")
           ? "user"
           : isUnbrandedValue(effectiveBrand)
             ? "default_unbranded"
@@ -278,9 +289,7 @@ export function useItemDraft({
         subCategory: isValidCategorySubCategory(selectedCategory, subCategory)
           ? subCategory
           : null,
-        colors: selectedColors.map(normColor).filter(Boolean),
-        displayColor: norm(displayColor) || null,
-        displayColors: displayColors.map((value) => norm(value) || "").filter(Boolean),
+        ...garmentPalette(selectedColors, [displayColor, ...displayColors]),
         pattern: norm(pattern ?? "") || null,
         material: norm(material ?? "") || null,
         size: norm(size) || null,
@@ -291,12 +300,10 @@ export function useItemDraft({
           parsePurchaseDate(purchaseDate) === "INVALID"
             ? null
             : parsePurchaseDate(purchaseDate),
-        ...(occasionTags.length ? { occasionTags } : {}),
-        ...(seasonTags.length ? { seasonTags } : {}),
-        ...(fit ? { fit } : {}),
-        ...(rise ? { rise } : {}),
-        ...(legShape ? { legShape } : {}),
-        ...(warmthPreference != null ? { warmthPreference } : {}),
+        occasionTags,
+        seasonTags,
+        ...shapeAndStyle({ style: garmentStyle, fit, rise, legShape }, userEditedKeysRef.current),
+        warmthPreference: warmthPreference ?? null,
         updatedAt: Date.now(),
       });
     } catch {}
@@ -307,6 +314,7 @@ export function useItemDraft({
     displayColor,
     displayColors,
     extractionRef,
+    garmentStyle,
     fit,
     isEdit,
     legShape,
@@ -345,6 +353,7 @@ export function useItemDraft({
     setAddingCustomColor(false);
     setSize("");
     setNotes("");
+    setConfirmActualPaid(false);
     setPriceAmount("");
     setPriceCurrency("USD");
     setPriceSource(null);
@@ -356,6 +365,7 @@ export function useItemDraft({
     setCareTags([]);
     setOccasionTags([]);
     setSeasonTags([]);
+    setGarmentStyle(null);
     setFit(null);
     setRise(null);
     setLegShape(null);
@@ -369,6 +379,7 @@ export function useItemDraft({
     setSeasonExpanded(false);
     setFitExpanded(false);
     userEditedKeysRef.current.clear();
+    priceEditedThisSession.current = false;
   }, [initialCategory]);
 
   const applyItemDataToDraft = useCallback(
@@ -399,6 +410,7 @@ export function useItemDraft({
       );
       setAddingCustomColor(false);
       setSize(norm(data.size) || "");
+      setConfirmActualPaid(false);
       setPriceAmount(
         data.estimatedValue != null
           ? String(data.estimatedValue)
@@ -425,7 +437,11 @@ export function useItemDraft({
       setPurchaseDate(norm(data.purchaseDate) || "");
       setNotes(norm(data.notes) || "");
       setOccasionTags(Array.isArray(data.occasionTags) ? data.occasionTags : []);
-      setSeasonTags(Array.isArray(data.seasonTags) ? data.seasonTags : []);
+      setSeasonTags(Array.isArray(data.seasonTags) ? editableSeasons(data.seasonTags) : []);
+      if (Array.isArray(data.userEditedFields)) {
+        markUserEdited(...data.userEditedFields.filter((key: unknown) => typeof key === "string"));
+      }
+      setGarmentStyle(norm(data.style) || null);
       setFit(norm(data.fit) || null);
       setRise(norm(data.rise) || null);
       setLegShape(norm(data.legShape) || null);
@@ -433,7 +449,9 @@ export function useItemDraft({
         typeof data.warmthPreference === "number" ? data.warmthPreference : null
       );
       setDuplicateBanner(Boolean(options?.markAsDuplicate));
-      if (options?.markAsDuplicate) {
+      // A wishlist handoff contains the user's confirmed purchase details.
+      // Replacing its photo must not clear those fields or let autofill overwrite them.
+      if (options?.markAsDuplicate || (data.wishlistItemId && data.purchaseProductReference)) {
         markUserEdited(
           "brand",
           "name",
@@ -446,6 +464,7 @@ export function useItemDraft({
           "displayColors",
           "price",
           "sourceUrl",
+          "style",
           "fit",
           "rise",
           "legShape",
@@ -453,6 +472,8 @@ export function useItemDraft({
           "seasonTags"
         );
       }
+      // Previous edits protect against late AI updates without rewriting purchase data.
+      priceEditedThisSession.current = false;
     },
     [markUserEdited]
   );
@@ -538,6 +559,13 @@ export function useItemDraft({
         return;
       }
       const priceNum = parsePriceToNumber(priceAmount);
+      if (priceAmount.trim() && priceNum === null) { Alert.alert("Review price", "Enter a valid non-negative price with the correct currency precision, or leave it empty."); return; }
+      if (confirmActualPaid && priceNum === null) { Alert.alert("Amount needed", "Enter the actual amount paid, including zero if free."); return; }
+      const recordActualPurchase = async (itemId: string) => {
+        if (!confirmActualPaid) return;
+        const { financialAction } = await import("../../lib/wardrobeFinancial");
+        await financialAction({ op: "purchase", itemId, purchase: { acquisition: "purchased", confirmation: "confirmed", amountMinor: purchaseMinor(priceNum, priceCurrency), currency: priceCurrency, purchaseDate: purchaseDate || null } }, uid);
+      };
       const date = parsePurchaseDate(purchaseDate);
       if (date === "INVALID") {
         Alert.alert(
@@ -557,13 +585,13 @@ export function useItemDraft({
         isEdit || draftItemId
           ? doc(db, "users", uid, "items", String(editItemId ?? draftItemId))
           : doc(db, "users", uid, "items", pendingCreateIdRef.current!.id);
-      const effectiveBrand = b || UNBRANDED_LABEL;
+      const effectiveBrand = b;
 
       const payloadBase = {
         ...buildUserEditMetadata(),
         brand: effectiveBrand,
         isUnbranded: isUnbrandedValue(effectiveBrand),
-        brandSource: userEditedKeysRef.current.has("brand")
+        brandSource: !effectiveBrand ? "unknown" : userEditedKeysRef.current.has("brand")
           ? "user"
           : isUnbrandedValue(effectiveBrand)
             ? "default_unbranded"
@@ -575,23 +603,18 @@ export function useItemDraft({
           ? subCategory
           : null,
         wearSlot: wearSlot(category ?? Category.TOP),
-        colors: selectedColors.map(normColor).filter(Boolean),
-        primaryColor: normColor(selectedColors[0] ?? ""),
-        displayColor: norm(displayColor) || null,
-        displayColors: displayColors.map((value) => norm(value) || "").filter(Boolean),
+        ...garmentPalette(selectedColors, [displayColor, ...displayColors]),
         pattern: norm(pattern ?? "") || null,
         material: norm(material ?? "") || null,
         size: norm(size) || null,
         notes: norm(notes) || null,
-        ...buildPricePayload(priceNum),
+        ...(!isEdit || priceEditedThisSession.current ? buildPricePayload(priceNum) : {}),
         sourceUrl: norm(sourceUrl) || null,
         purchaseDate: date,
-        ...(occasionTags.length ? { occasionTags } : {}),
-        ...(seasonTags.length ? { seasonTags } : {}),
-        ...(fit ? { fit } : {}),
-        ...(rise ? { rise } : {}),
-        ...(legShape ? { legShape } : {}),
-        ...(warmthPreference != null ? { warmthPreference } : {}),
+        occasionTags,
+        seasonTags,
+        ...shapeAndStyle({ style: garmentStyle, fit, rise, legShape }, userEditedKeysRef.current),
+        warmthPreference: warmthPreference ?? null,
         updatedAt: Date.now(),
       };
 
@@ -671,6 +694,7 @@ export function useItemDraft({
           hasCleanedUrl: !!nextPhoto.cleanedUrl,
           hasRefinedUrl: !!nextPhoto.refinedUrl,
         }, photoPipelineDuration(draftUpdateStartedAt));
+        await recordActualPurchase(itemRef.id);
         lastFinalizedSubmissionKeyRef.current = submissionKey;
         photo.actions.logPhotoPipelineEvent?.(traceId, "final_save", "success", {
           mode: "edit",
@@ -692,6 +716,9 @@ export function useItemDraft({
         photo.actions.resetPhotoState?.();
         extraction.actions.resetExtractionState?.();
         finalizedAndExiting = true;
+        if (itemRef.id.startsWith("wishlist-")) {
+          await import("../../lib/wishlistPurchase").then(m => m.linkWishlistImportedItem(itemRef.id)).catch(() => undefined);
+        }
         router.replace(itemDetailRoute(itemRef.id));
         return;
       }
@@ -746,6 +773,7 @@ export function useItemDraft({
           hasRefinedUrl: !!nextPhoto.refinedUrl,
           ingestionStatus: updatePayload.ingestionStatus ?? "ready",
         }, photoPipelineDuration(draftUpdateStartedAt));
+        await recordActualPurchase(itemRef.id);
         lastFinalizedSubmissionKeyRef.current = submissionKey;
         photo.actions.logPhotoPipelineEvent?.(traceId, "final_save", "success", {
           mode: "draft_create",
@@ -776,6 +804,9 @@ export function useItemDraft({
         finalizedAndExiting = true;
         if (__DEV__) {
           console.log("[AddItemSave] navigate:replace-item-detail");
+        }
+        if (itemRef.id.startsWith("wishlist-")) {
+          await import("../../lib/wishlistPurchase").then(m => m.linkWishlistImportedItem(itemRef.id)).catch(() => undefined);
         }
         router.replace(itemDetailRoute(itemRef.id));
         return;
@@ -862,6 +893,7 @@ export function useItemDraft({
         });
       }
 
+      await recordActualPurchase(itemRef.id);
       lastFinalizedSubmissionKeyRef.current = submissionKey;
       pendingCreateIdRef.current = null;
       photo.actions.logPhotoPipelineEvent?.(traceId, "draft_updated", "success", {
@@ -949,6 +981,7 @@ export function useItemDraft({
     editItemId,
     formSessionKey,
     extractionRef,
+    garmentStyle,
     fit,
     isEdit,
     legShape,
@@ -959,6 +992,7 @@ export function useItemDraft({
     displayColors,
     occasionTags,
     buildPricePayload,
+    confirmActualPaid, priceCurrency,
     parsePriceToNumber,
     parsePurchaseDate,
     pattern,
@@ -985,7 +1019,34 @@ export function useItemDraft({
         resetDraftState();
         photoRef.current?.actions?.resetPhotoState?.();
         extractionRef.current?.actions?.resetExtractionState?.();
-        if (mode === "create") return;
+        if (mode === "create") {
+          const hint = uid && linkReviewForSession(uid, formSessionKey);
+          if (hint) {
+            setSourceUrl(hint.url);
+            setName(hint.title);
+            setBrand(hint.brand);
+            if (hint.color) {
+              setSelectedColors([hint.color]);
+              setDisplayColor(hint.color);
+              setDisplayColors([hint.color]);
+              for (const key of ["colors", "displayColor", "displayColors"] as const) userEditedKeysRef.current.add(key);
+            }
+            if (hint.material) {
+              setMaterial(hint.material);
+              userEditedKeysRef.current.add("material");
+            }
+            if (hint.amount && hint.currency) {
+              setPriceAmount(String(hint.amount));
+              setPriceCurrency(hint.currency);
+              setPriceSource("product_link");
+              userEditedKeysRef.current.add("price");
+            }
+            // Preserve review fields when photo selection clears earlier predictions.
+            if (hint.title) userEditedKeysRef.current.add("name");
+            if (hint.brand) userEditedKeysRef.current.add("brand");
+          }
+          return;
+        }
         if (!uid) {
           router.replace("/(auth)/login");
           return;
@@ -1054,6 +1115,7 @@ export function useItemDraft({
     addingCustomColor,
     size,
     notes,
+    confirmActualPaid,
     priceAmount,
     priceCurrency,
     priceSource,
@@ -1065,6 +1127,7 @@ export function useItemDraft({
     careTags,
     occasionTags,
     seasonTags,
+    garmentStyle,
     fit,
     rise,
     legShape,
@@ -1093,6 +1156,7 @@ export function useItemDraft({
     setAddingCustomColor,
     setSize,
     setNotes,
+    setConfirmActualPaid,
     setPriceAmount,
     setPriceCurrency,
     setPriceSource,
@@ -1104,6 +1168,7 @@ export function useItemDraft({
     setCareTags,
     setOccasionTags,
     setSeasonTags,
+    setGarmentStyle,
     setFit,
     setRise,
     setLegShape,
@@ -1130,7 +1195,10 @@ export function useItemDraft({
     userEditedKeysRef,
   };
 
+  const validPrice = parsePriceToNumber(priceAmount) != null;
   const derived = {
+    validPrice,
+    invalidPrice: !!priceAmount.trim() && !validPrice,
     selectedCategory,
   };
 

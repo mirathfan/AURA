@@ -1,13 +1,13 @@
 import {
   collection,
   doc,
-  getDoc,
-  increment,
   limit,
   onSnapshot,
   orderBy,
   query,
   QueryConstraint,
+  type QuerySnapshot,
+  runTransaction,
   serverTimestamp,
   updateDoc,
   where,
@@ -15,13 +15,14 @@ import {
 } from "@/src/lib/mediaFirestore";
 import { Alert } from "react-native";
 
-import { db } from "./firebase";
-import { logItemStyleEvent } from "./auraMemory";
-import { buildSignalFromItem, updateAssistantMemoryFromAction } from "./assistantMemory";
+import { auth, db } from "./firebase";
+import { createSharedSubscription } from "./sharedSubscription";
+import { laundryRevision } from "../../shared/auraAvailability";
 import { getFriendlyErrorMessage } from "./errors";
 import { getCachedClosetItems, setCachedClosetItems } from "./localCache";
 import type { ClothingItem, ClothingStatus, LaundryStatus } from "../types/ClothingItem";
 import { Category } from "../shared/wardrobeTaxonomy";
+import { SUPPORTED_WARDROBE_ITEMS } from "../../shared/wardrobeLimits";
 
 export type { ClothingItem, ClothingStatus, LaundryStatus } from "../types/ClothingItem";
 
@@ -76,7 +77,7 @@ const CATEGORY_MAP: Record<Exclude<CategoryFilter, "ALL">, string[]> = {
   OUTERWEAR: ["outerwear"],
   ACCESSORY: ["accessory"],
 };
-const LISTEN_TO_ITEMS_LIMIT = 300;
+const LISTEN_TO_ITEMS_LIMIT = SUPPORTED_WARDROBE_ITEMS;
 
 function alertItemMutationError(error: unknown) {
   if (__DEV__) console.log("[callable error]", error);
@@ -284,7 +285,7 @@ export function isVisibleWardrobeItem(
   if (!item) return false;
   const lifecycle = getItemLifecycleStatus(item);
   if (lifecycle === "candidate" || lifecycle === "deleted") return false;
-  if ((item as any).isDraft === true) return false;
+  if ((item as any).isDraft === true || (item as any).financialReturned === true) return false;
   const draftState = getDraftState(item);
   if (draftState && draftState !== "ready") return false;
   return true;
@@ -423,6 +424,7 @@ export function isInCategory(item: ClosetItem, filter: CategoryFilter) {
 }
 
 export type ClosetItemsSourceMeta = {
+  truncated?: boolean;
   source: "cache" | "firestore";
   stale?: boolean;
   updatedAt?: number;
@@ -467,6 +469,9 @@ function toTimestampNumber(value: unknown) {
   return 0;
 }
 
+// Each screen retains its own filtering, cache hydration and rendering queue.
+const watchInventory = createSharedSubscription<QuerySnapshot>();
+
 export function listenToItems(
   uid: string,
   cb: (items: ClosetItem[], meta?: ClosetItemsSourceMeta) => void,
@@ -475,6 +480,7 @@ export function listenToItems(
     sort?: ItemSort;
     includeDrafts?: boolean;
     hydrateFromCache?: boolean;
+    maxItems?: number;
     onError?: (message: string) => void;
     onCacheStatus?: (meta: ClosetItemsSourceMeta) => void;
   }
@@ -494,34 +500,68 @@ export function listenToItems(
   );
 
   const itemsRef = collection(db, "users", uid, "items");
-  // TODO before GA: replace this fixed cap with a paginated load-more flow.
-  const q = query(itemsRef, ...constraints, limit(LISTEN_TO_ITEMS_LIMIT));
+  // One extra document distinguishes an exact full inventory from a truncated one.
+  // Pagination beyond the supported bound remains a separate release requirement.
+  const maxItems = Math.max(1, Math.min(SUPPORTED_WARDROBE_ITEMS, options?.maxItems ?? LISTEN_TO_ITEMS_LIMIT));
+  const q = query(itemsRef, ...constraints, limit(maxItems + 1));
   let active = true;
+  let receivedSnapshot = false;
+  let hasDisplayedItems = false;
+  let pendingSnapshot: QuerySnapshot | null = null;
+  let scheduled: ReturnType<typeof setTimeout> | null = null;
+
+  // Watch can deliver hundreds of complete snapshots in one event-loop turn.
+  // Consumers need the latest state, not a serialization/render of every
+  // intermediate full inventory. One queued flush never postpones itself.
+  const flushSnapshot = () => {
+    scheduled = null;
+    const snap = pendingSnapshot;
+    pendingSnapshot = null;
+    if (!active || !snap) return;
+    const cached = snap.metadata.fromCache;
+    // The memory-only SDK starts offline with an empty, incomplete snapshot.
+    // It is not evidence that the user's durable inventory was deleted.
+    if (cached && snap.size === 0 && !snap.metadata.hasPendingWrites) {
+      if (!hasDisplayedItems) cb([], { source: "cache", truncated: true });
+      return;
+    }
+    const next: ClosetItem[] = snap.docs.slice(0, maxItems).map((d) => ({
+      ...(d.data() as any), id: d.id,
+    }));
+    hasDisplayedItems = next.length > 0;
+    // A filtered/limited query must not replace the user's whole-closet cache.
+    if (!cached && status === "ALL" && maxItems === SUPPORTED_WARDROBE_ITEMS) {
+      void setCachedClosetItems(uid, next);
+    }
+    cb(applyItemOptions(next, options), { source: cached ? "cache" : "firestore", truncated: cached || snap.size > maxItems });
+  };
 
   if (options?.hydrateFromCache !== false) {
     void getCachedClosetItems(uid).then((cached) => {
-      if (!active || !cached?.data?.length) return;
+      if (!active || receivedSnapshot || !cached?.data?.length) return;
       const meta: ClosetItemsSourceMeta = {
         source: "cache",
+        truncated: true,
         stale: cached.stale,
         updatedAt: cached.updatedAt,
       };
+      hasDisplayedItems = true;
       options?.onCacheStatus?.(meta);
       cb(applyItemOptions(cached.data as ClosetItem[], options), meta);
     });
   }
 
-  const unsubscribe = onSnapshot(
-    q,
+  const unsubscribe = watchInventory(
+    JSON.stringify([uid, status, sort, maxItems]),
+    (next, error) => onSnapshot(q, {includeMetadataChanges: true}, next, error),
     (snap) => {
-      const next: ClosetItem[] = snap.docs.map((d) => ({
-        id: d.id,
-        ...(d.data() as any),
-      }));
-      void setCachedClosetItems(uid, next);
-      cb(applyItemOptions(next, options), { source: "firestore" });
+      if (!active) return;
+      if (!snap.metadata.fromCache || snap.size > 0 || snap.metadata.hasPendingWrites) receivedSnapshot = true;
+      pendingSnapshot = snap;
+      if (scheduled === null) scheduled = setTimeout(flushSnapshot, 0);
     },
     (err) => {
+      if (!active) return;
       if (__DEV__) {
         console.warn("[Items] listenToItems failed", err);
       }
@@ -531,78 +571,17 @@ export function listenToItems(
 
   return () => {
     active = false;
+    if (scheduled !== null) clearTimeout(scheduled);
+    pendingSnapshot = null;
     unsubscribe();
   };
 }
 
-function toDateValue(value: unknown): Date | null {
-  if (!value) return null;
-  if (typeof (value as any).toDate === "function") {
-    const d = (value as any).toDate();
-    return d instanceof Date && !Number.isNaN(d.getTime()) ? d : null;
-  }
-  if (typeof value === "number") {
-    const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? null : d;
-  }
-  if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? null : value;
-  }
-  return null;
-}
-
-function isSameLocalDay(a: Date, b: Date) {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
-}
-
 export async function safeMarkWorn(uid: string, itemId: string) {
-  const ref = doc(db, "users", uid, "items", itemId);
-  const snap = await getDoc(ref);
-
-  if (!snap.exists()) {
-    throw new Error("Item not found");
-  }
-
-  const data = snap.data() as Partial<ClosetItem>;
-  if (normalizeLaundryStatus(data) === "in_laundry") {
-    throw new Error("Item is in laundry");
-  }
-
-  const wearCount = Number(data.wearCountSinceWash ?? 0);
-  if (wearCount >= MAX_WEARS_BEFORE_WASH) {
-    throw new Error("Wash required before wearing again");
-  }
-
-  const lastWorn = toDateValue(data.lastWornDate);
-  if (lastWorn && isSameLocalDay(lastWorn, new Date())) {
-    throw new Error("Item already worn today");
-  }
-
-  try {
-    await updateDoc(ref, {
-      status: "WORN",
-      laundryStatus: "needs_wash",
-      wearCountSinceWash: increment(1),
-      lastWornDate: serverTimestamp(),
-      lastWornAt: serverTimestamp(),
-      laundryUpdatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    alertItemMutationError(error);
-    throw error;
-  }
-  void logItemStyleEvent(uid, "item_worn", {
-    ...(data as ClothingItem),
-    id: itemId,
-  });
-  void updateAssistantMemoryFromAction(uid, "wear_item", buildSignalFromItem({
-    ...(data as ClothingItem),
-    id: itemId,
-  }));
+  const { markItemWorn } = await import("./wearOutfit");
+  const result = await markItemWorn({ uid, itemId, source: "item_detail" });
+  if (result.alreadyMarked) throw new Error("Item already worn for this day.");
+  return result;
 }
 
 export async function markWorn(uid: string, itemId: string) {
@@ -667,6 +646,20 @@ function laundryStatusUpdatePayload(laundryStatus: LaundryStatus) {
       : {}),
     laundryUpdatedAt: serverTimestamp(),
   };
+}
+
+export async function confirmChatLaundry(uid: string, itemId: string, status: LaundryStatus, revision: string, current: () => boolean) {
+  const user = auth.currentUser;
+  if (!user || user.uid !== uid || !itemId || itemId.includes("/") || !current()) throw new Error("Invalid request");
+  const ref = doc(db, "users", uid, "items", itemId);
+  return runTransaction(db, async tx => {
+    const snap = await tx.get(ref);
+    const item = snap.data();
+    if (auth.currentUser !== user || !current() || !snap.exists() || !item || item.deletedAt ||
+        (item.userId && item.userId !== uid) || (item.ownerId && item.ownerId !== uid) ||
+        laundryRevision(item) !== revision) throw new Error("This item changed. Ask again before updating it.");
+    if (item.laundryStatus !== status) tx.update(ref, laundryStatusUpdatePayload(status));
+  });
 }
 
 export async function updateLaundryStatus(uid: string, itemId: string, laundryStatus: LaundryStatus) {

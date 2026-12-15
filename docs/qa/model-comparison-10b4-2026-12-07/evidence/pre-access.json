@@ -1,0 +1,22 @@
+{
+  "access": "GET /v1/models only. No generation.",
+  "accessCost": 0,
+  "authorizationNano": 5000000000,
+  "preliminaryMaximumRequestNano": {
+    "gpt-5.4-mini-2026-03-17": 48432000,
+    "gpt-6-luna": 7048000,
+    "gpt-6.2-sol": 140960000,
+    "gpt-6.2-astra": 563840000
+  },
+  "maxMatchedGroupNano": 760280000,
+  "fullPriceWorstCaseGroups": 6,
+  "initialFourMatchedGroups": [
+    "personal style A",
+    "feminine celebration E",
+    "snow H",
+    "professional C"
+  ],
+  "expectedMatchedAttempts": 16,
+  "initialWorstCaseNano": 3041120000,
+  "additional": "Only reserve complete groups under the hard cap after accounting."
+}

@@ -1,4 +1,3 @@
-import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 
@@ -6,20 +5,16 @@ import { auraButtonStyle, auraButtonTextStyle } from "@/src/components/ui/auraSt
 import { useAppTheme } from "@/src/hooks/useAppTheme";
 
 export const AddItemStickyFooter = React.memo(function AddItemStickyFooter({
-  currentStep,
   bottomPadding,
   statusText,
   buttonText,
   canContinue,
-  onBack,
   onForward,
 }: {
-  currentStep: number;
   bottomPadding: number;
   statusText: string;
   buttonText: string;
   canContinue: boolean;
-  onBack: () => void;
   onForward: () => void;
 }) {
   const { colors } = useAppTheme();
@@ -48,25 +43,6 @@ export const AddItemStickyFooter = React.memo(function AddItemStickyFooter({
         {statusText}
       </Text>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-        {currentStep > 0 ? (
-          <Pressable
-            onPress={onBack}
-            hitSlop={6}
-            style={({ pressed }) => ({
-              width: 44,
-              height: 44,
-              borderRadius: 999,
-              alignItems: "center",
-              justifyContent: "center",
-              borderWidth: 1,
-              borderColor: colors.border,
-              backgroundColor: "rgba(43,18,76,0.42)",
-              opacity: pressed ? 0.75 : 1,
-            })}
-          >
-            <Ionicons name="chevron-back" size={19} color={colors.text} />
-          </Pressable>
-        ) : null}
         <Pressable
           onPress={onForward}
           disabled={!canContinue}

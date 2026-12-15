@@ -53,7 +53,7 @@ export const AddItemPhotoCarousel = React.memo(function AddItemPhotoCarousel({
         </Pressable>
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      {photos.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View style={{ flexDirection: "row", gap: 12, paddingRight: 4 }}>
           {photos.map((entry: any, index: number) => {
             const previewUri = selectedPhotoUri(entry);
@@ -129,7 +129,7 @@ export const AddItemPhotoCarousel = React.memo(function AddItemPhotoCarousel({
             );
           })}
         </View>
-      </ScrollView>
+      </ScrollView>}
     </View>
   );
 });

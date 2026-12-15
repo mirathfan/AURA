@@ -26,6 +26,9 @@ export function dayLimit(max: number): RateLimitRule {
 }
 
 export const RATE_LIMITS = {
+  wishlistAction: [minuteLimit(90), dayLimit(2000)],
+  wishlistDevice: [minuteLimit(10), dayLimit(100)],
+  refreshShoppingProduct: [minuteLimit(10), dayLimit(100)],
   itemDeletion: [minuteLimit(60), dayLimit(500)],
   prepareMediaWrite: [minuteLimit(60), dayLimit(2000)],
   auraChat: [minuteLimit(6), dayLimit(40)],
@@ -69,6 +72,7 @@ export async function assertFunctionRateLimit(
     const bucket = Math.floor(now / rule.windowMs);
     return {
       rule,
+      retryAt: (bucket + 1) * rule.windowMs,
       ref: db
         .collection("functionRateLimits")
         .doc(String(endpoint))
@@ -83,12 +87,10 @@ export async function assertFunctionRateLimit(
   await db.runTransaction(async (transaction) => {
     await assertActiveInTransaction(transaction, uid);
     const snapshots = await Promise.all(windows.map((entry) => transaction.get(entry.ref)));
-    const blocked = snapshots
-      .map((snapshot, index) => ({
-        snapshot,
-        ...windows[index],
-      }))
-      .find(({ snapshot, rule }) => Number(snapshot.data()?.count ?? 0) >= rule.max);
+    // Report the last window to reopen. If both reset at midnight, name the daily cap.
+    const [blocked] = windows
+      .filter(({ rule }, index) => Number(snapshots[index].data()?.count ?? 0) >= rule.max)
+      .sort((a, b) => b.retryAt - a.retryAt || b.rule.windowMs - a.rule.windowMs);
 
     if (blocked) {
       logger.warn("[RATE_LIMIT] request blocked", {
@@ -98,9 +100,8 @@ export async function assertFunctionRateLimit(
         max: blocked.rule.max,
       });
       throw new HttpsError("resource-exhausted", RATE_LIMIT_MESSAGE, {
-        retryAt: Math.max(...snapshots.flatMap((snapshot, index) =>
-          Number(snapshot.data()?.count ?? 0) >= windows[index].rule.max
-            ? [(Math.floor(now / windows[index].rule.windowMs) + 1) * windows[index].rule.windowMs] : [])),
+        retryAt: blocked.retryAt,
+        window: blocked.rule.key,
       });
     }
 

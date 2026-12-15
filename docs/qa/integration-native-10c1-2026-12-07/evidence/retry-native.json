@@ -1,0 +1,17 @@
+{
+  "faultInjected": true,
+  "faultTurnReturnedCard": false,
+  "manualRetryReturnedCard": true,
+  "receipts": [
+    {
+      "scenario": "I-manual-recovery",
+      "status": 200,
+      "upstream": 0
+    },
+    {
+      "scenario": "I-retry-once",
+      "status": 503,
+      "upstream": 0
+    }
+  ]
+}

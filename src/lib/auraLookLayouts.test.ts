@@ -1,3 +1,4 @@
+import type { ClothingItem } from "@/src/types/ClothingItem";
 import {
   buildRenderPlan,
   detectOutfitLayoutType,
@@ -37,6 +38,18 @@ function centerX(item: { leftPct: number; widthPct: number }) {
 }
 
 describe("AURA flatlay canvas layouts", () => {
+  it("prefers the current closet cutout to a saved product panel", () => {
+    const jacket = lookPiece("outerwear", "Black blazer");
+    const normalizedUrl = "https://example.com/cutout.png";
+    const id = jacket.itemId!;
+    const plan = buildRenderPlan(
+      makeLook([lookPiece("top", "Tee"), lookPiece("bottom", "Jeans"), jacket]),
+      new Map([[id, { id, photos: { normalizedUrl } } as ClothingItem]]),
+    );
+    const layer = plan.placedItems.find(({ item }) => item.itemId === id)?.item;
+    expect(layer).toMatchObject({ imageUrl: normalizedUrl, image: normalizedUrl, cleanedImageUrl: normalizedUrl });
+  });
+
   it("keeps five-item saved/profile flatlays on the old balanced classic layout", () => {
     const plan = buildRenderPlan(
       makeLook([

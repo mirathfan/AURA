@@ -1,0 +1,24 @@
+[
+  {
+    "arm": "Luna medium",
+    "original": [
+      "daytime exhibition and then a relaxed evening event"
+    ],
+    "changedOnly": "occasion",
+    "after": "daytime event to evening event",
+    "cards": 1,
+    "attemptedRepair": false,
+    "sameIds": true
+  },
+  {
+    "arm": "Sol medium",
+    "original": [
+      "Daytime exhibition and relaxed evening event"
+    ],
+    "changedOnly": "occasion",
+    "after": "daytime event to evening event",
+    "cards": 1,
+    "attemptedRepair": false,
+    "sameIds": true
+  }
+]

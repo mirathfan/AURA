@@ -1,3 +1,4 @@
+import { editableSeasons } from "../../../shared/garmentReview";
 import { commitUploadedDraft, ensureUploadItem } from "../../lib/itemUploadLifecycle";
 import { InteractionManager } from "react-native";
 import {
@@ -24,10 +25,7 @@ import {
   buildUsefulItemName,
   hasTwoLegRegionCue,
   isWeakItemName,
-  nearestColorLabel,
   norm,
-  normColor,
-  normalizeDisplayColorToDefault,
   normalizeColorList,
   normalizeIngestionStatus,
   parseHexRgb,
@@ -45,7 +43,6 @@ import {
 import { uploadItemPhoto } from "../../lib/uploadImage";
 import type { ProductImageQuality, ProductPolishMetadata } from "../../types/ProductImageQuality";
 
-const UNBRANDED_LABEL = "Unbranded";
 const unknownBrandValues = new Set([
   "",
   "unknown",
@@ -716,7 +713,7 @@ export function useItemExtraction({
     setAiMaterial(norm(data?.material) || null);
     setAiFit(norm(data?.fit) || null);
     setAiOccasionTags(Array.isArray(data?.occasionTags) ? data.occasionTags : []);
-    setAiSeasonTags(Array.isArray(data?.seasonTags) ? data.seasonTags : []);
+    setAiSeasonTags(Array.isArray(data?.seasonTags) ? editableSeasons(data.seasonTags) : []);
     setAiColorNeedsReview(Boolean(data?.colorNeedsReview));
     const incomingPrice =
       typeof data?.estimatedValue === "number"
@@ -792,53 +789,13 @@ export function useItemExtraction({
     const aiDebug = data?.aiDebug ?? {};
     const rawColors = normalizeColorList(data?.colors);
     const rawPrimary = normalizeColorList([data?.primaryColor])[0] ?? "";
-    const debugColors = normalizeColorList([
-      ...(Array.isArray(aiDebug?.aiColors) ? aiDebug.aiColors : []),
-      aiDebug?.aiPrimaryColor,
-      aiDebug?.aiColorLabel,
-      aiDebug?.displayColor,
-      ...(Array.isArray(aiDebug?.displayColors) ? aiDebug.displayColors : []),
-      ...(Array.isArray(aiDebug?.pixelColors) ? aiDebug.pixelColors : []),
-    ]);
     const pixelHex = norm(String(data?.pixelColorHex ?? data?.pixelHex ?? aiDebug?.pixelColorHex ?? ""));
     const dominantRgb = parseHexRgb(pixelHex);
-    const dominantColor = dominantRgb ? nearestColorLabel(dominantRgb) : "";
-    const dominantColorLabel = normColor(dominantColor);
-    const warmNeutralDominant = ["Beige", "Brown", "Khaki", "Tan", "Olive"].includes(
-      dominantColorLabel
-    );
-    const filteredRawColors = rawColors.filter(
-      (color) => !(warmNeutralDominant && (color === "Orange" || color === "Grey"))
-    );
-    const filteredRawPrimary =
-      warmNeutralDominant && (rawPrimary === "Orange" || rawPrimary === "Grey")
-        ? ""
-        : rawPrimary;
-    const displayColorFallback = normalizeDisplayColorToDefault(
-      [
-        data?.displayColor,
-        ...(Array.isArray(data?.displayColors) ? data.displayColors : []),
-        data?.colorLabel,
-        aiDebug?.displayColor,
-        ...(Array.isArray(aiDebug?.displayColors) ? aiDebug.displayColors : []),
-        aiDebug?.aiColorLabel,
-      ]
-        .filter(Boolean)
-        .join(" ")
-    );
-    const finalColors = [
-      ...filteredRawColors,
-      ...(filteredRawPrimary ? [filteredRawPrimary] : []),
-      ...debugColors,
-      ...(filteredRawColors.length === 0 && !filteredRawPrimary && displayColorFallback
-        ? [displayColorFallback]
-        : []),
-      ...(filteredRawColors.length === 0 && !filteredRawPrimary && dominantColorLabel
-        ? [dominantColorLabel]
-        : []),
-    ]
-      .filter((value, index, arr) => value && arr.indexOf(value) === index)
-      .slice(0, 2);
+    const selected = normalizeColorList([rawPrimary, ...rawColors]);
+    const finalColors = selected.length ? selected : normalizeColorList([
+      data?.displayColor, ...(Array.isArray(data?.displayColors) ? data.displayColors : []),
+      data?.colorLabel, ...(Array.isArray(aiDebug?.aiColors) ? aiDebug.aiColors : []),
+    ]);
     const incomingCategoryConfidence = Number(data?.confidence?.category ?? 0);
     const incomingColorsConfidence = Number(data?.confidence?.colors ?? 0);
     const runMeta = aiRunMetaRef.current.get(activeRunId);
@@ -927,12 +884,16 @@ export function useItemExtraction({
         locked.material = incomingMaterial;
       }
     }
-    if (
-      !draft.refs.userEditedKeysRef.current.has("fit") &&
-      (shouldPreferDoneSnapshot || !draft.state.fit) &&
-      norm(data?.fit)
-    ) {
-      draft.actions.setFit(norm(data.fit));
+    for (const [key, current, setValue] of [
+      ["style", draft.state.garmentStyle, draft.actions.setGarmentStyle],
+      ["fit", draft.state.fit, draft.actions.setFit],
+      ["rise", draft.state.rise, draft.actions.setRise],
+      ["legShape", draft.state.legShape, draft.actions.setLegShape],
+    ] as const) {
+      const value = norm(data?.[key]);
+      if (value && !draft.refs.userEditedKeysRef.current.has(key) && (shouldPreferDoneSnapshot || !current)) {
+        setValue(value);
+      }
     }
     if (
       !draft.refs.userEditedKeysRef.current.has("occasionTags") &&
@@ -948,7 +909,7 @@ export function useItemExtraction({
       Array.isArray(data?.seasonTags) &&
       data.seasonTags.length
     ) {
-      draft.actions.setSeasonTags(data.seasonTags);
+      draft.actions.setSeasonTags(editableSeasons(data.seasonTags));
     }
     const incomingNotes = norm(data?.notes);
     if (
@@ -1068,21 +1029,8 @@ export function useItemExtraction({
         draft.actions.setBrand(summaryBrand);
         locked.brand = summaryBrand;
       }
-    } else if (
-      !summaryBrand &&
-      !draft.refs.userEditedKeysRef.current.has("brand") &&
-      !norm(draft.state.brand)
-    ) {
-      verboseAutofillLog("[AddItem] defaulting brand to unbranded", {
-        activeRunId,
-        shouldPreferDoneSnapshot,
-      });
-      draft.actions.setBrand(UNBRANDED_LABEL);
-      locked.brand = UNBRANDED_LABEL;
-      photo.actions.logPhotoPipelineEvent?.(traceId, "brand_defaulted_unbranded", "success", {
-        brandDetected: false,
-      });
     }
+
     const summaryCategory = norm(locked.category ?? finalCategoryCandidate ?? data?.category);
     const rawSummaryName = norm(data?.name);
     const displayColorForName =
@@ -1474,12 +1422,6 @@ export function useItemExtraction({
     ]
   );
 
-  useEffect(() => {
-    if (!uid || isEdit) return;
-    if (createSessionRef.current.draftId || draftItemId) return;
-    void ensureDraftDocExists();
-  }, [createSessionRef, draftItemId, ensureDraftDocExists, isEdit, uid]);
-
   const bumpAiRun = useCallback(() => {
     aiRunIdRef.current += 1;
     aiLockedValuesRef.current = { runId: aiRunIdRef.current };
@@ -1512,6 +1454,9 @@ export function useItemExtraction({
     if (!draft.refs.userEditedKeysRef.current.has("fit")) {
       draft.actions.setFit(null);
     }
+    if (!draft.refs.userEditedKeysRef.current.has("style")) draft.actions.setGarmentStyle(null);
+    if (!draft.refs.userEditedKeysRef.current.has("rise")) draft.actions.setRise(null);
+    if (!draft.refs.userEditedKeysRef.current.has("legShape")) draft.actions.setLegShape(null);
     if (!draft.refs.userEditedKeysRef.current.has("occasionTags")) {
       draft.actions.setOccasionTags([]);
     }
@@ -1616,6 +1561,7 @@ export function useItemExtraction({
     if (isEdit) return;
     lastAutofillStartedHashRef.current = null;
     scheduledAutofillHashRef.current = null;
+    terminalFailedHashesRef.current.clear();
     if (draftPhotoHash) {
       terminalFailedHashesRef.current.delete(draftPhotoHash);
       hashLifecycleRef.current.delete(draftPhotoHash);
@@ -1710,6 +1656,8 @@ export function useItemExtraction({
       return;
     }
 
+    // A failed upload must wait for explicit Retry; editing the form is not a retry.
+    if (terminalFailedHashesRef.current.has(photoHash)) return;
     const currentLifecycle = photoHash ? hashLifecycleRef.current.get(photoHash) : null;
 
     if (existingDraftId && draftPhotoHash === photoHash) {
@@ -1847,6 +1795,7 @@ export function useItemExtraction({
         setIsAutofillRunning(true);
       } catch (error) {
         if (aiRunIdRef.current !== runId) return;
+        terminalFailedHashesRef.current.add(photoHash);
         const message = userFacingAutofillError(
           error,
           "AI autofill couldn’t finish. You can keep editing manually or try again."

@@ -1,0 +1,146 @@
+{
+  "transitions": 20,
+  "sameProcess": true,
+  "checks": [
+    {
+      "iteration": 1,
+      "wardrobeSize": 1001,
+      "displayedCount": 1000,
+      "partial": true,
+      "nativeParent": true
+    },
+    {
+      "iteration": 1,
+      "wardrobeSize": 10,
+      "displayedCount": 10,
+      "partial": false,
+      "nativeParent": true
+    },
+    {
+      "iteration": 2,
+      "wardrobeSize": 1001,
+      "displayedCount": 1000,
+      "partial": true,
+      "nativeParent": true
+    },
+    {
+      "iteration": 2,
+      "wardrobeSize": 10,
+      "displayedCount": 10,
+      "partial": false,
+      "nativeParent": true
+    },
+    {
+      "iteration": 3,
+      "wardrobeSize": 1001,
+      "displayedCount": 1000,
+      "partial": true,
+      "nativeParent": true
+    },
+    {
+      "iteration": 3,
+      "wardrobeSize": 10,
+      "displayedCount": 10,
+      "partial": false,
+      "nativeParent": true
+    },
+    {
+      "iteration": 4,
+      "wardrobeSize": 1001,
+      "displayedCount": 1000,
+      "partial": true,
+      "nativeParent": true
+    },
+    {
+      "iteration": 4,
+      "wardrobeSize": 10,
+      "displayedCount": 10,
+      "partial": false,
+      "nativeParent": true
+    },
+    {
+      "iteration": 5,
+      "wardrobeSize": 1001,
+      "displayedCount": 1000,
+      "partial": true,
+      "nativeParent": true
+    },
+    {
+      "iteration": 5,
+      "wardrobeSize": 10,
+      "displayedCount": 10,
+      "partial": false,
+      "nativeParent": true
+    },
+    {
+      "iteration": 6,
+      "wardrobeSize": 1001,
+      "displayedCount": 1000,
+      "partial": true,
+      "nativeParent": true
+    },
+    {
+      "iteration": 6,
+      "wardrobeSize": 10,
+      "displayedCount": 10,
+      "partial": false,
+      "nativeParent": true
+    },
+    {
+      "iteration": 7,
+      "wardrobeSize": 1001,
+      "displayedCount": 1000,
+      "partial": true,
+      "nativeParent": true
+    },
+    {
+      "iteration": 7,
+      "wardrobeSize": 10,
+      "displayedCount": 10,
+      "partial": false,
+      "nativeParent": true
+    },
+    {
+      "iteration": 8,
+      "wardrobeSize": 1001,
+      "displayedCount": 1000,
+      "partial": true,
+      "nativeParent": true
+    },
+    {
+      "iteration": 8,
+      "wardrobeSize": 10,
+      "displayedCount": 10,
+      "partial": false,
+      "nativeParent": true
+    },
+    {
+      "iteration": 9,
+      "wardrobeSize": 1001,
+      "displayedCount": 1000,
+      "partial": true,
+      "nativeParent": true
+    },
+    {
+      "iteration": 9,
+      "wardrobeSize": 10,
+      "displayedCount": 10,
+      "partial": false,
+      "nativeParent": true
+    },
+    {
+      "iteration": 10,
+      "wardrobeSize": 1001,
+      "displayedCount": 1000,
+      "partial": true,
+      "nativeParent": true
+    },
+    {
+      "iteration": 10,
+      "wardrobeSize": 10,
+      "displayedCount": 10,
+      "partial": false,
+      "nativeParent": true
+    }
+  ]
+}

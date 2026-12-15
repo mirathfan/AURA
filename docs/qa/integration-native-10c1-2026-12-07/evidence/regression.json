@@ -1,0 +1,111 @@
+{
+  "finalChecks": [
+    "PASS Client lint",
+    "PASS Client TypeScript",
+    "PASS Client tests",
+    "PASS Backend lint",
+    "PASS Backend TypeScript",
+    "PASS Backend tests"
+  ],
+  "mobile": {
+    "passed": 763,
+    "total": 763
+  },
+  "functions": {
+    "passed": 1235,
+    "total": 1235
+  },
+  "offlineSuites": [
+    {
+      "name": "intelligence-audit",
+      "exit": 0
+    },
+    {
+      "name": "intelligence-eval",
+      "exit": 0
+    },
+    {
+      "name": "agent-eval-gate",
+      "exit": 0
+    },
+    {
+      "name": "wardrobe-benchmark",
+      "exit": 0
+    },
+    {
+      "name": "financial-benchmark",
+      "exit": 0
+    },
+    {
+      "name": "personalized-shopping-recommendations-eval",
+      "exit": 0
+    },
+    {
+      "name": "shopping-wardrobe-gaps-eval",
+      "exit": 0
+    },
+    {
+      "name": "shopping-recommendation-scoring-eval",
+      "exit": 0
+    },
+    {
+      "name": "test-check-beta-local",
+      "exit": 0
+    },
+    {
+      "name": "test-cloud-recovery-guards",
+      "exit": 0
+    },
+    {
+      "name": "test-health-canary",
+      "exit": 0
+    },
+    {
+      "name": "test-cloud-rehearsal-preparation",
+      "exit": 0
+    },
+    {
+      "name": "firestore-performance",
+      "exit": 0
+    }
+  ],
+  "developmentAudit": {
+    "total": 249,
+    "pass": 213,
+    "fail": 0,
+    "unverified": 36
+  },
+  "agentEvaluation": {
+    "totalCases": 30,
+    "passedCases": 30,
+    "failedCases": 0,
+    "llmJudgeUsed": false
+  },
+  "frozenContext": {
+    "turns": 28,
+    "requests": 21,
+    "allAccepted": true,
+    "unchangedBodyDigests": 21,
+    "operation": "pure preparation, no ledger or transport opened"
+  },
+  "historical": {
+    "rows": 92,
+    "models": [
+      "gpt-5.4-mini-2026-03-17",
+      "gpt-6-luna",
+      "gpt-6.2-astra",
+      "gpt-6.2-sol"
+    ],
+    "archivedModelTurns": 76,
+    "previouslyConfirmedNativeTurns": 33
+  },
+  "financialExpectations": 75,
+  "publicCompoundControls": 8,
+  "budgetPolicyTests": 3,
+  "internalRehearsal": {
+    "frozenCandidateBodies": 12,
+    "localGates": 2,
+    "occasionControls": 3,
+    "shoeEdits": 1
+  }
+}

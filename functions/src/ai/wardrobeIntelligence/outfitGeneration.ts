@@ -1,3 +1,4 @@
+import { groundOutfitText } from "../../../../shared/auraGrounding";
 import OpenAI from "../../shared/consentedOpenAI";
 import { HttpsError } from "firebase-functions/v2/https";
 import { requireOpenAiApiKey } from "../../shared/env";
@@ -21,6 +22,7 @@ import type {
 } from "./outfitTypes";
 import {
   batchBottomChoices,
+  closetDateCard,
   buildValidatedOutfitResponse,
   candidateMap,
   warmLayerItemIds,
@@ -235,6 +237,42 @@ function resolveColdLaundryOutfits(
   return { outfits, stylistMessage: outfits[0]?.explanation };
 }
 
+/** Count the entire wire shape, leaving space for the pinned model, consent
+ * wrapper and transport options. Avoid clipping the brief or the JSON schema. */
+export function boundOutfitRequest(body: unknown, part: {text: string}) {
+  const fits = () => Buffer.byteLength(JSON.stringify(body), "utf8") <= 35_400;
+  if (fits()) return;
+  const [json, ...repair] = part.text.split("\n\nRepair instruction:\n");
+  const data = JSON.parse(json);
+  const update = () => {
+    part.text = [JSON.stringify(data), ...repair].join("\n\nRepair instruction:\n");
+    return fits();
+  };
+  delete data.outputSchema; // Already supplied as Responses text.format.schema.
+  type Row = {itemId: string; [key: string]: unknown};
+  const roles = Object.values(data.candidatesByRole) as Row[][];
+  for (const item of roles.flat()) {
+    delete item.reason;
+    for (const [key,value] of Object.entries(item)) {
+      if (value == null || (Array.isArray(value) && !value.length)) delete item[key];
+    }
+  }
+  if (update()) return;
+  const locks = data.hardConstraints;
+  const pinned = new Set([...(locks.requiredItemIds ?? []), ...Object.values(locks.preservedRoleItemIds ?? {}).flat(),
+    ...(locks.warmLayerItemIds ?? []), ...(data.batchAlternatives?.bottomItemIds ?? [])]);
+  // Retain the highest ranked choices per role and all explicitly bound IDs.
+  for (;;) {
+    const pool = roles.slice().sort((a,b) => b.length-a.length)
+      .find(list => list.some((item,i) => i >= Math.max(1,data.requestedOutfitCount) && !pinned.has(item.itemId)));
+    if (!pool) throw new HttpsError("resource-exhausted", "This request is too large. Please narrow the selection.");
+    let i = pool.length - 1;
+    while (pinned.has(pool[i].itemId)) i--;
+    pool.splice(i,1);
+    if (update()) return;
+  }
+}
+
 async function requestOutfitJson(args: {
   client: OutfitOpenAIClient;
   input: NormalizedOutfitGenerationInput;
@@ -243,8 +281,14 @@ async function requestOutfitJson(args: {
   batch?: BatchAlternatives;
 }): Promise<GeneratedOutfitPayload> {
   const config = outfitGenerationConfig();
-  const response = await args.client.responses.create({
+  const body = {
     model: config.model,
+    ...(config.internalLunaLow || config.liveLunaLow ? {
+      reasoning: { effort: "low" },
+      service_tier: "default",
+      store: false,
+      max_output_tokens: args.input.count >= 3 ? 4096 : 3072,
+    } : {}),
     input: [
       {
         role: "developer",
@@ -269,7 +313,11 @@ async function requestOutfitJson(args: {
         schema: outfitSchema(args.batch?.draftCount ?? args.input.count),
       },
     },
-  });
+  };
+  const part = body.input[1].content;
+  if (!Array.isArray(part)) throw new Error("Missing styling brief");
+  boundOutfitRequest(body, part[0]);
+  const response = await args.client.responses.create(body);
   return resolveColdLaundryOutfits(parseGeneratedOutfitPayload(String(response.output_text || "{}")), args.input, args.context);
 }
 
@@ -428,6 +476,13 @@ export async function generateValidatedOutfitsFromContext(
   }
 
   if (!validOutfits.length) {
+    const card = closetDateCard(input, context);
+    if (card) {
+      validOutfits.push(card);
+      repaired = true;
+    }
+  }
+  if (!validOutfits.length) {
     throw new HttpsError("failed-precondition", OUTFIT_VALIDATION_FAILURE_MESSAGE, {
       validationErrors,
       validationWarnings,
@@ -450,7 +505,7 @@ export async function generateValidatedOutfitsFromContext(
     repaired,
     ...(context.diagnostics.laundryNotices?.needsWarmReplacement
       ? { stylistMessage: outfits[0].explanation }
-      : stylistMessage ? { stylistMessage } : {}),
+      : stylistMessage ? { stylistMessage: groundOutfitText(stylistMessage, outfits[0].items, {candidates: flattenOutfitCandidates(context), query: input.query, occasion: input.occasion}) || outfits[0].explanation } : {}),
   };
 }
 

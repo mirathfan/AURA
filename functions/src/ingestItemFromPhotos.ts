@@ -1,3 +1,6 @@
+import { visionPhotos } from "./shared/visionPhotos";
+import { garmentInstructions, garmentStyles, occasions, seasons, screenshotPrice, editableSeasons } from "../../shared/garmentReview";
+import { isPersonalStaging } from "./shared/personalStaging";
 import { retireUnreferencedMedia, removeRetiredUpload } from "./shared/mediaSafety";
 import { saveUserFile } from "./shared/accountStorage";
 import { isAccountDeleting } from "./shared/accountLifecycle";
@@ -160,6 +163,7 @@ type ItemDoc = {
 };
 
 type RawExtraction = {
+  listedPriceText?: string | null;
   brand?: string | null;
   brandConfidence?: number;
   brandEvidence?: "text" | "logo" | "tag" | "unknown";
@@ -295,6 +299,8 @@ const ALLOWED_MATERIALS = new Set([
   "canvas",
   "satin",
   "suede",
+  "faux leather",
+  "faux suede",
   "knit",
   "unknown",
 ]);
@@ -307,17 +313,7 @@ const ALLOWED_FITS = new Set([
   "tailored",
   "unknown",
 ]);
-const ALLOWED_STYLES = new Set([
-  "casual",
-  "smart_casual",
-  "formal",
-  "athleisure",
-  "streetwear",
-  "workwear",
-  "luxury",
-  "minimal",
-  "unknown",
-]);
+const ALLOWED_STYLES = new Set<string>(garmentStyles);
 const ALLOWED_FORMALITY_SET = new Set<string>(ALLOWED_FORMALITY);
 const ALLOWED_WARMTH_SET = new Set<string>(ALLOWED_WARMTH);
 const ALLOWED_LAYER_ROLE_SET = new Set<string>(ALLOWED_LAYER_ROLES);
@@ -367,25 +363,8 @@ const ALLOWED_LOGO_PLACEMENTS = new Set([
   "all_over",
   "unknown",
 ]);
-const ALLOWED_OCCASION_TAGS = new Set([
-  "casual",
-  "work",
-  "gym",
-  "party",
-  "date",
-  "travel",
-  "lounge",
-  "formal_event",
-  "streetwear",
-]);
-const ALLOWED_SEASON_TAGS = new Set([
-  "summer",
-  "winter",
-  "spring_fall",
-  "all_season",
-  "spring",
-  "fall",
-]);
+const ALLOWED_OCCASION_TAGS = new Set<string>(occasions);
+const ALLOWED_SEASON_TAGS = new Set<string>([...seasons, "spring_fall"]);
 const ALLOWED_COLOR_SET = new Set<string>(ALLOWED_COLORS);
 const MIN_CROP_RATIO = 0.3;
 function toMillis(value: LastRunAtValue): number | null {
@@ -1479,12 +1458,12 @@ function safeJsonExtract(text: string): RawExtraction | null {
   }
 }
 
-async function extractWithOpenAI(photoUrls: string[]): Promise<RawExtraction> {
+async function extractWithOpenAI(photoUrls: string[], original?: string | null): Promise<RawExtraction> {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     throw new Error("OPENAI_API_KEY is not configured");
   }
-  const visionPhotoUrls = photoUrls.slice(0, 3);
+  const visionPhotoUrls = visionPhotos(photoUrls, original);
   logger.info("[INGEST_VISION_PAYLOAD] prepared image payload", {
     inputImageCount: photoUrls.length,
     visionImageCount: visionPhotoUrls.length,
@@ -1499,6 +1478,7 @@ async function extractWithOpenAI(photoUrls: string[]): Promise<RawExtraction> {
     },
     body: JSON.stringify({
       model: MODEL,
+      ...(isPersonalStaging() ? { max_completion_tokens: 3072, service_tier: "default", store: false } : {}),
       temperature: 0,
       response_format: { type: "json_object" },
       messages: [
@@ -1507,7 +1487,8 @@ async function extractWithOpenAI(photoUrls: string[]): Promise<RawExtraction> {
           content: [
             "You are a fashion catalog parser and wardrobe stylist. You are given multiple images of the same clothing item. Combine information across all images to determine the most accurate attributes and output ONLY one JSON object matching the schema. No markdown. No prose. No extra keys.",
             "Be visually grounded. Use only what is visible in the garment image. Prefer null over guessing when uncertain.",
-            "Schema keys only: category, subCategory, type, name, brand, brandConfidence, colors, primaryColor, displayColor, displayColors, pattern, material, materialConfidence, fit, style, sleeveLength, neckline, closure, length, rise, legShape, hasLogo, logoPlacement, formality, warmth, layerRole, aestheticTags, occasionTags, seasonTags, visualWeight, versatilityScore, detailTags, confidenceSummary, confidence.",
+            garmentInstructions,
+            "Schema keys only: listedPriceText, category, subCategory, type, name, brand, brandConfidence, colors, primaryColor, displayColor, displayColors, pattern, material, materialConfidence, fit, style, sleeveLength, neckline, closure, length, rise, legShape, hasLogo, logoPlacement, formality, warmth, layerRole, aestheticTags, occasionTags, seasonTags, visualWeight, versatilityScore, detailTags, confidenceSummary, confidence.",
             "HARD category disambiguation priority:",
             "1) If two leg openings, inseam, crotch seam, fly, waistband, belt loops, or drawstring at the waist are visible, category MUST be bottom.",
             "2) If collar or neckline plus sleeves are visible, category is top unless it is clearly open-front outerwear.",
@@ -1523,7 +1504,7 @@ async function extractWithOpenAI(photoUrls: string[]): Promise<RawExtraction> {
             "Return up to 3 garment colors when clearly visible, order them by visual prominence, and choose one garment primaryColor.",
             "Prefer null over unknown, empty string, n/a, or guesses for uncertain fields.",
             "Pattern enum: solid, striped, plaid, checked, graphic, logo, text, floral, dots, camouflage, textured, monogram, other, unknown.",
-            "Material enum: cotton, denim, polyester, wool, leather, linen, nylon, silk, rayon, fleece, canvas, satin, suede, knit, unknown.",
+            "Material enum: cotton, denim, polyester, wool, leather, linen, nylon, silk, rayon, fleece, canvas, satin, suede, faux leather, faux suede, knit, unknown.",
             "Fit enum: slim, regular, relaxed, oversized, cropped, tailored, unknown.",
             "Style enum: casual, smart_casual, formal, athleisure, streetwear, workwear, luxury, minimal, unknown.",
             "Sleeve enum: sleeveless, short, three_quarter, long, unknown.",
@@ -1685,6 +1666,9 @@ export const ingestItemFromPhotos = onDocumentWritten(
       return;
     }
     if (status === "done") {
+      if (!event.data.before.exists && sourceType === "aura_product_link") {
+        logger.info("product_link_save_completed", { classificationSkipped: true });
+      }
       logger.info("[INGEST_VALIDATE] skipping active or terminal status", {
         uidHash,
         itemId,
@@ -2006,7 +1990,8 @@ export const ingestItemFromPhotos = onDocumentWritten(
       let backgroundRemovalMethod: "client" | "server" | "none" =
         hasClientCleanedImage(after) ? "client" : "none";
       await withIngestionItem(lease);
-      const extracted = await extractWithOpenAI(photoUrls);
+      const singleUpload = Math.max(after.images?.length ?? 0, after.photos?.images?.length ?? 0) <= 1;
+      const extracted = await extractWithOpenAI(photoUrls, singleUpload ? after.originalImageUrl ?? after.photos?.originalUrl : null);
       await withIngestionItem(lease);
       let imageBytes = await downloadImageBytes(uid, photoUrls[0]);
       imageBytes = await normalizeImageBytesForProcessing(uid, itemId, imageBytes);
@@ -2147,11 +2132,11 @@ export const ingestItemFromPhotos = onDocumentWritten(
         ALLOWED_OCCASION_TAGS,
         4,
       );
-      const seasonTags = normalizeOptionalTagList(
+      const seasonTags = editableSeasons(normalizeOptionalTagList(
         extracted.seasonTags,
         ALLOWED_SEASON_TAGS,
-        3,
-      );
+        4,
+      ));
       const aestheticTags = normalizeOptionalTagList(
         extracted.aestheticTags,
         ALLOWED_AESTHETIC_TAG_SET,
@@ -2566,9 +2551,8 @@ export const ingestItemFromPhotos = onDocumentWritten(
       const preserveMaterial =
         latestUserEditedFields.has("material") ||
         latestValueChanged("material", after.material);
-      const preserveFit =
-        latestUserEditedFields.has("fit") ||
-        latestValueChanged("fit", after.fit);
+      const preserveShapeOrStyle = (key: "fit" | "style" | "rise" | "legShape") =>
+        latestUserEditedFields.has(key) || latestValueChanged(key, after[key]);
       const preserveOccasionTags =
         latestUserEditedFields.has("occasionTags") ||
         latestValueChanged("occasionTags", after.occasionTags);
@@ -2611,6 +2595,9 @@ export const ingestItemFromPhotos = onDocumentWritten(
         latestBrandSource === "user" ||
         latestUserEditedFields.has("brand") ||
         latestValueChanged("brand", after.brand);
+      const priceHint = screenshotPrice(extracted.listedPriceText);
+      const maySuggestPrice = priceHint && !latestUserEditedFields.has("price") &&
+        ["priceAmount", "price", "retailPrice", "purchasePrice", "estimatedValue"].every(key => latestBeforeDone.get(key) == null);
       const completionColorNeedsReview = preserveColors
         ? false
         : colorNeedsReview;
@@ -2629,6 +2616,7 @@ export const ingestItemFromPhotos = onDocumentWritten(
           imageUrls: preservedPhotoUrls,
           images: preservedImages,
           ...completionLifecycleFields,
+          ...(maySuggestPrice ? { ...priceHint, priceSource: "estimated", currency: priceHint.priceCurrency } : {}),
           ...(!preserveName && !latestName && inferredName
             ? { name: inferredName }
             : {}),
@@ -2639,8 +2627,8 @@ export const ingestItemFromPhotos = onDocumentWritten(
           ...(!preserveMaterial ? { material, materialConfidence } : {}),
           ...(detailTags.length > 0 ? { detailTags } : {}),
           confidenceSummary,
-          ...(!preserveFit ? { fit } : {}),
-          style,
+          ...(!preserveShapeOrStyle("fit") ? { fit } : {}),
+          ...(!preserveShapeOrStyle("style") ? { style } : {}),
           ...(formality ? { formality } : {}),
           ...(warmth ? { warmth } : {}),
           ...(layerRole ? { layerRole } : {}),
@@ -2650,8 +2638,8 @@ export const ingestItemFromPhotos = onDocumentWritten(
           neckline,
           closure,
           length: itemLength,
-          rise,
-          legShape,
+          ...(!preserveShapeOrStyle("rise") ? { rise } : {}),
+          ...(!preserveShapeOrStyle("legShape") ? { legShape } : {}),
           hasLogo,
           logoPlacement,
           ...(!preserveOccasionTags && occasionTags.length > 0

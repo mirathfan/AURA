@@ -1,3 +1,4 @@
+import { isShoppingScopeOnly } from "../../../../../shared/stylistShopping";
 import { HttpsError } from "firebase-functions/v2/https";
 import {
   createAuraStylingAgentLangGraph,
@@ -225,6 +226,17 @@ describe("runAuraStylingAgentGraph", () => {
     }
   });
 
+  it("acknowledges a shopping veto before any retrieval even with an active selection", async () => {
+    const harness = deps();
+    const response = await runAuraStylingAgentGraph("uid", {
+      query: "Don't recommend anything I need to buy.", selectedItemIds: ["owned-shoe"],
+      previousOutfit: {items: [{itemId:"owned-shoe", role:"footwear"}]},
+    }, harness.deps);
+    expect(response.message).toMatch(/closet/i);
+    expect(response.outfits).toEqual([]);
+    expect(harness.calls).toEqual([]);
+  });
+
   it("compiles the LangGraph graph", () => {
     const graph = createAuraStylingAgentLangGraph(deps().deps);
 
@@ -319,7 +331,7 @@ describe("runAuraStylingAgentGraph", () => {
       includeDiagnostics: true,
     }, harness.deps);
 
-    expect(harness.calls.some((call) => call.includes("Refinement request: make it less formal"))).toBe(true);
+    expect(harness.calls.some((call) => call.includes("make it less formal"))).toBe(true);
     expect(response.diagnostics?.steps).toEqual([
       "classify_intent",
       "resolve_refinement_context",
@@ -456,6 +468,23 @@ describe("runAuraStylingAgentGraph", () => {
     expect(response.diagnostics?.errors.join(" ")).toContain("selected closet items");
   });
 
+  it.each([["top", "bottom", "footwear"], ["footwear"]])("explains missing ready closet categories without an endless retry: %s", async (...roles) => {
+    const generate = jest.fn();
+    const harness = deps({
+      retrieveOutfitContext: async () => {
+        throw new HttpsError("failed-precondition", "Not enough ready closet items to generate a complete outfit.", {missingRequiredRoles: roles});
+      },
+      generateOutfits: generate,
+    });
+    const response = await runAuraStylingAgentGraph("uid", {query: "Style me today"}, harness.deps);
+    expect(response.message).toMatch(/not enough ready pieces/i);
+    expect(response.message).toMatch(/closet/i);
+    expect(response.message).toContain("shoes");
+    expect(response.outfits?.length ?? 0).toBe(0);
+    expect(response.suggestedActions).toEqual([]);
+    expect(generate).not.toHaveBeenCalled();
+  });
+
   it("includes selected outfit/card context in follow-up generation queries", async () => {
     const generatedQueries: string[] = [];
     const harness = deps({
@@ -578,7 +607,7 @@ describe("runAuraStylingAgentGraph", () => {
     expect(seenInput?.weatherContext).toEqual({ tempF: 38, condition: "Clear" });
     expect(seenInput?.localDate).toBe("2026-11-14");
     expect(seenPreferences).toEqual({ preferredFit: "relaxed", avoidedColors: ["orange"] });
-    expect(response.message).toBe("White oxford with black trousers. Sharp without trying.");
+    expect(response.message).toBe("Sharp without trying."); // The final fixture card has no trousers.
     expect(response.messageSource).toBe("stylist");
   });
 
@@ -593,4 +622,33 @@ describe("runAuraStylingAgentGraph", () => {
     expect(response.messageSource).toBe("template");
     expect(response.message).toMatch(/closet-based option/);
   });
+});
+
+test.each(["true", "false"])("provider exception detail never crosses the public graph boundary (LangGraph=%s)", async flag => {
+ const h = deps({ generateOutfits: async () => { throw new Error("PRIVATE_AUDIT_SENTINEL provider credential and account detail"); } });
+ const previous = process.env.AURA_AGENT_USE_LANGGRAPH;
+ process.env.AURA_AGENT_USE_LANGGRAPH = flag;
+ try {
+  await expect(runAuraStylingAgentGraph("uid", { query: "Give me an office outfit" }, h.deps)).rejects.toMatchObject({code: "internal", message: "AURA could not finish this request. Please try again."});
+ } finally {
+  if (previous === undefined) delete process.env.AURA_AGENT_USE_LANGGRAPH;
+  else process.env.AURA_AGENT_USE_LANGGRAPH = previous;
+ }
+});
+
+test("a one-turn preference override omits stored taste without mutating it", async () => {
+ let seen: OutfitGenerationContext | undefined;
+ const h=deps({loadUserPreferences:async()=>({preferredFit:"slim",avoidedColors:["white"]}),generateOutfits:async ({context: c})=>{seen=c;return {outfits:[outfit()],validationErrors:[],validationWarnings:[],repaired:false};}});
+ await runAuraStylingAgentGraph("uid",{query:"Ignore my usual preference today",previousOutfit:outfit()},h.deps);
+ expect(seen).toBeDefined();
+ expect(h.calls).not.toContain("memory");
+ expect(seen?.userPreferences?.preferredFit).toBeUndefined();
+ expect(seen?.styleMemory).toBeUndefined();
+});
+
+it("separates a scope instruction from garment feedback, independent styling and spending questions",()=>{
+  for (const prompt of ["I don't want the red shirt.", "Use only my closet and give me another outfit.",
+    "Keep my outfit but replace the shoes with something I already own.", "Actually, find me a jacket under $100.",
+    "Don't show my last purchase. How much did I spend?"]) expect(isShoppingScopeOnly(prompt)).toBe(false);
+  expect(isShoppingScopeOnly("Don't recommend anything I need to buy.")).toBe(true);
 });

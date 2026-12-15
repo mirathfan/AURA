@@ -1,15 +1,13 @@
+import { financialAction } from "./wardrobeFinancial";
 import {
   doc,
   getDoc,
-  increment,
   serverTimestamp,
   writeBatch,
 } from "@/src/lib/mediaFirestore";
 
 import { db } from "@/src/lib/firebase";
 import { logItemStyleEvent, logOutfitSnapshotWornStyleEvent } from "@/src/lib/auraMemory";
-import { buildSignalFromItem, updateAssistantMemoryFromAction } from "@/src/lib/assistantMemory";
-import { MAX_WEARS_BEFORE_WASH, normalizeLaundryStatus } from "@/src/lib/items";
 import { filterOutfitItemsToLiveCloset } from "@/src/lib/outfitLiveCloset";
 import {
   buildOutfitSnapshot,
@@ -21,7 +19,7 @@ import {
 import type { AuraLook } from "@/src/types/aura";
 import type { ClothingItem } from "@/src/types/ClothingItem";
 import { toDayKey } from "@/src/utils/date";
-import type { OutfitItemsByCategory, PlannedOutfit } from "@/src/utils/dailyOutfits";
+import type { PlannedOutfit } from "@/src/utils/dailyOutfits";
 
 export type WearSource =
   | "aura"
@@ -119,65 +117,6 @@ function outfitDocRef(uid: string, dateKey: string) {
   return doc(db, "users", uid, "outfits", dateKey);
 }
 
-function dateFromValue(value: unknown): Date | null {
-  if (!value) return null;
-  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
-  if (typeof value === "number") {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? null : date;
-  }
-  if (typeof value === "string") {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? null : date;
-  }
-  if (typeof value === "object" && typeof (value as { toDate?: unknown }).toDate === "function") {
-    const date = (value as { toDate: () => Date }).toDate();
-    return Number.isNaN(date.getTime()) ? null : date;
-  }
-  return null;
-}
-
-function wasWornOnDate(item: Partial<ClothingItem>, dateKey: string) {
-  const lastWorn = dateFromValue(item.lastWornDate) ?? dateFromValue(item.lastWornAt);
-  return lastWorn ? toDayKey(lastWorn) === dateKey : false;
-}
-
-function sameStringSet(a: string[], b: string[]) {
-  const left = uniqueStrings(a).sort();
-  const right = uniqueStrings(b).sort();
-  return left.length === right.length && left.every((value, index) => value === right[index]);
-}
-
-function itemIdsFromDailyDoc(data: Record<string, any>) {
-  const worn = data.wornOutfit?.itemsByCategory ?? {};
-  return uniqueStrings([
-    ...(Array.isArray(data.itemIds) ? data.itemIds : []),
-    worn.outerwear,
-    worn.top,
-    worn.bottom,
-    worn.shoes,
-    ...(Array.isArray(worn.accessories) ? worn.accessories : []),
-  ]);
-}
-
-function snapshotToItemsByCategory(snapshot: OutfitSnapshot): OutfitItemsByCategory {
-  const firstItemForSlot = (slot: string) =>
-    snapshot.slots.find((entry) => entry.slot === slot && entry.source === "closet" && entry.itemId)?.itemId;
-  const accessories = uniqueStrings(
-    snapshot.slots
-      .filter((entry) => entry.slot === "accessory" && entry.source === "closet")
-      .map((entry) => entry.itemId),
-  );
-
-  return {
-    ...(firstItemForSlot("outerwear") ? { outerwear: firstItemForSlot("outerwear") } : {}),
-    ...(firstItemForSlot("top") ? { top: firstItemForSlot("top") } : {}),
-    ...(firstItemForSlot("bottom") ? { bottom: firstItemForSlot("bottom") } : {}),
-    ...(firstItemForSlot("shoes") ? { shoes: firstItemForSlot("shoes") } : {}),
-    ...(accessories.length ? { accessories } : {}),
-  };
-}
-
 async function loadOwnedItems(uid: string, itemIds: string[]) {
   const ids = uniqueStrings(itemIds);
   const snaps = await Promise.all(ids.map((itemId) => getDoc(itemDocRef(uid, itemId))));
@@ -253,12 +192,12 @@ export async function markOutfitWorn({
   itemIds,
   look,
   wornAt,
-  updateItemWearCounts = true,
 }: WearOutfitParams): Promise<WearResult> {
   const wornDate = wornAt ?? new Date();
   const dateKey = toDayKey(wornDate);
   const wornAtMs = wornDate.getTime();
   const snapshot = buildSnapshot({ look, itemIds, title, source });
+  if (snapshot.slots.some(slot => slot.source !== "closet")) throw new Error("Replace suggested purchases with items you own before marking the full outfit worn.");
   const plannedMeta = plannedOutfitMetadata(look);
   const requestedItemIds = getOwnedItemIdsFromOutfitSnapshot(snapshot);
 
@@ -274,90 +213,12 @@ export async function markOutfitWorn({
   }
   const liveSnapshot = filterOutfitItemsToLiveCloset(snapshot, new Set(ownedItemIds));
 
-  const dailyRef = outfitDocRef(uid, dateKey);
-  const dailySnap = await getDoc(dailyRef);
-  const dailyData = dailySnap.exists() ? dailySnap.data() as Record<string, any> : {};
-  const existingWornItemIds = dailyData.wornOutfit ? itemIdsFromDailyDoc(dailyData) : [];
-
-  if (dailyData.wornOutfit && sameStringSet(existingWornItemIds, ownedItemIds)) {
-    return {
-      dateKey,
-      itemIds: ownedItemIds,
-      updatedItemIds: [],
-      skippedItemIds: ownedItemIds,
-      missingItemIds,
-      alreadyMarked: true,
-      outfitSnapshot: liveSnapshot,
-    };
-  }
-
-  const skippedItemIds: string[] = [];
-  const updatedItemIds: string[] = [];
-
-  if (updateItemWearCounts) {
-    for (const itemId of ownedItemIds) {
-      const item = items.get(itemId);
-      if (!item) continue;
-      const alreadyWornToday = wasWornOnDate(item, dateKey);
-      if (alreadyWornToday) {
-        skippedItemIds.push(itemId);
-        continue;
-      }
-      if (normalizeLaundryStatus(item) === "in_laundry") {
-        throw new Error(`${item.name || item.category || "An item"} is in laundry.`);
-      }
-      if (Number(item.wearCountSinceWash ?? 0) >= MAX_WEARS_BEFORE_WASH) {
-        throw new Error(`${item.name || item.category || "An item"} needs a wash before wearing again.`);
-      }
-      updatedItemIds.push(itemId);
-    }
-  } else {
-    skippedItemIds.push(...ownedItemIds);
-  }
-
-  const batch = writeBatch(db);
-  const now = Date.now();
-  updatedItemIds.forEach((itemId) => {
-    batch.update(itemDocRef(uid, itemId), {
-      status: "WORN",
-      laundryStatus: "needs_wash",
-      wearCountSinceWash: increment(1),
-      lastWornDate: serverTimestamp(),
-      lastWornAt: serverTimestamp(),
-      laundryUpdatedAt: serverTimestamp(),
-      updatedAt: now,
-    });
-  });
-
-  batch.set(
-    dailyRef,
-    {
-      dateKey,
-      itemIds: ownedItemIds,
-      planned: false,
-      wornOutfit: {
-        itemsByCategory: snapshotToItemsByCategory(liveSnapshot),
-        wornAt: wornAtMs,
-        source: plannedMeta.source ?? source,
-        ...(cleanString(title ?? plannedMeta.title ?? liveSnapshot.title)
-          ? { title: cleanString(title ?? plannedMeta.title ?? liveSnapshot.title) }
-          : {}),
-        ...(cleanString(outfitId ?? plannedMeta.outfitId) ? { outfitId: cleanString(outfitId ?? plannedMeta.outfitId) } : {}),
-        ...(cleanString(plannedMeta.outfitFingerprint)
-          ? { outfitFingerprint: cleanString(plannedMeta.outfitFingerprint) }
-          : {}),
-        ...(plannedMeta.weatherContext ? { weatherContext: plannedMeta.weatherContext } : {}),
-        ...(plannedMeta.weatherWarnings?.length ? { weatherWarnings: plannedMeta.weatherWarnings } : {}),
-        outfitSnapshot: liveSnapshot,
-      },
-      wornAtMs,
-      updatedAt: serverTimestamp(),
-      createdAt: serverTimestamp(),
-    },
-    { merge: true },
-  );
-
-  await batch.commit();
+  const result = await financialAction({ op: "wear", itemIds: ownedItemIds, dateKey, at: wornAtMs, source: plannedMeta.source ?? source, title: cleanString(title ?? plannedMeta.title ?? liveSnapshot.title) }, uid);
+  const alreadyMarked = result.alreadyLogged === true;
+  const updatedItemIds = alreadyMarked ? [] : ownedItemIds;
+  const skippedItemIds = alreadyMarked ? ownedItemIds : [];
+  if (result.active === false) throw new Error("This wear was reversed. Record a new wear from purchase and wear history.");
+  if (!alreadyMarked) {
   void logOutfitSnapshotWornStyleEvent(uid, liveSnapshot, {
     source: toMemorySource(source),
     wornAt: wornAtMs,
@@ -367,13 +228,14 @@ export async function markOutfitWorn({
     }
   });
 
+  }
   return {
     dateKey,
     itemIds: ownedItemIds,
     updatedItemIds,
     skippedItemIds,
     missingItemIds,
-    alreadyMarked: false,
+    alreadyMarked,
     outfitSnapshot: liveSnapshot,
   };
 }
@@ -384,57 +246,11 @@ export async function markItemWorn({
   itemId,
   wornAt,
 }: MarkItemWornParams): Promise<WearResult> {
-  const dateKey = toDayKey(wornAt ?? new Date());
-  const itemRef = itemDocRef(uid, itemId);
-  const snap = await getDoc(itemRef);
-
-  if (!snap.exists()) {
-    throw new Error("Item not found.");
-  }
-
-  const item = { ...(snap.data() as ClothingItem), id: itemId };
-  if (wasWornOnDate(item, dateKey)) {
-    return {
-      dateKey,
-      itemIds: [itemId],
-      updatedItemIds: [],
-      skippedItemIds: [itemId],
-      missingItemIds: [],
-      alreadyMarked: true,
-    };
-  }
-
-  if (normalizeLaundryStatus(item) === "in_laundry") {
-    throw new Error("Item is in laundry.");
-  }
-
-  if (Number(item.wearCountSinceWash ?? 0) >= MAX_WEARS_BEFORE_WASH) {
-    throw new Error("Wash required before wearing again.");
-  }
-
-  const batch = writeBatch(db);
-  batch.update(itemRef, {
-    status: "WORN",
-    laundryStatus: "needs_wash",
-    wearCountSinceWash: increment(1),
-    lastWornDate: serverTimestamp(),
-    lastWornAt: serverTimestamp(),
-    laundryUpdatedAt: serverTimestamp(),
-    updatedAt: Date.now(),
-  });
-  await batch.commit();
-
-  void logItemStyleEvent(uid, "item_worn", item);
-  void updateAssistantMemoryFromAction(uid, "wear_item", buildSignalFromItem(item));
-
-  return {
-    dateKey,
-    itemIds: [itemId],
-    updatedItemIds: [itemId],
-    skippedItemIds: [],
-    missingItemIds: [],
-    alreadyMarked: false,
-  };
+  const date = wornAt ?? new Date(), dateKey = toDayKey(date);
+  const result = await financialAction({ op: "wear", itemIds: [itemId], dateKey, at: date.getTime(), source }, uid);
+  if (result.active === false) throw new Error("This wear was reversed. Record a new wear from purchase and wear history.");
+  if (!result.alreadyLogged) { void getDoc(itemDocRef(uid, itemId)).then(snap => { if (snap.exists()) return logItemStyleEvent(uid, "item_worn", { ...snap.data(), id: itemId } as ClothingItem); }).catch(() => undefined); }
+  return { dateKey, itemIds: [itemId], updatedItemIds: result.alreadyLogged ? [] : [itemId], skippedItemIds: result.alreadyLogged ? [itemId] : [], missingItemIds: [], alreadyMarked: result.alreadyLogged === true };
 }
 
 export async function planOutfitForToday({
@@ -449,6 +265,7 @@ export async function planOutfitForToday({
   const planDate = date ?? new Date();
   const dateKey = toDayKey(planDate);
   const snapshot = buildSnapshot({ look, itemIds, title, source });
+  if (snapshot.slots.some(slot => slot.source !== "closet")) throw new Error("Replace suggested purchases with items you own before planning the full outfit.");
   const requestedItemIds = getOwnedItemIdsFromOutfitSnapshot(snapshot);
 
   if (!requestedItemIds.length) {

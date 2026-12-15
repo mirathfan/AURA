@@ -26,8 +26,18 @@ function stableJson(value: unknown): string {
 
 export function buildProductSearchCacheKey(request: NormalizedSearchRequest) {
   const payload = {
-    query: request.query,
+    version: 2,
+    provider: process.env.PRODUCT_SEARCH_PROVIDER ?? "channel3",
+    query: request.query.toLowerCase(),
+    budgetPreference: request.budgetPreference ?? null,
+    maxResults: request.maxResults,
+    maxPrice: request.maxPrice ?? null,
+    currency: request.currency,
+    condition: request.condition,
+    pageToken: request.pageToken ?? null,
     category: request.category ?? null,
+    colors: request.preferredColors,
+    styles: request.styleTags,
     priceTiers: request.priceTiers.slice().sort(),
     genderPresentation: request.genderPresentation,
     country: request.country,

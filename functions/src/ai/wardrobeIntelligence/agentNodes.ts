@@ -1,4 +1,6 @@
+import { reduceAuraSessionContext, sessionFromConversation } from "../../../../shared/auraConversationState";
 import { HttpsError } from "firebase-functions/v2/https";
+import { overridesUsualStylePreferences } from "../../../../shared/auraConversationIntent";
 import { loadAuraUserProfile } from "../../shared/loadAuraUserProfile";
 import { pickOutfitUserPreferences, type OutfitUserPreferences } from "./outfitSignals";
 import { classifyAuraStylingAgentIntent, resolveRequestedOutfitCount } from "./agentIntent";
@@ -38,6 +40,10 @@ import type {
 } from "./agentTypes";
 
 export type AuraAgentDeps = RetrieveOutfitContextDeps & RetrieveStyleMemoryDeps & RecordStyleMemoryDeps & {
+  financial?: import("./agentFinancial").FinancialAgentDeps;
+  wishlist?: import("./agentWishlist").WishlistAgentDeps;
+  wardrobeAnalysis?: import("./agentWardrobeAnalysis").WardrobeAnalysisDeps;
+  shopping?: import("./agentShopping").StylistShoppingDeps;
   retrieveStyleMemory?: (
     uid: string,
     input: NormalizedOutfitGenerationInput,
@@ -117,7 +123,7 @@ function selectedOutfitContext(state: AuraStylingAgentState): string {
       selectedRef.formality ? `formality ${selectedRef.formality}` : "",
       selectedRef.vibe ? `vibe ${selectedRef.vibe}` : "",
       selectedRef.itemIds.length ? `itemIds ${selectedRef.itemIds.join(", ")}` : "",
-      selectedRef.summary,
+
     ].filter(Boolean).join("; ")}` : "",
     context.priorOutfitRefs.length
       ? `Recent outfit cards: ${context.priorOutfitRefs
@@ -143,7 +149,8 @@ function recentTurnContext(state: AuraStylingAgentState): string {
   const turns = state.request.conversationContext?.recentTurns ?? [];
   if (!turns.length) return "";
   return turns
-    .slice(-6)
+    .filter(turn => turn.role === "user")
+    .slice(-3)
     .map((turn) => `${turn.role}: ${cleanText(turn.text).slice(0, 600)}`)
     .join(" | ");
 }
@@ -172,10 +179,10 @@ function styleMemoryIndexWarning(error: unknown): string | null {
     : "{}";
   const combined = `${message} ${details}`;
   if (code === "failed-precondition" && /\b(index|vector|embedding)\b/i.test(combined)) {
-    return `Style memory unavailable: ${message}`;
+    return "Style memory unavailable: its index is not ready.";
   }
   if (/\b(style memory|memory).*\b(index|vector)\b/i.test(combined)) {
-    return `Style memory unavailable: ${message}`;
+    return "Style memory unavailable: its index is not ready.";
   }
   return null;
 }
@@ -196,11 +203,12 @@ function agentOutfitQuery(state: AuraStylingAgentState): string {
   const previousOccasion = previousOutfitField(state, "occasion") || selectedOutfitField(state, "occasion");
   const nextOccasion = intent?.constraints.occasion;
   if (nextOccasion && previousOccasion && nextOccasion.toLowerCase() !== previousOccasion.toLowerCase() &&
-      !/\b(this|that|these|those|it|keep|retain|swap|replace|option|first|second|third)\b/i.test(base)) {
+      /\b(new (?:occasion|brief)|start over|instead for)\b/i.test(base)) {
     // A fresh brief for another occasion should not inherit the previous day's weather or pieces.
     return base;
   }
   const context = [
+    state.request.conversationContext?.session ? `Active brief: ${JSON.stringify((({currentOccasion,weather,eventDay,activity,walkingMinutes,environment,preferredFit,vibeForThisSession,formality,colorConstraints,rejectedTerms,oneTurnOverride,wardrobeScope}) => ({currentOccasion,weather,eventDay,activity,walkingMinutes,environment,preferredFit,vibeForThisSession,formality,colorConstraints,rejectedTerms,oneTurnOverride,wardrobeScope}))(state.request.conversationContext.session))}` : "",
     selectedOutfitContext(state),
     recentTurnContext(state),
   ].filter(Boolean).join(" ");
@@ -209,12 +217,17 @@ function agentOutfitQuery(state: AuraStylingAgentState): string {
   const avoid = intent.constraints.avoidItemIds.length
     ? ` Exclude these item IDs from the edited look: ${intent.constraints.avoidItemIds.join(", ")}.`
     : "";
-  return `${base}. Refinement request: ${intent.constraints.refinementInstruction ?? base}.${avoid}${contextSuffix}`;
+  return `${base}.${avoid}${contextSuffix}`;
 }
 
 function outfitInputFromState(state: AuraStylingAgentState): NormalizedOutfitGenerationInput {
   if (!state.intent) throw new Error("Cannot build outfit input before intent classification.");
+  const previousItems = Array.isArray(state.request.previousOutfit?.items) ? state.request.previousOutfit.items : [];
+  const editedRoles = new Set(previousItems.filter(item => state.intent!.constraints.avoidItemIds.includes(String(item.itemId))).map(item => normalizeOutfitRoleAlias(item.role)));
+  const exactEdit = editedRoles.size > 0 && /\b(?:only|just|nothing else)\b|\bkeep (?:everything|all)(?: else)?\b/i.test(state.request.query ?? "");
+  const preservedRoleItemIds = exactEdit ? Object.fromEntries(["top","bottom","footwear","outerwear","accessory","one_piece"].filter(role => !editedRoles.has(role as import("./outfitTypes").OutfitRole)).map(role => [role, previousItems.filter(item => normalizeOutfitRoleAlias(item.role) === role).map(item => String(item.itemId))])) : undefined;
   return normalizeOutfitGenerationInput({
+    preservedRoleItemIds,
     query: agentOutfitQuery(state),
     userText: cleanText(state.request.query),
     count: resolveRequestedOutfitCount(state.request),
@@ -223,7 +236,10 @@ function outfitInputFromState(state: AuraStylingAgentState): NormalizedOutfitGen
       previousOutfitField(state, "occasion") ||
       selectedOutfitField(state, "occasion"),
     weather: state.request.weather || state.intent.constraints.weather,
-    weatherContext: state.request.weatherContext,
+    weatherContext: state.request.conversationContext?.session?.weather?.tempF !== undefined
+      ? {...state.request.weatherContext, ...state.request.conversationContext.session.weather}
+      : state.request.weatherContext,
+    recentItemIds: state.request.conversationContext?.session?.recentItemIds,
     localDate: state.request.localDate,
     formality: nonAnyFormality(state.request.formality) ||
       nonAnyFormality(state.intent.constraints.formality) ||
@@ -237,7 +253,7 @@ function outfitInputFromState(state: AuraStylingAgentState): NormalizedOutfitGen
     avoidItemIds: state.intent.constraints.avoidItemIds,
     avoidTerms: state.intent.constraints.avoidTerms,
     includeDiagnostics: state.request.includeDiagnostics === true,
-    useStyleMemory: state.request.useStyleMemory !== false,
+    useStyleMemory: state.request.useStyleMemory !== false && !overridesUsualStylePreferences(cleanText(state.request.query)),
   });
 }
 
@@ -251,10 +267,15 @@ async function safeLoadUserPreferences(uid: string, deps: AuraAgentDeps): Promis
   }
 }
 
-export const classifyIntentNode: AgentNode = (state) => ({
-  ...state,
-  intent: classifyAuraStylingAgentIntent(state.request),
-});
+export const classifyIntentNode: AgentNode = (state) => {
+  const context = state.request.conversationContext;
+  const session = reduceAuraSessionContext(context?.session ?? sessionFromConversation(context?.recentTurns ?? []), state.request.query ?? "");
+  const request = {...state.request, conversationContext: {
+    recentTurns: context?.recentTurns ?? [], priorOutfitRefs: context?.priorOutfitRefs ?? [],
+    selectedItemIds: context?.selectedItemIds ?? [], feedbackSignals: context?.feedbackSignals ?? [], ...context, session,
+  }};
+  return {...state, request, intent: classifyAuraStylingAgentIntent(request)};
+};
 
 export const resolveRefinementContextNode: AgentNode = (state) => {
   if (!state.request.previousOutfit) {
@@ -327,7 +348,15 @@ export const retrieveOutfitContextNode: AgentNode = async (state, deps) => {
     ...context,
     ...(state.styleMemory ? { styleMemory: outfitStyleMemoryContextFromResponse(state.styleMemory) } : {}),
     ...(userPreferences ? { userPreferences } : {}),
+    ...(overridesUsualStylePreferences(cleanText(state.request.query)) ? { styleMemory: undefined,
+      userPreferences: userPreferences?.wardrobeMode ? { wardrobeMode: userPreferences.wardrobeMode } : undefined } : {}),
   };
+  const instruction = cleanText(state.request.query);
+  if (/\b(?:back to|return to|use|stick to) (?:my )?(?:normal|usual|regular) (?:palette|colou?rs?)\b/i.test(instruction)) {
+    input.avoidTerms = [...new Set([...input.avoidTerms, ...(userPreferences?.avoidedColors ?? [])])];
+  }
+  const sessionFit = state.request.conversationContext?.session?.preferredFit;
+  if (sessionFit) contextWithMemory.userPreferences = {...contextWithMemory.userPreferences, preferredFit: sessionFit, fitPreferences: {tops: sessionFit, bottomsLeg: sessionFit}};
   if (state.intent?.mode === "refine_outfit") {
     const previous = state.request.previousOutfit?.items;
     const replacingFootwear = Array.isArray(previous) && previous.some((item) =>
@@ -358,6 +387,9 @@ export const generateOutfitsNode: AgentNode = async (state, deps) => {
   const generated = deps.generateOutfits
     ? await deps.generateOutfits({ input: state.input, context: state.context, state })
     : await generateValidatedOutfitsWithRetry(state.input, state.context, {
+      // An exact edit already receives one schema repair. Regenerating the
+      // identical locked brief again adds latency without more valid choices.
+      ...(state.input.preservedRoleItemIds ? {maxAttempts: 1} : {}),
       onValidationFailure: (info) => logger.warn("[AURA_STYLING_AGENT] outfit validation failed", info),
     });
   return {

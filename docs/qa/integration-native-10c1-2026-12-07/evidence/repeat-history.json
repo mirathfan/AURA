@@ -1,0 +1,2815 @@
+[
+  {
+    "step": "rerun1-three",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-white-oxford",
+        "a-dark-denim",
+        "a-tan-suede-loafers",
+        "a-brown-suede-jacket"
+      ],
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ],
+      [
+        "a-white-oxford",
+        "a-black-cargos",
+        "a-thin-boots",
+        "a-faux-leather"
+      ]
+    ],
+    "selected": [
+      "a-white-oxford",
+      "a-dark-denim",
+      "a-tan-suede-loafers",
+      "a-brown-suede-jacket"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun1-middle",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun1-shoe",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun1-undo",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun1-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun2-office",
+    "profile": "C",
+    "cardItemIds": [
+      [
+        "c-charcoal-knit",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-camel-coat",
+        "c-steel-watch"
+      ]
+    ],
+    "selected": [
+      "c-charcoal-knit",
+      "c-wide-grey",
+      "c-brown-boots",
+      "c-camel-coat",
+      "c-steel-watch"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun3-three",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-white-oxford",
+        "a-dark-denim",
+        "a-tan-suede-loafers",
+        "a-brown-suede-jacket"
+      ],
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ],
+      [
+        "a-white-oxford",
+        "a-black-cargos",
+        "a-thin-boots",
+        "a-faux-leather"
+      ]
+    ],
+    "selected": [
+      "a-white-oxford",
+      "a-dark-denim",
+      "a-tan-suede-loafers",
+      "a-brown-suede-jacket"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun3-middle",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun3-shoe",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun3-undo",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun3-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun4-office",
+    "profile": "C",
+    "cardItemIds": [
+      [
+        "c-charcoal-knit",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-camel-coat",
+        "c-steel-watch"
+      ]
+    ],
+    "selected": [
+      "c-charcoal-knit",
+      "c-wide-grey",
+      "c-brown-boots",
+      "c-camel-coat",
+      "c-steel-watch"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun5-three",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-white-oxford",
+        "a-dark-denim",
+        "a-tan-suede-loafers",
+        "a-brown-suede-jacket"
+      ],
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ],
+      [
+        "a-white-oxford",
+        "a-black-cargos",
+        "a-thin-boots",
+        "a-faux-leather"
+      ]
+    ],
+    "selected": [
+      "a-white-oxford",
+      "a-dark-denim",
+      "a-tan-suede-loafers",
+      "a-brown-suede-jacket"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun5-middle",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun5-shoe",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun5-undo",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun5-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun6-office",
+    "profile": "C",
+    "cardItemIds": [
+      [
+        "c-charcoal-knit",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-camel-coat",
+        "c-steel-watch"
+      ]
+    ],
+    "selected": [
+      "c-charcoal-knit",
+      "c-wide-grey",
+      "c-brown-boots",
+      "c-camel-coat",
+      "c-steel-watch"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun7-three",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-white-oxford",
+        "a-dark-denim",
+        "a-tan-suede-loafers",
+        "a-brown-suede-jacket"
+      ],
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ],
+      [
+        "a-white-oxford",
+        "a-black-cargos",
+        "a-thin-boots",
+        "a-faux-leather"
+      ]
+    ],
+    "selected": [
+      "a-white-oxford",
+      "a-dark-denim",
+      "a-tan-suede-loafers",
+      "a-brown-suede-jacket"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun7-middle",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun7-shoe",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun7-undo",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun7-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun8-office",
+    "profile": "C",
+    "cardItemIds": [
+      [
+        "c-charcoal-knit",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-camel-coat",
+        "c-steel-watch"
+      ]
+    ],
+    "selected": [
+      "c-charcoal-knit",
+      "c-wide-grey",
+      "c-brown-boots",
+      "c-camel-coat",
+      "c-steel-watch"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun9-three",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-white-oxford",
+        "a-dark-denim",
+        "a-tan-suede-loafers",
+        "a-brown-suede-jacket"
+      ],
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ],
+      [
+        "a-white-oxford",
+        "a-black-cargos",
+        "a-thin-boots",
+        "a-faux-leather"
+      ]
+    ],
+    "selected": [
+      "a-white-oxford",
+      "a-dark-denim",
+      "a-tan-suede-loafers",
+      "a-brown-suede-jacket"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun9-middle",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun9-shoe",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun9-undo",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun9-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun10-office",
+    "profile": "C",
+    "cardItemIds": [
+      [
+        "c-charcoal-knit",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-camel-coat",
+        "c-steel-watch"
+      ]
+    ],
+    "selected": [
+      "c-charcoal-knit",
+      "c-wide-grey",
+      "c-brown-boots",
+      "c-camel-coat",
+      "c-steel-watch"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun11-three",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun11-middle",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun11-shoe",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun11-undo",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun12-office",
+    "profile": "C",
+    "cardItemIds": [
+      [
+        "c-charcoal-knit",
+        "c-wide-grey",
+        "c-brown-boots",
+        "c-camel-coat",
+        "c-steel-watch"
+      ]
+    ],
+    "selected": [
+      "c-charcoal-knit",
+      "c-wide-grey",
+      "c-brown-boots",
+      "c-camel-coat",
+      "c-steel-watch"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 1,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun13-three",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun13-middle",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun13-shoe",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerun13-undo",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal14-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal14-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal14-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal15-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal15-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal15-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal16-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal16-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal16-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal17-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal17-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal17-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal18-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal18-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal18-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal19-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal19-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal19-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal20-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal20-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal20-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal21-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal21-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal21-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal22-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal22-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal22-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal23-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal23-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal23-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal24-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal24-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal24-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal25-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal25-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal25-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal26-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal26-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal26-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal27-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal27-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal27-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal28-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal28-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal28-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal29-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal29-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal29-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal30-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal30-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal30-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal31-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal31-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal31-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal32-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal32-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal32-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal33-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal33-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal33-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal34-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal34-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal34-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal35-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal35-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal35-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal36-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal36-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal36-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal37-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal37-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal37-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal38-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal38-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal38-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal39-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal39-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal39-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal40-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal40-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal40-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal41-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal41-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal41-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal42-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal42-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal42-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal43-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal43-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal43-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal44-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal44-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal44-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal45-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal45-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal45-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal46-undo1",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-tan-suede-loafers",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-tan-suede-loafers",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal46-undo2",
+    "profile": "A",
+    "cardItemIds": [
+      [
+        "a-cream-hoodie",
+        "a-wide-grey",
+        "a-brown-boots",
+        "a-camel-coat",
+        "a-scarf"
+      ]
+    ],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  },
+  {
+    "step": "rerunLocal46-refusal",
+    "profile": "A",
+    "cardItemIds": [],
+    "selected": [
+      "a-cream-hoodie",
+      "a-wide-grey",
+      "a-brown-boots",
+      "a-camel-coat",
+      "a-scarf"
+    ],
+    "replyAndCardsMatchStoredMessage": true,
+    "fixtureCalls": 0,
+    "catalogFixtures": 0
+  }
+]

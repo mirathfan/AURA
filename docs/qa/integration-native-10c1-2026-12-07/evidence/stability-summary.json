@@ -1,0 +1,85 @@
+{
+  "activeSeconds": 1961.8,
+  "rounds": 40,
+  "completedStages": 443,
+  "unsuccessfulStages": [
+    {
+      "step": "round40-G"
+    },
+    {
+      "step": "round40-B"
+    }
+  ],
+  "sampleCount": 161,
+  "processCount": 2,
+  "completeAuthAndWatchSamples": 144,
+  "resultOnlySamplesWithoutAuthOrListeners": 17,
+  "foreignOwners": 0,
+  "foreignListeners": 0,
+  "maxCopies": 1,
+  "maxActiveListeners": 10,
+  "largestMountedWardrobe": 320,
+  "rssMiB": {
+    "first": 455.6,
+    "last": 479.0,
+    "min": 100.8,
+    "max": 648.9,
+    "first5MinMedian": 433.7,
+    "last5MinMedian": 300.1
+  },
+  "vmmapFootprint": [
+    "846.8M",
+    "882.0M"
+  ],
+  "requestTimingMs": {
+    "source": "mounted turn receipt, wall clock, includes host sleep",
+    "median": 1799,
+    "p95": 55270,
+    "max": 971688,
+    "over60s": 6
+  },
+  "repeatedTurns": 120,
+  "exceptions": [
+    {
+      "step": "round19-middle",
+      "observed": "Selected Relaxed Coat Layers.",
+      "reasons": [
+        "history mismatch"
+      ]
+    },
+    {
+      "step": "round24-refusal",
+      "observed": "I couldn\u2019t style that right now. Try again in a moment.",
+      "reasons": [
+        "different response"
+      ]
+    },
+    {
+      "step": "round28-refusal",
+      "observed": "AURA couldn't finish that. Check your connection and try again.",
+      "reasons": [
+        "different response"
+      ]
+    }
+  ],
+  "operations": {
+    "museum-low": 1,
+    "museum-reference": 1,
+    "shopping-and-office": 1,
+    "wet-walking": 1,
+    "identity-save-reopen": 1,
+    "G": 40,
+    "navigation-G": 40,
+    "capture-G": 40,
+    "B": 40,
+    "navigation-B": 40,
+    "capture-B": 40,
+    "A": 40,
+    "navigation-A": 40,
+    "capture-A": 40,
+    "edits": 20,
+    "end": 40,
+    "office-sequence": 20
+  },
+  "stabilityClock": "Python monotonic continuous active process time on macOS. Suspended wall time does not count."
+}

@@ -1,0 +1,13 @@
+{
+  "result": {
+    "output": [
+      {
+        "content": [
+          {
+            "text": "{\"stylistMessage\":\"Lean into the brown leather jacket with the black boxy tee, grey wide-leg wool trousers, and black Chelsea boots. It keeps the look sharp and easy for cool everyday wear.\",\"outfits\":[{\"title\":\"Brown Leather Jacket with Tailored Dark Neutrals\",\"vibe\":\"modern, relaxed, elevated casual\",\"occasion\":\"everyday\",\"formality\":\"smart_casual\",\"items\":[{\"itemId\":\"a-brown-leather\",\"role\":\"outerwear\",\"reason\":\"The brown leather jacket is the focus and adds warmth for the cool weather.\"},{\"itemId\":\"a-black-tee\",\"role\":\"top\",\"reason\":\"The black boxy tee keeps the base minimal and relaxed under the jacket.\"},{\"itemId\":\"a-wide-grey\",\"role\":\"bottom\",\"reason\":\"The grey wide-leg wool trousers balance the jacket with a tailored, elevated shape.\"},{\"itemId\":\"a-thin-boots\",\"role\":\"footwear\",\"reason\":\"The black Chelsea boots finish the outfit cleanly and suit the smart casual tone.\"}],\"explanation\":\"This is a strong everyday smart-casual outfit for cool weather: relaxed on top, tailored below, and grounded with boots. The dark neutrals keep the leather jacket looking intentional and polished.\",\"stylingTips\":[\"Keep the tee untucked for a cleaner line.\",\"Let the trousers break slightly over the boots.\",\"Skip extra accessories to keep it minimal.\"],\"missingItems\":[],\"confidence\":0.98}]}"
+          }
+        ]
+      }
+    ]
+  }
+}

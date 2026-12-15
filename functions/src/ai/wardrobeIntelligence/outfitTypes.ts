@@ -27,6 +27,8 @@ export const OUTFIT_ROLES: OutfitRole[] = [
 ];
 
 export type OutfitGenerationInput = {
+  recentItemIds?: string[];
+  preservedRoleItemIds?: Partial<Record<OutfitRole, string[]>>;
   query: string;
   count?: number;
   occasion?: string;
@@ -49,6 +51,8 @@ export type OutfitGenerationInput = {
 };
 
 export type NormalizedOutfitGenerationInput = {
+  recentItemIds?: string[];
+  preservedRoleItemIds?: Partial<Record<OutfitRole, string[]>>;
   query: string;
   count: number;
   occasion?: string;
@@ -251,7 +255,7 @@ export type OutfitScoreBreakdown = {
   total: number;
 };
 
-export type ValidatedOutfitItem = GeneratedOutfitItem & {
+export type ValidatedOutfitItem = GeneratedOutfitItem & import("../../../../shared/stylistShopping").ShoppingItemSource & {
   name: string;
   category: WardrobeRetrievalCategoryBucket;
   canonicalRole?: OutfitRole;
@@ -268,6 +272,9 @@ export type ValidatedOutfitItem = GeneratedOutfitItem & {
 };
 
 export type ValidatedOutfit = {
+  shoppingContext?: import("../../../../shared/stylistShopping").StylistShoppingIntent;
+  additionalCost?: ReturnType<typeof import("../../../../shared/stylistShopping").additionalOutfitCost>;
+  ownedBaseline?: Omit<ValidatedOutfit, "ownedBaseline">;
   outfitId: string;
   title: string;
   vibe: string;

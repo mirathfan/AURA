@@ -1,3 +1,4 @@
+import { relevantMissingItems, occasionBottoms } from "../outfitValidation";
 import { HttpsError } from "firebase-functions/v2/https";
 import {
   handleGenerateOutfitRecommendations,
@@ -8,6 +9,7 @@ import {
   normalizeOutfitGenerationInput,
 } from "../outfitContext";
 import {
+  boundOutfitRequest,
   generateValidatedOutfitsFromContext,
   type OutfitOpenAIClient,
 } from "../outfitGeneration";
@@ -455,4 +457,117 @@ describe("outfit callable handlers", () => {
 
     expect(calledMemory).toBe(false);
   });
+});
+
+test("bounds the full UTF-8 envelope without dropping hard references or a repair",()=>{
+  const part={text:""};
+  const body={schema:"s".repeat(4000),input:[part]};
+  const brief={userQuery:"Keep this layer. 雨",requestedOutfitCount:2,weatherNow:"cold",
+    hardConstraints:{requiredItemIds:["locked"],preservedRoleItemIds:{top:["pinned"]},warmLayerItemIds:["warm"]},
+    candidatesByRole:{top:[...Array.from({length:90},(_,i)=>({itemId:String(i),name:"雨".repeat(180),reason:"duplicate"})),
+      ...["locked","pinned","warm"].map(itemId=>({itemId}))]}};
+  const repair="\n\nRepair instruction:\nPreserve locks";
+  part.text=JSON.stringify(brief)+repair;
+  expect(Buffer.byteLength(JSON.stringify(body))).toBeGreaterThan(35904);
+  boundOutfitRequest(body,part);
+  expect(Buffer.byteLength(JSON.stringify(body))).toBeLessThanOrEqual(35400);
+  expect(part.text.endsWith(repair)).toBe(true);
+  const bounded=JSON.parse(part.text.slice(0,-repair.length));
+  expect(bounded.userQuery).toBe(brief.userQuery);
+  expect(bounded.candidatesByRole.top.map((i:{itemId:string})=>i.itemId)).toEqual(expect.arrayContaining(["0","1","locked","pinned","warm"]));
+  body.schema="S".repeat(36000);
+  expect(()=>boundOutfitRequest(body,part)).toThrow(/too large/);
+});
+
+describe("internal Luna rehearsal", () => {
+  const base = process.env;
+  beforeEach(() => {
+    process.env = {...base, FUNCTIONS_EMULATOR: "true", GCLOUD_PROJECT: "demo-aura-beta",
+      AURA_INTERNAL_STYLIST: "luna-low"};
+    delete process.env.GOOGLE_CLOUD_PROJECT;
+    delete process.env.FIREBASE_CONFIG;
+    delete process.env.AURA_OUTFIT_GENERATION_MODEL;
+  });
+  afterEach(() => { process.env = base; });
+  const input = normalizeOutfitGenerationInput({query: "office outfit", occasion: "office", count: 1});
+
+  it("pins the first and repair request to the same bounded non-storing configuration", async () => {
+    const client = openAiClient([invalidPayload(), validPayload()]);
+    const result = await generateValidatedOutfitsFromContext(input, context(), {client, repair:true});
+    expect(result.repaired).toBe(true);
+    expect(client.calls).toHaveLength(2);
+    for (const request of client.calls) {
+      expect(request).toMatchObject({model:"gpt-6-luna", reasoning:{effort:"low"}, store:false,
+        service_tier:"default", max_output_tokens:3072,
+        text:{format:{type:"json_schema",name:"aura_outfit_recommendations"}}});
+    }
+  });
+
+  it("applies the larger reviewed cap to three requested looks", async () => {
+    const client = openAiClient([validPayload()]);
+    await generateValidatedOutfitsFromContext({...input, count: 3}, context(), {client});
+    expect(client.calls[0]).toMatchObject({max_output_tokens: 4096});
+  });
+
+  it.each([
+    {FUNCTIONS_EMULATOR:"false"}, {GCLOUD_PROJECT:"other"}, {GOOGLE_CLOUD_PROJECT:"other"},
+    {FIREBASE_CONFIG:JSON.stringify({projectId:"other"})}, {FIREBASE_CONFIG:"broken"}, {AURA_INTERNAL_STYLIST:"auto"},
+  ])("refuses unsafe or unknown opt-in settings %j", async values => {
+    Object.assign(process.env, values);
+    const client = openAiClient([validPayload()]);
+    await expect(generateValidatedOutfitsFromContext(input, context(), {client})).rejects.toThrow(/internal stylist/i);
+    expect(client.calls).toHaveLength(0);
+  });
+
+  it("leaves ordinary defaults and explicit existing model overrides intact", async () => {
+    delete process.env.AURA_INTERNAL_STYLIST;
+    const client = openAiClient([validPayload()]);
+    await generateValidatedOutfitsFromContext(input, context(), {client});
+    process.env.AURA_OUTFIT_GENERATION_MODEL = "existing-override";
+    await generateValidatedOutfitsFromContext(input, context(), {client});
+    expect(client.calls[0]).toMatchObject({model:"gpt-5.4-mini"});
+    expect(client.calls[1]).toMatchObject({model:"existing-override"});
+    for (const request of client.calls) expect(request).not.toHaveProperty("reasoning");
+  });
+});
+
+it("prefers date trousers and respects intentional streetwear and required pieces", () => {
+  const ctx = context();
+  ctx.candidates.bottom.push(candidate("graphic", "bottom", "Black graphic wide-leg trousers"));
+  const input = normalizeOutfitGenerationInput({ query: "Give me an outfit for a date night" });
+  expect(occasionBottoms(input, ctx).map(c => c.itemId)).toEqual(["trousers"]);
+  expect(occasionBottoms({ ...input, requiredItemIds: ["graphic"] }, ctx)).toHaveLength(2);
+  expect(occasionBottoms(normalizeOutfitGenerationInput({ query: "streetwear date night" }), ctx)).toHaveLength(2);
+  expect(occasionBottoms({ ...input, avoidItemIds: ["trousers"] }, ctx)).toHaveLength(2);
+});
+it("keeps actual closet gaps separate from irrelevant snow advice", () => {
+  const input = { ...normalizeOutfitGenerationInput({ query: "a date night" }), weatherContext: {condition: "snow"} };
+  const gaps = ["A documented snow-protective outer layer", "Footwear with documented snow grip", "A belt"];
+  expect(relevantMissingItems(gaps, input)).toEqual(["A belt"]);
+  expect(relevantMissingItems(gaps, {...input, userText:"walking outside in snow"})).toEqual(gaps);
+  expect(relevantMissingItems(gaps, {...input, userText:"indoors, no snow"})).toEqual(["A belt"]);
+});
+
+it.each(["Give me an outfit for a date", "Give me an outfit for a date night", "An indoor date"])(
+  "returns a card for %s even with freezing ambient weather and no heavy coat", async query => {
+    const input = normalizeOutfitGenerationInput({ query, occasion: "date", weatherContext: { tempF: 25, condition: "Snow" } });
+    const ctx = context();
+    ctx.retrievalPlan = buildOutfitRetrievalPlan(input);
+    const payload = JSON.parse(validPayload());
+    Object.assign(payload.outfits[0], { title: "Dinner Date", occasion: "date",
+      missingItems: ["A warm layer for the cold conditions", "Snow boots"] });
+    const client = openAiClient([JSON.stringify(payload)]);
+    const result = await generateValidatedOutfitsFromContext(input, ctx, { client });
+    expect(result.outfits[0].items.map(i => i.itemId)).toEqual(["shirt", "trousers", "loafers"]);
+    expect(result.outfits[0].missingItems).toEqual([]);
+    expect(client.calls).toHaveLength(1);
+  });
+
+it("repairs a rejected date draft with eligible closet pieces and never reuses an invented ID", async () => {
+  const input = normalizeOutfitGenerationInput({ query: "Give me an outfit for a date", weatherContext: {tempF: 32} });
+  const ctx = context();
+  ctx.retrievalPlan = buildOutfitRetrievalPlan(input);
+  ctx.candidates.bottom.unshift(candidate("sweats", "bottom", "Graphic wide-leg trousers"));
+  const result = await generateValidatedOutfitsFromContext(input, ctx, { client: openAiClient([invalidPayload()]), repair: false });
+  expect(result.outfits[0].items.map(i => i.itemId)).toEqual(["shirt","trousers","loafers"]);
 });

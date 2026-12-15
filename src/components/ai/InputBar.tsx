@@ -511,6 +511,7 @@ export default function InputBar({
       />
       <Pressable
         onPress={handleComposerPress}
+        accessible={false}
         style={[styles.chrome, hasAttachments ? styles.chromeWithAttachments : null]}
       >
         {hasAttachments ? (
@@ -665,6 +666,7 @@ export default function InputBar({
             ) : null}
             <TextInput
               ref={inputRef}
+              accessibilityLabel="Message AURA"
               value={value}
               onChangeText={handleTextChange}
               onFocus={() => onFocusChange(true)}

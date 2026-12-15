@@ -93,3 +93,15 @@ describe("auraAgentDisplay", () => {
       .toBe("I found one closet-based option: Classic Blue And Black.");
   });
 });
+
+test('mixed and constrained shopping responses keep truthful backend copy',()=>{
+  const response={message:'Owned pieces with a suggested purchase. Listed prices are estimates.',messageSource:'template',shoppingContext:{permitted:true},outfits:[titledOutfit]} as AuraAgentResponse;
+  expect(getAgentDisplayMessage(response)).toBe(response.message);
+});
+
+test("wishlist outfits preserve the unowned-product explanation without a shopping intent context", () => {
+  const response = { message: "Your saved product remains unowned; your closet has not changed.", messageSource: "template", outfits: [{ title: "Saved product idea", items: [{ itemId: "", sourceType: "shopping" }] }] } as AuraAgentResponse;
+  expect(getAgentDisplayMessage(response)).toBe(response.message);
+  expect(getAgentDisplayMessage({ ...response, message: "" })).toContain("unowned product");
+  expect(getAgentDisplayMessage({ ...response, message: "" })).not.toContain("closet-based");
+});

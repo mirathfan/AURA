@@ -1,0 +1,16 @@
+{
+  "stoppedOwnedServices": {
+    "emu": true,
+    "metro": true,
+    "images": true,
+    "replay": true,
+    "command": true
+  },
+  "checkedPortCount": 24,
+  "newlyOccupiedPorts": [],
+  "disposableSimulatorRemoved": true,
+  "originalSimulatorStillBooted": true,
+  "clipboardUnchanged": true,
+  "temporaryBuildInputsRemovedFromCheckout": true,
+  "clipboardRestoration": "The test left the pasteboard empty. Its contents were restored from the private pre-run text snapshot and compared byte for byte."
+}

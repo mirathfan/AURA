@@ -1,0 +1,31 @@
+{
+  "files": 285,
+  "source": "c23c7e71a0d383b2efacd6a75a67de4148a8eeca",
+  "clean": true,
+  "status": "PREPARED_NOT_AUTHORIZED",
+  "rootMobileInstallation": false,
+  "compiledJS": 204,
+  "identicalEmittedJS": true,
+  "indexSHA": "4f86a399090ce984adbb41c82d182c96ad60eb8dc0075e11468e7580392cc617",
+  "indexes": 13,
+  "overrides": 10,
+  "shoppingDependencies": [
+    "src/lib/shoppingRecommendationScoring.ts",
+    "src/lib/visualNormalization.ts",
+    "src/shared/wardrobeTaxonomy.ts",
+    "src/types/ClothingItem.ts",
+    "src/types/ProductImageQuality.ts",
+    "src/types/UserProfilePreferences.ts",
+    "src/types/shoppingRecommendations.ts"
+  ],
+  "noDefaultProject": true,
+  "credentialsInSourceManifest": false,
+  "allManifestHashesVerified": true,
+  "byteIdenticalCompiledJSCount": 204,
+  "stockWorkerTestedRevision": "793d867f204e773ee34a694bd0cd10399b041eec",
+  "identicalPackagedFilesToWorker": true,
+  "finalManifestSource": "52f2a0d11193767fde9189d6397ec8b754451932",
+  "finalManifestMatchesCompiledPackageAndTestedWorker": true,
+  "packagedPathsScannedForSecrets": 285,
+  "protectedValueMatches": 0
+}

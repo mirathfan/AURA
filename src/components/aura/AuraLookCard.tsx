@@ -1,3 +1,4 @@
+import { groundedLookTitle } from "../../../shared/auraGrounding";
 import AppImage from "@/src/components/common/AppImage";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -335,7 +336,15 @@ function looksLikeGenericAuraTitle(value?: string | null) {
 }
 
 function deriveEditorialLookTitle(look: AuraLook) {
+  return groundedLookTitle(editorialTitle(look), (look.pieces ?? []).map(({role,itemName}) => ({role,itemName})), look.occasion ?? "");
+}
+
+function editorialTitle(look: AuraLook) {
   const explicit = (look.lookTitle ?? "").trim();
+  if (/\bdate[ _-]night\b/i.test(look.occasion ?? "") &&
+      (!explicit || looksLikeRawOutfitTitle(explicit) || looksLikeGenericAuraTitle(explicit) || /streetwear reset/i.test(explicit))) {
+    return "Date Night";
+  }
   if (explicit && !looksLikeRawOutfitTitle(explicit) && !looksLikeGenericAuraTitle(explicit)) {
     return titleCase(explicit);
   }
@@ -348,7 +357,7 @@ function deriveEditorialLookTitle(look: AuraLook) {
   if (/vacation|warm weather/i.test(base)) return "Warm Weather Casual";
   if (/streetwear/i.test(base)) return "Soft Streetwear Reset";
   if (/elevated/i.test(base)) return "Elevated Off-Duty Look";
-  if (/minimal/i.test(base)) return "Minimal Sneaker Fit";
+  if (/minimal/i.test(base)) return "Minimal Casual Fit";
   if (/clean|casual/i.test(base)) return "Clean Casual Fit";
   if (/formal/i.test(base)) return "Polished Formal Fit";
   if (/interview/i.test(base)) return "Clean Interview Fit";
@@ -373,9 +382,7 @@ function deriveEditorialSubtitle(look: AuraLook) {
     .replace(/\s+/g, " ")
     .replace(/,\s*$/g, "")
     .trim();
-  if (!source) return "";
-  if (source.length <= 68) return source;
-  return `${source.slice(0, 65).trimEnd()}...`;
+  return source;
 }
 
 function labelFromStyleIdentity(value?: string | null) {
@@ -399,6 +406,7 @@ function deriveStylingIntelligenceLine(look: AuraLook) {
   const styleLabel =
     labelFromStyleIdentity(intelligence?.styleIdentity) ||
     cleanShortLabel(look.vibe);
+  if (/^mixed$/i.test(styleLabel)) return "";
   const colorLabel = colorBalanceLabel(intelligence?.colorScore);
   return [styleLabel, colorLabel]
     .filter(Boolean)
@@ -412,14 +420,14 @@ function formatListSummary(values: string[], limit = 2) {
   return `${visible.join(", ")}${hiddenCount ? ` +${hiddenCount}` : ""}`;
 }
 
-function deriveOwnershipSummary(closetItems: string[], missingPieces: string[], totalPieces: number) {
+function deriveOwnershipSummary(closetItems: string[], missingPieces: string[], totalPieces: number, hasSuggested: boolean) {
   const ownedLabel =
     closetItems.length > 0
       ? `${closetItems.length} closet ${closetItems.length === 1 ? "piece" : "pieces"}`
       : totalPieces > 0
         ? `${totalPieces} styled ${totalPieces === 1 ? "piece" : "pieces"}`
         : "";
-  const missingLabel = missingPieces.length
+  const missingLabel = hasSuggested ? "Includes suggested purchase" : missingPieces.length
     ? `Missing: ${formatListSummary(missingPieces)}`
     : closetItems.length
       ? "Complete from your closet"
@@ -688,7 +696,8 @@ function BoardImage({
     slotName,
     item,
   );
-  const imageTransform = getBoardImageTransform(item, rotation);
+  const plainPhoto = !item?.cleanedImageUrl && source?.resolved.hasTransparency !== true;
+  const imageTransform = plainPhoto ? undefined : getBoardImageTransform(item, rotation);
 
   useEffect(() => {
     if (reduceMotion) {
@@ -773,7 +782,7 @@ function BoardImage({
         ]}
         onPress={() => onPress(item)}
       >
-        {showImage ? <View
+        {showImage && !plainPhoto ? <View
           pointerEvents="none"
           style={[
             styles.photoShadow,
@@ -793,13 +802,14 @@ function BoardImage({
         /> : null}
         <View pointerEvents="none" style={styles.imageFrame}>
           {showImage && source ? <AppImage
+            cachePolicy={item.source === "suggested" ? "memory" : undefined}
             source={{
               uri: source.uri,
             }}
             resizeMode="contain"
             style={[
               styles.image,
-              imageSizingStyle,
+              plainPhoto ? styles.plainPhoto : imageSizingStyle,
               {
                 transform: imageTransform,
               },
@@ -955,6 +965,7 @@ export const AuraLookCard = memo(function AuraLookCard({
     closetItems,
     missingPieces,
     look.pieces?.length ?? 0,
+    !!look.pieces?.some(piece => piece.source === "suggested"),
   );
   const editorialMeta = [directionLabel, vibeLabel].filter(Boolean).join(" / ");
   const primaryAction: AuraLookAction =
@@ -1130,7 +1141,7 @@ export const AuraLookCard = memo(function AuraLookCard({
           <AuraText
             variant="body"
             tone="secondary"
-            numberOfLines={swipeVariant ? 2 : isHome ? 1 : 2}
+            numberOfLines={swipeVariant ? 2 : undefined}
             style={[
               styles.subtitle,
               compact ? styles.subtitleCompact : null,
@@ -1642,6 +1653,12 @@ const styles = StyleSheet.create({
   image: {
     width: "100%",
     height: "100%",
+  },
+  plainPhoto: {
+    width: "94%",
+    height: "94%",
+    borderRadius: 10,
+    overflow: "hidden",
   },
   editorialBlock: {
     gap: 7,

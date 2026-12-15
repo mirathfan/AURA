@@ -1,0 +1,33 @@
+{
+  "mailboxSHA256": "2eadccb92276cf8830f234f09e9e0d666d2f97db0cd79bd92bcd0e2cb13dc454",
+  "sourceTree": "4eac612490d646336762c663c39a2b06b611cec8",
+  "checkpointedWorktrees": 8,
+  "originalChangedOrUntracked": 1497,
+  "patches": [
+    {
+      "stablePatchId": "38e1870749c6c2dceae5c5e43a51fb8b0d807ec5",
+      "mailCommit": "465edf598c27cc5c9a8316375a71bb977c9ef16a",
+      "integratedCommit": "27e19020b79bc06d7f05aa0e8854fbe91bd23dbe"
+    },
+    {
+      "stablePatchId": "b5c3d0e3ba9b6a46586b7af44a951db7900bdca1",
+      "mailCommit": "a14a6cd54fb77edf7682865c3e575f04b9d1b9e6",
+      "integratedCommit": "68bbb79579f5dcc77267c5e10eff3b654c62cc6c"
+    },
+    {
+      "stablePatchId": "09c62897adbbda02e9f26e3d32f3f1a9e6402ff7",
+      "mailCommit": "93a94b9968d9990e7a1fb022b7f7f4215b2f4da1",
+      "integratedCommit": "e60e8515a1fa2859f62ec38ceeff242f4c3e1f30"
+    },
+    {
+      "stablePatchId": "6a4c4de35da6f38fda5285790e75642a3fec49b1",
+      "mailCommit": "24c66b83446c8a126728775c1f72946a893501ef",
+      "integratedCommit": "bf2c74af961cfb103cc2f6310b40647552894438"
+    },
+    {
+      "stablePatchId": "dd1a7b95e0bdcc91eb427d0d214cc5753f64b189",
+      "mailCommit": "ae3373a290c308fdcc1e66e3323663b25c125046",
+      "integratedCommit": "02ddd24ae4c4a5968fa9d2b3f47c6f90e7bd53d5"
+    }
+  ]
+}

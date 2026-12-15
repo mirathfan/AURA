@@ -1,0 +1,13 @@
+{
+  "result": {
+    "output": [
+      {
+        "content": [
+          {
+            "text": "{\"stylistMessage\":\"Pair the brown leather jacket with the grey wide-leg wool trousers, the black boxy tee, and the black Chelsea boots. It keeps the jacket as the focus while staying sharp and right for cool weather.\",\"outfits\":[{\"title\":\"Brown Leather Jacket with Tailored Dark Neutrals\",\"vibe\":\"modern, relaxed, elevated casual\",\"occasion\":\"everyday\",\"formality\":\"smart_casual\",\"items\":[{\"itemId\":\"a-brown-leather\",\"role\":\"outerwear\",\"reason\":\"The relaxed brown leather jacket is the required focus piece and adds structure for cool weather.\"},{\"itemId\":\"a-black-tee\",\"role\":\"top\",\"reason\":\"The oversized black tee keeps the look easy and contemporary under the jacket.\"},{\"itemId\":\"a-wide-grey\",\"role\":\"bottom\",\"reason\":\"The grey wide-leg wool trousers balance the jacket with a clean, relaxed drape.\"},{\"itemId\":\"a-thin-boots\",\"role\":\"footwear\",\"reason\":\"The black Chelsea boots sharpen the outfit and work well with the cool, dry conditions.\"}],\"explanation\":\"This uses your leather jacket as the anchor and pairs it with relaxed tailoring for a clean streetwear-meets-elevated-casual feel. The black-and-grey base lets the brown jacket stand out without looking heavy.\",\"stylingTips\":[\"Keep the tee loose but not too long under the jacket.\",\"Let the trouser hem fall cleanly over the boots.\",\"Skip extra accessories to keep it minimal.\"],\"missingItems\":[],\"confidence\":0.95}]}"
+          }
+        ]
+      }
+    ]
+  }
+}

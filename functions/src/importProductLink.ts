@@ -1,6 +1,7 @@
+import { channel3Secrets } from "./shared/channel3";
 import { mutateCurrentIngestionItem } from "./shared/ingestionLifecycle";
 import { assertAiConsent, setAiConsentUser } from "./shared/aiConsent";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "./shared/stagingCallable";
 import { logger, setLogContext, tracedHandler } from "./shared/logger";
 import { getFirestore, FieldValue, type DocumentSnapshot } from "firebase-admin/firestore";
 import OpenAI from "./shared/consentedOpenAI";
@@ -77,7 +78,7 @@ async function markImportFailed(
 }
 
 export const importProductLink = onCall(
-  { secrets: ["OPENAI_API_KEY"] },
+  { secrets: ["OPENAI_API_KEY", ...channel3Secrets] },
   tracedHandler(async (request) => {
     const uid = request.auth?.uid;
     if (!uid) {
@@ -111,7 +112,7 @@ export const importProductLink = onCall(
         url: redactUrlForLogs(url),
         itemId,
       });
-      const client = new OpenAI({
+      const client = () => new OpenAI({
         apiKey: requireOpenAiApiKey(),
       });
       const extraction = await rankProductExtractionImages({

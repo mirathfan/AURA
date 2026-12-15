@@ -1,3 +1,4 @@
+import { requiresOwnPhoto } from "@/src/addItem/linkReview";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { Animated, FlatList, NativeScrollEvent, NativeSyntheticEvent, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
@@ -152,6 +153,7 @@ function AuraReplyCard({
                 onLaundryAction?.({
                   type: "confirm_laundry_status",
                   itemId: match.itemId,
+                  revision: match.revision,
                   targetStatus: laundryAction.targetStatus,
                 })
               }
@@ -920,6 +922,7 @@ function CandidateCard({
   ].filter((entry): entry is [string, string] => !!entry[1]).slice(0, 3);
   const needsReview = candidate.status === "needs_review";
   const previewImageUrl = candidate.primaryImageUrl ?? candidate.imageUrls[0] ?? "";
+  const needsPhoto = requiresOwnPhoto(candidate);
 
   return (
     <View
@@ -1012,9 +1015,9 @@ function CandidateCard({
                     : "REVIEW ITEM"}
             </Text>
           </View>
-          {needsReview ? (
+          {needsReview || needsPhoto ? (
             <Text style={{ color: colors.textSecondary, fontSize: 12.5, fontWeight: "600", lineHeight: 17 }}>
-              I couldn&apos;t fully read this item. Review the details before adding.
+              {needsPhoto && previewImageUrl ? "Preview only. Check the variant and add your photo to keep these details." : needsPhoto ? "Add a screenshot to check the details. We’ll keep the link." : "Review the details before adding."}
             </Text>
           ) : null}
           {candidate.status === "failed" ? (
@@ -1039,17 +1042,17 @@ function CandidateCard({
 
       <View style={{ flexDirection: "row", gap: 7, flexWrap: "wrap" }}>
         <CandidateButton
-          label={candidate.status === "failed" ? "Retry" : "Add to Wardrobe"}
+          label={needsPhoto ? (previewImageUrl ? "Add your photo" : "Add screenshot") : candidate.status === "failed" ? "Retry" : "Add to Wardrobe"}
           tone="primary"
           disabled={disabled}
           onPress={() => onAction?.({ type: "add_candidate", candidateId: candidate.candidateId })}
         />
-        <CandidateButton
+        {!needsPhoto && <CandidateButton
           label="Edit"
           tone="secondary"
           disabled={disabled}
           onPress={() => onAction?.({ type: "edit_candidate", candidateId: candidate.candidateId })}
-        />
+        />}
         <CandidateButton
           label="Cancel"
           tone="ghost"

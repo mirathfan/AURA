@@ -1,5 +1,5 @@
+import { setVisualSource, visualSourceForItem, visualSearchEnabled } from "@/src/lib/visualSearch";
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { doc, onSnapshot } from "firebase/firestore";
 import React, { useEffect, useMemo, useState } from "react";
@@ -293,6 +293,13 @@ function productUrlForItem(item: ItemDetails | null | undefined) {
   );
 }
 
+function itemSourceLabel(value: unknown) {
+  const source = cleanString(value);
+  if (source === "aura_chat") return "AURA chat";
+  if (source === "aura_product_link") return "AURA product link";
+  return source ? titleCase(source.replace(/_/g, " ")) : "";
+}
+
 function sourceLabelForItem(item: ItemDetails) {
   return (
     cleanString(item.retailer) ||
@@ -300,7 +307,7 @@ function sourceLabelForItem(item: ItemDetails) {
     cleanString(item.domain) ||
     cleanString(item.ingestionSource?.domain) ||
     domainFromUrl(productUrlForItem(item)) ||
-    cleanString(item.source)
+    itemSourceLabel(item.source)
   );
 }
 
@@ -313,7 +320,7 @@ function colorLabel(item: ItemDetails) {
 }
 
 function detectedColorLabel(item: ItemDetails) {
-  return joinLabels([item.aiColorLabel, item.aiColors, item.pixelColors]);
+  return joinLabels([item.aiColorLabel, item.aiColors]);
 }
 
 function primaryColorForDetail(item: ItemDetails) {
@@ -322,11 +329,8 @@ function primaryColorForDetail(item: ItemDetails) {
 
 function visibleColorsForDetail(item: ItemDetails) {
   const primary = primaryColorForDetail(item).toLowerCase();
-  const visibleColors = dedupeTokens([item.displayColors, item.colors, item.aiColors, item.pixelColors]);
-  if (visibleColors.length <= 1 && visibleColors[0]?.toLowerCase() === primary) return "";
-  return visibleColors
-    .slice(0, 6)
-    .join(" / ");
+  const visible = dedupeTokens(item.colors?.length ? [item.colors] : [item.displayColors]);
+  return visible.filter(color => color.toLowerCase() !== primary).join(" / ");
 }
 
 function isUsefulDetailValue(value: string) {
@@ -385,8 +389,8 @@ function buildAdvancedRows(item: ItemDetails) {
     {
       label: "Source",
       value: joinLabels([
-        item.source,
-        item.ingestionSource?.sourceType,
+        itemSourceLabel(item.source),
+        itemSourceLabel(item.ingestionSource?.sourceType),
         item.sourceUrl ? domainFromUrl(item.sourceUrl) : null,
       ]),
     },
@@ -477,15 +481,9 @@ function createStyles(colors: AppColors) {
     heroBlock: {
       gap: 14,
     },
-    heroOverlay: {
-      ...StyleSheet.absoluteFillObject,
-      justifyContent: "flex-end",
-      paddingHorizontal: 18,
-      paddingBottom: 16,
-      borderRadius: 22,
-      overflow: "hidden",
-    },
-    heroOverlayCopy: {
+    heroCaption: {
+      paddingHorizontal: 14,
+      paddingVertical: 14,
       gap: 4,
     },
     heroSummary: {
@@ -882,14 +880,8 @@ function ProductHeroCard({
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const eyebrow = itemSubtitle(item) || sourceLabelForItem(item);
-  const overlay = (
-    <View pointerEvents="none" style={styles.heroOverlay}>
-      <LinearGradient
-        colors={["rgba(9,0,11,0)", "rgba(9,0,11,0.18)", "rgba(9,0,11,0.58)"]}
-        locations={[0, 0.58, 1]}
-        style={StyleSheet.absoluteFill}
-      />
-      <View style={styles.heroOverlayCopy}>
+  const caption = (
+      <View style={styles.heroCaption}>
         {eyebrow ? (
           <AuraText tone="secondary" variant="caption" style={{ fontSize: 12, lineHeight: 16 }}>
             {eyebrow}
@@ -899,7 +891,6 @@ function ProductHeroCard({
           {itemTitle(item)}
         </AuraText>
       </View>
-    </View>
   );
 
   return (
@@ -910,7 +901,6 @@ function ProductHeroCard({
           activeIndex={activeImageIndex}
           onIndexChange={onIndexChange}
           onPressImage={onPressImage}
-          overlay={overlay}
         />
       ) : (
         <View style={styles.imagePlaceholder}>
@@ -918,9 +908,9 @@ function ProductHeroCard({
           <AuraText variant="caption" tone="secondary" style={{ marginTop: 8 }}>
             Photo unavailable
           </AuraText>
-          {overlay}
         </View>
       )}
+      {caption}
     </View>
   );
 }
@@ -1126,7 +1116,7 @@ export default function ItemDetailsScreen() {
   async function onDelete() {
     if (!uid || !itemId) return router.replace("/(auth)/login");
 
-    Alert.alert("Delete item?", "This will remove the item from your wardrobe.", [
+    Alert.alert("Delete item?", "This will remove the item from your wardrobe. Purchase history remains until you remove its details from Purchase & wear history.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
@@ -1248,6 +1238,8 @@ export default function ItemDetailsScreen() {
         </View>
 
         <View style={styles.actionStack}>
+          <AuraButton label="Purchase & wear history" variant="secondary" fullWidth onPress={() => router.push({ pathname: "/purchase-history", params: { itemId } })} accessibilityLabel="Purchase and wear history" />
+          {visualSearchEnabled() && visualSourceForItem(item) ? <AuraButton label="Find Similar" iconLeft="search-outline" variant="secondary" fullWidth onPress={() => { setVisualSource(visualSourceForItem(item)); router.push("/visual-search"); }} accessibilityLabel="Find similar to this item" /> : null}
           <AuraButton
             label="Style with AURA"
             iconLeft="sparkles-outline"
@@ -1708,13 +1700,11 @@ function DetailImageCarousel({
   activeIndex,
   onIndexChange,
   onPressImage,
-  overlay,
 }: {
   images: DetailImageAsset[];
   activeIndex: number;
   onIndexChange: (index: number) => void;
   onPressImage: () => void;
-  overlay?: React.ReactNode;
 }) {
   const layout = useResponsiveLayout();
   const { colors } = useAppTheme();
@@ -1775,7 +1765,6 @@ function DetailImageCarousel({
                 }}
                 resizeMode="contain"
               />
-              {overlay}
             </View>
           </Pressable>
         ))}

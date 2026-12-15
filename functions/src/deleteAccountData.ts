@@ -4,7 +4,7 @@ import { recoverStalledIngestion } from "./shared/ingestionLifecycle";
 import { recoverItemMedia, removeDeletedItemUpload } from "./shared/itemLifecycle";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "./shared/stagingCallable";
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
 import { onObjectFinalized } from "firebase-functions/v2/storage";
 import { onSchedule } from "firebase-functions/v2/scheduler";

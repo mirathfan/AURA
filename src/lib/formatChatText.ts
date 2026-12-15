@@ -1,3 +1,4 @@
+import { retailLinkHint } from "../../shared/retailLink";
 function trimCommonPrefix(value: string) {
   return value.replace(/^https?:\/\//i, "").replace(/^www\d*\./i, "");
 }
@@ -29,12 +30,13 @@ export function formatUrlForDisplay(url: string) {
       .split("/")
       .map((part) => part.trim())
       .filter(Boolean)
-      .find((part) => /[a-z]/i.test(part) && !/^dp$/i.test(part) && !/^[A-Z0-9]{6,}$/i.test(part));
+      .find((part) => /[a-z]/i.test(part) && !/^(dp|[a-z]{2})$/i.test(part) && !/^[A-Z0-9]{6,}$/i.test(part));
 
     const title =
       parsed.searchParams.get("title") ||
       parsed.searchParams.get("product") ||
       parsed.searchParams.get("name") ||
+      retailLinkHint(parsed.href)?.title ||
       (firstPathSegment ? humanizeSlug(decodeURIComponent(firstPathSegment)) : "");
 
     if (title) {

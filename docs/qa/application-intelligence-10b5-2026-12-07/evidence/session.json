@@ -1,0 +1,292 @@
+{
+  "activeSession": {
+    "elapsedSeconds": 917.64,
+    "activeNavigationSamples": 16,
+    "samples": [
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "G",
+        "items": 320,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 7,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "B",
+        "items": 10,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 7,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      },
+      {
+        "profile": "A",
+        "items": 31,
+        "currentAuth": true,
+        "foreignListener": false,
+        "activeWatches": 10,
+        "maxIdenticalWatch": 1,
+        "processUnchanged": true
+      }
+    ],
+    "generationFixtureAttempts": 0,
+    "catalogAttempts": 0
+  },
+  "sampledOwnerBoundaries": {
+    "counts": {
+      "snapshots": 1266,
+      "mountedSnapshots": 1242
+    },
+    "uniqueVisibleOwnerThreadPairs": 1,
+    "verifiedOwnerThreadPairs": 1,
+    "numSeconds": 931.04
+  },
+  "persistedAccountAudit": {
+    "A": {
+      "inventory": 31,
+      "chatCount": 8,
+      "assistantMessages": 25,
+      "cardItemReferences": 87,
+      "unownedReferences": 0,
+      "savedSets": 1,
+      "purchaseDocuments": 1,
+      "foreignPurchaseOwner": 0
+    },
+    "B": {
+      "inventory": 10,
+      "chatCount": 0,
+      "assistantMessages": 0,
+      "cardItemReferences": 0,
+      "unownedReferences": 0,
+      "savedSets": 0,
+      "purchaseDocuments": 1,
+      "foreignPurchaseOwner": 0
+    },
+    "C": {
+      "inventory": 16,
+      "chatCount": 8,
+      "assistantMessages": 14,
+      "cardItemReferences": 55,
+      "unownedReferences": 0,
+      "savedSets": 0,
+      "purchaseDocuments": 0,
+      "foreignPurchaseOwner": 0
+    },
+    "D": {
+      "inventory": 11,
+      "chatCount": 0,
+      "assistantMessages": 0,
+      "cardItemReferences": 0,
+      "unownedReferences": 0,
+      "savedSets": 0,
+      "purchaseDocuments": 0,
+      "foreignPurchaseOwner": 0
+    },
+    "E": {
+      "inventory": 13,
+      "chatCount": 0,
+      "assistantMessages": 0,
+      "cardItemReferences": 0,
+      "unownedReferences": 0,
+      "savedSets": 0,
+      "purchaseDocuments": 0,
+      "foreignPurchaseOwner": 0
+    },
+    "F": {
+      "inventory": 3,
+      "chatCount": 0,
+      "assistantMessages": 0,
+      "cardItemReferences": 0,
+      "unownedReferences": 0,
+      "savedSets": 0,
+      "purchaseDocuments": 0,
+      "foreignPurchaseOwner": 0
+    },
+    "G": {
+      "inventory": 320,
+      "chatCount": 1,
+      "assistantMessages": 2,
+      "cardItemReferences": 10,
+      "unownedReferences": 0,
+      "savedSets": 0,
+      "purchaseDocuments": 0,
+      "foreignPurchaseOwner": 0
+    },
+    "H": {
+      "inventory": 16,
+      "chatCount": 4,
+      "assistantMessages": 5,
+      "cardItemReferences": 20,
+      "unownedReferences": 0,
+      "savedSets": 0,
+      "purchaseDocuments": 0,
+      "foreignPurchaseOwner": 0
+    },
+    "I": {
+      "inventory": 32,
+      "chatCount": 0,
+      "assistantMessages": 0,
+      "cardItemReferences": 0,
+      "unownedReferences": 0,
+      "savedSets": 0,
+      "purchaseDocuments": 0,
+      "foreignPurchaseOwner": 0
+    },
+    "J": {
+      "inventory": 18,
+      "chatCount": 0,
+      "assistantMessages": 0,
+      "cardItemReferences": 0,
+      "unownedReferences": 0,
+      "savedSets": 0,
+      "purchaseDocuments": 7,
+      "foreignPurchaseOwner": 0
+    }
+  }
+}

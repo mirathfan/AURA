@@ -1,10 +1,13 @@
+import { retailLinkHint } from "../../../shared/retailLink";
 import { logger } from "./logger";
+import { randomUUID } from "node:crypto";
 import OpenAI from "openai";
 
 import {
   candidatePreviewResponse,
   extractImageCandidates,
   fallbackImageCandidates,
+  filterReachableProductImageUrls,
   productCategoryHintsFromText,
   rankProductLinkImages,
   type AuraCandidateItem,
@@ -109,6 +112,8 @@ export function clientLinkPreviewFromRequest(
   if (typeof candidate.sourceUrl !== "string") return null;
   try {
     const detected = new URL(detectedUrl);
+    // The legacy preview provides no link between its image and Zara's selected color.
+    if (/(^|\.)zara\.com$/i.test(detected.hostname) && detected.searchParams.has("v1")) return null;
     const source = new URL(candidate.sourceUrl);
     detected.hash = "";
     source.hash = "";
@@ -300,7 +305,7 @@ export function fallbackLinkPreviewFromUrl(sourceUrl: string): AuraLinkPreview |
     const hostLabel = url.hostname.replace(/^www\d*\./i, "");
     return {
       sourceUrl: url.toString(),
-      title: brand ? `${brand} product link` : `${hostLabel} product link`,
+      title: retailLinkHint(sourceUrl)?.title || (brand ? `${brand} product link` : `${hostLabel} product link`),
       imageUrl: null,
       imageUrls: [],
       description: articleId ? `Product ${articleId}` : null,
@@ -347,13 +352,13 @@ function mergeUrlMetadataIntoCandidate(
     typeof amount === "number" && Number.isFinite(amount)
       ? {
           retailPrice: amount,
-          purchasePrice: amount,
+          purchasePrice: null,
           estimatedValue: amount,
           currency,
           originalPrice:
             "originalPrice" in metadata
-              ? metadata.originalPrice ?? amount
-              : amount,
+              ? metadata.originalPrice ?? null
+              : null,
           salePrice:
             "salePrice" in metadata
               ? metadata.salePrice ?? null
@@ -369,7 +374,20 @@ function mergeUrlMetadataIntoCandidate(
       : {};
   return {
     ...candidate,
-    candidateId: `url-${Date.now()}-0`,
+    ...("providerProductId" in metadata && metadata.providerProductId && metadata.adapterName === "channel3" ? {
+      productIdentity: { provider: "channel3" as const, providerProductId: metadata.providerProductId,
+        imageRetentionAllowed: metadata.providerVerified === true && process.env.CHANNEL3_IMAGE_RIGHTS_CONFIRMED === "true",
+        merchantUrl: metadata.canonicalUrl ?? metadata.sourceUrl, sku: metadata.sku ?? null,
+        manufacturerReference: metadata.manufacturerReference ?? null, gender: metadata.gender ?? null,
+        selectedOptions: metadata.selectedOptions ?? [], availability: metadata.availability ?? null,
+        images: metadata.providerImages ?? [], fieldConfidence: {
+          title: metadata.titleConfidence ?? "missing", brand: metadata.brandConfidence ?? "missing",
+          category: metadata.categoryConfidence ?? "missing", color: metadata.colorConfidence ?? "missing",
+          price: metadata.priceConfidence ?? "missing", image: metadata.imageConfidence ?? "missing",
+        },
+        fieldSource: "channel3_exact_listing" as const },
+    } : {}),
+    candidateId: `url-${randomUUID()}`,
     imageUrls:
       "imageUrls" in metadata && Array.isArray(metadata.imageUrls) && metadata.imageUrls.length
         ? metadata.imageUrls
@@ -391,6 +409,9 @@ function mergeUrlMetadataIntoCandidate(
     length: "length" in metadata ? metadata.length ?? null : null,
     pattern: ("pattern" in metadata ? metadata.pattern ?? null : null) ?? candidate.pattern,
     sizeOptions: "sizeOptions" in metadata ? metadata.sizeOptions ?? [] : [],
+    selectedSize: "selectedSize" in metadata ? metadata.selectedSize ?? null : null,
+    colorFamily: "colorFamily" in metadata ? metadata.colorFamily ?? null : null,
+    availability: "availability" in metadata ? metadata.availability ?? null : null,
     availableSizes: "availableSizes" in metadata ? metadata.availableSizes ?? metadata.sizeOptions ?? [] : [],
     careInstructions: "careInstructions" in metadata ? metadata.careInstructions ?? [] : [],
     productDescription: "productDescription" in metadata ? metadata.productDescription ?? metadata.description ?? null : metadata.description ?? null,
@@ -409,9 +430,10 @@ function mergeUrlMetadataIntoCandidate(
 }
 
 export async function buildUrlCandidatePreview(params: {
-  client: OpenAI;
+  client: OpenAI | (() => OpenAI);
   uid?: string | null;
   metadata: UrlCandidateMetadata;
+  stagingRetailerMetadata?: boolean;
   preferNikeFootwearLeftProfile?: boolean;
 }) {
   const rawImageUrls = [
@@ -426,8 +448,42 @@ export async function buildUrlCandidatePreview(params: {
     rawImageCount: rawImageUrls.length,
     rawImageUrls: rawImageUrls.slice(0, 6).map((url) => redactUrlForLogs(url)),
   });
+  // Only backend-owned metadata can enter this path; client fields are projected.
+  const reviewListing = params.metadata.selectedImageReason === "exact_listing_preview" &&
+    params.metadata.status === "needs_review" && "providerProductId" in params.metadata && !!params.metadata.providerProductId;
+  if ("providerVerified" in params.metadata && (reviewListing || params.metadata.providerVerified) &&
+      params.metadata.adapterName === "channel3" && rawImageUrls.length &&
+      (reviewListing || process.env.PRODUCT_LINK_AI_ENRICHMENT !== "true" ||
+        (params.metadata.title && params.metadata.brand && params.metadata.category && params.metadata.color))) {
+    const candidate = mergeUrlMetadataIntoCandidate(fallbackImageCandidates([rawImageUrls])[0], params.metadata);
+    candidate.primaryImageUrl = candidate.imageUrls[0];
+    candidate.secondaryImageUrls = candidate.imageUrls.slice(1);
+    candidate.imageSourceReason = reviewListing ? "exact_listing_preview" : "verified_provider_media";
+    candidate.title = cleanProductTitle(candidate.title, candidate.brand);
+    logger.info("product_link_ai_skipped", { reason: reviewListing ? "exact_listing_preview" : "verified_provider_metadata", openaiRequests: 0 });
+    const data = candidatePreviewResponse([candidate]);
+    if (reviewListing) data.reply = "I found this listing. Check the color and price before adding your photo.";
+    return { data, candidate, rawImageUrls,
+      rankedImages: [], rankedImageUrls: rawImageUrls, selectedImageReason: candidate.imageSourceReason };
+  }
+  if (params.stagingRetailerMetadata && params.metadata.title && "extractionSource" in params.metadata &&
+      ["structured_data", "retailer_adapter", "embedded_app_state"].includes(params.metadata.extractionSource ?? "")) {
+    // This flag is supplied only after server extraction. Use the existing safe image validation.
+    const { urls } = await filterReachableProductImageUrls(rawImageUrls);
+    if (urls.length) {
+      const candidate = mergeUrlMetadataIntoCandidate(fallbackImageCandidates([urls])[0], { ...params.metadata, imageUrl: urls[0], imageUrls: urls });
+      candidate.primaryImageUrl = urls[0];
+      candidate.imageUrls = urls;
+      candidate.secondaryImageUrls = urls.slice(1);
+      candidate.title = cleanProductTitle(candidate.title, candidate.brand);
+      logger.info("product_link_ai_skipped", { reason: "structured_retailer_metadata", openaiRequests: 0 });
+      return { data: candidatePreviewResponse([candidate]), candidate, rawImageUrls,
+        rankedImages: [], rankedImageUrls: urls, selectedImageReason: "structured_retailer_metadata" };
+    }
+  }
+  const client = typeof params.client === "function" ? params.client() : params.client;
   const rankedImages = await rankProductLinkImages({
-    client: params.client,
+    client,
     imageUrls: rawImageUrls,
     title: params.metadata.title,
     description: params.metadata.description,
@@ -466,7 +522,7 @@ export async function buildUrlCandidatePreview(params: {
         imageUrls: rankedImageUrls,
         attempt: async (imageUrl) => {
           const extracted = await extractImageCandidates({
-            client: params.client,
+            client,
             imageGroups: [[imageUrl]],
           });
           return extracted[0] ?? null;

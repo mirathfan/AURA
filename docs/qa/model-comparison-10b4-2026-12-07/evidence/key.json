@@ -1,0 +1,140 @@
+{
+  "A": {
+    "gpt-5.4-mini-2026-03-17": "Birch",
+    "gpt-6-luna": "Dune",
+    "gpt-6.2-sol": "Tide",
+    "gpt-6.2-astra": "Reed"
+  },
+  "H": {
+    "gpt-5.4-mini-2026-03-17": "Dune",
+    "gpt-6-luna": "Tide",
+    "gpt-6.2-sol": "Birch",
+    "gpt-6.2-astra": "Reed"
+  },
+  "E": {
+    "gpt-5.4-mini-2026-03-17": "Tide",
+    "gpt-6-luna": "Reed",
+    "gpt-6.2-sol": "Birch",
+    "gpt-6.2-astra": "Dune"
+  },
+  "D": {
+    "gpt-5.4-mini-2026-03-17": "Birch",
+    "gpt-6-luna": "Tide",
+    "gpt-6.2-sol": "Dune",
+    "gpt-6.2-astra": "Reed"
+  },
+  "B": {
+    "gpt-5.4-mini-2026-03-17": "Tide",
+    "gpt-6-luna": "Birch",
+    "gpt-6.2-sol": "Dune",
+    "gpt-6.2-astra": "Reed"
+  },
+  "C": {
+    "gpt-5.4-mini-2026-03-17": "Reed",
+    "gpt-6-luna": "Tide",
+    "gpt-6.2-sol": "Birch",
+    "gpt-6.2-astra": "Dune"
+  },
+  "I": {
+    "gpt-5.4-mini-2026-03-17": "Dune",
+    "gpt-6-luna": "Reed",
+    "gpt-6.2-sol": "Tide",
+    "gpt-6.2-astra": "Birch"
+  },
+  "T1": {
+    "gpt-5.4-mini-2026-03-17": "Dune",
+    "gpt-6-luna": "Reed",
+    "gpt-6.2-sol": "Tide",
+    "gpt-6.2-astra": "Birch"
+  },
+  "T2": {
+    "gpt-5.4-mini-2026-03-17": "Dune",
+    "gpt-6-luna": "Reed",
+    "gpt-6.2-sol": "Tide",
+    "gpt-6.2-astra": "Birch"
+  },
+  "T3": {
+    "gpt-5.4-mini-2026-03-17": "Dune",
+    "gpt-6-luna": "Reed",
+    "gpt-6.2-sol": "Tide",
+    "gpt-6.2-astra": "Birch"
+  },
+  "T4": {
+    "gpt-5.4-mini-2026-03-17": "Dune",
+    "gpt-6-luna": "Reed",
+    "gpt-6.2-sol": "Tide",
+    "gpt-6.2-astra": "Birch"
+  },
+  "T5": {
+    "gpt-5.4-mini-2026-03-17": "Dune",
+    "gpt-6-luna": "Reed",
+    "gpt-6.2-sol": "Tide",
+    "gpt-6.2-astra": "Birch"
+  },
+  "T6": {
+    "gpt-5.4-mini-2026-03-17": "Dune",
+    "gpt-6-luna": "Reed",
+    "gpt-6.2-sol": "Tide",
+    "gpt-6.2-astra": "Birch"
+  },
+  "T7": {
+    "gpt-5.4-mini-2026-03-17": "Dune",
+    "gpt-6-luna": "Reed",
+    "gpt-6.2-sol": "Tide",
+    "gpt-6.2-astra": "Birch"
+  },
+  "T8": {
+    "gpt-5.4-mini-2026-03-17": "Dune",
+    "gpt-6-luna": "Reed",
+    "gpt-6.2-sol": "Tide",
+    "gpt-6.2-astra": "Birch"
+  },
+  "F": {
+    "gpt-5.4-mini-2026-03-17": "Reed",
+    "gpt-6-luna": "Tide",
+    "gpt-6.2-sol": "Dune",
+    "gpt-6.2-astra": "Birch"
+  },
+  "M": {
+    "gpt-5.4-mini-2026-03-17": "Birch",
+    "gpt-6-luna": "Dune",
+    "gpt-6.2-sol": "Reed",
+    "gpt-6.2-astra": "Tide"
+  },
+  "J": {
+    "gpt-5.4-mini-2026-03-17": "Dune",
+    "gpt-6-luna": "Birch",
+    "gpt-6.2-sol": "Reed",
+    "gpt-6.2-astra": "Tide"
+  },
+  "K": {
+    "gpt-5.4-mini-2026-03-17": "Tide",
+    "gpt-6-luna": "Birch",
+    "gpt-6.2-sol": "Reed",
+    "gpt-6.2-astra": "Dune"
+  },
+  "G": {
+    "gpt-5.4-mini-2026-03-17": "Dune",
+    "gpt-6-luna": "Tide",
+    "gpt-6.2-sol": "Reed",
+    "gpt-6.2-astra": "Birch"
+  },
+  "L": {
+    "gpt-5.4-mini-2026-03-17": "Reed",
+    "gpt-6-luna": "Tide",
+    "gpt-6.2-sol": "Dune",
+    "gpt-6.2-astra": "Birch"
+  },
+  "N": {
+    "gpt-5.4-mini-2026-03-17": "Reed",
+    "gpt-6-luna": "Tide",
+    "gpt-6.2-sol": "Birch",
+    "gpt-6.2-astra": "Dune"
+  },
+  "R": {
+    "gpt-5.4-mini-2026-03-17": "Tide",
+    "gpt-6-luna": "Reed",
+    "gpt-6.2-sol": "Birch",
+    "gpt-6.2-astra": "Dune"
+  }
+}

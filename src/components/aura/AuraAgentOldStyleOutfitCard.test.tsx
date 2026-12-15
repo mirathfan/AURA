@@ -1,3 +1,4 @@
+jest.mock("../financial/OutfitPurchaseValue", () => () => null);
 /* eslint-disable @typescript-eslint/no-require-imports */
 import React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
@@ -21,6 +22,8 @@ import AuraAgentOldStyleOutfitCard, {
   prepareAuraAgentOldStyleOutfitCardModel,
   shouldShowSelectedPill,
 } from "./AuraAgentOldStyleOutfitCard";
+
+jest.mock("./AuraStylistShopping", () => ({__esModule:true,default:()=>null}));
 
 jest.mock("@/src/components/common/AppImage", () => {
   const React = require("react");

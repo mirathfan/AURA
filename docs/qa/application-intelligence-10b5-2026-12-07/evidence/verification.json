@@ -1,0 +1,63 @@
+{
+  "preservation": {
+    "originalApp": true,
+    "originalData": true,
+    "10BExport": true,
+    "10B1Export": true,
+    "10BLedger": true,
+    "originalQA": true,
+    "10B2Ledger": true,
+    "localSecrets": true,
+    "index": true,
+    "status": true,
+    "clipboard": true,
+    "head": true,
+    "previousResultsAndSpendLedger": true
+  },
+  "security": [
+    {
+      "suite": "beta-security",
+      "passed": 24
+    },
+    {
+      "suite": "shopping-ownership-security",
+      "passed": 11
+    },
+    {
+      "suite": "wardrobe-save-security",
+      "passed": 34
+    },
+    {
+      "suite": "ai-consent",
+      "passed": 12
+    },
+    {
+      "suite": "media-safety",
+      "passed": 22
+    },
+    {
+      "suite": "account-deletion",
+      "passed": 18
+    },
+    {
+      "suite": "photo-ingestion-race",
+      "passed": 23
+    },
+    {
+      "suite": "indexing-recovery",
+      "passed": 22
+    },
+    {
+      "suite": "aura-session-security",
+      "passed": 12
+    },
+    {
+      "suite": "wishlist",
+      "passed": 38
+    },
+    {
+      "suite": "wardrobe-financial",
+      "passed": 38
+    }
+  ]
+}

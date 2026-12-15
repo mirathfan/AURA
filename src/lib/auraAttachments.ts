@@ -1,6 +1,11 @@
+import { DEFAULT_REFINE_VALUE, getRefineOptions } from "./cutoutOptions";
+import { garmentPalette } from "../../shared/garmentReview";
+import { saveReviewedProductLink } from "./reviewedProductLinkSave";
+import { productLinkColorFields } from "../../shared/wardrobeColors";
 import { initialAuraCandidateLifecycle, type AuraCandidateSaveMode } from "@/src/lib/auraCandidateLifecycle";
 import * as FileSystem from "expo-file-system/legacy";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { ref } from "firebase/storage";
+import { getDownloadURLBounded as getDownloadURL, uploadBytesBounded as uploadBytes } from "./storageRetryBounds";
 import { addDoc, collection, doc, setDoc, updateDoc } from "@/src/lib/mediaFirestore";
 
 import type { ChatAttachment, ChatAudioAttachment, ChatImageAttachment } from "@/src/components/ai/chatTypes";
@@ -65,9 +70,9 @@ function priceFieldsFromCandidate(candidate: AuraCandidateItem): Record<string, 
     (currency ? `${currency} ${amount}` : String(amount));
   return {
     retailPrice: amount,
-    purchasePrice: amount,
+    purchasePrice: null,
     estimatedValue: amount,
-    originalPrice: candidate.originalPrice ?? amount,
+    originalPrice: candidate.originalPrice ?? (candidate.sourceType === "link" ? null : amount),
     salePrice: candidate.salePrice ?? null,
     ...(currency ? { currency, originalCurrency: candidate.originalCurrency ?? currency, priceCurrency: currency } : {}),
     priceSource: candidate.priceSource ?? "product_link",
@@ -1260,14 +1265,7 @@ async function prepareAuraCandidateCutout(params: {
       },
     });
     const cutout = await withTimeout(
-      removeBackground(localUri, {
-        threshold: 0.64,
-        cleanupRadius: 2,
-        feather: 0,
-        edgeTighten: 0.45,
-        edgePolish: 0.5,
-        maskToAlpha: true,
-      }),
+      removeBackground(localUri, getRefineOptions(DEFAULT_REFINE_VALUE)),
       AURA_CUTOUT_TIMEOUT_MS,
       "AURA background removal"
     );
@@ -1290,8 +1288,8 @@ async function prepareAuraCandidateCutout(params: {
     });
     logPhotoPipeline({
       traceId,
-      step: usableCutout || canNormalizePrimary ? "vision_success" : "vision_failure",
-      status: usableCutout || canNormalizePrimary ? "success" : "failure",
+      step: usableCutout ? "vision_success" : "vision_failure",
+      status: usableCutout ? "success" : "failure",
       durationMs: photoPipelineDuration(visionStartedAt),
       data: {
         mode: "closet_quick_add",
@@ -1303,7 +1301,7 @@ async function prepareAuraCandidateCutout(params: {
         hasContentBounds: !!cutout.contentBounds,
       },
     });
-    if (!usableCutout && !canNormalizePrimary) return null;
+    if (!usableCutout) return null;
 
     const visualNormalization =
       cutout.contentBounds && cutout.width && cutout.height
@@ -1317,17 +1315,17 @@ async function prepareAuraCandidateCutout(params: {
         : null;
     const normalizedCutout = canNormalizePrimary
       ? await normalizeCutoutImage({
-          cutoutUri: cutout.uri || localUri,
+          cutoutUri: cutout.uri,
           contentBounds: cutout.contentBounds,
           imageWidth: cutout.width,
           imageHeight: cutout.height,
           category,
           subCategory: subCategory ?? null,
-        })
+        }).catch(() => null)
       : null;
 
     return {
-      cleanedLocalUri: usableCutout ? cutout.uri : normalizedCutout?.uri ?? null,
+      cleanedLocalUri: cutout.uri,
       normalizedLocalUri: normalizedCutout?.uri ?? null,
       visualNormalization,
     };
@@ -1411,6 +1409,10 @@ export async function createAuraItemDraftsFromCandidates(params: {
   localPhotosByCandidateId?: Record<string, AuraCandidateLocalPhoto | undefined>;
 }) {
   const { uid, candidates, prompt, mode, localPhotosByCandidateId = {} } = params;
+  if (candidates.some((candidate) => candidate.productIdentity?.provider === "channel3" &&
+      candidate.productIdentity.imageRetentionAllowed !== true)) {
+    throw new Error("This product photo is available for preview only.");
+  }
   const created: { itemId: string; imageCount: number; candidateId: string }[] = [];
 
   debugAuraAttachmentLog(AURA_DRAFT_LOG, "creating item drafts from AURA candidates", {
@@ -1440,7 +1442,7 @@ export async function createAuraItemDraftsFromCandidates(params: {
     const matchedLocalPhoto = localPhotosByCandidateId[candidate.candidateId];
     const localPhoto = matchedLocalPhoto ?? undefined;
     const imageSourceReason = candidateImageSourceReason(candidate, !!localPhoto?.localUri);
-    const docRef = doc(collection(db, "users", uid, "items"));
+    let docRef = doc(collection(db, "users", uid, "items"));
     const payload = {
       ...lifecycle,
       auraCandidateState: mode === "awaiting_confirmation" ? "candidate" : "confirmed",
@@ -1465,11 +1467,12 @@ export async function createAuraItemDraftsFromCandidates(params: {
       ...(candidate.productUrl ?? candidate.sourceUrl ? { productUrl: candidate.productUrl ?? candidate.sourceUrl } : {}),
       auraPrompt: prompt,
       auraCandidate: candidate,
+      ...(candidate.productIdentity ? { productIdentity: candidate.productIdentity } : {}),
       name: normalizedLinkFields?.title ?? candidate.title ?? "",
       brand: normalizedLinkFields?.brand ?? candidate.brand ?? "",
-      colorLabel: candidate.displayColor || candidate.color || "",
-      displayColor: candidate.displayColor || candidate.color || null,
-      displayColors: candidate.displayColors ?? [],
+      ...garmentPalette(productLinkColorFields(candidate).colors, [
+        candidate.displayColor || candidate.color || "", ...(candidate.displayColors || []),
+      ]),
       material: candidate.material || null,
       materials: candidate.materials ?? [],
       pattern: candidate.pattern || null,
@@ -1478,6 +1481,10 @@ export async function createAuraItemDraftsFromCandidates(params: {
       collar: candidate.collar ?? null,
       length: candidate.length ?? null,
       sizeOptions: candidate.sizeOptions ?? [],
+      selectedSize: candidate.selectedSize ?? null,
+      size: candidate.selectedSize ?? null,
+      ...(candidate.colorFamily ? { colorFamily: candidate.colorFamily } : {}),
+      ...(candidate.availability ? { availability: candidate.availability } : {}),
       availableSizes: candidate.availableSizes ?? candidate.sizeOptions ?? [],
       careInstructions: candidate.careInstructions ?? [],
       productDescription: candidate.productDescription ?? null,
@@ -1517,7 +1524,11 @@ export async function createAuraItemDraftsFromCandidates(params: {
       hasLocalPhoto: !!localPhoto?.localUri,
       hasCleanedUrl: false,
     });
-    await setDoc(docRef, payload);
+    if (mode === "reviewed_product_link") {
+      docRef = await saveReviewedProductLink(db, uid, candidate.candidateId, payload);
+    } else {
+      await setDoc(docRef, payload);
+    }
     if (candidate.sourceType === "link") {
       debugAuraAttachmentLog("[LINK_IMAGE_CLEANUP]", {
         uid,

@@ -1,7 +1,7 @@
 import { isAccountDeleting } from "./shared/accountLifecycle";
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
 import { resumeAiConsentPage } from "./shared/resumeAiConsent";
-import { onCall } from "firebase-functions/v2/https";
+import { onCall } from "./shared/stagingCallable";
 import { tracedHandler } from "./shared/logger";
 import { updateAiConsent } from "./shared/aiConsent";
 

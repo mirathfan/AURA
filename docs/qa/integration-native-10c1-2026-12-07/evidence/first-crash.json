@@ -1,0 +1,14 @@
+{
+  "workload": "First stability run, A to large wardrobe to closet/chat transition in cycle 40",
+  "elapsedLastSampleSeconds": 1816.2,
+  "signal": "SIGABRT",
+  "exception": "NSInternalInconsistencyException",
+  "method": "-[RCTViewComponentView unmountChildComponentView:index:]",
+  "assertion": "Attempt to unmount a view which has a different index",
+  "child": "RCTParagraphComponentView",
+  "text": "Some items aren\u2019t loaded. Search covers loaded pieces.",
+  "expectedIndex": 2,
+  "actualIndex": 0,
+  "fix": "52f2a0d",
+  "test": "ClosetHeader keeps a stable native parent across partial \u2192 complete \u2192 partial."
+}

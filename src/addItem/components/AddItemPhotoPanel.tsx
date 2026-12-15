@@ -1,5 +1,5 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 
 import { PhotoEditorSection } from "../../components/PhotoEditorSection";
 import { SectionCard } from "../ui/SectionCard";
@@ -49,7 +49,7 @@ export const AddItemPhotoPanel = React.memo(function AddItemPhotoPanel({
                 Photo
               </Text>
               <Text style={{ color: colors.textSecondary, fontSize: 13, lineHeight: 18 }} numberOfLines={2}>
-                {state.isEdit && derived.aiStatusPill.tone === "idle"
+                {state.uploadingPhoto || state.refiningCutout ? "You can continue while the photo processes." : state.isEdit && derived.aiStatusPill.tone === "idle"
                   ? "Change or refine this item photo."
                   : derived.aiStatusPill.label}
               </Text>
@@ -72,10 +72,6 @@ export const AddItemPhotoPanel = React.memo(function AddItemPhotoPanel({
             </View>
           </View>
 
-          {state.uploadingPhoto ? (
-            <Text style={{ color: colors.textSecondary, fontSize: 13 }}>Uploading photo...</Text>
-          ) : null}
-
           {state.uploadError ? (
             <InlineIssue
               message={state.uploadError}
@@ -96,7 +92,12 @@ export const AddItemPhotoPanel = React.memo(function AddItemPhotoPanel({
             />
           ) : null}
 
-          {!state.isEdit ? <OutfitExtractionEntry uid={state.uid ?? null} /> : null}
+          {!state.isEdit && state.sourceUrl && !primaryPhoto ? (
+            <Text style={{ color: colors.textSecondary, fontSize: 14 }}>
+              {state.name || "Product link saved for review"} · Choose a screenshot and check the suggested details.
+            </Text>
+          ) : null}
+          {!state.isEdit && !primaryPhoto && !state.sourceUrl ? <OutfitExtractionEntry uid={state.uid ?? null} /> : null}
 
           <PhotoEditorSection
             previewUri={derived.previewPhotoUri}
@@ -166,7 +167,8 @@ export const AddItemPhotoPanel = React.memo(function AddItemPhotoPanel({
             onPolishProduct={() => void actions.polishProductPhoto()}
             onRerunCutout={() => void actions.retryBackgroundRemoval()}
             onReplace={() => void actions.pickPhoto("library")}
-            onRefineOpen={() => {}}
+            refineValue={state.refineValue}
+            onRefineValueComplete={Platform.OS === "ios" ? actions.handleRefineValueComplete : undefined}
             frameless
           />
         </View>

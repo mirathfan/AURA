@@ -1,0 +1,12 @@
+{
+  "comparedWith": "b079b66",
+  "byteIdenticalComponents": {
+    "src/components/ai/AuraReplyCard.tsx": "1e2bacb2ffd4a32faf2789d33662458761400f4b56fe45a02da90060121d4cb6",
+    "src/components/aura/AuraAgentOldStyleOutfitCard.tsx": "7396d4e70f5cab55e46ae3ad2107590dcc259b367ef0f8f8b885ec7f341b6d3b",
+    "src/components/aura/AuraAgentOutfitCard.tsx": "b896cfe305697dc43879cabba5b51dd8aafb96e33c70595a13966df9d9ecdcd5",
+    "src/components/aura/AuraGlassCard.tsx": "2c88dcdd3cd656ec19ab6514d0f7d882dc7b0a502cc71a524556b3485f1de6a4",
+    "src/components/aura/AuraLookCard.tsx": "606c016174e6e7e9ec068a424fa016aa9a0b717b4360ad49a500bc67db1d77d9",
+    "src/components/aura/AuraOutfitVisualCard.tsx": "ae3d395157357e7120d96b0d153b958b3cede8d5844083f6876c9d61ad77d9b6",
+    "src/components/aura/AuraTrainingCard.tsx": "52408ea4668944adc880406ded172dd297ff2dd21d9f4ffa4e8eb23495a8004a"
+  }
+}

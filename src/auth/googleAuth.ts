@@ -1,3 +1,4 @@
+import { personalStaging } from "../lib/personalStaging";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { GoogleAuthProvider, getAdditionalUserInfo, signInWithCredential } from "firebase/auth";
 
@@ -17,6 +18,7 @@ export function configureGoogleSignIn(): void {
 }
 
 export function signInWithGoogle(): Promise<void> {
+  if (personalStaging) throw new Error("Personal staging currently supports email sign-in. Use your separate staging account.");
   return withGoogleSignInSession(completeGoogleSignIn);
 }
 

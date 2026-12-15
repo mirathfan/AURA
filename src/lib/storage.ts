@@ -1,7 +1,8 @@
+import { cacheKey } from "./personalStaging";
 import { createMMKV } from "react-native-mmkv";
 
 export const storage = createMMKV({
-  id: "aura-storage",
+  id: cacheKey("aura-storage"),
 });
 
 export const Storage = {

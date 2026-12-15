@@ -1,0 +1,13 @@
+{
+  "result": {
+    "output": [
+      {
+        "content": [
+          {
+            "text": "{\"stylistMessage\":\"Wear the black fine-knit turtleneck with the grey wide-leg wool trousers and black Chelsea boots, then finish with the black down puffer for the freezing walk tomorrow. It stays practical, classic, and properly warm.\",\"outfits\":[{\"title\":\"Snow-ready smart casual layers\",\"vibe\":\"practical, clean, and warm\",\"occasion\":\"tomorrow\",\"formality\":\"smart_casual\",\"items\":[{\"itemId\":\"h-black-turtleneck\",\"role\":\"top\",\"reason\":\"A slim black knit keeps the look clean and warm without feeling bulky.\"},{\"itemId\":\"h-wide-grey\",\"role\":\"bottom\",\"reason\":\"The grey wool trousers balance the fitted top and suit the smart casual brief.\"},{\"itemId\":\"h-thin-boots\",\"role\":\"footwear\",\"reason\":\"Black Chelsea boots keep the outfit sharp and work well for a cold walk.\"},{\"itemId\":\"h-black-puffer\",\"role\":\"outerwear\",\"reason\":\"The black down puffer is the warmest real layer for freezing weather and snow protection.\"}],\"explanation\":\"This is the safest option for 17°F weather: warm enough for a 30-minute walk, but still polished with the wool trousers and boots.\",\"stylingTips\":[\"Wear the puffer zipped for the walk.\",\"Keep the turtleneck tucked smoothly into the trousers.\",\"Skip extra accessories unless you want more warmth.\"],\"missingItems\":[\"Waterproof snow boots\"],\"confidence\":0.95}]}"
+          }
+        ]
+      }
+    ]
+  }
+}

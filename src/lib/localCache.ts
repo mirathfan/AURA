@@ -1,3 +1,7 @@
+import { chatProductHistory } from "./chatProductPreview";
+import { clearFinancialAnalysisCache } from "../../shared/wardrobeFinancial";
+import { clearWardrobeAnalysisCache } from '../../shared/wardrobeAnalysis';
+import { stripShoppingSnapshots } from '@/shared/stylistShopping';
 import { Storage } from "@/src/lib/storage";
 import type { AIMessage } from "@/src/components/ai/chatTypes";
 import { AURA_CLIENT_PRIVATE_PAYLOAD_KEYS } from "@/src/lib/auraHardening";
@@ -295,8 +299,8 @@ export function sanitizeChatMessageForCache(message: AIMessage): AIMessage | nul
         : undefined,
     attachments: attachments?.length ? attachments : undefined,
     outfits: message.outfits,
-    aura: message.aura ? sanitizeDeep(message.aura) : undefined,
-    agentResponse: message.agentResponse ? sanitizeDeep(message.agentResponse) : undefined,
+    aura: message.aura ? sanitizeDeep(chatProductHistory(message.aura)) : undefined,
+    agentResponse: message.agentResponse ? sanitizeDeep(stripShoppingSnapshots(message.agentResponse)) : undefined,
     outfitSave: message.outfitSave,
     agentActionStates: message.agentActionStates ? sanitizeDeep(message.agentActionStates) : undefined,
     createdAt:
@@ -540,6 +544,8 @@ export async function clearCachedOnboardingDraft(uid: string) {
 }
 
 export async function clearLocalCacheForUser(uid: string) {
+  clearWardrobeAnalysisCache(uid);
+  clearFinancialAnalysisCache(uid);
   try {
     const keys = await Storage.getAllKeys();
     await Promise.all(

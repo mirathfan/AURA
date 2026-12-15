@@ -1,3 +1,4 @@
+import { clientEnvironmentMatches } from "./personalStaging";
 import type { FirebaseOptions } from "firebase/app";
 
 export type FirebaseEnvVarName =
@@ -185,6 +186,11 @@ function buildFirebaseConfigStatus(): FirebaseConfigStatus {
     (name) => values[name] && isInvalid(name, values[name]),
   );
 
+  if (!clientEnvironmentMatches(process.env.EXPO_PUBLIC_APP_ENV, {
+    projectId: values.EXPO_PUBLIC_FIREBASE_PROJECT_ID, authDomain: values.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
+    storageBucket: values.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET, appId: values.EXPO_PUBLIC_FIREBASE_APP_ID,
+    messagingSenderId: values.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  })) invalidEnvVars.push("EXPO_PUBLIC_FIREBASE_PROJECT_ID");
   if (missingEnvVars.length || invalidEnvVars.length) {
     return {
       ok: false,
