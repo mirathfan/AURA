@@ -1,3 +1,4 @@
+import { editableSeasons, garmentPalette } from "../../../shared/garmentReview";
 import { linkReviewForSession } from "../linkReview";
 import { purchaseMinor } from "../../../shared/wardrobeMoney";
 import { currencyDigits } from "../../../shared/stylistShopping";
@@ -260,12 +261,12 @@ export function useItemDraft({
     if (!uid || isEdit || !draftItemId) return;
     try {
       const draftRef = doc(db, "users", uid, "items", draftItemId);
-      const effectiveBrand = cleanBrandInput(brand) || UNBRANDED_LABEL;
+      const effectiveBrand = cleanBrandInput(brand);
       await updateDoc(draftRef, {
         ...buildUserEditMetadata(),
         brand: effectiveBrand,
         isUnbranded: isUnbrandedValue(effectiveBrand),
-        brandSource: userEditedKeysRef.current.has("brand")
+        brandSource: !effectiveBrand ? "unknown" : userEditedKeysRef.current.has("brand")
           ? "user"
           : isUnbrandedValue(effectiveBrand)
             ? "default_unbranded"
@@ -276,9 +277,7 @@ export function useItemDraft({
         subCategory: isValidCategorySubCategory(selectedCategory, subCategory)
           ? subCategory
           : null,
-        colors: selectedColors.map(normColor).filter(Boolean),
-        displayColor: norm(displayColor) || null,
-        displayColors: displayColors.map((value) => norm(value) || "").filter(Boolean),
+        ...garmentPalette(selectedColors, [displayColor, ...displayColors]),
         pattern: norm(pattern ?? "") || null,
         material: norm(material ?? "") || null,
         size: norm(size) || null,
@@ -289,12 +288,12 @@ export function useItemDraft({
           parsePurchaseDate(purchaseDate) === "INVALID"
             ? null
             : parsePurchaseDate(purchaseDate),
-        ...(occasionTags.length ? { occasionTags } : {}),
-        ...(seasonTags.length ? { seasonTags } : {}),
+        occasionTags,
+        seasonTags,
         ...(fit ? { fit } : {}),
         ...(rise ? { rise } : {}),
         ...(legShape ? { legShape } : {}),
-        ...(warmthPreference != null ? { warmthPreference } : {}),
+        warmthPreference: warmthPreference ?? null,
         updatedAt: Date.now(),
       });
     } catch {}
@@ -425,7 +424,7 @@ export function useItemDraft({
       setPurchaseDate(norm(data.purchaseDate) || "");
       setNotes(norm(data.notes) || "");
       setOccasionTags(Array.isArray(data.occasionTags) ? data.occasionTags : []);
-      setSeasonTags(Array.isArray(data.seasonTags) ? data.seasonTags : []);
+      setSeasonTags(Array.isArray(data.seasonTags) ? editableSeasons(data.seasonTags) : []);
       setFit(norm(data.fit) || null);
       setRise(norm(data.rise) || null);
       setLegShape(norm(data.legShape) || null);
@@ -566,13 +565,13 @@ export function useItemDraft({
         isEdit || draftItemId
           ? doc(db, "users", uid, "items", String(editItemId ?? draftItemId))
           : doc(db, "users", uid, "items", pendingCreateIdRef.current!.id);
-      const effectiveBrand = b || UNBRANDED_LABEL;
+      const effectiveBrand = b;
 
       const payloadBase = {
         ...buildUserEditMetadata(),
         brand: effectiveBrand,
         isUnbranded: isUnbrandedValue(effectiveBrand),
-        brandSource: userEditedKeysRef.current.has("brand")
+        brandSource: !effectiveBrand ? "unknown" : userEditedKeysRef.current.has("brand")
           ? "user"
           : isUnbrandedValue(effectiveBrand)
             ? "default_unbranded"
@@ -584,10 +583,7 @@ export function useItemDraft({
           ? subCategory
           : null,
         wearSlot: wearSlot(category ?? Category.TOP),
-        colors: selectedColors.map(normColor).filter(Boolean),
-        primaryColor: normColor(selectedColors[0] ?? ""),
-        displayColor: norm(displayColor) || null,
-        displayColors: displayColors.map((value) => norm(value) || "").filter(Boolean),
+        ...garmentPalette(selectedColors, [displayColor, ...displayColors]),
         pattern: norm(pattern ?? "") || null,
         material: norm(material ?? "") || null,
         size: norm(size) || null,
@@ -595,12 +591,12 @@ export function useItemDraft({
         ...buildPricePayload(priceNum),
         sourceUrl: norm(sourceUrl) || null,
         purchaseDate: date,
-        ...(occasionTags.length ? { occasionTags } : {}),
-        ...(seasonTags.length ? { seasonTags } : {}),
+        occasionTags,
+        seasonTags,
         ...(fit ? { fit } : {}),
         ...(rise ? { rise } : {}),
         ...(legShape ? { legShape } : {}),
-        ...(warmthPreference != null ? { warmthPreference } : {}),
+        warmthPreference: warmthPreference ?? null,
         updatedAt: Date.now(),
       };
 

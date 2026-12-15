@@ -314,7 +314,7 @@ function colorLabel(item: ItemDetails) {
 }
 
 function detectedColorLabel(item: ItemDetails) {
-  return joinLabels([item.aiColorLabel, item.aiColors, item.pixelColors]);
+  return joinLabels([item.aiColorLabel, item.aiColors]);
 }
 
 function primaryColorForDetail(item: ItemDetails) {
@@ -323,11 +323,8 @@ function primaryColorForDetail(item: ItemDetails) {
 
 function visibleColorsForDetail(item: ItemDetails) {
   const primary = primaryColorForDetail(item).toLowerCase();
-  const visibleColors = dedupeTokens([item.displayColors, item.colors, item.aiColors, item.pixelColors]);
-  if (visibleColors.length <= 1 && visibleColors[0]?.toLowerCase() === primary) return "";
-  return visibleColors
-    .slice(0, 6)
-    .join(" / ");
+  const visible = dedupeTokens(item.colors?.length ? [item.colors] : [item.displayColors]);
+  return visible.filter(color => color.toLowerCase() !== primary).join(" / ");
 }
 
 function isUsefulDetailValue(value: string) {

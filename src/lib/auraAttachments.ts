@@ -1,3 +1,4 @@
+import { garmentPalette } from "../../shared/garmentReview";
 import { saveReviewedProductLink } from "./reviewedProductLinkSave";
 import { productLinkColorFields } from "../../shared/wardrobeColors";
 import { initialAuraCandidateLifecycle, type AuraCandidateSaveMode } from "@/src/lib/auraCandidateLifecycle";
@@ -68,7 +69,7 @@ function priceFieldsFromCandidate(candidate: AuraCandidateItem): Record<string, 
     (currency ? `${currency} ${amount}` : String(amount));
   return {
     retailPrice: amount,
-    purchasePrice: candidate.sourceType === "link" ? candidate.purchasePrice ?? null : amount,
+    purchasePrice: null,
     estimatedValue: amount,
     originalPrice: candidate.originalPrice ?? (candidate.sourceType === "link" ? null : amount),
     salePrice: candidate.salePrice ?? null,
@@ -1475,10 +1476,9 @@ export async function createAuraItemDraftsFromCandidates(params: {
       ...(candidate.productIdentity ? { productIdentity: candidate.productIdentity } : {}),
       name: normalizedLinkFields?.title ?? candidate.title ?? "",
       brand: normalizedLinkFields?.brand ?? candidate.brand ?? "",
-      colorLabel: candidate.displayColor || candidate.color || "",
-      ...(candidate.sourceType === "link" ? productLinkColorFields(candidate) : {}),
-      displayColor: candidate.displayColor || candidate.color || null,
-      displayColors: candidate.displayColors ?? [],
+      ...garmentPalette(productLinkColorFields(candidate).colors, [
+        candidate.displayColor || candidate.color || "", ...(candidate.displayColors || []),
+      ]),
       material: candidate.material || null,
       materials: candidate.materials ?? [],
       pattern: candidate.pattern || null,

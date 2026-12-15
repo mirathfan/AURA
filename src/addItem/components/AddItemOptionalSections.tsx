@@ -1,3 +1,4 @@
+import { toggleSeason } from "../../../shared/garmentReview";
 import { FinancialButton, FinancialText } from "../../components/financial/FinancialControls";
 import { toDayKey } from "../../utils/date";
 import { Ionicons } from "@expo/vector-icons";
@@ -140,7 +141,7 @@ export const AddItemOptionalSections = React.memo(function AddItemOptionalSectio
         onPress={() => actions.toggleSection("occasion")}
       >
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-          {derived.OCCASION_OPTIONS.map((option: string) => (
+          {Array.from(new Set<string>([...derived.OCCASION_OPTIONS, ...state.occasionTags])).map((option: string) => (
             <CompactChip
               key={option}
               label={titleCaseLabel(option)}
@@ -165,16 +166,14 @@ export const AddItemOptionalSections = React.memo(function AddItemOptionalSectio
       >
         <View style={{ gap: 12 }}>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {derived.SEASON_OPTIONS.map((option: string) => (
+            {Array.from(new Set<string>([...derived.SEASON_OPTIONS, ...state.seasonTags])).map((option: string) => (
               <CompactChip
                 key={option}
                 label={titleCaseLabel(option)}
                 active={state.seasonTags.includes(option)}
                 onPress={() => {
                   actions.markUserEdited("seasonTags");
-                  const next = state.seasonTags.includes(option)
-                    ? state.seasonTags.filter((x: string) => x !== option)
-                    : [...state.seasonTags, option];
+                  const next = toggleSeason(state.seasonTags, option);
                   actions.setSeasonTags(next);
                 }}
               />

@@ -21,7 +21,7 @@ export const AddItemDetailsPanel = React.memo(function AddItemDetailsPanel({
   const categoryLabel = state.category ? titleCaseLabel(state.category) : "Choose category";
   const subCategoryOptions = derived.SUB_CATEGORIES[derived.selectedCategory] ?? [];
   const visibleSubCategories = compactOptions(subCategoryOptions, state.subCategory, showAllSubCategories ? 100 : 5);
-  const colorOptions = compactOptions(derived.colorOptions, state.selectedColors[0], showAllColors ? 100 : 6);
+  const colorOptions = Array.from(new Set<string>([...compactOptions(derived.colorOptions, state.selectedColors[0], showAllColors ? 100 : 6), ...state.selectedColors]));
   const selectedColorLabel = state.selectedColors.length ? state.selectedColors.join(" / ") : "Choose color";
   const aiStatusColor =
     derived.aiStatusPill.tone === "error"
@@ -91,7 +91,7 @@ export const AddItemDetailsPanel = React.memo(function AddItemDetailsPanel({
 
         <View style={{ gap: 12 }}>
           <Field
-            label="Brand"
+            label="Brand (optional)"
             right={
               !String(state.brand ?? "").trim() ? (
                 <InlineTextAction
@@ -110,7 +110,7 @@ export const AddItemDetailsPanel = React.memo(function AddItemDetailsPanel({
                 actions.markUserEdited("brand");
                 actions.setBrand(value);
               }}
-              placeholder="e.g., Uniqlo"
+              placeholder="Unknown"
             />
             {state.detectedBrand ? (
               <Text style={{ color: colors.textSecondary, fontSize: 12, lineHeight: 17 }}>
@@ -120,7 +120,6 @@ export const AddItemDetailsPanel = React.memo(function AddItemDetailsPanel({
                   : ""}
               </Text>
             ) : null}
-            {!String(state.brand ?? "").trim() ? <InlineWarning message="Brand is required." /> : null}
           </Field>
 
           <Field label="Item name">
@@ -225,21 +224,6 @@ export const AddItemDetailsPanel = React.memo(function AddItemDetailsPanel({
           ) : null}
         </SelectorBlock>
 
-        <Field label="Display color">
-          <MemoTextInputField
-            value={state.displayColor}
-            onCommit={(value) => {
-              actions.markUserEdited("displayColor");
-              actions.setDisplayColor(value);
-            }}
-            placeholder="e.g., light blue"
-          />
-          {state.displayColors.length ? (
-            <Text style={{ color: colors.textSecondary, fontSize: 12, lineHeight: 17 }}>
-              Visible colors: {state.displayColors.join(" / ")}
-            </Text>
-          ) : null}
-        </Field>
       </View>
     </SectionCard>
   );

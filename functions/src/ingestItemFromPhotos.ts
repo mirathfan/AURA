@@ -1,3 +1,4 @@
+import { garmentInstructions, occasions, seasons, screenshotPrice, editableSeasons } from "../../shared/garmentReview";
 import { isPersonalStaging } from "./shared/personalStaging";
 import { retireUnreferencedMedia, removeRetiredUpload } from "./shared/mediaSafety";
 import { saveUserFile } from "./shared/accountStorage";
@@ -161,6 +162,7 @@ type ItemDoc = {
 };
 
 type RawExtraction = {
+  listedPriceText?: string | null;
   brand?: string | null;
   brandConfidence?: number;
   brandEvidence?: "text" | "logo" | "tag" | "unknown";
@@ -296,6 +298,8 @@ const ALLOWED_MATERIALS = new Set([
   "canvas",
   "satin",
   "suede",
+  "faux leather",
+  "faux suede",
   "knit",
   "unknown",
 ]);
@@ -368,25 +372,8 @@ const ALLOWED_LOGO_PLACEMENTS = new Set([
   "all_over",
   "unknown",
 ]);
-const ALLOWED_OCCASION_TAGS = new Set([
-  "casual",
-  "work",
-  "gym",
-  "party",
-  "date",
-  "travel",
-  "lounge",
-  "formal_event",
-  "streetwear",
-]);
-const ALLOWED_SEASON_TAGS = new Set([
-  "summer",
-  "winter",
-  "spring_fall",
-  "all_season",
-  "spring",
-  "fall",
-]);
+const ALLOWED_OCCASION_TAGS = new Set<string>(occasions);
+const ALLOWED_SEASON_TAGS = new Set<string>([...seasons, "spring_fall"]);
 const ALLOWED_COLOR_SET = new Set<string>(ALLOWED_COLORS);
 const MIN_CROP_RATIO = 0.3;
 function toMillis(value: LastRunAtValue): number | null {
@@ -1509,7 +1496,8 @@ async function extractWithOpenAI(photoUrls: string[]): Promise<RawExtraction> {
           content: [
             "You are a fashion catalog parser and wardrobe stylist. You are given multiple images of the same clothing item. Combine information across all images to determine the most accurate attributes and output ONLY one JSON object matching the schema. No markdown. No prose. No extra keys.",
             "Be visually grounded. Use only what is visible in the garment image. Prefer null over guessing when uncertain.",
-            "Schema keys only: category, subCategory, type, name, brand, brandConfidence, colors, primaryColor, displayColor, displayColors, pattern, material, materialConfidence, fit, style, sleeveLength, neckline, closure, length, rise, legShape, hasLogo, logoPlacement, formality, warmth, layerRole, aestheticTags, occasionTags, seasonTags, visualWeight, versatilityScore, detailTags, confidenceSummary, confidence.",
+            garmentInstructions,
+            "Schema keys only: listedPriceText, category, subCategory, type, name, brand, brandConfidence, colors, primaryColor, displayColor, displayColors, pattern, material, materialConfidence, fit, style, sleeveLength, neckline, closure, length, rise, legShape, hasLogo, logoPlacement, formality, warmth, layerRole, aestheticTags, occasionTags, seasonTags, visualWeight, versatilityScore, detailTags, confidenceSummary, confidence.",
             "HARD category disambiguation priority:",
             "1) If two leg openings, inseam, crotch seam, fly, waistband, belt loops, or drawstring at the waist are visible, category MUST be bottom.",
             "2) If collar or neckline plus sleeves are visible, category is top unless it is clearly open-front outerwear.",
@@ -1525,7 +1513,7 @@ async function extractWithOpenAI(photoUrls: string[]): Promise<RawExtraction> {
             "Return up to 3 garment colors when clearly visible, order them by visual prominence, and choose one garment primaryColor.",
             "Prefer null over unknown, empty string, n/a, or guesses for uncertain fields.",
             "Pattern enum: solid, striped, plaid, checked, graphic, logo, text, floral, dots, camouflage, textured, monogram, other, unknown.",
-            "Material enum: cotton, denim, polyester, wool, leather, linen, nylon, silk, rayon, fleece, canvas, satin, suede, knit, unknown.",
+            "Material enum: cotton, denim, polyester, wool, leather, linen, nylon, silk, rayon, fleece, canvas, satin, suede, faux leather, faux suede, knit, unknown.",
             "Fit enum: slim, regular, relaxed, oversized, cropped, tailored, unknown.",
             "Style enum: casual, smart_casual, formal, athleisure, streetwear, workwear, luxury, minimal, unknown.",
             "Sleeve enum: sleeveless, short, three_quarter, long, unknown.",
@@ -2152,11 +2140,11 @@ export const ingestItemFromPhotos = onDocumentWritten(
         ALLOWED_OCCASION_TAGS,
         4,
       );
-      const seasonTags = normalizeOptionalTagList(
+      const seasonTags = editableSeasons(normalizeOptionalTagList(
         extracted.seasonTags,
         ALLOWED_SEASON_TAGS,
-        3,
-      );
+        4,
+      ));
       const aestheticTags = normalizeOptionalTagList(
         extracted.aestheticTags,
         ALLOWED_AESTHETIC_TAG_SET,
@@ -2616,6 +2604,9 @@ export const ingestItemFromPhotos = onDocumentWritten(
         latestBrandSource === "user" ||
         latestUserEditedFields.has("brand") ||
         latestValueChanged("brand", after.brand);
+      const priceHint = screenshotPrice(extracted.listedPriceText);
+      const maySuggestPrice = priceHint && !latestUserEditedFields.has("price") &&
+        ["priceAmount", "price", "retailPrice", "purchasePrice", "estimatedValue"].every(key => latestBeforeDone.get(key) == null);
       const completionColorNeedsReview = preserveColors
         ? false
         : colorNeedsReview;
@@ -2634,6 +2625,7 @@ export const ingestItemFromPhotos = onDocumentWritten(
           imageUrls: preservedPhotoUrls,
           images: preservedImages,
           ...completionLifecycleFields,
+          ...(maySuggestPrice ? { ...priceHint, priceSource: "estimated", currency: priceHint.priceCurrency } : {}),
           ...(!preserveName && !latestName && inferredName
             ? { name: inferredName }
             : {}),

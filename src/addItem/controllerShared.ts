@@ -7,25 +7,9 @@ export type AddItemMode = "create" | "edit" | "duplicate";
 
 export const CATEGORIES: Category[] = Object.values(Category);
 
-export const OCCASION_OPTIONS = [
-  "work",
-  "gym",
-  "party",
-  "date",
-  "travel",
-  "lounge",
-  "formal_event",
-  "streetwear",
-] as const;
+export { occasions as OCCASION_OPTIONS, seasons as SEASON_OPTIONS } from "../../shared/garmentReview";
 
-export const SEASON_OPTIONS = [
-  "summer",
-  "winter",
-  "spring_fall",
-  "all_season",
-] as const;
-
-export const FIT_OPTIONS = ["slim", "regular", "oversized", "relaxed", "unknown"] as const;
+export const FIT_OPTIONS = ["slim", "regular", "oversized", "relaxed", "cropped", "tailored", "unknown"] as const;
 export const RISE_OPTIONS = ["low", "mid", "high", "unknown"] as const;
 export const LEG_SHAPE_OPTIONS = [
   "skinny",
@@ -42,6 +26,12 @@ export const MATERIAL_OPTIONS = [
   "polyester",
   "wool",
   "leather",
+  "faux leather",
+  "suede",
+  "faux suede",
+  "canvas",
+  "satin",
+  "knit",
   "linen",
   "nylon",
   "silk",
@@ -61,6 +51,7 @@ export const PATTERN_OPTIONS = [
   "dots",
   "camouflage",
   "textured",
+  "monogram",
   "other",
   "unknown",
 ] as const;

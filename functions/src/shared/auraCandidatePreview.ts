@@ -1,3 +1,4 @@
+import { garmentInstructions, screenshotPrice } from "../../../shared/garmentReview";
 import type { ProductImportIdentity } from "../../../shared/productImportIdentity";
 import OpenAI from "openai";
 import type { ProductExtraction } from "./productLinkExtractor";
@@ -1355,6 +1356,7 @@ export function productCategoryHintsFromText(title?: string | null, description?
 }
 
 type ImageCandidateExtraction = {
+  listedPriceText?: string | null;
   title?: string | null;
   category?: string | null;
   subCategory?: string | null;
@@ -1367,7 +1369,9 @@ type ImageCandidateExtraction = {
 };
 
 function cleanCandidate(value: ImageCandidateExtraction, imageUrls: string[], index: number, batch: boolean): AuraCandidateItem {
+  const price = screenshotPrice(value.listedPriceText);
   return {
+    ...(price ? { retailPrice: price.priceAmount, currency: price.priceCurrency, priceDisplay: price.priceDisplay, priceSource: "estimated" as const } : {}),
     candidateId: `image-${Date.now()}-${index}`,
     imageUrls,
     primaryImageUrl: imageUrls[0] ?? null,
@@ -1404,7 +1408,7 @@ export async function extractImageCandidates(params: {
         {
           role: "developer",
           content:
-            "Extract concise clothing item preview details from the image(s). Return JSON only. Do not invent brand/material if not visible.",
+            "Extract concise clothing item preview details from the image(s). Return JSON only. Do not invent brand/material if not visible. " + garmentInstructions,
         },
         {
           role: "user",
@@ -1412,7 +1416,7 @@ export async function extractImageCandidates(params: {
             {
               type: "input_text",
               text:
-                "Return JSON with keys: title, category, subCategory, color, brand, material, fit, pattern, confidence. Use null for unknown values.",
+                "Return JSON with keys: title, category, subCategory, color, brand, material, fit, pattern, confidence, listedPriceText. Use null for unknown values.",
             },
             ...visionImageUrls.map((url) => ({
               type: "input_image" as const,
@@ -1435,6 +1439,7 @@ export async function extractImageCandidates(params: {
               subCategory: { type: ["string", "null"] },
               color: { type: ["string", "null"] },
               brand: { type: ["string", "null"] },
+              listedPriceText: { type: ["string", "null"] },
               material: { type: ["string", "null"] },
               fit: { type: ["string", "null"] },
               pattern: { type: ["string", "null"] },
@@ -1447,6 +1452,7 @@ export async function extractImageCandidates(params: {
               "color",
               "brand",
               "material",
+              "listedPriceText",
               "fit",
               "pattern",
               "confidence",

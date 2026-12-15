@@ -47,13 +47,11 @@ export function useAddWizardState(params: {
   const hasPhoto = !!derived.previewPhotoUri;
   const detailMissing = useMemo(() => {
     const missing: string[] = [];
-    const effectiveBrand = String(state.brand ?? "").trim() || (state.extractionPartialSuccess ? "Unbranded" : "");
-    if (!effectiveBrand) missing.push("brand");
     if (!String(state.name ?? "").trim()) missing.push("item name");
     if (!state.category) missing.push("category");
     if (state.selectedColors.length === 0) missing.push("color");
     return missing;
-  }, [state.brand, state.category, state.extractionPartialSuccess, state.name, state.selectedColors.length]);
+  }, [state.category, state.name, state.selectedColors.length]);
   const hasReviewDetails = detailMissing.length === 0;
   const canContinue =
     currentStep === 0 ? hasPhoto : currentStep === 1 ? hasReviewDetails : derived.canSave;
@@ -100,11 +98,6 @@ export function useAddWizardState(params: {
     }
 
     if (currentStep === 1) {
-      const effectiveBrand = String(state.brand ?? "").trim() || (state.extractionPartialSuccess ? "Unbranded" : "");
-      if (!effectiveBrand) {
-        Alert.alert("Confirm details", "Add a brand before continuing.");
-        return;
-      }
       if (!String(state.name ?? "").trim()) {
         Alert.alert("Confirm details", "Add an item name before continuing.");
         return;
@@ -122,7 +115,7 @@ export function useAddWizardState(params: {
     }
 
     actions.saveItem();
-  }, [actions, currentStep, hasPhoto, state.brand, state.category, state.extractionPartialSuccess, state.name, state.selectedColors.length]);
+  }, [actions, currentStep, hasPhoto, state.category, state.name, state.selectedColors.length]);
 
   const currentStepKey = currentStepMeta.id;
 
