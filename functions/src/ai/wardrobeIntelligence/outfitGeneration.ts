@@ -22,6 +22,7 @@ import type {
 } from "./outfitTypes";
 import {
   batchBottomChoices,
+  closetDateCard,
   buildValidatedOutfitResponse,
   candidateMap,
   warmLayerItemIds,
@@ -474,6 +475,13 @@ export async function generateValidatedOutfitsFromContext(
     validationWarnings.push(dropWarning(0, payloadErrors));
   }
 
+  if (!validOutfits.length) {
+    const card = closetDateCard(input, context);
+    if (card) {
+      validOutfits.push(card);
+      repaired = true;
+    }
+  }
   if (!validOutfits.length) {
     throw new HttpsError("failed-precondition", OUTFIT_VALIDATION_FAILURE_MESSAGE, {
       validationErrors,

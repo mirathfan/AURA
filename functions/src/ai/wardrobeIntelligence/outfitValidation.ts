@@ -603,6 +603,13 @@ function eligibleForEdit(candidate: OutfitCandidate, input: NormalizedOutfitGene
   return !input.avoidItemIds.includes(candidate.itemId) && !avoidTermMatches(candidate, input.avoidTerms).length;
 }
 
+// A forecast helps rank an outfit. It cannot establish that a date is outdoors.
+export function ambientDate(input: NormalizedOutfitGenerationInput) {
+  const text = normalizedText(input.userText || input.query);
+  if (/\b(indoors?|inside|ignore (the )?weather)\b/.test(text)) return true;
+  return dateNight(input) && !/\b(outdoors?|outside|walk(?:ing)?|hike|hiking|commut\w*|weather|cold|winter|snow\w*|freezing|chilly|warm layer|degrees)\b|\d+\s*°/.test(text);
+}
+
 // null means no explicit outdoor warmth requirement. An empty list means the
 // closet has no suitable layer. Prefer a coat for a cold walk if one is ready.
 export function warmLayerItemIds(input: NormalizedOutfitGenerationInput, context: OutfitGenerationContext): string[] | null {
@@ -611,7 +618,7 @@ export function warmLayerItemIds(input: NormalizedOutfitGenerationInput, context
   const coldWalk = (typeof degrees === "number" && degrees < 45 && !/\bindoor(?:s)? only\b/.test(text)) ||
     /\b(cold|freezing|chilly|winter|snow)\b/.test(`${text} ${input.weather ?? ""}`);
   const needsReplacement = context.diagnostics.laundryNotices?.needsWarmReplacement;
-  if (!coldWalk && !needsReplacement) return null;
+  if ((!coldWalk || ambientDate(input)) && !needsReplacement) return null;
   const warmInRole = (role: "outerwear" | "top") => {
     const pool = context.candidates[role];
     const locked = pool.filter((item) => input.requiredItemIds.includes(item.itemId));
@@ -654,6 +661,35 @@ export function occasionBottoms(input: NormalizedOutfitGenerationInput, context:
   return suitable.some(item => eligibleForEdit(item, input)) ? suitable : choices;
 }
 
+// Only recover uncomplicated date requests. Never substitute for a pinned item,
+// a constrained edit or an unavailable closet slot.
+export function closetDateCard(input: NormalizedOutfitGenerationInput, context: OutfitGenerationContext): GeneratedOutfit | undefined {
+  if (!dateNight(input) || !ambientDate(input) || input.requiredItemIds.length || input.requiredCategories.length ||
+      input.requiredColors.length || input.preservedRoleItemIds || input.replacementFootwear ||
+      context.diagnostics.laundryNotices?.needsWarmReplacement) return;
+  const choices = (rows: OutfitCandidate[]) => rows.filter(row =>
+    eligibleForEdit(row, input) && row.status === "AVAILABLE" && row.laundryState !== "in_laundry" &&
+    !/\b(jersey|workout|gym|sweatpants|joggers?|track pants)\b/i.test(candidateText(row)))
+    .sort((a, b) => (b.finalScore ?? 0) - (a.finalScore ?? 0)).slice(0, 5);
+  const tops = choices(context.candidates.top), bottoms = choices(occasionBottoms(input, context));
+  const bases = [...tops.flatMap(top => bottoms.map(bottom => [top, bottom])),
+    ...choices(context.candidates.one_piece).map(piece => [piece])];
+  for (const shoes of choices(context.candidates.footwear)) {
+    for (const base of bases) {
+      const pieces = [...base, shoes];
+      const look: GeneratedOutfit = {
+        title: "Date night", vibe: "polished", occasion: input.occasion || "date night",
+        formality: input.formality === "any" ? "smart_casual" : input.formality,
+        items: pieces.map(piece => ({itemId: piece.itemId, role: piece.role, reason: piece.name})),
+        explanation: `Wear your ${base.map(piece => piece.name).join(" with your ")} and finish with your ${shoes.name}.`,
+        stylingTips: [], missingItems: [], confidence: 0.65,
+      };
+      if (validateGeneratedOutfits([look], context, input).valid) return look;
+    }
+  }
+  return undefined;
+}
+
 export function relevantMissingItems(items: string[], input: NormalizedOutfitGenerationInput) {
   const request = [input.userText ?? input.query, input.occasion, input.weather].join(" ");
   const indoors = /\b(indoors?|inside|no snow|without snow|ignore (?:the )?weather)\b/i.test(request);
@@ -661,6 +697,7 @@ export function relevantMissingItems(items: string[], input: NormalizedOutfitGen
   const snow = /\b(snow\w*|ice|icy|sleet|blizzard|skiing)\b/i;
   const exposure = !indoors && (snow.test(request) || (outside && snow.test(input.weatherContext?.condition ?? "")));
   return items.map(String).map(item => item.trim()).filter(item => item &&
+    (!ambientDate(input) || !/\b(warm (?:outer )?layer|cold conditions|insulated|winter coat|snow\w*)\b/i.test(item)) &&
     (exposure || (!snow.test(item) && !/\b(?:grip|traction|winter protection)\b/i.test(item))) &&
     (!indoors || !/\b(?:weatherproof|waterproof|rain gear|protective outer)\b/i.test(item))
   ).slice(0, 5);
@@ -753,7 +790,7 @@ export function validateGeneratedOutfits(
 
     const warmIds = warmLayerItemIds(input, context);
     const degrees = input.weatherContext?.tempF ?? input.weatherContext?.lowF;
-    if (typeof degrees === "number" && degrees <= 40) {
+    if (!ambientDate(input) && typeof degrees === "number" && degrees <= 40) {
       const base = outfit.items.filter(item => item.role === "top" || item.role === "bottom").map(item => byId.get(item.itemId));
       const bothThin = base.length >= 2 && base.every(item => item && Number(item.aiMetadata.warmth) > 0 && Number(item.aiMetadata.warmth) <= 1);
       const warmerBases = context.candidates.top.some(item => Number(item.aiMetadata.warmth) >= 3 && eligibleForEdit(item,input)) &&
@@ -762,8 +799,7 @@ export function validateGeneratedOutfits(
         errors.push(`${prefix}: two low-warmth base pieces conflict with cold conditions when warmer eligible bases are available.`);
       }
     }
-    const acknowledgedGap = warmIds?.length === 0 && context.diagnostics.laundryNotices?.needsWarmReplacement;
-    if (warmIds && !acknowledgedGap && !warmIds.some((id) => seen.has(id))) {
+    if (warmIds?.length && !warmIds.some((id) => seen.has(id))) {
       errors.push(`${prefix}: cold outdoor request requires a warm layer from the eligible closet items.`);
     }
     if (occasionConflict(input.occasion || (isOfficeLike(input) ? "office" : ""), outfit.occasion ?? "") ||
@@ -1186,7 +1222,9 @@ export function buildValidatedOutfitResponse(
           }),
           explanation: String(normalized.explanation ?? "").trim(),
           stylingTips: (normalized.stylingTips ?? []).map(String).filter(Boolean).slice(0, 5),
-          missingItems: relevantMissingItems(normalized.missingItems ?? [], input),
+          missingItems: warmLayerItemIds(input, context)?.length === 0
+            ? [...new Set(["A suitable warm layer for the cold", ...relevantMissingItems(normalized.missingItems ?? [], input)])].slice(0, 5)
+            : relevantMissingItems(normalized.missingItems ?? [], input),
           confidence: clamp01(normalized.confidence),
           scoreBreakdown,
         },

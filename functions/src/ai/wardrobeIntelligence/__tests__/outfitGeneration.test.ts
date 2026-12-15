@@ -547,3 +547,27 @@ it("keeps actual closet gaps separate from irrelevant snow advice", () => {
   expect(relevantMissingItems(gaps, {...input, userText:"walking outside in snow"})).toEqual(gaps);
   expect(relevantMissingItems(gaps, {...input, userText:"indoors, no snow"})).toEqual(["A belt"]);
 });
+
+it.each(["Give me an outfit for a date", "Give me an outfit for a date night", "An indoor date"])(
+  "returns a card for %s even with freezing ambient weather and no heavy coat", async query => {
+    const input = normalizeOutfitGenerationInput({ query, occasion: "date", weatherContext: { tempF: 25, condition: "Snow" } });
+    const ctx = context();
+    ctx.retrievalPlan = buildOutfitRetrievalPlan(input);
+    const payload = JSON.parse(validPayload());
+    Object.assign(payload.outfits[0], { title: "Dinner Date", occasion: "date",
+      missingItems: ["A warm layer for the cold conditions", "Snow boots"] });
+    const client = openAiClient([JSON.stringify(payload)]);
+    const result = await generateValidatedOutfitsFromContext(input, ctx, { client });
+    expect(result.outfits[0].items.map(i => i.itemId)).toEqual(["shirt", "trousers", "loafers"]);
+    expect(result.outfits[0].missingItems).toEqual([]);
+    expect(client.calls).toHaveLength(1);
+  });
+
+it("repairs a rejected date draft with eligible closet pieces and never reuses an invented ID", async () => {
+  const input = normalizeOutfitGenerationInput({ query: "Give me an outfit for a date", weatherContext: {tempF: 32} });
+  const ctx = context();
+  ctx.retrievalPlan = buildOutfitRetrievalPlan(input);
+  ctx.candidates.bottom.unshift(candidate("sweats", "bottom", "Graphic wide-leg trousers"));
+  const result = await generateValidatedOutfitsFromContext(input, ctx, { client: openAiClient([invalidPayload()]), repair: false });
+  expect(result.outfits[0].items.map(i => i.itemId)).toEqual(["shirt","trousers","loafers"]);
+});

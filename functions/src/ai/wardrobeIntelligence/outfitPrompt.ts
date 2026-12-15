@@ -1,4 +1,4 @@
-import { occasionBottoms, warmLayerItemIds } from "./outfitValidation";
+import { ambientDate, occasionBottoms, warmLayerItemIds } from "./outfitValidation";
 import type {
   NormalizedOutfitGenerationInput,
   OutfitCandidate,
@@ -133,6 +133,7 @@ export function buildOutfitGenerationUserPrompt(
     inferredFormality: context.retrievalPlan.intent.formality,
     weather: input.weather ?? context.retrievalPlan.intent.weather ?? null,
     weatherNow: summarizeOutfitWeather(input.weatherContext)?.text ?? null,
+    ...(ambientDate(input) ? { weatherGuidance: "The forecast is advisory. Style the occasion first. Do not require outdoor gear or list weather gaps." } : {}),
     today: outfitDateContext(input.localDate),
     wearingOn: input.targetDay.kind === "tomorrow"
       ? { when: "tomorrow", ...(outfitDateContext(input.targetDay.date) ?? {}) }
@@ -153,7 +154,7 @@ export function buildOutfitGenerationUserPrompt(
       requiredItemIds: input.requiredItemIds,
       ...(input.preservedRoleItemIds ? {preservedRoleItemIds: input.preservedRoleItemIds} : {}),
       ...(input.replacementFootwear ? { replacementFootwear: input.replacementFootwear } : {}),
-      ...(warmLayers ? { warmLayerItemIds: warmLayers } : {}),
+      ...(warmLayers?.length ? { warmLayerItemIds: warmLayers } : {}),
       avoidItemIds: input.avoidItemIds,
       avoidTerms: input.avoidTerms,
     },

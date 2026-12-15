@@ -150,7 +150,7 @@ function selectedItemConstraintMessage(error: unknown): string | null {
   const validationErrors = stringList(details.validationErrors);
   const combined = `${error.message} ${validationErrors.join(" ")}`;
   if (/only the requested role may change/.test(combined)) return "I couldn’t make that swap without changing another piece. Your earlier look is still available.";
-  if (/requires a warm layer/.test(combined)) return "I couldn't put together the requested edit with a warm layer for the cold conditions.";
+  if (/requires a warm layer/.test(combined)) return "I couldn’t find a suitable warm layer for this look.";
   if (/used explicitly avoided itemId/.test(combined)) return "I couldn't put together the edit with a replacement for the piece you asked me to swap.";
   if (/outfit occasion must match/.test(combined)) return "I couldn't make that edit while keeping the requested occasion.";
   if (!missing.length && !unavailable.length && !incompatible.length && !failed.length && !/required selected item|selected closet item/i.test(combined)) {
