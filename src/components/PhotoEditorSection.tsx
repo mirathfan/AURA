@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { SafeScreen } from "./SafeScreen";
 import { useAppTheme } from "@/src/hooks/useAppTheme";
+import { DEFAULT_REFINE_VALUE } from "@/src/lib/cutoutOptions";
 import { Colors } from "@/constants/theme";
 
 const PHOTO_PREVIEW_DEBUG =
@@ -52,6 +53,8 @@ type PhotoEditorSectionProps = {
   onRotate?: () => void;
   onAdjust?: () => void;
   onRefineOpen?: () => void;
+  refineValue?: number;
+  onRefineValueComplete?: (value: number) => void;
   frameless?: boolean;
 };
 
@@ -273,6 +276,8 @@ export function PhotoEditorSection(props: PhotoEditorSectionProps) {
     onRotate,
     onAdjust,
     onRefineOpen,
+    refineValue = DEFAULT_REFINE_VALUE,
+    onRefineValueComplete,
     frameless = false,
   } = props;
   const { colors } = useAppTheme();
@@ -691,7 +696,9 @@ export function PhotoEditorSection(props: PhotoEditorSectionProps) {
               hitSlop={10}
               style={{ minHeight: 40, justifyContent: "center" }}
             >
-              <Text style={{ color: colors.text, fontSize: 15, fontWeight: "800" }}>Cancel</Text>
+              <Text style={{ color: colors.text, fontSize: 15, fontWeight: "800" }}>
+                {onRefineValueComplete ? "Close" : "Cancel"}
+              </Text>
             </Pressable>
             <Text style={{ color: colors.text, fontSize: 18, fontWeight: "800" }}>Refine Cutout</Text>
             <Pressable
@@ -700,7 +707,9 @@ export function PhotoEditorSection(props: PhotoEditorSectionProps) {
               hitSlop={10}
               style={{ minHeight: 40, justifyContent: "center", opacity: isProcessing ? 0.45 : 1 }}
             >
-              <Text style={{ color: colors.ctaCream, fontSize: 15, fontWeight: "800" }}>Apply</Text>
+              <Text style={{ color: colors.ctaCream, fontSize: 15, fontWeight: "800" }}>
+                {onRefineValueComplete && activeModalPreview === "cutout" ? "Done" : "Apply"}
+              </Text>
             </Pressable>
           </View>
 
@@ -845,7 +854,7 @@ export function PhotoEditorSection(props: PhotoEditorSectionProps) {
                   <Text style={themedEditorButtonText}>Mask</Text>
                 </Pressable>
               ) : null}
-              {canRefine && onRerunCutout ? (
+              {canRefine && onRerunCutout && (!onRefineValueComplete || !canShowCutoutPreview) ? (
                 <Pressable
                   onPress={handleTryCutoutAgain}
                   style={[themedEditorButton, isProcessing ? { opacity: 0.45 } : null]}
@@ -871,30 +880,48 @@ export function PhotoEditorSection(props: PhotoEditorSectionProps) {
               ) : null}
             </View>
 
-            <View
-              style={{
-                gap: 6,
-                padding: 12,
-                borderRadius: 16,
-                borderWidth: 1,
-                borderColor: colors.border,
-                backgroundColor: "rgba(18,0,20,0.76)",
-              }}
-            >
-              <Text style={{ color: colors.text, fontSize: 13, fontWeight: "800" }}>
-                Review the cutout before saving.
-              </Text>
+            {canRefine && onRefineValueComplete ? (
+              <View style={{ gap: 8 }}>
+                <Text style={{ color: colors.textSecondary, fontSize: 13 }}>
+                  {isProcessing ? "Updating edges…" : "Adjust edges from the original photo"}
+                </Text>
+                <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
+                  {[
+                    { label: "Keep detail", value: 0 },
+                    { label: "Balanced", value: DEFAULT_REFINE_VALUE },
+                    { label: "Tighter", value: 1 },
+                  ].map(({ label, value }) => {
+                    const selected = canShowCutoutPreview && refineValue === value;
+                    return (
+                      <Pressable
+                        key={label}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected, disabled: isProcessing }}
+                        disabled={isProcessing}
+                        onPress={() => {
+                          setActiveModalPreview("cutout");
+                          onRefineValueComplete(value);
+                        }}
+                        style={[
+                          selected ? themedPrimaryEditorButton : themedEditorButton,
+                          { flexGrow: 1, paddingHorizontal: 8, opacity: isProcessing ? 0.6 : 1 },
+                        ]}
+                      >
+                        <Text style={selected ? themedPrimaryEditorButtonText : themedEditorButtonText}>
+                          {label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            ) : (
               <Text style={{ color: colors.textSecondary, fontSize: 12, lineHeight: 17 }}>
                 {cutoutPreviewUri
                   ? "Use the cutout if it looks right, or use the original photo if the item is clipped."
                   : "Cutout preview is unavailable. Use the original photo or try again."}
               </Text>
-              {canRefine && onRerunCutout ? (
-                <Text style={{ color: colors.textSecondary, fontSize: 12, lineHeight: 17 }}>
-                  Generate a new cutout from the original photo.
-                </Text>
-              ) : null}
-            </View>
+            )}
           </View>
         </View>
         </SafeScreen>

@@ -240,6 +240,20 @@ describe("usePhotoStep AI Polish flow", () => {
     mockRunProductPolishForLocalImage.mockResolvedValue(polishResult());
   });
 
+  it("refines the source photo with a different edge setting and commits the result", async () => {
+    const h = createHarness();
+    await pickPhoto(h);
+    const remove = removeBackground as jest.Mock;
+    const [input, initial] = remove.mock.calls[0];
+    remove.mockResolvedValueOnce({
+      uri: "file://detail.png", hasTransparency: true, transparentPixelRatio: 0.55,
+    });
+    await act(async () => { h.latest.actions.handleRefineValueComplete(0); });
+    await waitFor(() => expect(h.latest.state.selectedPhotos[0].cleanedLocalUri).toBe("file://detail.png"));
+    expect(remove).toHaveBeenLastCalledWith(input, expect.objectContaining({ edgeTighten: 0 }));
+    expect(initial.threshold).toBeGreaterThan(remove.mock.calls[1][1].threshold);
+  });
+
   it("offers a retry when Vision returns the original and saves the retried cutout", async () => {
     const h = createHarness();
     (removeBackground as jest.Mock).mockResolvedValueOnce({ uri: "file://original.jpg", hasTransparency: false, transparentPixelRatio: 0 });

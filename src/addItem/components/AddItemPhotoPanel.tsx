@@ -1,5 +1,5 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 
 import { PhotoEditorSection } from "../../components/PhotoEditorSection";
 import { SectionCard } from "../ui/SectionCard";
@@ -167,7 +167,8 @@ export const AddItemPhotoPanel = React.memo(function AddItemPhotoPanel({
             onPolishProduct={() => void actions.polishProductPhoto()}
             onRerunCutout={() => void actions.retryBackgroundRemoval()}
             onReplace={() => void actions.pickPhoto("library")}
-            onRefineOpen={() => {}}
+            refineValue={state.refineValue}
+            onRefineValueComplete={Platform.OS === "ios" ? actions.handleRefineValueComplete : undefined}
             frameless
           />
         </View>
