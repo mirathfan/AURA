@@ -149,3 +149,25 @@ test("affiliate URLs retain original destination, variants, and attribution with
 test.each(["Gildan Unisex Kids Softstyle Midweight T Shirt", "Youth Short Sleeve Tri-blend Tee", "Softest Crew-neck T-shirt For Boys", "Childrens Unisex T-shirt"])("excludes youth titles when the age attribute is missing: %s", async (title) => {
   expect(await normalizeChannel3ShoppingProduct({ ...raw, age: undefined, title }, request)).toBeNull();
 });
+
+test("a full Home search bounds parallel image work and preserves offer order", async () => {
+  const products = Array.from({ length: 12 }, (_, index) => ({ ...raw, id: "shirt" + index }));
+  (safeFetch as jest.Mock).mockResolvedValue(response({ products }));
+  let active = 0, peak = 0;
+  const images = normalizeChannel3Images as jest.Mock;
+  const previous = images.getMockImplementation();
+  images.mockImplementation(async () => {
+    peak = Math.max(++active, peak);
+    await new Promise(resolve => setImmediate(resolve));
+    --active;
+    return [{ url: "https://cdn.trychannel3.com/fixture", kind: "cleaned" }];
+  });
+  try {
+    const result = await searchChannel3Products(request);
+    expect(result.products.map(p => p.providerProductId)).toEqual(products.map(p => p.id));
+    expect(peak).toBeLessThanOrEqual(2);
+    expect(safeFetch).toHaveBeenCalledTimes(1);
+  } finally {
+    images.mockImplementation(previous);
+  }
+});

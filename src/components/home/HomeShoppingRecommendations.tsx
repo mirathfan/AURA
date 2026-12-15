@@ -223,7 +223,7 @@ export default function HomeShoppingRecommendations({
         </View>
       </View>
 
-      {preferencesSparse ? (
+      {preferencesSparse && !error && !loading ? (
         <View
           style={{
             borderRadius: 16,
@@ -301,7 +301,7 @@ export default function HomeShoppingRecommendations({
           <Text style={[homeTypography.caption, { color: colors.textSecondary }]}>Refresh picks</Text>
         </AuraPressable>
       ) : null}
-      {!loading ? (
+      {!loading && !error ? (
         <AuraPressable
           onPress={onOpen}
           haptic="selection"

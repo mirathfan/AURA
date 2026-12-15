@@ -149,7 +149,11 @@ export async function getChannel3ShoppingProduct(id: string, request: Normalized
 }
 async function mapBounded<T, R>(values: T[], fn: (value: T) => Promise<R>) {
   const output: R[] = [];
-  for (let i = 0; i < values.length; i += 4) output.push(...await Promise.all(values.slice(i, i + 4).map(fn)));
+  // Each product validates up to two images. Bound simultaneous native decodes.
+  const batchSize = 2;
+  for (let i = 0; i < values.length; i += batchSize) {
+    output.push(...await Promise.all(values.slice(i, i + batchSize).map(fn)));
+  }
   return output;
 }
 export async function searchChannel3Products(request: NormalizedSearchRequest, onSearch?: () => Promise<void>): Promise<LiveProductProviderResult> {

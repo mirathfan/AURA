@@ -232,7 +232,7 @@ export async function runShoppingSearch(normalized: NormalizedSearchRequest, uid
   }
 }
 
-export const searchLiveProducts = onCall({ secrets: channel3Secrets, timeoutSeconds: 60 },
+export const searchLiveProducts = onCall({ secrets: channel3Secrets, memory: "512MiB", concurrency: 1, timeoutSeconds: 60 },
   tracedHandler(async (request): Promise<SearchLiveProductsResponse> => {
     const uid = request.auth?.uid;
     if (!uid) throw new HttpsError("unauthenticated", "Please sign in first.");
