@@ -64,20 +64,13 @@ export function useAddWizardState(params: {
         : "Add to Wardrobe"
       : "Continue";
 
-  const stepStatusText =
-    currentStep === 0
-      ? hasPhoto
-        ? state.studioSourceWarning === "Background removal failed, but you can still continue with the polished image."
-          ? "Polished photo ready; background removal failed"
-          : state.studioSourceWarning
-            ? "Photo ready with fallback"
-          : "Photo ready"
-        : "Add a photo to continue"
+  const stepStatusText = derived.ctaStatusText !== "Ready to save"
+    ? derived.ctaStatusText
+    : currentStep === 0
+      ? "Photo ready"
       : currentStep === 1
-        ? hasReviewDetails
-          ? "Details ready"
-          : `Missing: ${detailMissing.join(", ")}`
-        : derived.ctaStatusText;
+        ? hasReviewDetails ? "Details ready" : `Missing: ${detailMissing.join(", ")}`
+        : "Ready to save";
 
   const handleStepBack = useCallback(() => {
     if (currentStep === 0) {

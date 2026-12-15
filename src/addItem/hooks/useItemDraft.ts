@@ -1158,7 +1158,10 @@ export function useItemDraft({
     userEditedKeysRef,
   };
 
+  const validPrice = parsePriceToNumber(priceAmount) != null;
   const derived = {
+    validPrice,
+    invalidPrice: !!priceAmount.trim() && !validPrice,
     selectedCategory,
   };
 

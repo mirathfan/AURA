@@ -47,23 +47,9 @@ export const AddItemDetailsPanel = React.memo(function AddItemDetailsPanel({
                 Required fields are grouped here.
               </Text>
             </View>
-            <View
-              style={{
-                maxWidth: 190,
-                minHeight: 30,
-                paddingHorizontal: 10,
-                borderRadius: 999,
-                alignItems: "center",
-                justifyContent: "center",
-                borderWidth: 1,
-                borderColor: "rgba(251,228,216,0.10)",
-                backgroundColor: "rgba(43,18,76,0.34)",
-              }}
-            >
-              <Text style={{ color: aiStatusColor, fontSize: 11.5, lineHeight: 15, fontWeight: "900" }} numberOfLines={1}>
-                {derived.aiStatusPill.label}
-              </Text>
-            </View>
+            <Text style={{ color: aiStatusColor, fontSize: 12, fontWeight: "700", flexShrink: 1 }}>
+              {derived.aiStatusPill.tone === "ready" ? "AI suggestions" : derived.aiStatusPill.label}
+            </Text>
           </View>
 
           {derived.canApplyAiSuggestions ? (
@@ -279,6 +265,8 @@ const CompactChip = React.memo(function CompactChip({
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
       onPress={onPress}
       hitSlop={4}
       style={({ pressed }) => ({
@@ -287,14 +275,14 @@ const CompactChip = React.memo(function CompactChip({
         paddingHorizontal: 12,
         borderRadius: 999,
         borderWidth: 1,
-        borderColor: active ? colors.purpleBorder : colors.border,
-        backgroundColor: active ? colors.purpleSurface : colors.chipBackground,
+        borderColor: active ? colors.ctaCream : colors.border,
+        backgroundColor: active ? colors.ctaCream : colors.chipBackground,
         opacity: pressed ? 0.76 : 1,
       })}
     >
       <Text
         style={{
-          color: active ? colors.ctaCream : colors.textSecondary,
+          color: active ? colors.primaryText : colors.textSecondary,
           fontSize: 12.5,
           lineHeight: 16,
           fontWeight: "900",

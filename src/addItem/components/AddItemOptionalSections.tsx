@@ -1,3 +1,4 @@
+import { PurchaseCalendar } from "./PurchaseCalendar";
 import { toggleSeason } from "../../../shared/garmentReview";
 import { FinancialButton, FinancialText } from "../../components/financial/FinancialControls";
 import { toDayKey } from "../../utils/date";
@@ -19,24 +20,13 @@ export const AddItemOptionalSections = React.memo(function AddItemOptionalSectio
   controller: any;
 }) {
   const { state, derived, actions } = controller;
-  const initializedRef = React.useRef(false);
-
-  React.useEffect(() => {
-    if (initializedRef.current) return;
-    initializedRef.current = true;
-    actions.setAdvancedExpanded(true);
-    actions.setFabricExpanded(Boolean(state.material || state.pattern));
-    actions.setSizeExpanded(Boolean(state.size || state.priceAmount || state.purchaseDate || state.sourceUrl));
-    actions.setOccasionExpanded(state.occasionTags.length > 0);
-    actions.setSeasonExpanded(state.seasonTags.length > 0 || state.warmthPreference != null);
-    actions.setFitExpanded(Boolean(state.fit || state.rise || state.legShape));
-    actions.setNotesExpanded(Boolean(state.notes));
-  }, [actions, state.fit, state.legShape, state.material, state.notes, state.occasionTags.length, state.pattern, state.priceAmount, state.purchaseDate, state.rise, state.seasonTags.length, state.size, state.sourceUrl, state.warmthPreference]);
+  const [calendarOpen, setCalendarOpen] = React.useState(false);
+  const [customSize, setCustomSize] = React.useState(() => !!state.size && !derived.SIZE_OPTIONS.includes(state.size));
 
   return (
     <View style={{ gap: 12 }}>
       <OptionalCard
-        title="Fabric & style"
+        title="Material & pattern"
         summary={summaryText([state.material, state.pattern])}
         expanded={state.fabricExpanded}
         onPress={() => actions.toggleSection("fabric")}
@@ -58,7 +48,7 @@ export const AddItemOptionalSections = React.memo(function AddItemOptionalSectio
         onPress={() => actions.toggleSection("size")}
       >
         <View style={{ gap: 12 }}>
-          <Field label="Size">
+          <Field label={derived.profileSize ? "Size from profile" : "Size"}>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               {derived.SIZE_OPTIONS.map((option: string) => (
                 <CompactChip
@@ -66,29 +56,31 @@ export const AddItemOptionalSections = React.memo(function AddItemOptionalSectio
                   label={option}
                   active={state.size === option}
                   onPress={() => {
+                    setCustomSize(false);
                     actions.markUserEdited("size");
                     actions.setSize(state.size === option ? "" : option);
                   }}
                 />
               ))}
             </View>
+            <CompactChip label="Custom size" active={customSize} onPress={() => setCustomSize(!customSize)} />
           </Field>
-          <Field label="Custom size">
+          {customSize && <Field label="Enter size">
             <MemoTextInputField
-              value={state.size}
+              value={derived.SIZE_OPTIONS.includes(state.size) ? "" : state.size}
               onCommit={(value) => {
                 actions.markUserEdited("size");
                 actions.setSize(value);
               }}
               placeholder="e.g., M, 32 / 30, EU 42"
             />
-          </Field>
+          </Field>}
           <Field
             label="Listed or reference price"
             right={
               state.priceSource ? (
                 <Text style={{ color: "#DFB6B2", fontSize: 12, lineHeight: 17, fontWeight: "800" }}>
-                  {state.priceSource === "product_link" ? "Product link" : "Manual"}
+                  {state.priceSource === "product_link" ? "Product link" : state.priceSource === "estimated" ? "Check suggested price" : "Manual"}
                 </Text>
               ) : null
             }
@@ -98,6 +90,7 @@ export const AddItemOptionalSections = React.memo(function AddItemOptionalSectio
                 value={state.priceAmount}
                 onCommit={(value) => {
                   actions.markUserEdited("price");
+                  actions.setConfirmActualPaid(false);
                   actions.setPriceAmount(value);
                   actions.setPriceSource(value.trim() ? "manual" : null);
                   actions.setPriceDisplay("");
@@ -110,16 +103,23 @@ export const AddItemOptionalSections = React.memo(function AddItemOptionalSectio
             </View>
           </Field>
           <FinancialText>Listed prices do not count as spending. You can record purchase details now or later from the garment.</FinancialText>
-          <FinancialButton label={state.confirmActualPaid ? "Actual paid confirmed · tap to clear" : "Record this price as actual amount paid"} onPress={() => actions.setConfirmActualPaid(!state.confirmActualPaid)} />
+          <FinancialButton disabled={!derived.validPrice && !state.confirmActualPaid} label={state.confirmActualPaid ? "Actual paid confirmed · tap to clear" : "Record this price as actual amount paid"} onPress={() => actions.setConfirmActualPaid(!state.confirmActualPaid)} />
           <Field label="Purchase date">
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              <CompactChip label="Not set" active={!state.purchaseDate} onPress={() => actions.setPurchaseDate("")} />
+              <CompactChip label="Not set" active={!state.purchaseDate} onPress={() => { setCalendarOpen(false); actions.setPurchaseDate(""); }} />
               <CompactChip
                 label="Today"
                 active={state.purchaseDate === toDayKey(new Date())}
-                onPress={() => actions.setPurchaseDate(toDayKey(new Date()))}
+                onPress={() => { setCalendarOpen(false); actions.setPurchaseDate(toDayKey(new Date())); }}
               />
+              <CompactChip label={state.purchaseDate && state.purchaseDate !== toDayKey(new Date()) ? state.purchaseDate : "Choose date"}
+                active={calendarOpen || !!state.purchaseDate && state.purchaseDate !== toDayKey(new Date())}
+                onPress={() => setCalendarOpen(!calendarOpen)} />
             </View>
+            {calendarOpen && <PurchaseCalendar value={state.purchaseDate} onChange={(day) => {
+              actions.setPurchaseDate(day);
+              setCalendarOpen(false);
+            }} />}
           </Field>
           <Field label="Product URL">
             <MemoTextInputField
@@ -181,8 +181,14 @@ export const AddItemOptionalSections = React.memo(function AddItemOptionalSectio
           </View>
           <Field label="Warmth" right={<Text style={{ color: "#DFB6B2", fontSize: 12, fontWeight: "900" }}>{derived.warmthLabel}</Text>}>
             <View style={{ gap: 6 }}>
+              <CompactChip label={state.warmthPreference == null ? "Set manually" : "Use automatic warmth"}
+                active={false} onPress={() => {
+                  actions.markUserEdited("warmthPreference");
+                  actions.setWarmthPreference(state.warmthPreference == null ? 0.5 : null);
+                }} />
+              {state.warmthPreference != null && <>
               <Slider
-                value={state.warmthPreference ?? 0.5}
+                value={state.warmthPreference}
                 minimumValue={0}
                 maximumValue={1}
                 step={0.05}
@@ -198,13 +204,14 @@ export const AddItemOptionalSections = React.memo(function AddItemOptionalSectio
                 <HintText label="Light" />
                 <HintText label="Warm" />
               </View>
+              </>}
             </View>
           </Field>
         </View>
       </OptionalCard>
 
       <OptionalCard
-        title="Fit & silhouette"
+        title={state.category === Category.BOTTOM ? "Fit & silhouette" : "Fit"}
         summary={summaryText([state.fit, state.rise, state.legShape])}
         expanded={state.fitExpanded}
         onPress={() => actions.toggleSection("fit")}
@@ -403,6 +410,8 @@ const CompactChip = React.memo(function CompactChip({
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
       onPress={onPress}
       hitSlop={4}
       style={({ pressed }) => ({
@@ -411,14 +420,14 @@ const CompactChip = React.memo(function CompactChip({
         paddingHorizontal: 12,
         borderRadius: 999,
         borderWidth: 1,
-        borderColor: active ? colors.purpleBorder : colors.border,
-        backgroundColor: active ? colors.purpleSurface : colors.chipBackground,
+        borderColor: active ? colors.ctaCream : colors.border,
+        backgroundColor: active ? colors.ctaCream : colors.chipBackground,
         opacity: pressed ? 0.76 : 1,
       })}
     >
       <Text
         style={{
-          color: active ? colors.ctaCream : colors.textSecondary,
+          color: active ? colors.primaryText : colors.textSecondary,
           fontSize: 12.5,
           lineHeight: 16,
           fontWeight: "900",

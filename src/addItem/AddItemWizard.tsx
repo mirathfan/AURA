@@ -25,7 +25,6 @@ import { PhotoStepScreen } from "./steps/PhotoStepScreen";
 import { ReviewDetailsStepScreen } from "./steps/ReviewDetailsStepScreen";
 import { Pill } from "./ui/Pill";
 import { SafeScreen } from "../components/SafeScreen";
-import { dockSpace } from "@/src/constants/dock";
 import {
   auraCardStyle,
   auraChipStyle,
@@ -65,7 +64,6 @@ export const AddItemWizard = React.memo(function AddItemWizard({
 }) {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const floatingDockSpace = dockSpace(insets.bottom);
   const controller = useAddItemController({
     mode,
     editItemId,
@@ -135,18 +133,19 @@ export const AddItemWizard = React.memo(function AddItemWizard({
           <AddItemHeader
             title={state.isEdit ? "Edit Item" : "Add Item"}
             eyebrow="AURA CLOSET"
-            onBack={handleExit}
+            onBack={wizard.handleStepBack}
             canDuplicate={wizard.currentStepKey === "photo" && (mode === "edit" || mode === "create")}
             duplicateActive={state.duplicateBanner}
             duplicateLabel={mode === "create" ? "Duplicate last" : "Duplicate"}
             onDuplicate={handleDuplicate}
           />
           <ScrollView
+            key={wizard.currentStepKey}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
             onScrollBeginDrag={() => Keyboard.dismiss()}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={[styles.listContent, { paddingBottom: floatingDockSpace + 120 }]}
+            contentContainerStyle={[styles.listContent, { paddingBottom: 20 }]}
           >
             <View style={{ marginBottom: 12, gap: 8 }}>
               <AddItemStepIndicator steps={wizard.steps} currentStep={wizard.currentStep} />
@@ -167,12 +166,10 @@ export const AddItemWizard = React.memo(function AddItemWizard({
           </ScrollView>
 
           <AddItemStickyFooter
-            currentStep={wizard.currentStep}
-            bottomPadding={floatingDockSpace + 10}
+            bottomPadding={Math.max(12, insets.bottom)}
             statusText={wizard.stepStatusText}
             buttonText={wizard.stepButtonText}
             canContinue={wizard.canContinue}
-            onBack={wizard.handleStepBack}
             onForward={wizard.handleStepForward}
           />
 

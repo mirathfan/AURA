@@ -49,7 +49,7 @@ export const AddItemPhotoPanel = React.memo(function AddItemPhotoPanel({
                 Photo
               </Text>
               <Text style={{ color: colors.textSecondary, fontSize: 13, lineHeight: 18 }} numberOfLines={2}>
-                {state.isEdit && derived.aiStatusPill.tone === "idle"
+                {state.uploadingPhoto || state.refiningCutout ? "You can continue while the photo processes." : state.isEdit && derived.aiStatusPill.tone === "idle"
                   ? "Change or refine this item photo."
                   : derived.aiStatusPill.label}
               </Text>
@@ -71,10 +71,6 @@ export const AddItemPhotoPanel = React.memo(function AddItemPhotoPanel({
               </Text>
             </View>
           </View>
-
-          {state.uploadingPhoto ? (
-            <Text style={{ color: colors.textSecondary, fontSize: 13 }}>Uploading photo...</Text>
-          ) : null}
 
           {state.uploadError ? (
             <InlineIssue

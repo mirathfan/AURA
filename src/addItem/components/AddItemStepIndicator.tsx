@@ -16,7 +16,6 @@ export const AddItemStepIndicator = React.memo(function AddItemStepIndicator({
   currentStep: number;
 }) {
   const { colors } = useAppTheme();
-  const progress = ((currentStep + 1) / steps.length) * 100;
 
   return (
     <View style={{ gap: 8 }}>
@@ -49,24 +48,6 @@ export const AddItemStepIndicator = React.memo(function AddItemStepIndicator({
             </View>
           );
         })}
-      </View>
-      <View
-        style={{
-          height: 2,
-          borderRadius: 999,
-          backgroundColor: "rgba(251,228,216,0.08)",
-          overflow: "hidden",
-        }}
-      >
-        <View
-          style={{
-            width: `${progress}%`,
-            height: "100%",
-            borderRadius: 999,
-            backgroundColor: colors.ctaCream,
-            opacity: 0.5,
-          }}
-        />
       </View>
     </View>
   );

@@ -61,13 +61,13 @@ describe("PhotoEditorSection AI Polish action", () => {
     expect(getByText("3 beta runs included")).toBeTruthy();
   });
 
-  it("shows neutral coming-soon copy without a polish button for unavailable users", () => {
-    const { getByText, queryByText } = renderEditor({
+  it("hides unavailable image polish without interrupting local refinement", () => {
+    const { queryByText } = renderEditor({
       productPolishActionState: "unavailable",
     });
 
-    expect(getByText("Coming soon")).toBeTruthy();
-    expect(getByText("We’re fine-tuning image polish for Early Access.")).toBeTruthy();
+    expect(queryByText("Coming soon")).toBeNull();
+    expect(queryByText("We’re fine-tuning image polish for Early Access.")).toBeNull();
     expect(queryByText("Polish image")).toBeNull();
   });
 

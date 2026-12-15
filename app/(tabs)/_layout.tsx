@@ -6,7 +6,7 @@ import { MotionDurations } from '@/src/constants/motion';
 export default function TabLayout() {
   return (
     <Tabs
-      tabBar={(props) => <FloatingGlassTabBar {...props} />}
+      tabBar={(props) => props.state.routes[props.state.index]?.name === "add" ? null : <FloatingGlassTabBar {...props} />}
       screenOptions={{
         headerShown: false,
         tabBarHideOnKeyboard: true,

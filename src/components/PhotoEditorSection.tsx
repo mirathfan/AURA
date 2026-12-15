@@ -570,7 +570,7 @@ export function PhotoEditorSection(props: PhotoEditorSectionProps) {
 
         {displayedPreviewUri &&
         !canShowProductPolishChoice &&
-        productPolishActionState !== "hidden" ? (
+        productPolishActionState === "available" ? (
           <View
             style={{
               gap: 8,
@@ -581,7 +581,6 @@ export function PhotoEditorSection(props: PhotoEditorSectionProps) {
               backgroundColor: "rgba(43,18,76,0.22)",
             }}
           >
-            {productPolishActionState === "available" ? (
               <>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
@@ -615,14 +614,6 @@ export function PhotoEditorSection(props: PhotoEditorSectionProps) {
                   </Text>
                 ) : null}
               </>
-            ) : (
-              <>
-                <Text style={{ color: colors.text, fontSize: 13, fontWeight: "900" }}>Coming soon</Text>
-                <Text style={{ color: colors.textSecondary, fontSize: 11.5, lineHeight: 16 }}>
-                  We’re fine-tuning image polish for Early Access.
-                </Text>
-              </>
-            )}
           </View>
         ) : null}
 
