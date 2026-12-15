@@ -1025,6 +1025,22 @@ export function useItemDraft({
             setSourceUrl(hint.url);
             setName(hint.title);
             setBrand(hint.brand);
+            if (hint.color) {
+              setSelectedColors([hint.color]);
+              setDisplayColor(hint.color);
+              setDisplayColors([hint.color]);
+              for (const key of ["colors", "displayColor", "displayColors"] as const) userEditedKeysRef.current.add(key);
+            }
+            if (hint.material) {
+              setMaterial(hint.material);
+              userEditedKeysRef.current.add("material");
+            }
+            if (hint.amount && hint.currency) {
+              setPriceAmount(String(hint.amount));
+              setPriceCurrency(hint.currency);
+              setPriceSource("product_link");
+              userEditedKeysRef.current.add("price");
+            }
             // Preserve review fields when photo selection clears earlier predictions.
             if (hint.title) userEditedKeysRef.current.add("name");
             if (hint.brand) userEditedKeysRef.current.add("brand");

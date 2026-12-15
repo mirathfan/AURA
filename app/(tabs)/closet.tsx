@@ -1563,7 +1563,7 @@ export default function ClosetScreen() {
       )) {
         setProductLinkRecoverableError({
           code: error.productLinkCode ?? "unavailable",
-          title: "We couldn’t verify this product.",
+          title: error.details?.catalogLimit ? "Product lookup limit reached." : "We couldn’t verify this product.",
           message: "Use a screenshot to review the item. We’ll keep your product link.",
         });
       } else {
@@ -1612,11 +1612,16 @@ export default function ClosetScreen() {
 
   const handleAddProductLinkFromScreenshot = React.useCallback(async () => {
     if (productLinkBusy) return;
-    const addSession = uid && normalizedProductLink && beginLinkReview(uid, normalizedProductLink);
+    const addSession = uid && normalizedProductLink && beginLinkReview(uid, normalizedProductLink,
+      productLinkPreview && productLinkDraft ? {
+        title: productLinkDraft.name, brand: productLinkDraft.brand, color: productLinkDraft.color,
+        material: productLinkPreview.metadata.material, retailPrice: productLinkPreview.metadata.priceAmount,
+        currency: productLinkPreview.metadata.priceCurrency,
+      } : undefined);
     if (!addSession) return;
     setLinkModalOpen(false);
     router.push({ pathname: "/(tabs)/add", params: { addSession } });
-  }, [normalizedProductLink, productLinkBusy, uid]);
+  }, [normalizedProductLink, productLinkBusy, productLinkPreview, productLinkDraft, uid]);
 
   const handleOpenProductLinkManually = React.useCallback(async () => {
     const url = normalizedProductLink ?? validHttpUrl(productLink);
@@ -2721,21 +2726,21 @@ export default function ClosetScreen() {
 
                   <View style={{ gap: 10 }}>
                     <WishlistProductLinkButton preview={productLinkPreview} />
-                    {productLinkPreviewOnly ? <Text style={{ color: colors.textSecondary, fontSize: 13 }}>This product photo is available for preview only.</Text> : null}
+                    {productLinkPreviewOnly ? <Text style={{ color: colors.textSecondary, fontSize: 13 }}>Preview only. Check the variant and use your own photo to save these details.</Text> : null}
                     <Pressable
-                      onPress={() => void handleSaveProductLinkToCloset()}
-                      disabled={!productLinkCanSave || productLinkSaving}
+                      onPress={() => void (productLinkPreviewOnly ? handleAddProductLinkFromScreenshot() : handleSaveProductLinkToCloset())}
+                      disabled={(!productLinkPreviewOnly && !productLinkCanSave) || productLinkSaving}
                       style={({ pressed }) => ({
-                        ...auraButtonStyle(colors, "primary", !productLinkCanSave || productLinkSaving),
+                        ...auraButtonStyle(colors, "primary", (!productLinkPreviewOnly && !productLinkCanSave) || productLinkSaving),
                         flexDirection: "row",
                         gap: 8,
                         minHeight: 56,
-                        opacity: !productLinkCanSave || productLinkSaving ? 0.55 : pressed ? 0.86 : 1,
+                        opacity: (!productLinkPreviewOnly && !productLinkCanSave) || productLinkSaving ? 0.55 : pressed ? 0.86 : 1,
                       })}
                     >
                       {productLinkSaving ? <ActivityIndicator size="small" color={colors.primaryCtaText} /> : null}
-                      <Text style={[auraButtonTextStyle(colors, "primary", !productLinkCanSave || productLinkSaving), { fontSize: 14 }]}>
-                        {productLinkSaved ? "Added to Wardrobe" : productLinkSaving ? "Adding..." : "Add to Wardrobe"}
+                      <Text style={[auraButtonTextStyle(colors, "primary", (!productLinkPreviewOnly && !productLinkCanSave) || productLinkSaving), { fontSize: 14 }]}>
+                        {productLinkPreviewOnly ? "Add your photo" : productLinkSaved ? "Added to Wardrobe" : productLinkSaving ? "Adding..." : "Add to Wardrobe"}
                       </Text>
                     </Pressable>
                     <View style={{ flexDirection: "row", gap: 10 }}>

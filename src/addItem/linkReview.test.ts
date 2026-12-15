@@ -10,3 +10,12 @@ test("a blocked shared link seeds only its owner's review and retains the exact 
   expect(retailLinkHint("https://notzara.com/products/test-shirt")?.brand).toBe("");
   expect(retailLinkHint("file:///private")).toBeNull();
 });
+
+test("preview-only products keep editable listing fields and never copy catalog media or payment", () => {
+  const review = { title: "Leather effect jacket", brand: "Zara", color: "Brown", retailPrice: 119,
+    currency: "USD", imageUrls: ["https://cdn.trychannel3.com/private"], purchasePrice: 99 };
+  const key = "create:" + beginLinkReview("owner", url, review) + ":";
+  expect(linkReviewForSession("owner", key)).toEqual({
+    url: url.split("&")[0], title: "Leather effect jacket", brand: "Zara", color: "Brown", amount: 119, currency: "USD",
+  });
+});

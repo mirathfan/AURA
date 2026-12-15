@@ -1,4 +1,4 @@
-import { beginLinkReview } from "@/src/addItem/linkReview";
+import { beginLinkReview, requiresOwnPhoto } from "@/src/addItem/linkReview";
 import { wardrobeFinancialIntent } from "../../shared/wardrobeFinancialIntent";
 import { wishlistIntent } from "../../shared/wishlistIntent";
 import { wardrobeAnalysisIntent } from "../../shared/wardrobeAnalysisIntent";
@@ -4245,9 +4245,9 @@ function AIScreenContent() {
             candidateCount: targetCandidates.length,
           });
         }
-        const missing = targetCandidates.find(c => c.sourceUrl && !c.primaryImageUrl && !c.imageUrls?.length);
+        const missing = targetCandidates.find(requiresOwnPhoto);
         if (missing?.sourceUrl) {
-          const addSession = beginLinkReview(uid, missing.sourceUrl);
+          const addSession = beginLinkReview(uid, missing.sourceUrl, missing);
           if (addSession) router.push({ pathname: "/(tabs)/add", params: { addSession } });
           else Alert.alert("AURA", "Please paste a valid product URL.");
           return;
