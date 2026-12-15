@@ -7,6 +7,8 @@
     "postinstall": "patch-package",
     "android": "expo run:android",
     "ios": "expo run:ios",
+    "ios:device": "bash scripts/ios-device.sh",
+    "ios:metro": "expo start --lan --port 8081",
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",

@@ -196,18 +196,25 @@ The project uses a **modular architecture** to separate UI components, business 
 npm install
 ```
 
-### Run the App
+### Fast Refresh on a physical iPhone
 
+Set up the client environment below and sign in to the developer team in Xcode. Connect a trusted iPhone with Developer Mode enabled. Use the same trusted Wi-Fi network on the Mac and phone. In one terminal start Metro from the repository root.
+
+```sh
+npm run ios:metro
 ```
-npx expo start --dev-client
+
+For the first install, or after changing native dependencies or Swift code, use a second terminal.
+
+```sh
+(cd ios && pod install --no-repo-update)
+xcrun devicectl list devices
+npm run ios:device -- <iPhone-UDID>
 ```
 
-Then open the project using a development client or production build:
+Replace `<iPhone-UDID>` with the physical device identifier. The script uses Xcode automatic signing and can register the device with the development team. It installs **AURA Dev** (`com.kasat.aura.dev`) alongside TestFlight. Allow local network access on first launch. Reopen AURA Dev if iOS prompts for permission before Metro connects. Sign in with email and password. The app has separate local storage and uses the Firebase project selected by your client environment. With production configuration, saved items and chats affect your live account.
 
-- iOS Simulator
-- Android Emulator
-- TestFlight / App Store build
-- Android release/internal build
+Keep Metro running for JavaScript and TypeScript edits. For later sessions start `npm run ios:metro` and open **AURA Dev**. If the Mac's LAN address changes, reinstall the debug build to update the bundled server address. TestFlight runs its own bundled code.
 
 Expo Go is not expected to work for AURA because the app includes custom and
 native modules such as `expo-vision-bg`, `@six33/react-native-bg-removal`,

@@ -376,7 +376,8 @@
 					"$(inherited)",
 					"FB_SONARKIT_ENABLED=1",
 				);
-				INFOPLIST_FILE = AURA/Info.plist;
+				AURA_DEBUG_PLIST = AURA/Info.plist;
+				INFOPLIST_FILE = "$(AURA_DEBUG_PLIST)";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -389,7 +390,7 @@
 					"-lc++",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
-				PRODUCT_BUNDLE_IDENTIFIER = com.kasat.aura;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.kasat.aura$(AURA_DEBUG_SUFFIX)";
 				PRODUCT_NAME = AURA;
 				SWIFT_OBJC_BRIDGING_HEADER = "AURA/AURA-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
