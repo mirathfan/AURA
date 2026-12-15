@@ -2,6 +2,12 @@
 
 Use a fresh iOS simulator or TestFlight install when possible. Do not reuse a logged-in account unless the step says persistence.
 
+## Before TestFlight submission
+
+From the release checkout, run `python3 scripts/verify-consent-release.py --project "$FIREBASE_PROJECT_ID" --ipa "$SIGNED_IPA"` with read access to the target project's function sources. This checks the signed app and the active services that save and use privacy choices. A successful app build alone cannot detect a stale consent service.
+
+If the versions differ, update the affected readers and resume workers before updating `setAiConsent`, then rerun the check. Never change an existing user's consent record to match a new policy. Test the upgrade with a synthetic account that has an older choice. Confirm both acceptance and decline persist and a delayed acceptance cannot undo a newer revocation.
+
 ## 1. Fresh Register
 - Start signed out and tap create account.
 - Register with a new email and password.

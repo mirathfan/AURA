@@ -1293,8 +1293,8 @@ async function prepareAuraCandidateCutout(params: {
     });
     logPhotoPipeline({
       traceId,
-      step: usableCutout || canNormalizePrimary ? "vision_success" : "vision_failure",
-      status: usableCutout || canNormalizePrimary ? "success" : "failure",
+      step: usableCutout ? "vision_success" : "vision_failure",
+      status: usableCutout ? "success" : "failure",
       durationMs: photoPipelineDuration(visionStartedAt),
       data: {
         mode: "closet_quick_add",
@@ -1306,7 +1306,7 @@ async function prepareAuraCandidateCutout(params: {
         hasContentBounds: !!cutout.contentBounds,
       },
     });
-    if (!usableCutout && !canNormalizePrimary) return null;
+    if (!usableCutout) return null;
 
     const visualNormalization =
       cutout.contentBounds && cutout.width && cutout.height
@@ -1320,17 +1320,17 @@ async function prepareAuraCandidateCutout(params: {
         : null;
     const normalizedCutout = canNormalizePrimary
       ? await normalizeCutoutImage({
-          cutoutUri: cutout.uri || localUri,
+          cutoutUri: cutout.uri,
           contentBounds: cutout.contentBounds,
           imageWidth: cutout.width,
           imageHeight: cutout.height,
           category,
           subCategory: subCategory ?? null,
-        })
+        }).catch(() => null)
       : null;
 
     return {
-      cleanedLocalUri: usableCutout ? cutout.uri : normalizedCutout?.uri ?? null,
+      cleanedLocalUri: cutout.uri,
       normalizedLocalUri: normalizedCutout?.uri ?? null,
       visualNormalization,
     };

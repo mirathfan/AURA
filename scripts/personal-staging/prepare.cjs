@@ -7,7 +7,26 @@ function stageRules(text,storage) {
   if(text.split(predicate).length!==2) throw Error('Review the changed sign-in rule before packaging');
   const member=storage?'firestore.get(/databases/(default)/documents/stagingMembers/$(request.auth.uid))':'get(/databases/$(database)/documents/stagingMembers/$(request.auth.uid))';
   let scoped=text.replace(predicate,'return request.auth != null && '+member+'.data.enabled == true;');
-  if(!storage){
+  if(storage){
+    // Storage may consult two distinct Firestore documents. For item creates,
+    // keep account upload eligibility on the membership and retain the item fence.
+    const itemCheck = 'isOwner(uid) && itemActive(uid,';
+    const anchor = 'function itemActive(uid, itemId) {';
+    if (scoped.split(itemCheck).length !== 3 || scoped.split(anchor).length !== 2) {
+      throw Error('Review the changed item upload rules before packaging');
+    }
+    scoped = scoped.replaceAll(itemCheck, 'canUploadItem(uid) && itemActive(uid,')
+      .replace(anchor, `function canUploadItem(uid) {
+      let member = firestore.get(/databases/(default)/documents/stagingMembers/$(uid)).data;
+      return request.auth != null && request.auth.uid == uid
+        && member.enabled == true && member.itemUploadsEnabled == true;
+    }
+    ${anchor}`);
+    // Short-circuit the overlapping wildcard before it reads the account fence.
+    const other = "isOwner(uid) && folder != 'items'";
+    if (scoped.split(other).length !== 2) throw Error('Review the changed wildcard upload rule');
+    scoped = scoped.replace(other, "folder != 'items' && isOwner(uid)");
+  } else {
     const publicControl='match /releaseControl/{id} { allow read: if true; allow write: if false; }';
     if(scoped.split(publicControl).length!==2) throw Error('Review the changed release-control rules before packaging');
     // The signed-out app only needs the client policy. Budget balances and operating switches are private.

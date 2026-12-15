@@ -1,4 +1,4 @@
-import { isPersonalStaging, LUNA } from "./shared/personalStaging";
+import { useLiveLuna, LUNA } from "./shared/personalStaging";
 import { consentedProviderFetch } from "./shared/aiConsent";
 export type OutfitIntent = {
   occasion?: string;
@@ -97,7 +97,7 @@ export async function parseOutfitIntentFromPrompt(prompt: string): Promise<Outfi
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        ...(isPersonalStaging() ? {model:LUNA,reasoning_effort:"low",service_tier:"default",max_completion_tokens:4096} : {model:"gpt-4.1-mini",temperature:0}),
+        ...(useLiveLuna() ? {model:LUNA,reasoning_effort:"low",service_tier:"default",max_completion_tokens:4096} : {model:"gpt-4.1-mini",temperature:0}),
         messages: [
           {
             role: "system",

@@ -240,6 +240,25 @@ describe("usePhotoStep AI Polish flow", () => {
     mockRunProductPolishForLocalImage.mockResolvedValue(polishResult());
   });
 
+  it("offers a retry when Vision returns the original and saves the retried cutout", async () => {
+    const h = createHarness();
+    (removeBackground as jest.Mock).mockResolvedValueOnce({ uri: "file://original.jpg", hasTransparency: false, transparentPixelRatio: 0 });
+    await act(async () => { await h.latest.actions.pickPhoto("library"); });
+    expect(h.latest.state.bgRemovalError).toMatch(/background/i);
+    expect(h.latest.state.pendingCleanedPhotoUri).toBeNull();
+    await act(async () => { await h.latest.actions.retryBackgroundRemoval(); });
+    expect(h.latest.state.bgRemovalError).toBeNull();
+    expect(h.latest.state.selectedPhotos[0].cleanedLocalUri).toBe("file://cleaned.png");
+  });
+
+  it("keeps a usable transparent cutout when preview framing fails", async () => {
+    const h = createHarness();
+    const { normalizeCutoutImage } = jest.requireMock("../../lib/cutoutNormalize");
+    normalizeCutoutImage.mockRejectedValueOnce(new Error("preview failed"));
+    await act(async () => { await h.latest.actions.pickPhoto("library"); });
+    expect(h.latest.state.selectedPhotos[0].cleanedLocalUri).toBe("file://cleaned.png");
+  });
+
   it("retains the active upload draft when a photo is selected", async () => {
     const h = createHarness("active-draft");
     await pickPhoto(h);

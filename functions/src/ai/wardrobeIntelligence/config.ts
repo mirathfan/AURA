@@ -1,4 +1,4 @@
-import { isPersonalStaging } from "../../shared/personalStaging";
+import { useLiveLuna } from "../../shared/personalStaging";
 export const AI_METADATA_VERSION = 3;
 export const EMBEDDING_TEXT_VERSION = 3;
 export const EMBEDDING_VERSION = 1;
@@ -75,7 +75,7 @@ function internalLunaLow(): boolean {
 
 export function outfitGenerationConfig(): OutfitGenerationConfig {
   const luna = internalLunaLow();
-  const live = isPersonalStaging();
+  const live = useLiveLuna();
   return {
     model: luna || live ? "gpt-6-luna" :
       String(process.env.AURA_OUTFIT_GENERATION_MODEL ?? "").trim() || DEFAULT_OUTFIT_GENERATION_MODEL,

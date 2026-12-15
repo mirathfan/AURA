@@ -13,8 +13,22 @@ export function isPersonalStaging(env: NodeJS.ProcessEnv = process.env) {
   if (!projects.length || projects.some(id => id !== STAGING_PROJECT) || env.AURA_PERSONAL_STAGING !== "1" || env.FUNCTIONS_EMULATOR || env.FIRESTORE_EMULATOR_HOST || env.AURA_INTERNAL_STYLIST) throw new HttpsError("failed-precondition","Personal staging configuration is unavailable.");
   return true;
 }
+// Opting a live project into the model must never activate staging access or credentials.
+export function useLiveLuna(env: NodeJS.ProcessEnv = process.env): boolean {
+  if (isPersonalStaging(env)) return true;
+  const target = env.AURA_LUNA_PROJECT;
+  if (!target || target.startsWith("demo-") || env.FUNCTIONS_EMULATOR ||
+      env.FIRESTORE_EMULATOR_HOST || env.AURA_INTERNAL_STYLIST) return false;
+  const project = env.GCLOUD_PROJECT || env.GOOGLE_CLOUD_PROJECT;
+  if (project !== target || (env.GOOGLE_CLOUD_PROJECT && env.GOOGLE_CLOUD_PROJECT !== target)) return false;
+  try {
+    return !env.FIREBASE_CONFIG || JSON.parse(env.FIREBASE_CONFIG).projectId === target;
+  } catch {
+    return false;
+  }
+}
 export function conversationalModel() {
-  return isPersonalStaging() ? {model:LUNA,reasoning:{effort:"low" as const},service_tier:"default" as const,store:false} : {model:"gpt-5.4"};
+  return useLiveLuna() ? {model:LUNA,reasoning:{effort:"low" as const},service_tier:"default" as const,store:false} : {model:"gpt-5.4"};
 }
 let verified = false;
 export async function verifyStagingPrincipal() {

@@ -48,6 +48,13 @@
       "distribution": "store",
       "ios": {
         "buildConfiguration": "Release"
+      },
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "production",
+        "EXPO_PUBLIC_AURA_AGENT_ENABLED": "1",
+        "EXPO_PUBLIC_LIVE_PRODUCT_SEARCH_ENABLED": "true",
+        "EXPO_PUBLIC_VISUAL_SEARCH_ENABLED": "true",
+        "EXPO_PUBLIC_AURA_STYLIST_SHOPPING_ENABLED": "true"
       }
     },
     "personal-testflight-staging": {

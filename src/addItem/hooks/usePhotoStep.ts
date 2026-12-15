@@ -1076,11 +1076,13 @@ export function usePhotoStep({
       imageWidth?: number | null;
       imageHeight?: number | null;
     }) => {
+      // Framing is optional. Keep the transparent PNG if rendering a preview fails.
       const normalized = await normalizeCutoutImage({
         ...params,
         category: selectedCategory,
         subCategory: selectedSubCategory,
-      });
+      }).catch(() => null);
+      if (!normalized?.uri) return params.cutoutUri;
       if (PHOTO_PREVIEW_DEBUG) {
         console.log("[AddItemPreview] normalized:success", {
           normalizedUri: normalized.uri,
@@ -2677,6 +2679,10 @@ export function usePhotoStep({
         return;
       }
 
+      // A failed native mask must leave the original available for Retry cutout.
+      if (!selectedPhotosRef.current.length && !nextEntries[0].cleanedLocalUri && isBackgroundRemovalAvailable()) {
+        setBgRemovalError(CUTOUT_ERROR_MESSAGE);
+      }
       lastCompletedRefineKeyRef.current = getRefineRequestKey(
         nextEntries[0].localUri,
         DEFAULT_REFINE_VALUE
