@@ -1,3 +1,4 @@
+import { chatProductHistory } from "./chatProductPreview";
 import { stripShoppingSnapshots } from '@/shared/stylistShopping';
 import {
   collection,
@@ -734,7 +735,7 @@ export async function appendMessageToChat(
   const chatRef = chatDocRef(uid, chatId);
   const messageRef = doc(messageCollectionRef(uid, chatId), message.id);
   const now = Date.now();
-  const sanitizedAura = message.aura ? stripUndefinedDeep(message.aura) : undefined;
+  const sanitizedAura = message.aura ? stripUndefinedDeep(chatProductHistory(message.aura)) : undefined;
   const sanitizedAgentResponse = message.agentResponse
     ? normalizeAgentResponseForStorage(message.agentResponse)
     : undefined;

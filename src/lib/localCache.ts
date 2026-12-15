@@ -1,3 +1,4 @@
+import { chatProductHistory } from "./chatProductPreview";
 import { clearFinancialAnalysisCache } from "../../shared/wardrobeFinancial";
 import { clearWardrobeAnalysisCache } from '../../shared/wardrobeAnalysis';
 import { stripShoppingSnapshots } from '@/shared/stylistShopping';
@@ -298,7 +299,7 @@ export function sanitizeChatMessageForCache(message: AIMessage): AIMessage | nul
         : undefined,
     attachments: attachments?.length ? attachments : undefined,
     outfits: message.outfits,
-    aura: message.aura ? sanitizeDeep(message.aura) : undefined,
+    aura: message.aura ? sanitizeDeep(chatProductHistory(message.aura)) : undefined,
     agentResponse: message.agentResponse ? sanitizeDeep(stripShoppingSnapshots(message.agentResponse)) : undefined,
     outfitSave: message.outfitSave,
     agentActionStates: message.agentActionStates ? sanitizeDeep(message.agentActionStates) : undefined,

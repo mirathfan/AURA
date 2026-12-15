@@ -3529,14 +3529,8 @@ function AIScreenContent() {
         });
         void runHaptic(AURA_REPLY_FINISH_HAPTIC);
         setQuickChips(finalResult.chips?.length ? finalResult.chips : DEFAULT_CHIPS);
-        await appendMessageToChat(uid, chatId, assistantMessage);
-        await updateChatThread(uid, chatId, {
-          title: deriveAssistantChatTitle(chatSeedText, assistantMessage),
-        });
-        if (DEBUG_AURA_CLIENT) {
-          console.log("[AURA_STREAM]", "stream flow complete", { uid, chatId });
-        }
-        await refreshRecentThreads();
+        await saveDisplayedChatReply(uid, chatId, assistantMessage, refreshRecentThreads,
+          deriveAssistantChatTitle(chatSeedText, assistantMessage));
       } catch (error) {
         if (!liveTurn()) return;
         const wasStopped = stopStreamingRequestedRef.current || isAuraStreamAbortError(error);
