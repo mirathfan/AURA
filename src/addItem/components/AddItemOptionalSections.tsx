@@ -1,5 +1,5 @@
 import { PurchaseCalendar } from "./PurchaseCalendar";
-import { toggleSeason } from "../../../shared/garmentReview";
+import { garmentStyles, toggleSeason } from "../../../shared/garmentReview";
 import { FinancialButton, FinancialText } from "../../components/financial/FinancialControls";
 import { toDayKey } from "../../utils/date";
 import { Ionicons } from "@expo/vector-icons";
@@ -26,14 +26,29 @@ export const AddItemOptionalSections = React.memo(function AddItemOptionalSectio
   return (
     <View style={{ gap: 12 }}>
       <OptionalCard
-        title="Material & pattern"
-        summary={summaryText([state.material, state.pattern])}
+        title="Fabric & style"
+        summary={summaryText([state.material, state.pattern, state.garmentStyle])}
         expanded={state.fabricExpanded}
         onPress={() => actions.toggleSection("fabric")}
       >
         <View style={{ gap: 10 }}>
           <PickerRow label="Material" value={derived.displayedMaterial} onPress={() => actions.setShowAttributeSheet("material")} />
           <PickerRow label="Pattern" value={derived.displayedPattern} onPress={() => actions.setShowAttributeSheet("pattern")} />
+          <Field label="Style">
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              {garmentStyles.map(option => (
+                <CompactChip
+                  key={option}
+                  label={titleCaseLabel(option)}
+                  active={state.garmentStyle === option}
+                  onPress={() => {
+                    actions.markUserEdited("style");
+                    actions.setGarmentStyle(state.garmentStyle === option ? null : option);
+                  }}
+                />
+              ))}
+            </View>
+          </Field>
         </View>
       </OptionalCard>
 

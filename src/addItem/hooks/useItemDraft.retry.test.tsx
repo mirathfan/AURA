@@ -185,3 +185,24 @@ it("preserves confirmed wishlist details and actual amount through photo review 
   expect(mockStore.size).toBe(1);
   expect(mockStore.get("existing-item")).toMatchObject({ name: "Confirmed jacket", brand: "User brand", category: "outerwear", size: "M", priceAmount: 75, priceCurrency: "USD", purchaseDate: "2026-12-05", isDraft: false });
 });
+
+it("clears deselected attributes and preserves prior edits and paid amounts", async () => {
+  const h = mount({ edit: true, itemData: {
+    category: "bottom", colors: ["Black"], fit: "regular", style: "casual", legShape: "slim",
+    purchasePrice: 70, retailPrice: 129, userEditedFields: ["material", "price"],
+  } });
+  await act(async () => {});
+  expect(h.result.current.state.garmentStyle).toBe("casual");
+  act(() => {
+    const actions = h.result.current.actions;
+    actions.markUserEdited("fit", "legShape", "style");
+    actions.setFit(null);
+    actions.setLegShape(null);
+    actions.setGarmentStyle("minimal");
+  });
+  await h.save();
+  expect(mockStore.get("existing-item")).toMatchObject({
+    style: "minimal", fit: null, legShape: null, purchasePrice: 70, retailPrice: 129,
+    userEditedFields: expect.arrayContaining(["material", "price", "fit", "legShape", "style"]),
+  });
+});

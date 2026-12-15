@@ -1,5 +1,5 @@
 import { visionPhotos } from "./shared/visionPhotos";
-import { garmentInstructions, occasions, seasons, screenshotPrice, editableSeasons } from "../../shared/garmentReview";
+import { garmentInstructions, garmentStyles, occasions, seasons, screenshotPrice, editableSeasons } from "../../shared/garmentReview";
 import { isPersonalStaging } from "./shared/personalStaging";
 import { retireUnreferencedMedia, removeRetiredUpload } from "./shared/mediaSafety";
 import { saveUserFile } from "./shared/accountStorage";
@@ -313,17 +313,7 @@ const ALLOWED_FITS = new Set([
   "tailored",
   "unknown",
 ]);
-const ALLOWED_STYLES = new Set([
-  "casual",
-  "smart_casual",
-  "formal",
-  "athleisure",
-  "streetwear",
-  "workwear",
-  "luxury",
-  "minimal",
-  "unknown",
-]);
+const ALLOWED_STYLES = new Set<string>(garmentStyles);
 const ALLOWED_FORMALITY_SET = new Set<string>(ALLOWED_FORMALITY);
 const ALLOWED_WARMTH_SET = new Set<string>(ALLOWED_WARMTH);
 const ALLOWED_LAYER_ROLE_SET = new Set<string>(ALLOWED_LAYER_ROLES);
@@ -2561,9 +2551,8 @@ export const ingestItemFromPhotos = onDocumentWritten(
       const preserveMaterial =
         latestUserEditedFields.has("material") ||
         latestValueChanged("material", after.material);
-      const preserveFit =
-        latestUserEditedFields.has("fit") ||
-        latestValueChanged("fit", after.fit);
+      const preserveShapeOrStyle = (key: "fit" | "style" | "rise" | "legShape") =>
+        latestUserEditedFields.has(key) || latestValueChanged(key, after[key]);
       const preserveOccasionTags =
         latestUserEditedFields.has("occasionTags") ||
         latestValueChanged("occasionTags", after.occasionTags);
@@ -2638,8 +2627,8 @@ export const ingestItemFromPhotos = onDocumentWritten(
           ...(!preserveMaterial ? { material, materialConfidence } : {}),
           ...(detailTags.length > 0 ? { detailTags } : {}),
           confidenceSummary,
-          ...(!preserveFit ? { fit } : {}),
-          style,
+          ...(!preserveShapeOrStyle("fit") ? { fit } : {}),
+          ...(!preserveShapeOrStyle("style") ? { style } : {}),
           ...(formality ? { formality } : {}),
           ...(warmth ? { warmth } : {}),
           ...(layerRole ? { layerRole } : {}),
@@ -2649,8 +2638,8 @@ export const ingestItemFromPhotos = onDocumentWritten(
           neckline,
           closure,
           length: itemLength,
-          rise,
-          legShape,
+          ...(!preserveShapeOrStyle("rise") ? { rise } : {}),
+          ...(!preserveShapeOrStyle("legShape") ? { legShape } : {}),
           hasLogo,
           logoPlacement,
           ...(!preserveOccasionTags && occasionTags.length > 0

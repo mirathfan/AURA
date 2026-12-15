@@ -1,6 +1,7 @@
 import { normalizeColorList, normalizeDisplayColorToDefault, normColor } from "./wardrobeColors";
 
 export const occasions = ["casual", "work", "gym", "party", "date", "travel", "lounge", "formal_event", "streetwear"] as const;
+export const garmentStyles = ["casual", "smart_casual", "formal", "athleisure", "streetwear", "workwear", "luxury", "minimal", "unknown"] as const;
 export const seasons = ["spring", "summer", "fall", "winter", "all_season"] as const;
 export function editableSeasons(tags: string[]) {
   const expanded = tags.flatMap(tag => tag === "spring_fall" ? ["spring", "fall"] : [tag]);

@@ -884,12 +884,16 @@ export function useItemExtraction({
         locked.material = incomingMaterial;
       }
     }
-    if (
-      !draft.refs.userEditedKeysRef.current.has("fit") &&
-      (shouldPreferDoneSnapshot || !draft.state.fit) &&
-      norm(data?.fit)
-    ) {
-      draft.actions.setFit(norm(data.fit));
+    for (const [key, current, setValue] of [
+      ["style", draft.state.garmentStyle, draft.actions.setGarmentStyle],
+      ["fit", draft.state.fit, draft.actions.setFit],
+      ["rise", draft.state.rise, draft.actions.setRise],
+      ["legShape", draft.state.legShape, draft.actions.setLegShape],
+    ] as const) {
+      const value = norm(data?.[key]);
+      if (value && !draft.refs.userEditedKeysRef.current.has(key) && (shouldPreferDoneSnapshot || !current)) {
+        setValue(value);
+      }
     }
     if (
       !draft.refs.userEditedKeysRef.current.has("occasionTags") &&
@@ -1450,6 +1454,9 @@ export function useItemExtraction({
     if (!draft.refs.userEditedKeysRef.current.has("fit")) {
       draft.actions.setFit(null);
     }
+    if (!draft.refs.userEditedKeysRef.current.has("style")) draft.actions.setGarmentStyle(null);
+    if (!draft.refs.userEditedKeysRef.current.has("rise")) draft.actions.setRise(null);
+    if (!draft.refs.userEditedKeysRef.current.has("legShape")) draft.actions.setLegShape(null);
     if (!draft.refs.userEditedKeysRef.current.has("occasionTags")) {
       draft.actions.setOccasionTags([]);
     }

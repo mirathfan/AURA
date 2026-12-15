@@ -14,6 +14,7 @@ export const FIT_OPTIONS = ["slim", "regular", "oversized", "relaxed", "cropped"
 export const RISE_OPTIONS = ["low", "mid", "high", "unknown"] as const;
 export const LEG_SHAPE_OPTIONS = [
   "skinny",
+  "slim",
   "tapered",
   "straight",
   "wide",

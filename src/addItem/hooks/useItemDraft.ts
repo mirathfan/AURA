@@ -53,6 +53,15 @@ function isUnbrandedValue(value: unknown) {
   return cleanBrandInput(value).toLowerCase() === UNBRANDED_LABEL.toLowerCase();
 }
 
+// An explicit deselection must clear the stored field. A missing prediction
+// should leave a value written by a newer snapshot alone.
+function shapeAndStyle(
+  values: Record<"style" | "fit" | "rise" | "legShape", string | null>,
+  edited: ReadonlySet<string>,
+) {
+  return Object.fromEntries(Object.entries(values).filter(([key, value]) => value || edited.has(key)));
+}
+
 export function useItemDraft({
   uid,
   mode,
@@ -103,6 +112,7 @@ export function useItemDraft({
   const [careTags, setCareTags] = useState<string[]>([]);
   const [occasionTags, setOccasionTags] = useState<string[]>([]);
   const [seasonTags, setSeasonTags] = useState<string[]>([]);
+  const [garmentStyle, setGarmentStyle] = useState<string | null>(null);
   const [fit, setFit] = useState<string | null>(null);
   const [rise, setRise] = useState<string | null>(null);
   const [legShape, setLegShape] = useState<string | null>(null);
@@ -117,6 +127,7 @@ export function useItemDraft({
   const [fitExpanded, setFitExpanded] = useState(false);
 
   const userEditedKeysRef = useRef<Set<string>>(new Set());
+  const priceEditedThisSession = useRef(false);
   const saveInFlightRef = useRef(false);
   // A failed save may already have created the draft or uploaded its media.
   // Keep retries in this mounted form session attached to the same item.
@@ -125,6 +136,7 @@ export function useItemDraft({
   const selectedCategory = category ?? Category.TOP;
 
   const markUserEdited = useCallback((...keys: string[]) => {
+    if (keys.includes("price")) priceEditedThisSession.current = true;
     keys.forEach((key) => userEditedKeysRef.current.add(key));
   }, []);
 
@@ -226,7 +238,7 @@ export function useItemDraft({
         return {
           priceAmount: null,
           price: null,
-          purchasePrice: null,
+          ...(!isEdit ? { purchasePrice: null } : {}),
           retailPrice: null,
           estimatedValue: null,
           currency: normalizedCurrency,
@@ -243,7 +255,7 @@ export function useItemDraft({
       return {
         priceAmount: priceNum,
         price: priceNum,
-        purchasePrice: null,
+        ...(!isEdit ? { purchasePrice: null } : {}),
         retailPrice: source === "product_link" ? priceNum : null,
         estimatedValue: source === "estimated" ? priceNum : null,
         currency: normalizedCurrency,
@@ -252,7 +264,7 @@ export function useItemDraft({
         priceDisplay: display,
       };
     },
-    [priceCurrency, priceDisplay, priceSource]
+    [isEdit, priceCurrency, priceDisplay, priceSource]
   );
 
   const syncDraftProgress = useCallback(async () => {
@@ -290,9 +302,7 @@ export function useItemDraft({
             : parsePurchaseDate(purchaseDate),
         occasionTags,
         seasonTags,
-        ...(fit ? { fit } : {}),
-        ...(rise ? { rise } : {}),
-        ...(legShape ? { legShape } : {}),
+        ...shapeAndStyle({ style: garmentStyle, fit, rise, legShape }, userEditedKeysRef.current),
         warmthPreference: warmthPreference ?? null,
         updatedAt: Date.now(),
       });
@@ -304,6 +314,7 @@ export function useItemDraft({
     displayColor,
     displayColors,
     extractionRef,
+    garmentStyle,
     fit,
     isEdit,
     legShape,
@@ -354,6 +365,7 @@ export function useItemDraft({
     setCareTags([]);
     setOccasionTags([]);
     setSeasonTags([]);
+    setGarmentStyle(null);
     setFit(null);
     setRise(null);
     setLegShape(null);
@@ -367,6 +379,7 @@ export function useItemDraft({
     setSeasonExpanded(false);
     setFitExpanded(false);
     userEditedKeysRef.current.clear();
+    priceEditedThisSession.current = false;
   }, [initialCategory]);
 
   const applyItemDataToDraft = useCallback(
@@ -425,6 +438,10 @@ export function useItemDraft({
       setNotes(norm(data.notes) || "");
       setOccasionTags(Array.isArray(data.occasionTags) ? data.occasionTags : []);
       setSeasonTags(Array.isArray(data.seasonTags) ? editableSeasons(data.seasonTags) : []);
+      if (Array.isArray(data.userEditedFields)) {
+        markUserEdited(...data.userEditedFields.filter((key: unknown) => typeof key === "string"));
+      }
+      setGarmentStyle(norm(data.style) || null);
       setFit(norm(data.fit) || null);
       setRise(norm(data.rise) || null);
       setLegShape(norm(data.legShape) || null);
@@ -447,6 +464,7 @@ export function useItemDraft({
           "displayColors",
           "price",
           "sourceUrl",
+          "style",
           "fit",
           "rise",
           "legShape",
@@ -454,6 +472,8 @@ export function useItemDraft({
           "seasonTags"
         );
       }
+      // Previous edits protect against late AI updates without rewriting purchase data.
+      priceEditedThisSession.current = false;
     },
     [markUserEdited]
   );
@@ -588,14 +608,12 @@ export function useItemDraft({
         material: norm(material ?? "") || null,
         size: norm(size) || null,
         notes: norm(notes) || null,
-        ...buildPricePayload(priceNum),
+        ...(!isEdit || priceEditedThisSession.current ? buildPricePayload(priceNum) : {}),
         sourceUrl: norm(sourceUrl) || null,
         purchaseDate: date,
         occasionTags,
         seasonTags,
-        ...(fit ? { fit } : {}),
-        ...(rise ? { rise } : {}),
-        ...(legShape ? { legShape } : {}),
+        ...shapeAndStyle({ style: garmentStyle, fit, rise, legShape }, userEditedKeysRef.current),
         warmthPreference: warmthPreference ?? null,
         updatedAt: Date.now(),
       };
@@ -963,6 +981,7 @@ export function useItemDraft({
     editItemId,
     formSessionKey,
     extractionRef,
+    garmentStyle,
     fit,
     isEdit,
     legShape,
@@ -1092,6 +1111,7 @@ export function useItemDraft({
     careTags,
     occasionTags,
     seasonTags,
+    garmentStyle,
     fit,
     rise,
     legShape,
@@ -1132,6 +1152,7 @@ export function useItemDraft({
     setCareTags,
     setOccasionTags,
     setSeasonTags,
+    setGarmentStyle,
     setFit,
     setRise,
     setLegShape,
