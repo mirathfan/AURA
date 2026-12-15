@@ -36,3 +36,54 @@ enum GarmentMask {
     return mask.cropped(to: keep).composited(over: CIImage(color: .black)).cropped(to: frame)
   }
 }
+
+extension GarmentMask {
+  // Keep soft coverage until export. Tightening changes the confidence cutoff
+  // instead of removing a fixed number of pixels from both sides of a strap.
+  private static let coverage = CIColorKernel(source: """
+  kernel vec4 coverage(__sample mask, float threshold) {
+    float a = smoothstep(threshold - 0.31, threshold + 0.31, mask.r);
+    return vec4(a);
+  }
+  """)
+
+  // Estimate local colors on each side of Vision's edge using premultiplied
+  // averages. Only move the contour where both sides have distinct evidence.
+  private static let guidedAlpha = CIColorKernel(source: """
+  kernel vec4 guidedAlpha(__sample mask, __sample source, __sample fg, __sample bg) {
+    vec3 inside = fg.rgb / max(0.001, fg.a);
+    vec3 outside = bg.rgb / max(0.001, bg.a);
+    vec3 delta = inside - outside;
+    float distance2 = dot(delta, delta);
+    float coverage = clamp(dot(source.rgb - outside, delta) / max(distance2, 0.0001), 0.0, 1.0);
+    vec3 residual = source.rgb - mix(outside, inside, coverage);
+    float confidence = smoothstep(0.012, 0.10, distance2)
+      * smoothstep(0.055, 0.25, min(fg.a, bg.a))
+      * (1.0 - smoothstep(0.008, 0.08, dot(residual, residual)));
+    float a = mix(mask.r, smoothstep(0.10, 0.90, coverage), confidence);
+    return vec4(a);
+  }
+  """)
+
+  static func refine(_ mask: CIImage, source: CIImage, threshold: Float,
+                     cleanupRadius: Int, feather: Int, edgeTighten: Float, maskToAlpha: Bool) -> CIImage {
+    let frame = source.extent
+    let cutoff = min(0.68, max(0.32, threshold + (edgeTighten - 0.5) * 0.12))
+    let input = maskToAlpha ? mask.applyingFilter("CIMaskToAlpha") : mask
+    let soft = coverage?.apply(extent: frame, arguments: [input, cutoff]) ?? input
+    let clear = CIImage(color: .clear).cropped(to: frame)
+    func localMean(_ front: CIImage, _ back: CIImage) -> CIImage {
+      front.applyingFilter("CIBlendWithAlphaMask", parameters: [
+        kCIInputBackgroundImageKey: back, kCIInputMaskImageKey: soft
+      ]).clampedToExtent().applyingFilter("CIGaussianBlur", parameters: [
+        kCIInputRadiusKey: min(7, max(3, 3 + cleanupRadius))
+      ]).cropped(to: frame)
+    }
+    let refined = guidedAlpha?.apply(extent: frame, arguments: [
+      soft, source, localMean(source, clear), localMean(clear, source)
+    ]) ?? soft
+    return refined.clampedToExtent().applyingFilter("CIGaussianBlur", parameters: [
+      kCIInputRadiusKey: 0.48 + 0.13 * Double(min(3, max(0, feather)))
+    ]).cropped(to: frame)
+  }
+}
