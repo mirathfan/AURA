@@ -640,6 +640,32 @@ export function unavailableRefinementConstraints(
   return missing;
 }
 
+function dateNight(input: NormalizedOutfitGenerationInput) {
+  return /\bdate(?:[ _-]night)?\b/i.test([input.occasion, input.userText ?? input.query].join(" ").replace(/_/g, " "));
+}
+
+export function occasionBottoms(input: NormalizedOutfitGenerationInput, context: OutfitGenerationContext) {
+  const choices = context.candidates.bottom;
+  const request = input.userText ?? input.query;
+  if (!dateNight(input) || /\b(streetwear|athleisure|gym|joggers?|sweats?|sweatpants|graphic|sporty|track pants)\b/i.test(request)) return choices;
+  const suitable = choices.filter(item =>
+    input.requiredItemIds.includes(item.itemId) ||
+    !/\b(joggers?|sweatpants|sweats|track ?pants|loungewear|graphic (?:wide[ -]leg )?(?:pants|trousers|shorts))\b/i.test(candidateText(item)));
+  return suitable.some(item => eligibleForEdit(item, input)) ? suitable : choices;
+}
+
+export function relevantMissingItems(items: string[], input: NormalizedOutfitGenerationInput) {
+  const request = [input.userText ?? input.query, input.occasion, input.weather].join(" ");
+  const indoors = /\b(indoors?|inside|no snow|without snow|ignore (?:the )?weather)\b/i.test(request);
+  const outside = /\b(outdoors?|outside|walk(?:ing)?|commut\w*|hiking|skiing|weather)\b/i.test(request);
+  const snow = /\b(snow\w*|ice|icy|sleet|blizzard|skiing)\b/i;
+  const exposure = !indoors && (snow.test(request) || (outside && snow.test(input.weatherContext?.condition ?? "")));
+  return items.map(String).map(item => item.trim()).filter(item => item &&
+    (exposure || (!snow.test(item) && !/\b(?:grip|traction|winter protection)\b/i.test(item))) &&
+    (!indoors || !/\b(?:weatherproof|waterproof|rain gear|protective outer)\b/i.test(item))
+  ).slice(0, 5);
+}
+
 export function validateGeneratedOutfits(
   outfits: GeneratedOutfit[],
   context: OutfitGenerationContext,
@@ -706,6 +732,9 @@ export function validateGeneratedOutfits(
         if (!(allowedRole === "outerwear" && generatedRole === "top" && isSafeOuterwearAsTop(candidate))) {
           errors.push(`${prefix}: itemId ${item.itemId} was used as ${item.role} but allowedRole is ${allowedRole}.`);
         }
+      }
+      if (candidate && allowedRole === "bottom" && !occasionBottoms(input, context).includes(candidate)) {
+        errors.push(`${prefix}: choose an available date-appropriate bottom from the supplied options.`);
       }
       if (isOfficeLike(input)) {
         if (generatedRole === "top" && isOfficeWeakTop(candidate) && !hasOuterLayer(outfit)) {
@@ -1131,7 +1160,7 @@ export function buildValidatedOutfitResponse(
           outfitId: `outfit-${index + 1}`,
           title: String(normalized.title ?? "Closet Outfit").trim() || "Closet Outfit",
           vibe: String(normalized.vibe ?? "").trim() || "closet-based",
-          occasion: String(input.occasion ?? normalized.occasion ?? context.retrievalPlan.intent.occasion ?? "outfit").trim(),
+          occasion: dateNight(input) && !input.occasion ? "date night" : String(input.occasion ?? normalized.occasion ?? context.retrievalPlan.intent.occasion ?? "outfit").trim(),
           formality: fallbackFormality(normalized.formality ?? context.retrievalPlan.intent.formality),
           items: normalized.items.flatMap((item) => {
             const candidate = byId.get(item.itemId);
@@ -1157,7 +1186,7 @@ export function buildValidatedOutfitResponse(
           }),
           explanation: String(normalized.explanation ?? "").trim(),
           stylingTips: (normalized.stylingTips ?? []).map(String).filter(Boolean).slice(0, 5),
-          missingItems: (normalized.missingItems ?? []).map(String).filter(Boolean).slice(0, 5),
+          missingItems: relevantMissingItems(normalized.missingItems ?? [], input),
           confidence: clamp01(normalized.confidence),
           scoreBreakdown,
         },

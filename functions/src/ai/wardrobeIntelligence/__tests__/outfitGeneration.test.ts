@@ -1,3 +1,4 @@
+import { relevantMissingItems, occasionBottoms } from "../outfitValidation";
 import { HttpsError } from "firebase-functions/v2/https";
 import {
   handleGenerateOutfitRecommendations,
@@ -528,4 +529,21 @@ describe("internal Luna rehearsal", () => {
     expect(client.calls[1]).toMatchObject({model:"existing-override"});
     for (const request of client.calls) expect(request).not.toHaveProperty("reasoning");
   });
+});
+
+it("prefers date trousers and respects intentional streetwear and required pieces", () => {
+  const ctx = context();
+  ctx.candidates.bottom.push(candidate("graphic", "bottom", "Black graphic wide-leg trousers"));
+  const input = normalizeOutfitGenerationInput({ query: "Give me an outfit for a date night" });
+  expect(occasionBottoms(input, ctx).map(c => c.itemId)).toEqual(["trousers"]);
+  expect(occasionBottoms({ ...input, requiredItemIds: ["graphic"] }, ctx)).toHaveLength(2);
+  expect(occasionBottoms(normalizeOutfitGenerationInput({ query: "streetwear date night" }), ctx)).toHaveLength(2);
+  expect(occasionBottoms({ ...input, avoidItemIds: ["trousers"] }, ctx)).toHaveLength(2);
+});
+it("keeps actual closet gaps separate from irrelevant snow advice", () => {
+  const input = { ...normalizeOutfitGenerationInput({ query: "a date night" }), weatherContext: {condition: "snow"} };
+  const gaps = ["A documented snow-protective outer layer", "Footwear with documented snow grip", "A belt"];
+  expect(relevantMissingItems(gaps, input)).toEqual(["A belt"]);
+  expect(relevantMissingItems(gaps, {...input, userText:"walking outside in snow"})).toEqual(gaps);
+  expect(relevantMissingItems(gaps, {...input, userText:"indoors, no snow"})).toEqual(["A belt"]);
 });

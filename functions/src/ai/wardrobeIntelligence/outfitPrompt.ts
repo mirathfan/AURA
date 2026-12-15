@@ -1,4 +1,4 @@
-import { warmLayerItemIds } from "./outfitValidation";
+import { occasionBottoms, warmLayerItemIds } from "./outfitValidation";
 import type {
   NormalizedOutfitGenerationInput,
   OutfitCandidate,
@@ -82,6 +82,8 @@ export function buildOutfitGenerationDeveloperPrompt(): string {
     "Each outfit must be wearable and internally coherent.",
     "Prefer category balance: top + bottom + footwear; optional outerwear/accessory.",
     "A one_piece can replace top + bottom, but footwear is still required.",
+    "For a date night, prefer clean trousers, dark denim, or a suitable one-piece and coordinated footwear unless the wearer asks for a different style. Keep the title and explanation specific to the occasion and selected garments. Name the top, bottom or dress, and footwear in the styling advice.",
+    "Weather guides layering. Only list snow gear when the user requests winter protection, mentions snow, or plans outdoor exposure in snowy conditions. A forecast alone does not create a shopping requirement. Keep uncertain weather capabilities out of missingItems.",
     "If an item the user needs is not in candidates, put it in missingItems, not in items.",
     "Do not hallucinate item IDs, names, brands, or colors.",
     "Preserve material distinctions: faux leather is not leather. Garment names and inferred weatherTags/warmth ratings do not prove waterproofing, insulation performance, comfort, or ice traction. Never promise that an outfit is warm enough, snow-ready, or protective without explicit evidence. For cold, wet, icy or long outdoor exposure, briefly acknowledge missing protection evidence and the practical limitation; do not present a thin shoe or delicate fabric as protective. A warm coat alone does not make a light summer base suitable for prolonged cold exposure.",
@@ -111,7 +113,7 @@ export function buildOutfitGenerationUserPrompt(
 ): string {
   const candidatesByRole: Record<OutfitRole, ReturnType<typeof candidateForPrompt>[]> = {
     top: context.candidates.top.map(candidateForPrompt),
-    bottom: context.candidates.bottom.map(candidateForPrompt),
+    bottom: occasionBottoms(input, context).map(candidateForPrompt),
     footwear: context.candidates.footwear.map(candidateForPrompt),
     outerwear: context.candidates.outerwear.map(candidateForPrompt),
     accessory: context.candidates.accessory.map(candidateForPrompt),

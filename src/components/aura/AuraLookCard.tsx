@@ -341,6 +341,10 @@ function deriveEditorialLookTitle(look: AuraLook) {
 
 function editorialTitle(look: AuraLook) {
   const explicit = (look.lookTitle ?? "").trim();
+  if (/\bdate[ _-]night\b/i.test(look.occasion ?? "") &&
+      (!explicit || looksLikeRawOutfitTitle(explicit) || looksLikeGenericAuraTitle(explicit) || /streetwear reset/i.test(explicit))) {
+    return "Date Night";
+  }
   if (explicit && !looksLikeRawOutfitTitle(explicit) && !looksLikeGenericAuraTitle(explicit)) {
     return titleCase(explicit);
   }
@@ -378,9 +382,7 @@ function deriveEditorialSubtitle(look: AuraLook) {
     .replace(/\s+/g, " ")
     .replace(/,\s*$/g, "")
     .trim();
-  if (!source) return "";
-  if (source.length <= 68) return source;
-  return `${source.slice(0, 65).trimEnd()}...`;
+  return source;
 }
 
 function labelFromStyleIdentity(value?: string | null) {
@@ -404,6 +406,7 @@ function deriveStylingIntelligenceLine(look: AuraLook) {
   const styleLabel =
     labelFromStyleIdentity(intelligence?.styleIdentity) ||
     cleanShortLabel(look.vibe);
+  if (/^mixed$/i.test(styleLabel)) return "";
   const colorLabel = colorBalanceLabel(intelligence?.colorScore);
   return [styleLabel, colorLabel]
     .filter(Boolean)
@@ -1137,7 +1140,7 @@ export const AuraLookCard = memo(function AuraLookCard({
           <AuraText
             variant="body"
             tone="secondary"
-            numberOfLines={swipeVariant ? 2 : isHome ? 1 : 2}
+            numberOfLines={swipeVariant ? 2 : undefined}
             style={[
               styles.subtitle,
               compact ? styles.subtitleCompact : null,

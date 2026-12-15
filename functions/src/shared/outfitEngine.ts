@@ -1185,9 +1185,9 @@ function buildReason(
       : "A cleaner casual base from the closet pieces available.";
   }
   if (intent.warmthTarget > 0.65) {
-    reasons.push("Warm enough for colder weather");
-  } else if (intent.warmthTarget < 0.35) {
-    reasons.push("Light enough for warmer weather");
+    reasons.push("Extra layers for colder weather");
+  } else if (intent.warmthTarget < 0.35 && !hasOuterwear) {
+    reasons.push("A lighter combination for warmer weather");
   }
   if ((intent.requireOuterwear || intent.niceToHave.includes("outerwear")) && hasOuterwear) {
     reasons.push("layered with outerwear");
