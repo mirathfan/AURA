@@ -14,7 +14,7 @@ CHANNEL3_DAILY_CATALOG_LIMIT=30
 CHANNEL3_REQUESTS_PER_MINUTE=10
 ```
 
-The primary lookup and temporary preview work with `CHANNEL3_IMAGE_RIGHTS_CONFIRMED=false`. That flag controls **durable wardrobe/media writes**, independently of lookup. The preview remains editable, its save action is disabled, and the backend media-write boundary rejects Channel3 media/provenance even if a client claims permission. Set it true only after confirming the intended retention rights. Authorized user photos/fixtures and existing retailer imports continue to work.
+The primary lookup and temporary preview work with `CHANNEL3_IMAGE_RIGHTS_CONFIRMED=false`. A reviewed private closet item can bookmark one selected HTTPS Channel3 CDN photo with its merchant link. The selected image stays hosted by the provider and may stop loading if removed. This path does not copy image bytes to Storage, start cutout processing or persist catalog snapshots. Chat history drops the preview gallery. The flag still gates broader retention. Set it true only after confirming the intended retention rights. Authorized user photos/fixtures and existing retailer imports continue to work.
 
 Production binds `CHANNEL3_API_KEY` through the existing Firebase Functions secret pattern when `CHANNEL3_ENABLED=true`. Provision the production secret securely and release `previewProductLink`, `extractProductFromUrl`, `importProductLink`, the media-write guards, and `purgeChannel3Previews` together when deployment is authorized. None were deployed during QA.
 
