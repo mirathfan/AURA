@@ -92,3 +92,20 @@ test('a deleted first-page boundary fails clearly instead of skipping legacy his
   await expect(loadChatMessagePage('owner', 'legacy', cursor)).rejects.toThrow('Conversation changed');
   expect(mockReads).not.toHaveBeenCalled();
 });
+
+it("restores a reviewable product card after temporary catalog photos expire", async () => {
+  const candidate = {
+    candidateId: "listing", sourceType: "link", status: "needs_review",
+    title: "Faux leather overshirt", imageUrls: [], primaryImageUrl: null,
+    secondaryImageUrls: [], sourceUrl: "https://www.zara.com/us/en/overshirt-p00155751.html",
+  };
+  mockRows = [{id: "review", data: () => ({
+    createdAt: 1000, type: "assistant", kind: "aura_card", text: "Check this listing.",
+    aura: {
+      presentation: "candidate_preview", title: "Zara", reply: "Check this listing.",
+      reason: "", outfitItems: [], chips: [], swapSuggestion: "", candidateItems: [candidate],
+    },
+  })}];
+  const [message] = await loadChatMessages("owner", "listing-chat");
+  expect(message.aura?.candidates).toEqual([candidate]);
+});

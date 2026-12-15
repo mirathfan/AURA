@@ -551,6 +551,7 @@ function isAuraCandidateItem(value: unknown): boolean {
     (candidate.sourceType === "image" || candidate.sourceType === "link" || candidate.sourceType === "batch") &&
     (candidate.sourceUrl === undefined || candidate.sourceUrl === null || typeof candidate.sourceUrl === "string") &&
     (candidate.status === "awaiting_confirmation" ||
+      candidate.status === "needs_review" ||
       candidate.status === "added" ||
       candidate.status === "cancelled" ||
       candidate.status === "failed")
