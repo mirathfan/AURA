@@ -1,6 +1,5 @@
 import { setVisualSource, visualSourceForItem, visualSearchEnabled } from "@/src/lib/visualSearch";
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { doc, onSnapshot } from "firebase/firestore";
 import React, { useEffect, useMemo, useState } from "react";
@@ -294,6 +293,13 @@ function productUrlForItem(item: ItemDetails | null | undefined) {
   );
 }
 
+function itemSourceLabel(value: unknown) {
+  const source = cleanString(value);
+  if (source === "aura_chat") return "AURA chat";
+  if (source === "aura_product_link") return "AURA product link";
+  return source ? titleCase(source.replace(/_/g, " ")) : "";
+}
+
 function sourceLabelForItem(item: ItemDetails) {
   return (
     cleanString(item.retailer) ||
@@ -301,7 +307,7 @@ function sourceLabelForItem(item: ItemDetails) {
     cleanString(item.domain) ||
     cleanString(item.ingestionSource?.domain) ||
     domainFromUrl(productUrlForItem(item)) ||
-    cleanString(item.source)
+    itemSourceLabel(item.source)
   );
 }
 
@@ -383,8 +389,8 @@ function buildAdvancedRows(item: ItemDetails) {
     {
       label: "Source",
       value: joinLabels([
-        item.source,
-        item.ingestionSource?.sourceType,
+        itemSourceLabel(item.source),
+        itemSourceLabel(item.ingestionSource?.sourceType),
         item.sourceUrl ? domainFromUrl(item.sourceUrl) : null,
       ]),
     },
@@ -475,15 +481,9 @@ function createStyles(colors: AppColors) {
     heroBlock: {
       gap: 14,
     },
-    heroOverlay: {
-      ...StyleSheet.absoluteFillObject,
-      justifyContent: "flex-end",
-      paddingHorizontal: 18,
-      paddingBottom: 16,
-      borderRadius: 22,
-      overflow: "hidden",
-    },
-    heroOverlayCopy: {
+    heroCaption: {
+      paddingHorizontal: 14,
+      paddingVertical: 14,
       gap: 4,
     },
     heroSummary: {
@@ -880,14 +880,8 @@ function ProductHeroCard({
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const eyebrow = itemSubtitle(item) || sourceLabelForItem(item);
-  const overlay = (
-    <View pointerEvents="none" style={styles.heroOverlay}>
-      <LinearGradient
-        colors={["rgba(9,0,11,0)", "rgba(9,0,11,0.18)", "rgba(9,0,11,0.58)"]}
-        locations={[0, 0.58, 1]}
-        style={StyleSheet.absoluteFill}
-      />
-      <View style={styles.heroOverlayCopy}>
+  const caption = (
+      <View style={styles.heroCaption}>
         {eyebrow ? (
           <AuraText tone="secondary" variant="caption" style={{ fontSize: 12, lineHeight: 16 }}>
             {eyebrow}
@@ -897,7 +891,6 @@ function ProductHeroCard({
           {itemTitle(item)}
         </AuraText>
       </View>
-    </View>
   );
 
   return (
@@ -908,7 +901,6 @@ function ProductHeroCard({
           activeIndex={activeImageIndex}
           onIndexChange={onIndexChange}
           onPressImage={onPressImage}
-          overlay={overlay}
         />
       ) : (
         <View style={styles.imagePlaceholder}>
@@ -916,9 +908,9 @@ function ProductHeroCard({
           <AuraText variant="caption" tone="secondary" style={{ marginTop: 8 }}>
             Photo unavailable
           </AuraText>
-          {overlay}
         </View>
       )}
+      {caption}
     </View>
   );
 }
@@ -1708,13 +1700,11 @@ function DetailImageCarousel({
   activeIndex,
   onIndexChange,
   onPressImage,
-  overlay,
 }: {
   images: DetailImageAsset[];
   activeIndex: number;
   onIndexChange: (index: number) => void;
   onPressImage: () => void;
-  overlay?: React.ReactNode;
 }) {
   const layout = useResponsiveLayout();
   const { colors } = useAppTheme();
@@ -1775,7 +1765,6 @@ function DetailImageCarousel({
                 }}
                 resizeMode="contain"
               />
-              {overlay}
             </View>
           </Pressable>
         ))}

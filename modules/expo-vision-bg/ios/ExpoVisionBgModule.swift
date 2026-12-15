@@ -263,7 +263,8 @@ public class ExpoVisionBgModule: Module {
     )
 
     let input = CIImage(cgImage: cgImage)
-    let rawMask = CIImage(cvPixelBuffer: maskPixelBuffer)
+    let ciContext = CIContext(options: nil)
+    let rawMask = GarmentMask.removingAdjacentPanels(CIImage(cvPixelBuffer: maskPixelBuffer), context: ciContext)
     print("[VisionBG] mask params: threshold=\(threshold), radius=\(cleanupRadius), feather=\(feather), edgeTighten=\(edgeTighten), edgePolish=\(edgePolish), maskToAlpha=\(maskToAlpha)")
     let masks = self.processedMaskImages(
       rawMask,
@@ -282,7 +283,6 @@ public class ExpoVisionBgModule: Module {
       interiorMask: masks.interiorMask,
       targetExtent: input.extent
     )
-    let ciContext = CIContext(options: nil)
     let cutout = self.smoothedCutoutImage(
       sourceImage: input,
       baseCutout: baseCutout,
