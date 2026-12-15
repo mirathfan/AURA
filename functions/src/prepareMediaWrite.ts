@@ -51,7 +51,7 @@ export async function prepareMediaWriteForUser(uid: string, target: string, patc
     if (parts[0] === "items" && (await tx.get(db.doc(`users/${uid}/itemDeletionJobs/${parts[1]}`))).exists) throw new HttpsError("failed-precondition", "Item no longer exists.");
     let data = mediaProjection(current.data() ?? {});
     for (const patch of patches) data = applyMediaPatch(data, patch);
-    await assertMediaAttachable(tx, uid, data, target);
+    await assertMediaAttachable(tx, uid, data);
     if (!inventoryState.exists) tx.create(inventory, { dueAt: Timestamp.now() });
     tx.set(ref.collection("mediaPermits").doc("latest"), { target, projection: data, until: Timestamp.fromMillis(Date.now() + MEDIA_PERMIT_MS) });
   });

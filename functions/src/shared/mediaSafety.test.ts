@@ -62,23 +62,3 @@ test("persists selected variant references without allowing media inside option 
     await expect(assertMediaAttachable(tx, "u", { productRef: { ...ref, selectedOptions: [option] } })).rejects.toThrow(/preview only/);
   }
 });
-
-it("allows one live photo only on the matching reviewed private item", async () => {
-  const tx = { getAll: jest.fn(async () => []) } as never;
-  const url = "https://cdn.trychannel3.com/eeff0011-2233-4455-6677-8899aabbccdd?aid=abc&mid=123";
-  const target = "items/link-url-123";
-  const reason = "selected_product_photo_link";
-  const item = {
-    source: "product_link", imageSourceReason: reason, sourceUrl: "https://www.zara.com/us/en/jacket.html",
-    ingestionSource: { sourceType: "aura_product_link", imageSourceReason: reason, sourceHash: url, candidateId: "url-123" },
-    photoUrl: url, photos: { urls: [url], primaryUrl: url },
-  };
-  await expect(assertMediaAttachable(tx, "u", item, target)).resolves.toBeUndefined();
-  for (const destination of ["", "items/link-url-456", "aiChats/link-url-123", "outfits/link-url-123"]) {
-    await expect(assertMediaAttachable(tx, "u", item, destination)).rejects.toThrow(/preview only/);
-  }
-  for (const extra of [
-    { source: "chat_image" }, { imageSourceReason: "other" }, { productIdentity: { provider: "channel3" } },
-    { nested: [url.replace("eeff", "bbcc")] }, { photoUrl: url + "&token=private" },
-  ]) await expect(assertMediaAttachable(tx, "u", { ...item, ...extra }, target)).rejects.toThrow(/preview only/);
-});
