@@ -1556,9 +1556,13 @@ export default function ClosetScreen() {
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => undefined);
       if (isRateLimitError(error)) {
         setProductLinkError(getFriendlyErrorMessage(error));
-      } else if (error instanceof ClosetProductLinkError && error.blockedStore) {
+      } else if (error instanceof ClosetProductLinkError && (
+        error.blockedStore ||
+        ["no_images", "no_metadata", "fetch_failed"].includes(error.productLinkCode ?? "") ||
+        ["NO_PRODUCT_IMAGE", "IMPORT_REQUIRES_IMAGE"].includes(String(error.details?.failureCode))
+      )) {
         setProductLinkRecoverableError({
-          code: "blocked_store",
+          code: error.productLinkCode ?? "unavailable",
           title: "We couldn’t verify this product.",
           message: "Use a screenshot to review the item. We’ll keep your product link.",
         });

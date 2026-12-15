@@ -44,7 +44,7 @@ export const AddItemDetailsPanel = React.memo(function AddItemDetailsPanel({
                 Details
               </Text>
               <Text style={{ color: colors.textSecondary, fontSize: 13, lineHeight: 18 }} numberOfLines={2}>
-                Required fields are grouped here.
+                Check the name, category and colors.
               </Text>
             </View>
             <Text style={{ color: aiStatusColor, fontSize: 12, fontWeight: "700", flexShrink: 1 }}>

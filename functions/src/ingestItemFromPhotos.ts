@@ -1,3 +1,4 @@
+import { visionPhotos } from "./shared/visionPhotos";
 import { garmentInstructions, occasions, seasons, screenshotPrice, editableSeasons } from "../../shared/garmentReview";
 import { isPersonalStaging } from "./shared/personalStaging";
 import { retireUnreferencedMedia, removeRetiredUpload } from "./shared/mediaSafety";
@@ -1467,12 +1468,12 @@ function safeJsonExtract(text: string): RawExtraction | null {
   }
 }
 
-async function extractWithOpenAI(photoUrls: string[]): Promise<RawExtraction> {
+async function extractWithOpenAI(photoUrls: string[], original?: string | null): Promise<RawExtraction> {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     throw new Error("OPENAI_API_KEY is not configured");
   }
-  const visionPhotoUrls = photoUrls.slice(0, 3);
+  const visionPhotoUrls = visionPhotos(photoUrls, original);
   logger.info("[INGEST_VISION_PAYLOAD] prepared image payload", {
     inputImageCount: photoUrls.length,
     visionImageCount: visionPhotoUrls.length,
@@ -1999,7 +2000,8 @@ export const ingestItemFromPhotos = onDocumentWritten(
       let backgroundRemovalMethod: "client" | "server" | "none" =
         hasClientCleanedImage(after) ? "client" : "none";
       await withIngestionItem(lease);
-      const extracted = await extractWithOpenAI(photoUrls);
+      const singleUpload = Math.max(after.images?.length ?? 0, after.photos?.images?.length ?? 0) <= 1;
+      const extracted = await extractWithOpenAI(photoUrls, singleUpload ? after.originalImageUrl ?? after.photos?.originalUrl : null);
       await withIngestionItem(lease);
       let imageBytes = await downloadImageBytes(uid, photoUrls[0]);
       imageBytes = await normalizeImageBytesForProcessing(uid, itemId, imageBytes);
