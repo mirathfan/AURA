@@ -302,7 +302,7 @@ export function candidatesFromProductExtractions(
       typeof currentAmount === "number" && Number.isFinite(currentAmount)
         ? {
             retailPrice: currentAmount,
-            purchasePrice: currentAmount,
+            purchasePrice: null,
             estimatedValue: currentAmount,
             currency,
             originalPrice: extraction.metadata.originalPrice ?? amount ?? currentAmount,
@@ -315,6 +315,15 @@ export function candidatesFromProductExtractions(
         : {};
     return {
       candidateId: `link-${Date.now()}-${index}`,
+      ...(extraction.metadata.adapterName === "channel3" && extraction.metadata.providerProductId ? {
+        productIdentity: {
+          provider: "channel3" as const, providerProductId: extraction.metadata.providerProductId,
+          merchantUrl: extraction.metadata.canonicalUrl ?? extraction.metadata.sourceUrl,
+          sku: extraction.metadata.sku ?? null, manufacturerReference: extraction.metadata.manufacturerReference ?? null,
+          gender: extraction.metadata.gender ?? null, fieldSource: "channel3_exact_listing" as const,
+          imageRetentionAllowed: extraction.metadata.providerVerified === true && process.env.CHANNEL3_IMAGE_RIGHTS_CONFIRMED === "true",
+        },
+      } : {}),
       imageUrls: extraction.imageUrls,
       primaryImageUrl: extraction.imageUrls[0] ?? null,
       secondaryImageUrls: extraction.imageUrls.slice(1),
@@ -1246,7 +1255,7 @@ export async function rankProductExtractionImages(params: {
   extraction: ProductExtraction;
   preferNikeFootwearLeftProfile?: boolean;
 }): Promise<ProductExtraction> {
-  if (params.extraction.metadata.providerVerified && params.extraction.metadata.adapterName === "channel3") return params.extraction;
+  if ((params.extraction.metadata.providerVerified || params.extraction.selectedImageReason === "exact_listing_preview") && params.extraction.metadata.adapterName === "channel3") return params.extraction;
   const rankedImages = await rankProductLinkImages({
     client: typeof params.client === "function" ? params.client() : params.client,
     imageUrls: params.extraction.imageUrls,

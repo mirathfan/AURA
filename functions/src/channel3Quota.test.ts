@@ -64,3 +64,21 @@ test("lookup has its documented lower per-second ceiling", async()=>{
  try {for(let n=0;n<5;n++)expect(await reserveChannel3Request("lookup")).toBe(true);expect(await reserveChannel3Request("lookup")).toBe(false);expect(await reserveChannel3Request("detail")).toBe(true);}
  finally{clock.mockRestore();}
 });
+
+test("catalog verification has a bounded allowance independent of the daily lookup budget", async () => {
+  process.env.CHANNEL3_DAILY_CATALOG_LIMIT = "3";
+  process.env.CHANNEL3_REQUESTS_PER_MINUTE = "10";
+  try {
+    data = {requests: 3, lookupRequests: 1, catalogRequests: 2};
+    expect(await reserveChannel3Request("lookup")).toBe(true);
+    expect(await reserveChannel3Request("catalog")).toBe(true);
+    expect(await reserveChannel3Request("catalog")).toBe(false);
+    expect(await reserveChannel3Request("search")).toBe(false);
+    expect(data).toMatchObject({requests: 5, estimatedCreditsReserved: 2});
+    process.env.CHANNEL3_DAILY_REQUEST_LIMIT = "0";
+    process.env.CHANNEL3_DAILY_CATALOG_LIMIT = "5";
+    expect(await reserveChannel3Request("catalog")).toBe(false);
+  } finally {
+    delete process.env.CHANNEL3_DAILY_CATALOG_LIMIT;
+  }
+});

@@ -1,3 +1,4 @@
+import { Channel3Limit } from "./channel3Limit";
 import { logger } from "firebase-functions";
 import sharp from "sharp";
 import { isPersonalStaging } from "./personalStaging";
@@ -30,7 +31,7 @@ async function catalog(name: "lookup_catalog" | "search_catalog", catalog: objec
   const id = name === "lookup_catalog" ? 1 : 2;
   let status = 0;
   try {
-    if (!await reserveChannel3Request("catalog")) return [];
+    if (!await reserveChannel3Request("catalog")) throw new Channel3Limit();
     const key = !isPersonalStaging() && channel3Secrets.length ? process.env.CHANNEL3_API_KEY : undefined;
     const response = await safeFetch("https://ucp.trychannel3.com/mcp", {
       expectedKind: "jsonrpc", method: "POST", timeoutMs: 6500, maxRedirects: 0,
@@ -41,6 +42,7 @@ async function catalog(name: "lookup_catalog" | "search_catalog", catalog: objec
       body: JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: { meta: null, catalog } } }),
     });
     status = response.status;
+    if ([402, 429].includes(status)) throw new Channel3Limit();
     if (!response.ok) return [];
     const frames = response.contentType.startsWith("text/event-stream")
       ? response.text.split(/\r?\n\r?\n/).map((event) => event.split(/\r?\n/)
@@ -146,30 +148,45 @@ export async function recoverZaraCatalog(
     const color = (Array.isArray(attributes?.color) && typeof attributes.color[0] === "string" && attributes.color[0])
       || colorFromText(title + " " + description);
     let verified = listing;
+    let reviewOnly = false;
     if (!listing.sku || !listing.metadata?.mpn) {
       stage = "search";
       const query = [color, title].filter(Boolean).join(" ").toLowerCase();
       const results = await catalog("search_catalog", { query, pagination: { limit: 30 }, filters: { website_ids: ["zara.com"] } });
       stage = "seller";
-      let match = await matchListing(product.id, listing, results);
-      // Ranked search can omit the selected listing entirely. Only accept an
-      // exact catalog ID, still subject to the same variant and media checks.
-      if (!match && !listing.id.includes("?") && results.length &&
-          !results.some(p => p.variants.some(v => v.id === listing.id))) {
+      const match = await matchListing(product.id, listing, results);
+      if (match) {
+        verified = match;
+      } else {
+        // A sibling returned by ranked search must never supply color, SKU or media.
+        if (listing.id.includes("?") || !results.length ||
+            results.some(p => p.variants.some(v => v.id === listing.id))) return null;
         const exact = await catalog("lookup_catalog", { ids: [listing.id] });
         const variants = exact.filter(p => p.id === product.id).flatMap(p => p.variants)
           .filter(v => v.id === listing.id && v.seller?.id === listing.seller.id &&
             sellerMatches(v, product.id) && v.inputs?.some(i => i.id === listing.id && i.match === "exact"));
-        if (variants.length === 1) match = variants[0];
+        if (variants.length !== 1) return null;
+        verified = variants[0];
+        // The two exact responses can establish a preview without establishing
+        // a merchant SKU. Restrict it to matching price and shared listing media.
+        if (expectedProductId && !listing.sku && !verified.sku && !listing.metadata?.mpn &&
+            !verified.metadata?.mpn && listing.price.amount === verified.price.amount) {
+          // Channel3 may rotate its attribution query string on each request.
+          // verifiedImages already checks both the CDN origin and seller ID.
+          const paths = new Set(verifiedImages(verified).map(url => new URL(url).pathname));
+          const originals = new Set(verifiedImages(listing).filter(url => paths.has(new URL(url).pathname)));
+          verified = {...listing, media: listing.media?.filter(m => originals.has(m.url))};
+          reviewOnly = true;
+        }
       }
-      if (!match) return null;
-      verified = match;
     }
     stage = "identity";
-    const sku = /^(\d{9})-(\d{3})-\d+$/.exec(verified.sku ?? "");
-    if (!sku || sku[1] !== variant || verified.metadata?.mpn !== [style[2], style[3], sku[2]].join("/") ||
-        (listing.sku && listing.sku !== verified.sku) ||
-        (listing.metadata?.mpn && listing.metadata.mpn !== verified.metadata.mpn)) return null;
+    if (!reviewOnly) {
+      const sku = /^(\d{9})-(\d{3})-\d+$/.exec(verified.sku ?? "");
+      if (!sku || sku[1] !== variant || verified.metadata?.mpn !== [style[2], style[3], sku[2]].join("/") ||
+          (listing.sku && listing.sku !== verified.sku) ||
+          (listing.metadata?.mpn && listing.metadata.mpn !== verified.metadata.mpn)) return null;
+    }
     stage = "images";
     const media = verifiedImages(verified);
     const imageUrls: string[] = [];
@@ -183,11 +200,11 @@ export async function recoverZaraCatalog(
     const price = Number.isSafeInteger(amount) && amount > 0 ? amount / 100 : null;
     const materials = attributes?.fabric?.filter((value) => typeof value === "string") ?? [];
     stage = "verified";
-    logger.info("catalog_variant_verified", { productId: product.id, listingId: verified.id,
-      sku: verified.sku, reference: verified.metadata.mpn, images: imageUrls.length });
+    logger.info(reviewOnly ? "catalog_listing_review" : "catalog_variant_verified", { productId: product.id, listingId: verified.id,
+      sku: verified.sku, reference: verified.metadata?.mpn, images: imageUrls.length });
     return {
       metadata: {
-        providerProductId: product.id, providerVerified: true, manufacturerReference: verified.metadata?.mpn,
+        providerProductId: product.id, providerVerified: !reviewOnly, manufacturerReference: verified.metadata?.mpn,
         selectedOptions: [{ name: "v1", label: variant }],
         providerImages: imageUrls.map((url) => {
           const alt = verified.media?.find((image) => image.url === url)?.alt_text ?? "";
@@ -204,10 +221,11 @@ export async function recoverZaraCatalog(
         imageConfidence: "high", titleConfidence: "high", brandConfidence: "high",
         colorConfidence: color ? "high" : "missing", priceConfidence: price !== null ? "high" : "missing",
       },
-      imageUrls, imageCandidateCount: media.length, selectedImageReason: "verified_variant_media",
-      confidence: 0.95, status: color && price ? "ready" : "needs_review",
+      imageUrls, imageCandidateCount: media.length, selectedImageReason: reviewOnly ? "exact_listing_preview" : "verified_variant_media",
+      confidence: reviewOnly ? 0.7 : 0.95, status: !reviewOnly && color && price ? "ready" : "needs_review",
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof Channel3Limit && expectedProductId) throw error;
     return null;
   } finally {
     if (stage !== "verified") logger.info("catalog_recovery_unavailable", { stage });

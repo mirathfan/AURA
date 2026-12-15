@@ -23,7 +23,15 @@ export async function reserveChannel3Request(operation: "lookup" | "catalog" | "
     const second = Math.floor(now / 1000);
     const secondRequests = data.second === second ? Number(data.secondRequests ?? 0) : 0;
     const lookupSecondRequests = data.second === second ? Number(data.lookupSecondRequests ?? 0) : 0;
-    if ((operation === "lookup" && lookupSecondRequests >= 5) || secondRequests >= 10 || requests >= limit("CHANNEL3_DAILY_REQUEST_LIMIT", 100, 10000) ||
+    // Existing ledgers already include catalog traffic in requests. Subtract
+    // only recorded catalog calls when the separate allowance is configured.
+    const requestLimit = limit("CHANNEL3_DAILY_REQUEST_LIMIT", 100, 10000);
+    const catalogLimit = limit("CHANNEL3_DAILY_CATALOG_LIMIT", 0, 10000);
+    const usedCatalog = Math.min(requests, Number(data.catalogRequests ?? 0));
+    const exhausted = catalogLimit && operation === "catalog"
+      ? usedCatalog >= catalogLimit
+      : requests - (catalogLimit ? usedCatalog : 0) >= requestLimit;
+    if (!requestLimit || exhausted || (operation === "lookup" && lookupSecondRequests >= 5) || secondRequests >= 10 ||
         minuteRequests >= limit("CHANNEL3_REQUESTS_PER_MINUTE", 20, 100)) return false;
     const catalogRequests = Number(data.catalogRequests ?? 0) + (operation === "catalog" ? 1 : 0);
     const lookupRequests = Number(data.lookupRequests ?? data.requests ?? 0) + (operation === "lookup" ? 1 : 0);

@@ -181,3 +181,13 @@ test("independent previews resolved in the same millisecond cannot share a save 
     expect(previews[0].candidate.candidateId).not.toBe(previews[1].candidate.candidateId);
   } finally { now.mockRestore(); }
 });
+
+test("surface the rate limit on repeated and other links without retrying the provider", async () => {
+  arrange(429);
+  const limited = jest.fn();
+  for (const link of [url, url, new URL("https://shop.example/another")]) {
+    expect(await lookupChannel3(link, reserve, undefined, limited)).toBeNull();
+  }
+  expect(limited).toHaveBeenCalledTimes(3);
+  expect(safeFetch).toHaveBeenCalledTimes(1);
+});

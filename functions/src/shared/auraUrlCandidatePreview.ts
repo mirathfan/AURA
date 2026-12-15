@@ -376,7 +376,7 @@ function mergeUrlMetadataIntoCandidate(
     ...candidate,
     ...("providerProductId" in metadata && metadata.providerProductId && metadata.adapterName === "channel3" ? {
       productIdentity: { provider: "channel3" as const, providerProductId: metadata.providerProductId,
-        imageRetentionAllowed: process.env.CHANNEL3_IMAGE_RIGHTS_CONFIRMED === "true",
+        imageRetentionAllowed: metadata.providerVerified === true && process.env.CHANNEL3_IMAGE_RIGHTS_CONFIRMED === "true",
         merchantUrl: metadata.canonicalUrl ?? metadata.sourceUrl, sku: metadata.sku ?? null,
         manufacturerReference: metadata.manufacturerReference ?? null, gender: metadata.gender ?? null,
         selectedOptions: metadata.selectedOptions ?? [], availability: metadata.availability ?? null,
@@ -449,18 +449,22 @@ export async function buildUrlCandidatePreview(params: {
     rawImageUrls: rawImageUrls.slice(0, 6).map((url) => redactUrlForLogs(url)),
   });
   // Only backend-owned metadata can enter this path; client fields are projected.
-  if ("providerVerified" in params.metadata && params.metadata.providerVerified &&
+  const reviewListing = params.metadata.selectedImageReason === "exact_listing_preview" &&
+    params.metadata.status === "needs_review" && "providerProductId" in params.metadata && !!params.metadata.providerProductId;
+  if ("providerVerified" in params.metadata && (reviewListing || params.metadata.providerVerified) &&
       params.metadata.adapterName === "channel3" && rawImageUrls.length &&
-      (process.env.PRODUCT_LINK_AI_ENRICHMENT !== "true" ||
+      (reviewListing || process.env.PRODUCT_LINK_AI_ENRICHMENT !== "true" ||
         (params.metadata.title && params.metadata.brand && params.metadata.category && params.metadata.color))) {
     const candidate = mergeUrlMetadataIntoCandidate(fallbackImageCandidates([rawImageUrls])[0], params.metadata);
     candidate.primaryImageUrl = candidate.imageUrls[0];
     candidate.secondaryImageUrls = candidate.imageUrls.slice(1);
-    candidate.imageSourceReason = "verified_provider_media";
+    candidate.imageSourceReason = reviewListing ? "exact_listing_preview" : "verified_provider_media";
     candidate.title = cleanProductTitle(candidate.title, candidate.brand);
-    logger.info("product_link_ai_skipped", { reason: "verified_provider_metadata", openaiRequests: 0 });
-    return { data: candidatePreviewResponse([candidate]), candidate, rawImageUrls,
-      rankedImages: [], rankedImageUrls: rawImageUrls, selectedImageReason: "verified_provider_media" };
+    logger.info("product_link_ai_skipped", { reason: reviewListing ? "exact_listing_preview" : "verified_provider_metadata", openaiRequests: 0 });
+    const data = candidatePreviewResponse([candidate]);
+    if (reviewListing) data.reply = "I found this listing. Check the color and price before adding your photo.";
+    return { data, candidate, rawImageUrls,
+      rankedImages: [], rankedImageUrls: rawImageUrls, selectedImageReason: candidate.imageSourceReason };
   }
   if (params.stagingRetailerMetadata && params.metadata.title && "extractionSource" in params.metadata &&
       ["structured_data", "retailer_adapter", "embedded_app_state"].includes(params.metadata.extractionSource ?? "")) {

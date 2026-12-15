@@ -9,6 +9,8 @@ CHANNEL3_IMAGE_RIGHTS_CONFIRMED=false
 PRODUCT_LINK_AI_ENRICHMENT=false
 CHANNEL3_LEGACY_UCP_FALLBACK=false
 CHANNEL3_DAILY_REQUEST_LIMIT=10
+CHANNEL3_DAILY_CREDIT_LIMIT=10
+CHANNEL3_DAILY_CATALOG_LIMIT=30
 CHANNEL3_REQUESTS_PER_MINUTE=10
 ```
 
@@ -19,6 +21,7 @@ Production binds `CHANNEL3_API_KEY` through the existing Firebase Functions secr
 - `CHANNEL3_ENABLED=false`: provider kill switch.
 - `PRODUCT_LINK_PRIMARY_PROVIDER=retailer`: retains direct extraction as primary.
 - `PRODUCT_LINK_AI_ENRICHMENT=false` (default): verified provider data uses deterministic mapping; missing fields remain reviewable. True enables existing enrichment where needed. Complete verified products still skip it.
+- A positive `CHANNEL3_DAILY_CATALOG_LIMIT` gives catalog verification a separate bounded request count. If omitted or zero, catalog calls share the general request count. The per-second, per-minute and estimated credit limits still apply. A zero general request limit stops all calls.
 - Default global limits are 100 operations/day and 20/minute; maxima 10000/day and 100/minute. Zero stops new provider operations. Firestore reservations cover REST and UCP, including failures. Counts are not credit invoices. Read the provider's balance before a bounded live test; never enable paid overages or purchases automatically.
 - `CHANNEL3_LEGACY_UCP_FALLBACK=true`: optional former Zara-only recovery after direct failure. Off by default. Primary Zara validation uses authenticated UCP to establish the exact listing/SKU/reference relationship.
 

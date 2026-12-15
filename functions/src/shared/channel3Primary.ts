@@ -1,3 +1,4 @@
+import { Channel3Limit } from "./channel3Limit";
 import { reserveChannel3Request } from "./channel3Usage";
 import { shareChannel3Preview } from "./channel3PreviewCache";
 export { reserveChannel3Request } from "./channel3Usage";
@@ -17,10 +18,11 @@ export function channel3PrimaryEnabled() {
   return process.env.CHANNEL3_ENABLED !== "false" && (process.env.PRODUCT_LINK_PRIMARY_PROVIDER ?? "channel3") === "channel3";
 }
 export type Channel3Outcome = "resolved" | "miss" | "credentials" | "quota" | "rate_limit" | "timeout" | "malformed" | "unverified" | "unavailable";
-const cache = new Map<string, { until: number; value: ProductExtraction | null }>();
+const cache = new Map<string, { until: number; value: ProductExtraction | null; limited?: boolean }>();
 const pending = new Map<string, Promise<ProductExtraction | null>>();
 let circuitUntil = 0;
-export function clearChannel3Cache() { cache.clear(); pending.clear(); circuitUntil = 0; }
+let circuitLimited = false;
+export function clearChannel3Cache() { cache.clear(); pending.clear(); circuitUntil = 0; circuitLimited = false; }
 
 function canonicalKey(url: URL) {
   const normalized = normalizeProductUrl(url).url;
@@ -156,16 +158,23 @@ export async function normalizeChannel3Product(raw: unknown, url: URL, colorFrom
   status: brand && color && category ? "ready" : "needs_review" };
 }
 
-export async function lookupChannel3(url: URL, reserve = reserveChannel3Request, colorFromText?: (text: string) => string | null): Promise<ProductExtraction | null> {
+export async function lookupChannel3(url: URL, reserve = reserveChannel3Request, colorFromText?: (text: string) => string | null, onLimit?: () => void): Promise<ProductExtraction | null> {
   if (!channel3PrimaryEnabled()) return null;
   const key = process.env.CHANNEL3_API_KEY;
   if (!key) { logger.info("channel3_resolution", { outcome: "credentials" }); return null; }
   const normalized = canonicalKey(url);
   const hit = cache.get(normalized);
-  if (hit && hit.until > Date.now()) { logger.info("channel3_cache_hit"); return structuredClone(hit.value); }
+  if (hit && hit.until > Date.now()) { if (hit.limited) onLimit?.(); logger.info("channel3_cache_hit"); return structuredClone(hit.value); }
   const inFlight = pending.get(normalized);
-  if (inFlight) return structuredClone(await inFlight);
-  if (Date.now() < circuitUntil) return null;
+  if (inFlight) {
+    const result = await inFlight;
+    if (cache.get(normalized)?.limited) onLimit?.();
+    return structuredClone(result);
+  }
+  if (Date.now() < circuitUntil) {
+    if (circuitLimited) onLimit?.();
+    return null;
+  }
   const task = shareChannel3Preview(normalized, async () => {
     const started = Date.now();
     let outcome: Channel3Outcome = "unavailable";
@@ -181,7 +190,10 @@ export async function lookupChannel3(url: URL, reserve = reserveChannel3Request,
       if (!response.ok) {
         outcome = response.status === 404 ? "miss" : [401, 403].includes(response.status) ? "credentials" :
           response.status === 402 ? "quota" : response.status === 429 ? "rate_limit" : response.status === 504 ? "timeout" : "unavailable";
-        if (["credentials", "quota", "rate_limit"].includes(outcome)) circuitUntil = Date.now() + 60000;
+        if (["credentials", "quota", "rate_limit"].includes(outcome)) {
+          circuitUntil = Date.now() + 60000;
+          circuitLimited = outcome !== "credentials";
+        }
         return null;
       }
       let payload: unknown;
@@ -191,12 +203,15 @@ export async function lookupChannel3(url: URL, reserve = reserveChannel3Request,
       outcome = value ? "resolved" : "unverified";
       return value;
     } catch (error) {
+      if (error instanceof Channel3Limit) { outcome = "quota"; return null; }
       outcome = /timeout|abort/i.test(error instanceof Error ? error.message : "") ? "timeout" : "unavailable";
       return null;
     } finally {
       const oldest = cache.keys().next().value;
       if (cache.size >= 200 && oldest) cache.delete(oldest);
-      cache.set(normalized, { value, until: Date.now() + (value ? 300000 : 30000) });
+      const limited = outcome === "quota" || outcome === "rate_limit";
+      if (limited) onLimit?.();
+      cache.set(normalized, { value, limited, until: Date.now() + (value ? 300000 : 30000) });
       logger.info("channel3_resolution", { outcome, durationMs: Date.now() - started });
     }
   }).catch(() => {

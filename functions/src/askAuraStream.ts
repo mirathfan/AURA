@@ -883,6 +883,7 @@ function normalizeSuggestionItems(
 }
 
 function auraLinkErrorMessage(error: unknown) {
+  if (error instanceof ProductLinkError && error.details?.catalogLimit) return error.message;
   if (error instanceof ProductLinkError) {
     if (error.code === "invalid_url") return "That product link does not look valid.";
     if (error.code === "unsafe_url") return "I cannot fetch that kind of link.";
@@ -1085,12 +1086,14 @@ async function emitUrlCandidatePreview(params: {
   client: OpenAI;
   uid: string;
   metadata: Awaited<ReturnType<typeof extractProductUrlMetadata>> | AuraLinkPreview;
+  limitNotice?: string;
 }) {
   const { data } = await buildUrlCandidatePreview({
     client: params.client,
     uid: params.uid,
     metadata: params.metadata,
   });
+  if (params.limitNotice) data.reply = params.limitNotice;
   logger.info("[AURA_STREAM_PRE_EMIT] URL candidate final object", {
     uidHash: redactUid(params.uid),
     branchChosen: "url_candidate_preview",
@@ -1374,6 +1377,7 @@ export const askAuraStream = onRequest(
               client,
               uid,
               metadata: fallbackPreview,
+              limitNotice: error instanceof ProductLinkError && error.details?.catalogLimit ? error.message : undefined,
             });
             return;
           }

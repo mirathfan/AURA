@@ -1,3 +1,5 @@
+import { buildUrlCandidatePreview } from "./shared/auraUrlCandidatePreview";
+import { productUrlMetadataFromProductExtraction } from "./shared/productUrlMetadata";
 import { normalizeChannel3Product } from "./shared/channel3Primary";
 import sharp from "sharp";
 import { extractProductFromUrl as extract } from "./shared/productLinkExtractor";
@@ -43,13 +45,14 @@ beforeAll(async () => {
 });
 
 function arrange(options: {
-  exactById?: boolean; challenge?: boolean; direct?: boolean; variant?: string; featured?: boolean;
+  partial?: boolean; exactById?: boolean; challenge?: boolean; direct?: boolean; variant?: string; featured?: boolean;
   product?: string; listing?: string; sku?: string; mpn?: string; image?: string;
   sizeAlias?: "confirmed" | "featured"; badBytes?: boolean; status?: number; malformed?: boolean; domain?: string; currency?: string;
 } = {}) {
   calls.length = 0;
   const id = options.variant ?? "548926880";
   const listing = { id: "product:seller:123", seller: { id: "seller", domain: "zara.com" },
+    ...(options.partial ? { media: [{type: "image", url: photo}] } : {}),
     price: { amount: 11900, currency: "USD" }, availability: { available: true } };
   const product = { id: "product", title: "Regular Fit Leather Effect Jacket",
     description: { plain: id === "548926880" ? "Chocolate-colored jacket" : "Blue jacket" } };
@@ -80,7 +83,7 @@ function arrange(options: {
     const listingId = listing.id + (options.sizeAlias ? "?Size=XS" : "");
     const products = ids ? [{ ...product, variants: [{ ...listing, id: listingId,
       ...(options.exactById ? { sku: id + "-717-2", metadata: { mpn: "0155/751/717" }, media: [{ type: "image", url: photo }] } : {}),
-      inputs: ids.map((value) => ({ id: value, match: options.exactById || options.sizeAlias === "confirmed" ? "exact" : "featured" })),
+      inputs: ids.map((value) => ({ id: value, match: options.partial || options.exactById || options.sizeAlias === "confirmed" ? "exact" : "featured" })),
     }] }] : lookup ? [{ ...product, variants: [{ ...listing, id: listingId,
       inputs: [{ id: base + id, match: options.featured ? "featured" : "exact" }],
     }] }] : [{ ...product, id: "lookalike", variants: [] }, {
@@ -198,4 +201,28 @@ test("blocked Zara can recover an omitted search result by exact listing and var
   await expect(extract(base + "605269342&utm_medium=mobile_sharing_iOS")).resolves.toMatchObject({
     metadata: { sku: "605269342-717-2", brand: "Zara" }, imageUrls: [photo],
   });
+});
+
+test("an exact URL with media but no SKU is reviewable without adopting a sibling variant", async () => {
+  const variant = "605269342";
+  arrange({variant, partial: true, listing: "product:seller:456", sku: "548926880-717-2"});
+  const rest = {id: "product", title: "Jacket", offers: [], images: []};
+  const result = await normalizeChannel3Product(rest, new URL(base + variant));
+  expect(result).toMatchObject({ status: "needs_review", metadata: {
+    providerVerified: false, brand: "Zara", priceAmount: 119, canonicalUrl: base + variant,
+  }, imageUrls: [photo] });
+  expect(result?.metadata.sku).toBeFalsy();
+  expect(result?.metadata.manufacturerReference).toBeFalsy();
+  if (!result) throw new Error("Missing exact listing");
+  const { candidate } = await buildUrlCandidatePreview({
+    metadata: productUrlMetadataFromProductExtraction(result),
+    client: () => { throw new Error("Unexpected paid call"); },
+  });
+  expect(candidate).toMatchObject({ status: "needs_review", retailPrice: 119, primaryImageUrl: photo,
+    productIdentity: { imageRetentionAllowed: false, sku: null } });
+  expect(candidate.purchasePrice).toBeFalsy();
+  arrange({variant, partial: true, sku: "548926880-717-2"});
+  expect(await normalizeChannel3Product(rest, new URL(base + variant))).toBeNull();
+  arrange({variant, partial: true, featured: true});
+  expect(await normalizeChannel3Product(rest, new URL(base + variant))).toBeNull();
 });

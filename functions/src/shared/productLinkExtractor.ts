@@ -3061,7 +3061,8 @@ async function extractProductFromUrlInternal(rawUrl: string): Promise<ProductExt
   const validatedUrl = await validateProductUrl(rawUrl);
   const normalized = normalizeProductUrl(validatedUrl);
   const url = normalized.url;
-  const primary = await lookupChannel3(url, undefined, catalogColorFromText);
+  let catalogLimit = false;
+  const primary = await lookupChannel3(url, undefined, catalogColorFromText, () => { catalogLimit = true; });
   if (primary) {
     primary.metadata = normalizeProductLinkMetadataForCloset({ ...primary.metadata, sourceUrl: rawUrl });
     return primary;
@@ -3074,6 +3075,9 @@ async function extractProductFromUrlInternal(rawUrl: string): Promise<ProductExt
   } catch (error) {
     if (!(error instanceof ProductLinkError) ||
         !["blocked_store", "fetch_failed", "no_images", "no_metadata"].includes(error.code)) throw error;
+    if (catalogLimit) throw new ProductLinkError("Product lookup limit reached. Try later or add a screenshot.", "fetch_failed", {
+      productLinkCode: "fetch_failed", catalogLimit: true, recoverable: true,
+    });
     if (process.env.CHANNEL3_ENABLED === "false" || process.env.CHANNEL3_LEGACY_UCP_FALLBACK !== "true") throw error;
     const recovered = await recoverZaraCatalog(url, catalogColorFromText);
     if (!recovered) throw error;
