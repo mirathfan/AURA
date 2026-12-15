@@ -19,30 +19,23 @@ export type SearchLiveProductsRequest = {
   genderPresentation?: "mens" | "womens" | "unisex";
   sourceScreen?: ProductSourceScreen;
   maxResults?: number;
+  preferredBrands?: string[];
+  maxPrice?: number;
+  currency?: string;
+  country?: string;
+  condition?: "new" | "used" | "either";
+  pageToken?: string;
+  cacheOnly?: boolean;
 };
 
-export type ProductOption = {
-  id: string;
-  title: string;
-  brand: string;
-  merchant: string;
-  price?: number;
-  currency?: string;
-  imageUrl?: string;
-  productUrl: string;
-  affiliateUrl?: string;
-  tier: ProductTier;
-  source: "live" | "curated";
-  affiliateEligible: boolean;
-  rating?: number;
-  reviews?: number;
-  confidenceScore?: number;
-  lastUpdatedAt?: string;
-};
+import type { ProductOption } from "../../../shared/shoppingProducts";
+export type { ProductOption } from "../../../shared/shoppingProducts";
 
 export type LiveProductProviderResult = {
   products: ProductOption[];
-  provider: "serpapi";
+  provider: "serpapi" | "channel3";
+  nextPageToken?: string;
+  status?: "ready" | "empty" | "unavailable";
   cacheHit?: boolean;
 };
 
@@ -64,4 +57,10 @@ export type NormalizedSearchRequest = {
   maxResults: number;
   country: string;
   language: string;
+  currency: string;
+  preferredBrands: string[];
+  maxPrice?: number;
+  condition: "new" | "used" | "either";
+  pageToken?: string;
+  cacheOnly?: boolean;
 };

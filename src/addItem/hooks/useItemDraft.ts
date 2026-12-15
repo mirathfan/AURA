@@ -1,3 +1,6 @@
+import { purchaseMinor } from "../../../shared/wardrobeMoney";
+import { currencyDigits } from "../../../shared/stylistShopping";
+import { calendarDate } from "../../../shared/wardrobeFinancial";
 import { router } from "expo-router";
 import {
   collection,
@@ -84,6 +87,7 @@ export function useItemDraft({
   const [addingCustomColor, setAddingCustomColor] = useState(false);
   const [size, setSize] = useState("");
   const [notes, setNotes] = useState("");
+  const [confirmActualPaid, setConfirmActualPaid] = useState(false);
   const [priceAmount, setPriceAmount] = useState("");
   const [priceCurrency, setPriceCurrency] = useState<string>("USD");
   const [priceSource, setPriceSource] = useState<"product_link" | "manual" | "estimated" | null>(null);
@@ -182,7 +186,7 @@ export function useItemDraft({
 
   const parsePriceToNumber = useCallback((s: string) => {
     const t = norm(s);
-    if (!t) return null;
+    if (!t || /[-()]/.test(t)) return null;
     const match = t.match(/\d(?:[\d,.]*\d)?/);
     if (!match) return null;
     const remainder = `${t.slice(0, match.index)}${t.slice((match.index ?? 0) + match[0].length)}`;
@@ -206,18 +210,11 @@ export function useItemDraft({
       normalized = decimalDigits === 2 ? numeric.replace(",", ".") : numeric.replace(/,/g, "");
     }
     normalized = normalized.replace(/[^0-9.]/g, "");
-    const num = Number(normalized);
-    return Number.isFinite(num) && num > 0 && num <= 1_000_000
-      ? Math.round(num * 100) / 100
-      : null;
-  }, []);
+    try { const minor = purchaseMinor(normalized, priceCurrency); return minor === null ? null : minor / 10 ** (currencyDigits(priceCurrency) ?? 2); } catch { return null; }
+  }, [priceCurrency]);
 
   const parsePurchaseDate = useCallback((s: string) => {
-    const t = norm(s);
-    if (!t) return null;
-    const ok = /^\d{4}-\d{2}-\d{2}$/.test(t);
-    if (!ok) return "INVALID";
-    return t;
+    try { return calendarDate(norm(s)); } catch { return "INVALID"; }
   }, []);
 
   const buildPricePayload = useCallback(
@@ -244,9 +241,9 @@ export function useItemDraft({
       return {
         priceAmount: priceNum,
         price: priceNum,
-        purchasePrice: priceNum,
-        retailPrice: priceNum,
-        estimatedValue: priceNum,
+        purchasePrice: null,
+        retailPrice: source === "product_link" ? priceNum : null,
+        estimatedValue: source === "estimated" ? priceNum : null,
         currency: normalizedCurrency,
         priceCurrency: normalizedCurrency,
         priceSource: source,
@@ -345,6 +342,7 @@ export function useItemDraft({
     setAddingCustomColor(false);
     setSize("");
     setNotes("");
+    setConfirmActualPaid(false);
     setPriceAmount("");
     setPriceCurrency("USD");
     setPriceSource(null);
@@ -399,6 +397,7 @@ export function useItemDraft({
       );
       setAddingCustomColor(false);
       setSize(norm(data.size) || "");
+      setConfirmActualPaid(false);
       setPriceAmount(
         data.estimatedValue != null
           ? String(data.estimatedValue)
@@ -433,7 +432,9 @@ export function useItemDraft({
         typeof data.warmthPreference === "number" ? data.warmthPreference : null
       );
       setDuplicateBanner(Boolean(options?.markAsDuplicate));
-      if (options?.markAsDuplicate) {
+      // A wishlist handoff contains the user's confirmed purchase details.
+      // Replacing its photo must not clear those fields or let autofill overwrite them.
+      if (options?.markAsDuplicate || (data.wishlistItemId && data.purchaseProductReference)) {
         markUserEdited(
           "brand",
           "name",
@@ -538,6 +539,13 @@ export function useItemDraft({
         return;
       }
       const priceNum = parsePriceToNumber(priceAmount);
+      if (priceAmount.trim() && priceNum === null) { Alert.alert("Review price", "Enter a valid non-negative price with the correct currency precision, or leave it empty."); return; }
+      if (confirmActualPaid && priceNum === null) { Alert.alert("Amount needed", "Enter the actual amount paid, including zero if free."); return; }
+      const recordActualPurchase = async (itemId: string) => {
+        if (!confirmActualPaid) return;
+        const { financialAction } = await import("../../lib/wardrobeFinancial");
+        await financialAction({ op: "purchase", itemId, purchase: { acquisition: "purchased", confirmation: "confirmed", amountMinor: purchaseMinor(priceNum, priceCurrency), currency: priceCurrency, purchaseDate: purchaseDate || null } }, uid);
+      };
       const date = parsePurchaseDate(purchaseDate);
       if (date === "INVALID") {
         Alert.alert(
@@ -671,6 +679,7 @@ export function useItemDraft({
           hasCleanedUrl: !!nextPhoto.cleanedUrl,
           hasRefinedUrl: !!nextPhoto.refinedUrl,
         }, photoPipelineDuration(draftUpdateStartedAt));
+        await recordActualPurchase(itemRef.id);
         lastFinalizedSubmissionKeyRef.current = submissionKey;
         photo.actions.logPhotoPipelineEvent?.(traceId, "final_save", "success", {
           mode: "edit",
@@ -692,6 +701,9 @@ export function useItemDraft({
         photo.actions.resetPhotoState?.();
         extraction.actions.resetExtractionState?.();
         finalizedAndExiting = true;
+        if (itemRef.id.startsWith("wishlist-")) {
+          await import("../../lib/wishlistPurchase").then(m => m.linkWishlistImportedItem(itemRef.id)).catch(() => undefined);
+        }
         router.replace(itemDetailRoute(itemRef.id));
         return;
       }
@@ -746,6 +758,7 @@ export function useItemDraft({
           hasRefinedUrl: !!nextPhoto.refinedUrl,
           ingestionStatus: updatePayload.ingestionStatus ?? "ready",
         }, photoPipelineDuration(draftUpdateStartedAt));
+        await recordActualPurchase(itemRef.id);
         lastFinalizedSubmissionKeyRef.current = submissionKey;
         photo.actions.logPhotoPipelineEvent?.(traceId, "final_save", "success", {
           mode: "draft_create",
@@ -776,6 +789,9 @@ export function useItemDraft({
         finalizedAndExiting = true;
         if (__DEV__) {
           console.log("[AddItemSave] navigate:replace-item-detail");
+        }
+        if (itemRef.id.startsWith("wishlist-")) {
+          await import("../../lib/wishlistPurchase").then(m => m.linkWishlistImportedItem(itemRef.id)).catch(() => undefined);
         }
         router.replace(itemDetailRoute(itemRef.id));
         return;
@@ -862,6 +878,7 @@ export function useItemDraft({
         });
       }
 
+      await recordActualPurchase(itemRef.id);
       lastFinalizedSubmissionKeyRef.current = submissionKey;
       pendingCreateIdRef.current = null;
       photo.actions.logPhotoPipelineEvent?.(traceId, "draft_updated", "success", {
@@ -959,6 +976,7 @@ export function useItemDraft({
     displayColors,
     occasionTags,
     buildPricePayload,
+    confirmActualPaid, priceCurrency,
     parsePriceToNumber,
     parsePurchaseDate,
     pattern,
@@ -1054,6 +1072,7 @@ export function useItemDraft({
     addingCustomColor,
     size,
     notes,
+    confirmActualPaid,
     priceAmount,
     priceCurrency,
     priceSource,
@@ -1093,6 +1112,7 @@ export function useItemDraft({
     setAddingCustomColor,
     setSize,
     setNotes,
+    setConfirmActualPaid,
     setPriceAmount,
     setPriceCurrency,
     setPriceSource,

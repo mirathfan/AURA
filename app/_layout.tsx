@@ -171,6 +171,16 @@ function AuthGate() {
     });
   }, [loading, profileState, user?.uid]);
 
+  useEffect(() => {
+    if (!user?.uid || process.env.EXPO_PUBLIC_WISHLIST_PUSH_ENABLED !== "true") return;
+    let active = true;
+    let stop: (() => void) | undefined;
+    void import("../src/lib/wishlistPush").then(m => m.listenWishlistPush(id => {
+      if (active) router.push({ pathname: "/wishlist", params: { id } });
+    })).then(cleanup => { if (active) stop = cleanup; else cleanup(); }).catch(() => undefined);
+    return () => { active = false; stop?.(); };
+  }, [user?.uid]);
+
   const deletion = useAccountDeletion();
   const release = useReleaseBlocker();
   let blocker = null;

@@ -17,6 +17,7 @@ export { askAuraStream } from "./askAuraStream";
 export { transcribeAuraAudio } from "./transcribeAuraAudio";
 export { importProductLink } from "./importProductLink";
 export { extractProductFromUrl, previewProductLink } from "./previewProductLink";
+export { purgeChannel3Previews } from "./purgeChannel3Previews";
 export { polishProductImage } from "./polishProductImage";
 export {
   extractOutfitItems,
@@ -26,7 +27,7 @@ export {
 export { ingestItemFromPhotos } from "./ingestItemFromPhotos";
 export { deleteAccountData, getAccountDeletionStatus, continueAccountDeletion, recoverAccountDeletions, removeDeletedAccountUpload } from "./deleteAccountData";
 export { wrapAffiliateLinks } from "./affiliate/affiliateLinks";
-export { searchLiveProducts } from "./products/searchLiveProducts";
+export { searchLiveProducts, refreshShoppingProduct } from "./products/searchLiveProducts";
 export {
   reindexClosetItem,
   backfillWardrobeIntelligence,
@@ -145,3 +146,9 @@ export { revokeAppleForAccountDeletion } from "./revokeAppleForAccountDeletion";
 export { deleteClosetItem } from "./deleteClosetItem";
 
 export { prepareMediaWrite } from "./prepareMediaWrite";
+export { searchVisualProducts } from "./products/visualSearch";
+export { wishlistAction } from "./products/wishlist";
+
+export { wishlistDevice } from "./products/wishlistNotifications";
+export { wardrobeFinancialAction } from "./wardrobeFinancial";
+export { scheduledWishlistMonitoring, channel3WishlistWebhook } from "./products/wishlistMonitoring";

@@ -13,6 +13,7 @@ import { connectFunctionsEmulator, getFunctions } from "firebase/functions";
 import { connectStorageEmulator, getStorage, type FirebaseStorage } from "firebase/storage";
 
 import { firebaseConfigStatus, logFirebaseConfigProblem } from "./firebaseConfig";
+import { configureStorageRetryBounds } from "./storageRetryBounds";
 
 // Certificate pinning is handled by Firebase SDK.
 // Do not override or disable SSL verification anywhere in this codebase.
@@ -158,6 +159,7 @@ function initializeFirebaseServices(): FirebaseServices | null {
       db: getFirestore(app),
       storage: getStorage(app),
     };
+    configureStorageRetryBounds(services.storage);
     if (isUsingLocalEmulators()) connectLocalEmulators(services);
     return services;
   } catch (error) {

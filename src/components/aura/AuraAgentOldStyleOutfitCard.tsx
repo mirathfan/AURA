@@ -1,3 +1,4 @@
+import { isShoppingItem } from "@/shared/stylistShopping";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo, useState } from "react";
 import {
@@ -47,6 +48,7 @@ export function getAgentOutfitCardWidth(
 }
 
 type AgentDetailItem = {
+  shopping?: boolean;
   key: string;
   roleLabel: string;
   name: string;
@@ -157,8 +159,8 @@ function lookPieceForAgentItem(item: AuraAgentOutfitItem): AuraLookPiece {
   return {
     role: lookRoleForAgentRole(item.role),
     itemName: itemDisplayName(item),
-    source: "closet",
-    itemId: item.itemId,
+    source: isShoppingItem(item) ? "suggested" : "closet",
+    itemId: isShoppingItem(item) ? null : item.itemId,
     imageUrl: item.imageUrl,
   };
 }
@@ -178,7 +180,7 @@ export function buildAuraLookFromAgentOutfit(outfit: AuraAgentOutfit): AuraLook 
     confidence: outfit.confidence ?? null,
     personalizationLabel: vibe || titleCase(outfit.formality || ""),
     pieces: items.map(lookPieceForAgentItem),
-    fromCloset: items.map(itemDisplayName).filter(Boolean),
+    fromCloset: items.filter(item => !isShoppingItem(item)).map(itemDisplayName).filter(Boolean),
     addToComplete: (outfit.missingItems ?? []).map(compactText).filter(Boolean),
     alternates: [],
     actions: [],
@@ -198,7 +200,8 @@ export function prepareAuraAgentOldStyleOutfitCardModel(
       key: `detail-${index}-${item.role}-${itemDisplayName(item) || "item"}`,
       roleLabel: auraAgentRoleLabel(item.role),
       name: itemDisplayName(item),
-      meta: itemMeta(item),
+      meta: [isShoppingItem(item) ? "Suggested purchase" : "From your closet", itemMeta(item)].filter(Boolean).join(" · "),
+      shopping: isShoppingItem(item),
       reason: sanitizeDisplayText(item.reason || ""),
       imageUrl: item.imageUrl,
     })),
@@ -231,6 +234,7 @@ function DetailImage({
       {item.imageUrl ? (
         <AppImage
           testID="aura-agent-detail-image"
+          cachePolicy={item.shopping ? "memory" : undefined}
           accessibilityLabel={`${item.roleLabel} detail image`}
           source={{ uri: item.imageUrl }}
           resizeMode="cover"

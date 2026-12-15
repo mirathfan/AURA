@@ -3,11 +3,39 @@ import {
   candidateFromProductLinkDraft,
   previewFromSafeHmClientFallback,
 } from "./productLinkClosetImport";
+import { productLinkColorFields } from "../../shared/wardrobeColors";
 
 jest.mock("@/src/lib/firebase", () => ({ app: {} }));
 jest.mock("@/src/lib/aura", () => ({ buildClientProductLinkPreview: jest.fn() }));
 
 describe("mobile product-link compatibility", () => {
+  test.each([
+    ["Puma White", ["White"]], ["Chocolate", ["Brown"]], ["White/Black", ["White", "Black"]], ["Mystery No. 42", []],
+  ])("saved palette tags use existing normalization for %s", (displayColor, colors) => {
+    expect(productLinkColorFields({ displayColor: displayColor as string }).colors).toEqual(colors);
+  });
+  test("size review stays unselected until edited and never expands provider stock", () => {
+    const preview = {
+      candidate: { candidateId: "sized", imageUrls: [], title: "T-shirt", sourceType: "link" as const,
+        status: "awaiting_confirmation" as const, sizeOptions: ["S", "M"], availableSizes: ["M"] },
+      metadata: { sourceUrl: "https://shop.example/tee", domain: "shop.example", sizeOptions: ["S", "M"], availableSizes: ["M"] },
+    };
+    const draft = draftFromProductLinkPreview(preview);
+    expect(draft.size).toBe("");
+    const edited = candidateFromProductLinkDraft({ preview, draft: { ...draft, size: "S" } });
+    expect(edited.selectedSize).toBe("S");
+    expect(edited.availableSizes).toEqual(["M"]);
+    expect(draftFromProductLinkPreview({ ...preview, candidate: edited }).size).toBe("S");
+  });
+  test("an edited merchant color replaces the previous display-color list", () => {
+    const preview = {
+      candidate: { candidateId: "color", imageUrls: [], title: "T-shirt", sourceType: "link" as const,
+        status: "awaiting_confirmation" as const, displayColor: "White", displayColors: ["White"] },
+      metadata: { sourceUrl: "https://shop.example/tee", domain: "shop.example", displayColor: "White", displayColors: ["White"] },
+    };
+    const draft = { ...draftFromProductLinkPreview(preview), color: "Blue" };
+    expect(candidateFromProductLinkDraft({ preview, draft }).displayColors).toEqual(["Blue"]);
+  });
   test("H&M blocked-server client preview normalizes into the existing preview shape", () => {
     const sourceUrl = "https://www2.hm.com/en_us/productpage.1288186012.html";
     const preview = previewFromSafeHmClientFallback(sourceUrl, {

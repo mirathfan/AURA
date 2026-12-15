@@ -406,6 +406,27 @@ describe("style profile", () => {
 });
 
 describe("retrieveStyleMemoryContextForUser", () => {
+  it("skips paid embedding/search for an empty memory collection while retaining profile signals", async () => {
+    const createEmbedding = jest.fn(), vectorSearchMemories = jest.fn();
+    const profile = defaultStyleProfile("new-user");
+    const response = await retrieveStyleMemoryContextForUser("new-user", { query: "casual outfit", includeDiagnostics: true }, {
+      hasMemories: async uid => { expect(uid).toBe("new-user"); return false; },
+      createEmbedding, vectorSearchMemories, getStyleProfile: async () => profile,
+    });
+    expect(createEmbedding).not.toHaveBeenCalled();
+    expect(vectorSearchMemories).not.toHaveBeenCalled();
+    expect(response.profileSignals).toEqual(profile);
+    expect(response.positiveMemories).toEqual([]);
+    expect(response.diagnostics?.embeddingDimensions).toBe(0);
+  });
+
+  it("does not mask a failed memory existence read as an empty wardrobe", async () => {
+    const createEmbedding = jest.fn();
+    await expect(retrieveStyleMemoryContextForUser("uid", { query: "outfit" }, {
+      hasMemories: async () => { throw new Error("read unavailable"); }, createEmbedding,
+    })).rejects.toThrow("read unavailable");
+    expect(createEmbedding).not.toHaveBeenCalled();
+  });
   it("separates positive and negative active memories and caps limit", async () => {
     const positive = memoryFrom("like");
     const negative = memoryFrom("dislike");

@@ -16,16 +16,16 @@ export async function saveNewUserProfile(
   const normalizedDisplayName = displayName?.trim() || null;
   const firstName = firstNameFromDisplayName(normalizedDisplayName) ?? email?.split("@")[0]?.trim() ?? null;
 
-  await Promise.all([
-    saveUserAccountProfile(uid, {
+  // Both writes share the user's latest media permit. Commit the first before
+  // preparing the next so their protected projections cannot invalidate it.
+  await saveUserAccountProfile(uid, {
       name: normalizedDisplayName,
       displayName: normalizedDisplayName,
-    }),
-    saveUserProfilePreferences(uid, {
+    });
+  await saveUserProfilePreferences(uid, {
       ...EMPTY_USER_PROFILE_PREFERENCES,
       displayName: normalizedDisplayName,
       firstName,
       onboardingCompleted: false,
-    }),
-  ]);
+    });
 }

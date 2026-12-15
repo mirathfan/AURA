@@ -1,9 +1,12 @@
-import { requireClientAiConsent } from "../privacy/consentClient";
+import { isWardrobeShoppingAllowed } from "../../shared/wardrobeAnalysis";
+import { collection, getDocs, limit as firestoreLimit, query } from "firebase/firestore";
+import { loadUserProfilePreferences } from "./userProfile";
+import { buildShoppingSearchInput, discoverShoppingProducts } from "./shoppingDiscovery";
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { Alert } from "react-native";
 
-import { getFriendlyErrorMessage, isRateLimitError } from "@/src/lib/errors";
-import { app } from "@/src/lib/firebase";
+import { getFriendlyErrorMessage } from "@/src/lib/errors";
+import { app, auth, db } from "@/src/lib/firebase";
 import {
   getShoppingRecommendationFeedback,
   getShoppingRecommendationFeedbackProductState,
@@ -15,7 +18,6 @@ import {
   type ShoppingWardrobeGapSignal,
 } from "@/src/lib/shoppingWardrobeGaps";
 import {
-  trackSuggestionEvent,
   type SuggestionSourceScreen,
 } from "@/src/lib/suggestionAnalytics";
 import type { WardrobeSuggestion } from "@/src/lib/wardrobeSuggestions";
@@ -29,24 +31,8 @@ import type {
   WardrobeGap,
 } from "@/src/types/shoppingRecommendations";
 
-export type ProductOption = {
-  id: string;
-  title: string;
-  brand: string;
-  merchant: string;
-  price?: number;
-  currency?: string;
-  imageUrl?: string;
-  productUrl: string;
-  affiliateUrl?: string;
-  tier: "budget" | "mid" | "premium";
-  source: "live" | "curated";
-  affiliateEligible: boolean;
-  rating?: number;
-  reviews?: number;
-  confidenceScore?: number;
-  lastUpdatedAt?: string;
-};
+import type { ProductOption } from "../../shared/shoppingProducts";
+export type { ProductOption } from "../../shared/shoppingProducts";
 
 export type ProductRecommendationInput = Pick<
   WardrobeSuggestion,
@@ -68,19 +54,14 @@ type AffiliateLinksResponse = {
   }[];
 };
 
-type SearchLiveProductsResponse = {
-  ok: boolean;
-  products: ProductOption[];
-  provider: "serpapi";
-  cacheHit?: boolean;
-  disabled?: boolean;
-};
-
 type ProductRecommendationOptions = {
   userId?: string | null;
   sourceScreen: SuggestionSourceScreen;
   maxResults?: number;
   timeoutMs?: number;
+  refresh?: boolean;
+  pageToken?: string;
+  signal?: AbortSignal;
 };
 
 export type ProductOptionToShoppingProductOptions = {
@@ -95,6 +76,7 @@ export type ProductOptionToShoppingProductOptions = {
 };
 
 export type BuildPersonalizedShoppingRecommendationsInput = {
+  inventoryComplete?: boolean;
   wardrobeItems?: Partial<ClothingItem>[] | null;
   profilePreferences?: Partial<UserProfilePreferences> | null;
   context?: ShoppingRecommendationContext | null;
@@ -113,12 +95,19 @@ export type GetPersonalizedShoppingRecommendationsInput = Omit<
   "feedback"
 > & {
   feedbackLimit?: number;
+  discoveryMode?: "cache" | "search";
+  refresh?: boolean;
+  signal?: AbortSignal;
+  suggestion?: WardrobeSuggestion | null;
+  pageToken?: string;
 };
 
 export type PersonalizedShoppingRecommendationsResult =
   ShoppingRecommendationFeedbackProductState & {
     recommendations: ShoppingRecommendationCandidate[];
     feedback: ShoppingFeedbackRecord[];
+    nextPageToken?: string;
+    status?: "ready" | "empty" | "unavailable";
   };
 
 const TIER_ORDER: ProductOption["tier"][] = ["budget", "mid", "premium"];
@@ -528,21 +517,35 @@ export function productOptionToShoppingProduct(
 ): ShoppingProduct {
   return {
     id: product.id,
-    providerProductId: product.source === "live" ? product.id : undefined,
+    providerProductId: product.providerProductId ?? (product.source === "live" ? product.id : undefined),
+    sourceProvider: product.sourceProvider,
+    affiliateUrl: product.affiliateUrl,
+    merchantUrl: product.merchantUrl,
+    fit: product.fit,
+    condition: product.condition,
+    material: product.material,
+    inStock: product.inStock,
+    sizeRegion: product.sizeRegion,
+    imageQuality: product.imageQuality,
+    lastUpdatedAt: product.lastUpdatedAt,
+    offerEvidence: product.offerEvidence,
+    imageRetentionAllowed: product.imageRetentionAllowed,
+    selectedOptions: product.selectedOptions,
     retailer: product.merchant,
     title: product.title,
     url: product.productUrl,
     imageUrl: product.imageUrl,
     price: product.price,
     currency: product.currency,
+    country: product.country,
     brand: product.brand,
-    category: clean(options?.category) || "unknown",
+    category: clean(product.category ?? options?.category) || "unknown",
     subcategory: options?.subcategory ? clean(options.subcategory) : undefined,
-    colours: uniqueCleanStrings(options?.colours ?? []),
-    sizesAvailable: uniqueCleanStrings(options?.sizesAvailable ?? []),
-    styleTags: uniqueCleanStrings(options?.styleTags ?? []),
-    seasonTags: uniqueCleanStrings(options?.seasonTags ?? []),
-    occasionTags: uniqueCleanStrings(options?.occasionTags ?? []),
+    colours: uniqueCleanStrings(product.colours ?? options?.colours ?? []),
+    sizesAvailable: uniqueCleanStrings(product.sizesAvailable ?? options?.sizesAvailable ?? []),
+    styleTags: uniqueCleanStrings(product.styleTags ?? options?.styleTags ?? []),
+    seasonTags: uniqueCleanStrings(product.seasonTags ?? options?.seasonTags ?? []),
+    occasionTags: uniqueCleanStrings(product.occasionTags ?? options?.occasionTags ?? []),
     source: options?.source ?? fallbackSourceForProductOption(product),
   };
 }
@@ -574,8 +577,8 @@ function normalizePersonalizedContext(
 }
 
 function localShoppingProductsForInput(input: BuildPersonalizedShoppingRecommendationsInput) {
-  if (input.shoppingProducts?.length) return input.shoppingProducts;
-  if (input.productOptions?.length) {
+  if (input.shoppingProducts != null) return input.shoppingProducts;
+  if (input.productOptions != null) {
     return input.productOptions.map((product) => productOptionToShoppingProduct(product));
   }
   return getCuratedFallbackShoppingProducts();
@@ -603,9 +606,10 @@ export function buildPersonalizedShoppingRecommendations(
   const scoringContext: ShoppingRecommendationContext = { ...context };
   delete scoringContext.limit;
   const wardrobeGaps =
-    input.wardrobeGaps ??
+    input.inventoryComplete === false ? [] : input.wardrobeGaps ??
     detectShoppingWardrobeGaps({
       wardrobeItems: input.wardrobeItems,
+      inventoryComplete: input.inventoryComplete,
       profilePreferences: input.profilePreferences,
       recentOutfits: input.recentOutfits,
       savedLooks: input.savedLooks,
@@ -633,20 +637,23 @@ export function buildPersonalizedShoppingRecommendations(
 export async function getPersonalizedShoppingRecommendationBundle(
   input: GetPersonalizedShoppingRecommendationsInput,
 ): Promise<PersonalizedShoppingRecommendationsResult> {
-  const feedback = await getShoppingRecommendationFeedback({
-    limit: input.feedbackLimit ?? 250,
-  }).catch(() => []);
+  if (!isWardrobeShoppingAllowed(input.profilePreferences)) return { recommendations: [], feedback: [], savedProductIds: [], dismissedProductIds: [], purchasedProductIds: [] };
+  const request = buildShoppingSearchInput(input.profilePreferences, input.wardrobeItems ?? [], input.suggestion);
+  if (input.pageToken) request.pageToken = input.pageToken;
+  const [feedback, discovery] = await Promise.all([
+    getShoppingRecommendationFeedback({ limit: input.feedbackLimit ?? 250 }).catch(() => []),
+    input.shoppingProducts || input.productOptions ? Promise.resolve(null) :
+      discoverShoppingProducts(request, { cacheOnly: input.discoveryMode === "cache", refresh: input.refresh, signal: input.signal }),
+  ]);
   const feedbackState = getShoppingRecommendationFeedbackProductState(feedback);
-  const recommendations = buildPersonalizedShoppingRecommendations({
-    ...input,
-    feedback,
+  const recommendations = buildPersonalizedShoppingRecommendations({ ...input, feedback,
+    context: { sourceSurface: "home", ...input.context, currency: request.currency },
+    ...(discovery && !discovery.disabled ? { shoppingProducts: discovery.products.map((p) => productOptionToShoppingProduct(p)) } : {}),
   });
+  // An empty live result must not silently bypass strict constraints via curated links.
+  return { recommendations: discovery && !discovery.products.length && !discovery.disabled ? [] : recommendations,
+    feedback, ...feedbackState, nextPageToken: discovery?.nextPageToken, status: discovery?.status };
 
-  return {
-    recommendations,
-    feedback,
-    ...feedbackState,
-  };
 }
 
 export async function getPersonalizedShoppingRecommendations(
@@ -775,133 +782,39 @@ export async function fetchAffiliateProductOptions(products: ProductOption[]) {
   }
 }
 
-function errorCode(error: unknown) {
-  const raw = error as { code?: unknown; message?: unknown };
-  const code = typeof raw?.code === "string" ? raw.code : "";
-  if (code) return code.replace(/^functions\//, "");
-  const message = String(raw?.message ?? "");
-  if (/timeout/i.test(message)) return "timeout";
-  if (/resource-exhausted/i.test(message)) return "resource-exhausted";
-  return "unknown";
-}
-
-function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error("product_search_timeout")), timeoutMs);
-    promise
-      .then(resolve)
-      .catch(reject)
-      .finally(() => clearTimeout(timeout));
-  });
-}
-
-function strongLiveProducts(products: ProductOption[]) {
-  return products.filter((product) => {
-    if (product.source !== "live") return false;
-    if (!product.productUrl || !product.merchant || !product.title) return false;
-    if (typeof product.confidenceScore === "number" && product.confidenceScore < 30) return false;
-    return true;
-  });
-}
-
 async function curatedFallback(input: ProductRecommendationInput, maxResults: number) {
   return fetchAffiliateProductOptions(getRecommendedProducts(input, maxResults));
 }
 
-export async function getProductRecommendationsForSuggestion(
+export async function getProductRecommendationPageForSuggestion(
   suggestion: WardrobeSuggestion,
   options: ProductRecommendationOptions,
-) {
-  const maxResults = Math.max(1, Math.min(6, options.maxResults ?? 3));
+): Promise<{ products: ProductOption[]; recommendations: ShoppingRecommendationCandidate[]; nextPageToken?: string; status?: string }> {
+  const maxResults = Math.max(1, Math.min(20, options.maxResults ?? 3));
   if (!frontendLiveSearchEnabled()) {
-    return curatedFallback(suggestion, maxResults);
+    return { products: await curatedFallback(suggestion, maxResults), recommendations: [] as ShoppingRecommendationCandidate[], nextPageToken: undefined as string | undefined };
   }
 
-  try { await requireClientAiConsent(); } catch { return curatedFallback(suggestion, maxResults); }
+  const uid = auth.currentUser?.uid;
+  if (!uid) return { products: [] as ProductOption[], recommendations: [] as ShoppingRecommendationCandidate[], nextPageToken: undefined as string | undefined };
+  const [profile, snapshot] = await Promise.all([
+    loadUserProfilePreferences(uid),
+    getDocs(query(collection(db, "users", uid, "items"), firestoreLimit(1001))),
+  ]);
+  const wardrobe = snapshot.docs.slice(0, 1000).map(doc => ({ ...doc.data(), id: doc.id }) as Partial<ClothingItem>);
+  const bundle = await getPersonalizedShoppingRecommendationBundle({ profilePreferences: profile, wardrobeItems: wardrobe, inventoryComplete: snapshot.size <= 1000,
+    suggestion, refresh: options.refresh, pageToken: options.pageToken, signal: options.signal, limit: maxResults,
+    context: { sourceSurface: options.sourceScreen === "aura_chat" ? "aura" : options.sourceScreen === "outfit_card" ? "outfit" : options.sourceScreen } });
+  return { ...bundle, products: bundle.recommendations.map((r) => shoppingProductToOption(r.product)) };
 
-  await trackSuggestionEvent({
-    userId: options.userId,
-    eventName: "product_search_requested",
-    suggestion,
-    sourceScreen: options.sourceScreen,
-  });
+}
+export async function getProductRecommendationsForSuggestion(suggestion: WardrobeSuggestion, options: ProductRecommendationOptions) {
+  return (await getProductRecommendationPageForSuggestion(suggestion, options)).products;
+}
 
-  const functions = getFunctions(app);
-  const callable = httpsCallable<
-    ProductRecommendationInput & {
-      sourceScreen: SuggestionSourceScreen;
-      maxResults: number;
-    },
-    SearchLiveProductsResponse
-  >(functions, "searchLiveProducts");
-
-  try {
-    const result = await withTimeout(
-      callable({
-        itemType: suggestion.itemType,
-        category: suggestion.category,
-        styleTags: suggestion.styleTags,
-        preferredColors: suggestion.preferredColors,
-        priceTiers: suggestion.priceTiers,
-        sourceScreen: options.sourceScreen,
-        maxResults,
-      }),
-      options.timeoutMs ?? 6500,
-    );
-    const data = result.data;
-    const liveProducts = strongLiveProducts(data.products ?? []).slice(0, maxResults);
-
-    await trackSuggestionEvent({
-      userId: options.userId,
-      eventName: data.cacheHit ? "product_search_cache_hit" : "product_search_cache_miss",
-      suggestion,
-      sourceScreen: options.sourceScreen,
-      provider: data.provider,
-      resultCount: data.products?.length ?? 0,
-      cacheHit: !!data.cacheHit,
-    });
-
-    if (liveProducts.length) {
-      await trackSuggestionEvent({
-        userId: options.userId,
-        eventName: "product_search_succeeded",
-        suggestion,
-        sourceScreen: options.sourceScreen,
-        provider: data.provider,
-        resultCount: liveProducts.length,
-        cacheHit: !!data.cacheHit,
-      });
-      return liveProducts;
-    }
-
-    await trackSuggestionEvent({
-      userId: options.userId,
-      eventName: "product_search_failed",
-      suggestion,
-      sourceScreen: options.sourceScreen,
-      provider: data.provider,
-      errorCode: data.disabled ? "disabled" : "empty",
-      cacheHit: !!data.cacheHit,
-    });
-    return curatedFallback(suggestion, maxResults);
-  } catch (error) {
-    const friendlyMessage = getFriendlyErrorMessage(error);
-    await trackSuggestionEvent({
-      userId: options.userId,
-      eventName: "product_search_failed",
-      suggestion,
-      sourceScreen: options.sourceScreen,
-      errorCode: errorCode(error),
-    });
-    if (__DEV__) {
-      console.log("[PRODUCT_SEARCH] live product search failed", friendlyMessage);
-    }
-    if (isRateLimitError(error)) {
-      if (__DEV__) console.log("[callable error]", error);
-      Alert.alert("Hold on", friendlyMessage);
-      throw error;
-    }
-    // Live search is additive; curated recommendations keep the shop sheet usable on provider failures.
-    return curatedFallback(suggestion, maxResults);
-  }
+export function shoppingProductToOption(product: ShoppingProduct): ProductOption {
+  return { ...product, id: product.id, title: product.title, brand: product.brand ?? "", merchant: product.retailer ?? "Shop",
+    productUrl: product.url, source: product.source?.includes("curated") ? "curated" : "live",
+    tier: typeof product.price !== "number" ? "mid" : product.price <= 75 ? "budget" : product.price <= 200 ? "mid" : "premium",
+    affiliateEligible: !!product.affiliateUrl && product.affiliateUrl !== product.merchantUrl };
 }

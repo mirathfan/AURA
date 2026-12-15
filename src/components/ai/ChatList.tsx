@@ -150,6 +150,7 @@ export default function ChatList({
   autoScrollSignal = 0,
   focusMessageId,
   emptyState,
+  historyControls,
   refreshing = false,
   onRefresh,
   onSaveOutfit,
@@ -182,6 +183,7 @@ export default function ChatList({
   autoScrollSignal?: number;
   focusMessageId?: string | null;
   emptyState?: React.ReactElement;
+  historyControls?: React.ReactElement;
   refreshing?: boolean;
   onRefresh?: () => void;
   onSaveOutfit: (outfitId: string) => void;
@@ -713,6 +715,7 @@ export default function ChatList({
         ) : undefined
       }
       ListEmptyComponent={emptyState ?? null}
+      ListHeaderComponent={historyControls ?? null}
       renderItem={renderItem}
       ItemSeparatorComponent={ChatItemSeparator}
       ListFooterComponent={listFooter}

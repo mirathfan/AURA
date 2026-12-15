@@ -103,3 +103,13 @@ describe("saved outfit helpers", () => {
     expect(normalizeSavedOutfit("saved-2", { ...rawSavedOutfit, active: false })).toBeNull();
   });
 });
+
+test('reopens a mixed idea as unowned placeholders with context and no retained provider image',()=>{
+  const ref={provider:'channel3',productId:'fixture',merchant:'shop.example',currency:'USD',country:'US'};
+  const saved=normalizeSavedOutfit('idea',{items:[{itemId:'shirt',role:'top',name:'Owned shirt'}, {sourceType:'shopping',itemId:'fake',role:'footwear',productRef:ref,name:'Catalog title',imageUrl:'https://cdn.trychannel3.com/photo',product:{price:49}}],itemIds:['shirt','fake'],shoppingContext:{permitted:true,mode:'replace',budget:{currency:'USD',categoryMinor:{footwear:8000}}}})!;
+  expect(saved.itemIds).toEqual(['shirt']);expect(saved.purchaseState).toBe('idea');
+  const outfit=savedOutfitToAgentOutfit(saved);
+  expect(outfit.items[1]).toMatchObject({sourceType:'shopping',itemId:'',productRef:ref,imageUrl:null});
+  expect(outfit.shoppingContext?.budget.categoryMinor.footwear).toBe(8000);
+  expect(JSON.stringify(outfit)).not.toMatch(/Catalog title|cdn.trychannel3|"price"|fake/);
+});

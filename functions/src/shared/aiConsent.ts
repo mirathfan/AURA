@@ -1,3 +1,5 @@
+import { checkCatalogDispatch } from "./catalogAuthority";
+import { logger as providerLogger } from "firebase-functions";
 import { assertActiveInTransaction, assertAccountActive, deletionRef } from "./accountLifecycle";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
@@ -6,6 +8,15 @@ import { AI_CONSENT_DOCUMENT, AI_CONSENT_MESSAGE, AI_CONSENT_REQUIRED, AI_CONSEN
 
 type ConsentScope = { uid?: string; revision?: number };
 const scope = new AsyncLocalStorage<ConsentScope>();
+
+// Shared by raw fetch callers and SDK callers, including legacy chat routes.
+// This includes reasoning tokens; caller-supplied smaller limits are retained.
+const MAX_OPENAI_OUTPUT_TOKENS = 8192;
+const PROVIDER_TIMEOUT_MS = 60_000;
+function boundedOutputTokens(value: unknown): number {
+  return typeof value === "number" && Number.isInteger(value) && value > 0
+    ? Math.min(value, MAX_OPENAI_OUTPUT_TOKENS) : MAX_OPENAI_OUTPUT_TOKENS;
+}
 
 export function runWithAiConsentScope<T>(operation: () => T): T {
   return scope.run({}, operation);
@@ -17,6 +28,12 @@ export function setAiConsentUser(uid: string) {
   if (!current) return; // Transport still fails closed without a request scope.
   if (!uid || (current.uid && current.uid !== uid)) throw consentRequired();
   current.uid = uid;
+}
+
+export function currentAiConsentUid(): string {
+  const uid = scope.getStore()?.uid;
+  if (!uid) throw consentRequired();
+  return uid;
 }
 
 export function consentRequired() {
@@ -94,7 +111,7 @@ export const consentedProviderFetch: typeof fetch = async (input, init) => {
     if (latest.revision !== record.revision) throw consentRequired();
   };
   const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
-  if (url.protocol !== "https:" || !["api.openai.com", "serpapi.com"].includes(url.hostname)) {
+  if (url.protocol !== "https:" || !["api.openai.com", "serpapi.com", "api.trychannel3.com"].includes(url.hostname)) {
     throw new HttpsError("failed-precondition", "Unapproved AI provider endpoint.");
   }
   const controller = new AbortController();
@@ -113,18 +130,40 @@ export const consentedProviderFetch: typeof fetch = async (input, init) => {
   const unsubscribeDeletion = deletionRef(owner).onSnapshot((snapshot) => {
     if (snapshot.exists) { denied = true; controller.abort(); }
   }, () => { denied = true; controller.abort(); });
+  let timedOut = false;
   const cleanup = () => {
+    clearTimeout(timeout);
     unsubscribeDeletion();
     unsubscribe();
     sourceSignal?.removeEventListener("abort", abort);
   };
+  // Bound the full response lifetime, including slow/stalled streaming bodies.
+  // Cleanup also runs if a caller abandons a response without consuming it.
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+    cleanup();
+  }, PROVIDER_TIMEOUT_MS);
+  const transportError = (error: unknown) => denied ? consentRequired() : timedOut
+    ? new HttpsError("deadline-exceeded", "The provider request timed out. Try again.") : error;
   try {
     let body = init?.body;
     // Responses must not retain application state at OpenAI by default.
     if (url.hostname === "api.openai.com" && /\/v1\/(responses|chat\/completions)$/.test(url.pathname) && typeof body === "string") {
-      body = JSON.stringify({ ...JSON.parse(body), store: false });
+      const payload = { ...JSON.parse(body), store: false };
+      if (url.pathname.endsWith("/responses")) {
+        payload.max_output_tokens = boundedOutputTokens(payload.max_output_tokens);
+      } else {
+        payload.max_completion_tokens = Math.min(
+          boundedOutputTokens(payload.max_completion_tokens), boundedOutputTokens(payload.max_tokens),
+        );
+        delete payload.max_tokens;
+      }
+      body = JSON.stringify(payload);
     }
-    if (denied) throw consentRequired();
+    if (denied || timedOut) throw transportError(new Error("Provider request aborted"));
+    if (url.hostname === "api.openai.com") providerLogger.info("openai_request", { requests: 1 });
+    if (url.hostname !== "api.openai.com") await checkCatalogDispatch(owner);
     const response = await fetch(input, { ...init, body, signal: controller.signal, redirect: "error" });
     if (denied) throw consentRequired();
     if (!response.body) { await recheck(); cleanup(); return response; }
@@ -133,7 +172,7 @@ export const consentedProviderFetch: typeof fetch = async (input, init) => {
       async pull(stream) {
         try {
           const next = await reader.read();
-          if (denied) throw consentRequired();
+          if (denied || timedOut) throw transportError(new Error("Provider response aborted"));
           if (next.done) {
             await recheck();
             cleanup();
@@ -143,7 +182,7 @@ export const consentedProviderFetch: typeof fetch = async (input, init) => {
           cleanup();
           controller.abort();
           void reader.cancel().catch(() => undefined);
-          stream.error(denied ? consentRequired() : error);
+          stream.error(transportError(error));
         }
       },
       async cancel() { cleanup(); controller.abort(); await reader.cancel(); },
@@ -152,6 +191,6 @@ export const consentedProviderFetch: typeof fetch = async (input, init) => {
   } catch (error) {
     cleanup();
     controller.abort();
-    throw denied ? consentRequired() : error;
+    throw transportError(error);
   }
 };

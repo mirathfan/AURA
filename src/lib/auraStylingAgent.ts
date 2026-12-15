@@ -1,3 +1,5 @@
+import { normalizeAuraSessionContext } from "../../shared/auraMemory";
+import { wardrobeFinancialIntent } from "../../shared/wardrobeFinancialIntent";
 import { AI_CONSENT_MESSAGE, AI_CONSENT_REQUIRED } from "../../shared/aiConsent";
 import { resolveOutfitTargetDay } from "../../shared/outfitTargetDay";
 import { requireClientAiConsent } from "../privacy/consentClient";
@@ -244,6 +246,7 @@ function cleanConversationContext(value: unknown): AuraAgentRequest["conversatio
     return undefined;
   }
   return {
+    ...(normalizeAuraSessionContext(record.session) ? {session: normalizeAuraSessionContext(record.session)!} : {}),
     recentTurns,
     priorOutfitRefs,
     ...(selectedOutfitId ? { selectedOutfitId } : {}),
@@ -339,7 +342,7 @@ async function withLiveOutfitContext(
   if (!needsLiveOutfitContext(input.mode)) return input;
   const localDate = input.localDate ?? localDateKey();
   let weatherContext = input.weatherContext;
-  if (!weatherContext && !input.weather) {
+  if (!wardrobeFinancialIntent(input.query || "") && !weatherContext && !input.weather) {
     const target = resolveOutfitTargetDay(input.query, localDate);
     if (target.kind !== "other" && target.date) {
       // Reported only when a lookup is actually made.
@@ -362,6 +365,7 @@ export function buildAuraAgentCallablePayload(input: AuraAgentRequest): AuraAgen
   const count = Number(input.count);
   const includeDiagnostics = __DEV__ ? input.includeDiagnostics ?? true : false;
   return sanitizeAuraAgentPayload({
+    ...(input.turn ? {turn: input.turn} : {}),
     query: cleanText(input.query),
     mode: cleanMode(input.mode) ?? "auto",
     count: Number.isFinite(count) ? Math.max(1, Math.min(5, Math.round(count))) : undefined,
@@ -529,7 +533,7 @@ export async function runAuraStylingAgentClient(
   const payload = buildAuraAgentCallablePayload(await withLiveOutfitContext(input, onStage));
   const timeoutMs = Math.max(1, options.timeoutMs ?? AURA_AGENT_DEFAULT_TIMEOUT_MS);
   devAgentLog("request payload", {
-    payload,
+    payload: wardrobeFinancialIntent(input.query || "") ? { financial: true, mode: payload.mode } : payload,
     timeoutMs,
     ...debugContext(user),
   });
@@ -621,6 +625,7 @@ function buildAuraAgentOutfitActionPayload(
     agentRunId: input.agentRunId ? cleanText(input.agentRunId, 180) : undefined,
     sourceMessageId: input.sourceMessageId ? cleanText(input.sourceMessageId, 180) : undefined,
     dateKey: input.dateKey ? cleanText(input.dateKey, 40) : undefined,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
     weatherContext: input.weatherContext,
     reasonText: "reasonText" in input && input.reasonText ? cleanText(input.reasonText, 500) : undefined,
     wornAt: "wornAt" in input && input.wornAt

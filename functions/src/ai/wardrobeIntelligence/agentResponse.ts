@@ -1,3 +1,4 @@
+import { groundOutfitSurface, groundOutfitText, outfitEvidenceLimit } from "../../../../shared/auraGrounding";
 import type {
   AuraAgentExplanation,
   AuraAgentFeedbackResult,
@@ -234,10 +235,17 @@ export function buildAgentResponse(state: AuraStylingAgentState): AuraStylingAge
     throw new Error("Cannot build agent response before intent classification.");
   }
   const memoryWarnings = state.diagnostics.warnings.filter((warning) => /style memory/i.test(warning));
+  const intent = state.intent;
+  const evidenceCandidates = state.context ? Object.values(state.context.candidates).flat() : [];
+  const brief = `${state.request.query ?? state.input?.query ?? ""} ${state.request.conversationContext?.session?.currentOccasion ?? ""} ${state.request.conversationContext?.session?.weather?.condition ?? ""} ${state.input?.weather ?? ""}`;
+  const evidence = {candidates: evidenceCandidates, query: brief, occasion: state.input?.occasion ?? intent.constraints.occasion,
+    requiredIds: state.input?.requiredItemIds,
+    hasEditBase: intent.mode === "refine_outfit" && Array.isArray(state.request.previousOutfit?.items) && state.request.previousOutfit.items.length > 0};
+  state = {...state, outfits: state.outfits?.map(outfit => groundOutfitSurface(outfit, evidence))};
   const editMessage = coldWalkEditMessage(state);
   const response: AuraStylingAgentResponse = {
-    mode: state.intent.mode,
-    intent: state.intent,
+    mode: intent.mode,
+    intent,
     message: buildMessage(state, editMessage),
     // Preserve grounded edit and laundry details when the app formats the chat reply.
     messageSource: (editMessage || state.stylistMessage || laundryNotice(state)) && state.outfits?.length ? "stylist" : "template",
@@ -249,6 +257,12 @@ export function buildAgentResponse(state: AuraStylingAgentState): AuraStylingAge
       : {}),
     ...(state.request.includeDiagnostics ? { diagnostics: state.diagnostics } : {}),
   };
+  if (response.outfits?.[0]) {
+    const items = response.outfits[0].items;
+    response.message = groundOutfitText(response.message, items, evidence) || response.outfits[0].explanation;
+    const limit = outfitEvidenceLimit(items, brief);
+    if (limit && !response.message.includes(limit)) response.message += ` ${limit}`;
+  }
   return sanitizeAgentResponse(response);
 }
 

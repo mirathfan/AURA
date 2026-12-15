@@ -1,3 +1,4 @@
+import AuraStylistShopping from "@/src/components/aura/AuraStylistShopping";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -201,6 +202,10 @@ export default function SavedOutfitDetailScreen() {
 
   const onWearToday = useCallback(async () => {
     if (!outfit) return;
+    if (outfit.items.some(item => item.sourceType === "shopping" || item.productRef)) {
+      Toast.error("This is an outfit idea", "Replace suggested purchases with items you own first.");
+      return;
+    }
     setBusyAction("wear");
     const dateKey = toOutfitDateKey(new Date());
     try {
@@ -321,6 +326,7 @@ export default function SavedOutfitDetailScreen() {
         {!loading && record && outfit ? (
           <>
             <AuraAgentOutfitCard colors={colors} outfit={outfit} showDetails={false} showDevDetails={false} />
+            <AuraStylistShopping colors={colors} outfit={outfit} />
 
             <View style={[auraCardStyle(colors, "card"), styles.summaryCard]}>
               <Text style={[auraTypography.eyebrow, { color: colors.textMuted }]}>Saved outfit</Text>
@@ -339,7 +345,7 @@ export default function SavedOutfitDetailScreen() {
                 icon="checkmark-circle-outline"
                 variant="primary"
                 busy={busyAction === "wear"}
-                disabled={Boolean(busyAction)}
+                disabled={Boolean(busyAction) || record.purchaseState === "idea"}
                 onPress={onWearToday}
               />
               <ActionButton
@@ -355,7 +361,7 @@ export default function SavedOutfitDetailScreen() {
                 <View style={{ flex: 1, gap: 3 }}>
                   <Text style={[auraTypography.cardTitle, { color: colors.text }]}>Plan this outfit</Text>
                   <Text style={[auraTypography.caption, { color: colors.textSecondary }]}>
-                    Add it to Calendar with weather warnings when available.
+                    {record.purchaseState === "idea" ? "Replace suggested purchases with closet items before planning this outfit." : "Add it to Calendar with weather warnings when available."}
                   </Text>
                 </View>
                 <Ionicons name="calendar-outline" size={19} color={colors.textSecondary} />
@@ -367,7 +373,7 @@ export default function SavedOutfitDetailScreen() {
                     label={option.label}
                     icon="add-circle-outline"
                     busy={busyAction === option.key}
-                    disabled={Boolean(busyAction)}
+                    disabled={Boolean(busyAction) || record.purchaseState === "idea"}
                     onPress={() => onPlan(option.date, option.key)}
                   />
                 ))}

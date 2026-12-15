@@ -1,6 +1,12 @@
+import { catalogDirective } from "../../../../shared/stylistShopping";
+import { missingReference } from "../../../../shared/auraReferences";
+import { runFinancialAgent } from "./agentFinancial";
+import { runWishlistAgent } from "./agentWishlist";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { HttpsError } from "firebase-functions/v2/https";
 import { classifyAuraStylingAgentIntent } from "./agentIntent";
+import { runWardrobeAnalysisAgent } from "./agentWardrobeAnalysis";
+import { runStylistShopping } from "./agentShopping";
 import {
   buildAgentResponseNode,
   buildExplanationResponseNode,
@@ -33,7 +39,7 @@ type AgentNode = (
   deps: AuraAgentDeps
 ) => Promise<AuraStylingAgentState> | AuraStylingAgentState;
 
-type AgentStateKey = Exclude<keyof AuraStylingAgentState, "uid" | "request" | "diagnostics">;
+type AgentStateKey = Exclude<keyof AuraStylingAgentState, "uid" | "diagnostics">;
 
 type AgentStateUpdate = Partial<AuraStylingAgentState>;
 
@@ -71,6 +77,7 @@ const NODE_REGISTRY: Record<AuraAgentNodeName, AgentNode> = {
 };
 
 const STATE_KEYS: AgentStateKey[] = [
+  "request",
   "intent",
   "input",
   "context",
@@ -125,6 +132,11 @@ function errorDetails(error: unknown): Record<string, unknown> {
 function selectedItemConstraintMessage(error: unknown): string | null {
   if (!(error instanceof HttpsError) || error.code !== "failed-precondition") return null;
   const details = errorDetails(error);
+  const roleLabels: Record<string, string> = {top: "a top", bottom: "bottoms", footwear: "shoes", outerwear: "a layer", one_piece: "a one-piece outfit", accessory: "an accessory"};
+  const missingRoles = [...new Set(stringList(details.missingRequiredRoles))].filter(role => Object.prototype.hasOwnProperty.call(roleLabels, role));
+  if (missingRoles.length) {
+    return `There are not enough ready pieces in your closet for a complete outfit yet. Add or finish processing ${missingRoles.map(role => roleLabels[role]).join(", ")}, then try again.`;
+  }
   const unavailableRefinements = stringList(details.unavailableRefinements);
   if (unavailableRefinements.length) {
     return `I couldn't edit that look because I couldn't find ${unavailableRefinements.join(" or ")} in your ready closet items.`;
@@ -135,7 +147,8 @@ function selectedItemConstraintMessage(error: unknown): string | null {
   const failed = stringList(details.failedRequiredItemIds);
   const validationErrors = stringList(details.validationErrors);
   const combined = `${error.message} ${validationErrors.join(" ")}`;
-  if (/requires a warm layer/.test(combined)) return "I couldn't put together the requested edit with a warm layer for the cold walk.";
+  if (/only the requested role may change/.test(combined)) return "I couldn’t make that swap without changing another piece. Your earlier look is still available.";
+  if (/requires a warm layer/.test(combined)) return "I couldn't put together the requested edit with a warm layer for the cold conditions.";
   if (/used explicitly avoided itemId/.test(combined)) return "I couldn't put together the edit with a replacement for the piece you asked me to swap.";
   if (/outfit occasion must match/.test(combined)) return "I couldn't make that edit while keeping the requested occasion.";
   if (!missing.length && !unavailable.length && !incompatible.length && !failed.length && !/required selected item|selected closet item/i.test(combined)) {
@@ -151,7 +164,11 @@ function selectedItemConstraintResponse(
   request: AuraStylingAgentRequest,
   error: unknown,
 ): AuraStylingAgentResponse | null {
-  const message = selectedItemConstraintMessage(error);
+  const missingRoles = stringList(errorDetails(error).missingRequiredRoles);
+  const excluded = [...request.conversationContext?.session?.rejectedTerms ?? [],request.query].join(" ");
+  const message = missingRoles.length === 1 && missingRoles[0] === "footwear" && /\b(?:wash|laundry|sneakers?|shoes?|boots?)\b/i.test(excluded)
+    ? "I couldn’t find another available pair of shoes to finish this look. I’ll leave the unavailable pair out."
+    : selectedItemConstraintMessage(error);
   if (!message) return null;
   const intent = classifyAuraStylingAgentIntent(request);
   const baseDiagnostics = diagnostics(shouldUseLangGraph() ? "langgraph" : "controlled-internal-graph");
@@ -159,7 +176,7 @@ function selectedItemConstraintResponse(
     mode: intent.mode,
     intent,
     message,
-    suggestedActions: [
+    suggestedActions: stringList(errorDetails(error).missingRequiredRoles).length ? [] : [
       {
         id: "try-another-item",
         label: "Try another item",
@@ -173,7 +190,7 @@ function selectedItemConstraintResponse(
         mode: intent.mode,
         steps: ["classify_intent"],
         nodesExecuted: ["classify_intent"],
-        errors: [errorMessage(error)],
+        errors: ["The selected closet items could not satisfy this request."],
       },
     } : {}),
   });
@@ -241,7 +258,8 @@ function timedLangGraphNode(node: AuraAgentNodeName, deps: AuraAgentDeps) {
         error,
       );
       current.diagnostics = failedDiagnostics;
-      throw error;
+      if (error instanceof HttpsError) throw error;
+      throw new HttpsError("internal", "AURA could not finish this request. Please try again.");
     }
   };
 }
@@ -400,7 +418,7 @@ export async function runAuraStylingAgentLangGraph(
   return state.response;
 }
 
-export async function runAuraStylingAgentGraph(
+async function runClosetStylingGraph(
   uid: string,
   request: AuraStylingAgentRequest,
   deps: AuraAgentDeps = {},
@@ -411,7 +429,8 @@ export async function runAuraStylingAgentGraph(
     } catch (error) {
       const selectedItemResponse = selectedItemConstraintResponse(request, error);
       if (selectedItemResponse) return selectedItemResponse;
-      throw error;
+      if (error instanceof HttpsError) throw error;
+      throw new HttpsError("internal", "AURA could not finish this request. Please try again.");
     }
   }
   try {
@@ -420,6 +439,21 @@ export async function runAuraStylingAgentGraph(
     const selectedItemResponse = selectedItemConstraintResponse(request, error);
     if (selectedItemResponse) return selectedItemResponse;
     if (error instanceof HttpsError) throw error;
-    throw new HttpsError("internal", `AURA LangGraph styling agent failed: ${errorMessage(error)}`);
+    throw new HttpsError("internal", "AURA could not finish this request. Please try again.");
   }
+}
+
+export async function runAuraStylingAgentGraph(uid: string, request: AuraStylingAgentRequest, deps: AuraAgentDeps = {}): Promise<AuraStylingAgentResponse> {
+  const query = request.query ?? "";
+  if (catalogDirective(query).denied && !/\b(?:outfit|version|look|style|combination|wear|weather|jeans|assemble|cover|lunch|dinner|brunch|work|occasion|event|party|date|walking|walk|rain|cold|hot|can my|can you|could you|able to|make it|closet.*(?:for|with)|instead|how|what|worth|do i|have i|similar|budget|spent|cost|purchase history)\b/i.test(query) &&
+      !(Array.isArray(request.previousOutfit?.items) && request.previousOutfit.items.length) && !request.selectedItemIds?.length) {
+    const intent = classifyAuraStylingAgentIntent(request);
+    return {mode:intent.mode,intent,message:"I’ll stick to your closet.",messageSource:"template",outfits:[],suggestedActions:[]};
+  }
+  const base = request.previousOutfit?.items;
+  if (missingReference(request.query ?? "", Array.isArray(base) ? base : [])) {
+    const intent = classifyAuraStylingAgentIntent(request);
+    return {mode: intent.mode, intent, message: "Which look should I use? I can’t verify that piece in the current outfit.", messageSource: "template", outfits: [], suggestedActions: []};
+  }
+  return await runFinancialAgent(uid, request, deps) ?? await runWishlistAgent(uid, request, deps) ?? await runWardrobeAnalysisAgent(uid, request, deps) ?? await runStylistShopping(uid, request, runClosetStylingGraph, deps) ?? runClosetStylingGraph(uid, request, deps);
 }

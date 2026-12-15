@@ -1,3 +1,4 @@
+import type { ProductImportIdentity } from "../../../shared/productImportIdentity";
 import OpenAI from "openai";
 import type { ProductExtraction } from "./productLinkExtractor";
 import {
@@ -130,6 +131,10 @@ function debugAuraCandidateWarn(...args: Parameters<typeof console.warn>) {
 }
 
 export type AuraCandidateItem = {
+  selectedSize?: string | null;
+  colorFamily?: string | null;
+  availability?: string | null;
+  productIdentity?: ProductImportIdentity;
   candidateId: string;
   imageUrls: string[];
   primaryImageUrl?: string | null;
@@ -1236,12 +1241,13 @@ export async function rankProductLinkImages(params: {
 }
 
 export async function rankProductExtractionImages(params: {
-  client: OpenAI;
+  client: OpenAI | (() => OpenAI);
   extraction: ProductExtraction;
   preferNikeFootwearLeftProfile?: boolean;
 }): Promise<ProductExtraction> {
+  if (params.extraction.metadata.providerVerified && params.extraction.metadata.adapterName === "channel3") return params.extraction;
   const rankedImages = await rankProductLinkImages({
-    client: params.client,
+    client: typeof params.client === "function" ? params.client() : params.client,
     imageUrls: params.extraction.imageUrls,
     title: params.extraction.metadata.title,
     description: params.extraction.metadata.description,

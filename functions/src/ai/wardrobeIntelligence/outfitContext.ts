@@ -1,4 +1,5 @@
 import { parseFootwearSwap, matchesFootwearKind } from "./footwearSwap";
+import { outfitExclusionClauses } from "../../../../shared/auraConversationIntent";
 import { loadWardrobeForRetrieval, retrieveHybridCandidates } from "./hybridRetrieval";
 import {
   hasHardRotationRequest,
@@ -136,6 +137,8 @@ export function normalizeOutfitGenerationInput(value: unknown): NormalizedOutfit
     requiredCategories: normalizeRoles(data.requiredCategories),
     requiredItemIds: uniqueCleanStrings(data.requiredItemIds ?? data.selectedItemIds, 24),
     avoidItemIds: uniqueCleanStrings(data.avoidItemIds, 24),
+    recentItemIds: uniqueCleanStrings(data.recentItemIds, 32),
+    ...(data.preservedRoleItemIds && typeof data.preservedRoleItemIds === "object" ? {preservedRoleItemIds: Object.fromEntries(Object.entries(data.preservedRoleItemIds).filter(([role]) => OUTFIT_ROLES.includes(role as OutfitRole)).map(([role, ids]) => [role, uniqueCleanStrings(ids,12)]))} : {}),
     avoidTerms: uniqueNormalized(data.avoidTerms, 16),
     includeDiagnostics: data.includeDiagnostics === true,
     useStyleMemory: data.useStyleMemory !== false,
@@ -155,7 +158,7 @@ function intentFlags(input: WeatherAndStyleBrief) {
     liveHot: liveBand === "hot",
     liveWet: !typedWeather && live?.wet === true,
     office: isWorkOccasion(input.occasion || text),
-    date: /\b(date|dinner|night out|evening|restaurant)\b/.test(text),
+    date: /\b(date|dinner|night out|restaurant)\b/.test(text),
     streetwear: /\b(streetwear|street|sneaker|hoodie|cargo|graphic)\b/.test(text),
     summer: /\b(summer|hot|beach|vacation|resort|warm|pool)\b/.test(text),
     rain: /\b(rain|rainy|storm|wet|drizzle)\b/.test(text),
@@ -167,8 +170,7 @@ function inferredOccasion(input: NormalizedOutfitGenerationInput): string | unde
   const flags = intentFlags(input);
   if (flags.office) return "office";
   if (flags.date) return "dinner";
-  if (flags.streetwear) return "streetwear";
-  if (flags.summer) return "vacation";
+  if (/\b(beach|vacation|resort)\b/.test(normalizedText(input.userText ?? input.query))) return "vacation";
   return undefined;
 }
 
@@ -189,7 +191,9 @@ function inferredFormality(input: NormalizedOutfitGenerationInput): WardrobeRetr
 }
 
 function categoryColorConstraints(input: NormalizedOutfitGenerationInput): Partial<Record<OutfitRole, string[]>> {
-  const text = normalizedText(input.userText ?? input.query);
+  let text = normalizedText(input.userText ?? input.query);
+  // "Don't use black shoes" is an exclusion, not a black-footwear retrieval filter.
+  for (const clause of outfitExclusionClauses(text)) text = text.replace(clause, "");
   const constraints: Partial<Record<OutfitRole, string[]>> = {};
   const colorNames = ["black", "white", "blue", "navy", "gray", "grey", "brown", "tan", "beige", "cream", "green", "red"];
   const normalizedColor = (color: string) => color === "grey" ? "gray" : color;
@@ -372,7 +376,7 @@ function annotateCandidate(candidate: OutfitCandidate, sourceRole: OutfitRole): 
   };
 }
 
-function retrievalResultToOutfitCandidate(result: ReturnType<typeof buildWardrobeRetrievalResults>[number], sourceRole?: OutfitRole): OutfitCandidate | null {
+export function retrievalResultToOutfitCandidate(result: ReturnType<typeof buildWardrobeRetrievalResults>[number], sourceRole?: OutfitRole): OutfitCandidate | null {
   if (result.category === "unknown") return null;
   const role = result.category as OutfitRole;
   const effectiveRole = sourceRole ?? role;
@@ -802,6 +806,19 @@ export async function retrieveOutfitGenerationContext(
       : OUTFIT_ROLES.flatMap((role) => laundryFiltered.buckets[role].map((entry) => entry.subcategory ?? "")),
   });
   const canonicalCandidates = rotationFiltered.buckets;
+  // Protect an explicit choice. For an exposed cold/wet trip prefer available
+  // closed shoes without treating coverage as proof of warmth or waterproofing.
+  const brief = normalizedText(normalized.userText || normalized.query);
+  const exposure = /\b(?:walk|walking|outside|outdoors?|platform|commute|riverfront|hike)\b/.test(brief);
+  const flags = intentFlags(normalized);
+  const inclement = flags.cold || flags.rain || flags.liveWet || (normalized.weatherContext?.tempF ?? 70) <= 42;
+  if (exposure && inclement && !/\b(?:indoor[s]? only|sandals?|slides?|open toe|flip flops?)\b/.test(brief)) {
+    const shoes = canonicalCandidates.footwear;
+    const closed = shoes.filter(item => !/\b(?:sandals?|slides?|open[ -]toe|flip[ -]flops?)\b/i.test([item.name,item.subcategory].join(" ")));
+    if (closed.length && !shoes.some(item => normalized.requiredItemIds.includes(item.itemId))) {
+      canonicalCandidates.footwear = closed;
+    }
+  }
 
   return {
     retrievalPlan: plan,

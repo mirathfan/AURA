@@ -17,6 +17,12 @@
 //   --judge-model m        judge model (default gpt-5.4)
 //   --seed s               seed for the blind A/B order
 //   --output path          JSON report path (default reports/aura-live-eval-report.json)
+//   --max-requests n       required for live execution; counts repairs and failed attempts
+//   --max-usd amount       required hard conservative reservation ceiling for live execution
+//   --max-input-tokens n   conservative byte-derived input ceiling (default 32768)
+//   --max-output-tokens n  output/reasoning token ceiling per request (default 2048)
+
+const { PRICES, validateLimits, createBudgetedClient } = require("./lib/liveEvalBudget.cjs");
 
 function arg(name) {
   const index = process.argv.indexOf(name);
@@ -35,30 +41,42 @@ async function main() {
   const caseSet = ["core", "heldout", "all"].includes(arg("--set")) ? arg("--set") : "core";
   const cases = liveEval.selectLiveEvalCases(caseIds, caseSet);
   const calls = liveEval.estimateLiveEvalCalls(cases.length, withJudge);
+  const limits = validateLimits({ maxRequests: arg("--max-requests") || calls.maximum, maxUSD: arg("--max-usd") || 3,
+    maxInputTokens: arg("--max-input-tokens"), maxOutputTokens: arg("--max-output-tokens") });
+  const generationModel = arg("--generation-model") || require("../lib/functions/src/ai/wardrobeIntelligence/config.js").outfitGenerationConfig().model;
+  const judgeModel = arg("--judge-model") || "gpt-5.4";
+  for (const model of [generationModel, ...(withJudge ? [judgeModel] : [])]) if (!PRICES[model]) throw new Error("Selected model requires reviewed pricing before execution.");
+  const generationCeiling = (limits.maxInputTokens * PRICES[generationModel].input + limits.maxOutputTokens * PRICES[generationModel].output) / 1e6;
+  const judgeCeiling = withJudge ? (limits.maxInputTokens * PRICES[judgeModel].input + limits.maxOutputTokens * PRICES[judgeModel].output) / 1e6 : 0;
   console.log(`Live eval plan: ${cases.length} case(s), ${calls.minimum}-${calls.maximum} model calls${withJudge ? " including the judge" : ""}.`);
   console.log("Only synthetic eval data is sent. No user data is read.");
+  console.log(`Worst-case full-suite reservation estimate: USD ${(cases.length * (4 * generationCeiling + judgeCeiling)).toFixed(4)}. Hard limits: ${limits.maxRequests} attempts / USD ${limits.maxUSD}.`);
 
   if (!process.argv.includes("--confirm-spend")) {
     console.log("Nothing was sent. Re-run with --confirm-spend to make the calls.");
     return;
   }
+  if (!arg("--max-requests") || !arg("--max-usd")) throw new Error("Live execution requires explicit --max-requests and --max-usd limits.");
   const apiKey = String(process.env.OPENAI_API_KEY || "").trim();
   if (!apiKey) throw new Error("OPENAI_API_KEY is not set in this shell.");
 
   const OpenAI = require("openai");
   const Client = OpenAI.default || OpenAI;
-  const client = new Client({ apiKey });
-  const report = await liveEval.runLiveEval({
+  const outputPath = arg("--output") || "reports/aura-live-eval-report.json";
+  const client = createBudgetedClient(new Client({ apiKey, maxRetries: 0, timeout: 60000 }), { ...limits, ledgerPath: `${outputPath}.usage.json` });
+  let report;
+  try { report = await liveEval.runLiveEval({
     generationClient: client,
     judgeClient: withJudge ? client : undefined,
-    generationModel: arg("--generation-model"),
-    judgeModel: arg("--judge-model"),
+    generationModel,
+    judgeModel,
     caseIds,
     caseSet,
     seed: arg("--seed"),
     onProgress: (message) => console.log(message),
-  });
-  const paths = await liveEval.writeLiveEvalReports(report, arg("--output"));
+  }); } finally { client.close(); }
+  report.costControl = client.state;
+  const paths = await liveEval.writeLiveEvalReports(report, outputPath);
   const { summary } = report;
   console.log("");
   console.log(`Cases with a hard-check violation: baseline ${summary.casesWithViolations.baseline}, full ${summary.casesWithViolations.full} of ${summary.totalCases}.`);

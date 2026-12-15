@@ -51,6 +51,10 @@ export function normalizeIncomingLink(raw: string, config: LinkConfiguration): s
     if (path === "privacy") return "/privacy";
     if (!path || path === "(tabs)") return "/";
     if (path === "(onboarding)") return "/(onboarding)";
+    if (path === "wishlist") {
+      const id = params.get("id");
+      return id && /^[a-f0-9]{40}$/.test(id) && params.getAll("id").length === 1 ? `/wishlist?id=${id}` : "/wishlist";
+    }
     if (APP_PATH.test(path)) return `/${path}`;
     return LOGIN;
   } catch {

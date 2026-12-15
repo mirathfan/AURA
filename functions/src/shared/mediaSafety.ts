@@ -1,3 +1,4 @@
+import { validProductReference } from "../../../shared/stylistShopping";
 import { createHash, randomUUID } from "node:crypto";
 import { DocumentData, getFirestore, Timestamp, Transaction } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
@@ -39,12 +40,35 @@ export function mediaPaths(value: unknown, paths = new Set<string>(), depth = 0)
   return paths;
 }
 export async function assertMediaAttachable(tx: Transaction, uid: string, data: unknown) {
+  assertProviderImageRetention(data);
   const paths = [...mediaPaths(data)];
   if (paths.some((path) => !path.startsWith(`users/${uid}/`) || path.startsWith(`users/${uid}/tmp/`))) throw new HttpsError("permission-denied", "Photos must belong to this account.");
   if (paths.length > 100) throw new HttpsError("invalid-argument", "Too many photo references.");
   if (paths.length && (await tx.getAll(...paths.map((path) => retiredMediaRef(uid, path)))).some((snap) => snap.exists)) {
     throw new HttpsError("failed-precondition", "This photo has been removed. Upload it again to continue.", { code: "MEDIA_RETIRED" });
   }
+}
+// Previewing provider media never passes this durable-write boundary. Inspect
+// nested references too, including snapshots and native cutout provenance.
+export function assertProviderImageRetention(value: unknown, depth = 0): void {
+  if (process.env.CHANNEL3_IMAGE_RIGHTS_CONFIRMED === "true") return;
+  if (depth > 50) throw new HttpsError("invalid-argument", "Photo data is too deeply nested.");
+  let providerMedia = false;
+  if (typeof value === "string") {
+    try { providerMedia = new URL(value).hostname === "cdn.trychannel3.com"; } catch { /* not a URL */ }
+  } else if (Array.isArray(value)) value.forEach((v) => assertProviderImageRetention(v, depth + 1));
+  else if (value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
+    const referenceOnly = validProductReference(value) && Object.keys(value).every(key =>
+      ["provider", "productId", "merchant", "currency", "country", "selectedOptions", ...(value.provider === "serpapi" ? ["productUrl"] : [])].includes(key)) &&
+      // Variant identity is safe to retain; catalog snapshots hidden inside an
+      // otherwise valid option must still fail the permanent-media boundary.
+      (value.selectedOptions ?? []).every(option => Object.keys(option).every(key => ["name", "label"].includes(key)));
+    const record = value as Record<string, unknown>;
+    providerMedia = (record.provider === "channel3" && !referenceOnly) || record.sourceProvider === "channel3" ||
+      (record.sourceType === "shopping" && (!!record.product || !!record.imageUrl));
+    Object.values(value).forEach((v) => assertProviderImageRetention(v, depth + 1));
+  }
+  if (providerMedia) throw new HttpsError("failed-precondition", "This product photo is available for preview only.", { code: "PROVIDER_IMAGE_PREVIEW_ONLY" });
 }
 // Walk documents AND missing ancestors. Saved outfits, chat snapshots, jobs and
 // unknown future collections are included, not only the current wardrobe.

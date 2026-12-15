@@ -1,3 +1,4 @@
+jest.mock("../agentOwnership", () => ({assertOutfitItemsOwned:jest.fn().mockResolvedValue(undefined)}));
 import * as consent from "../../../shared/aiConsent";
 import * as styleMemory from "../styleMemory";
 import {
@@ -154,58 +155,14 @@ describe("agent action callables", () => {
     })).resolves.toMatchObject({ saved: true, alreadySaved: false });
   });
 
-  it("logs a wear event, updates closet item wear metadata, and records wear memory", async () => {
-    const wearWrites: Record<string, unknown>[] = [];
-    const outfitEventWrites: Record<string, unknown>[] = [];
-    const feedbackWrites: unknown[] = [];
-    const wearMetadataWrites: { itemIds: string[]; date: Date }[] = [];
-    const result = await handleLogAuraAgentOutfitWear("uid", {
-      outfit: outfitPayload(),
-      query: "office outfit",
-      dateKey: "2026-05-31",
-    }, {
-      getWearEvent: async () => null,
-      setWearEvent: async (_uid, _id, payload) => {
-        wearWrites.push(payload);
-      },
-      setOutfitEvent: async (_uid, _id, payload) => {
-        outfitEventWrites.push(payload);
-      },
-      updateWearMetadata: async (_uid, itemIds, date) => {
-        wearMetadataWrites.push({ itemIds, date });
-      },
-      recordFeedback: async (_uid, input) => {
-        feedbackWrites.push(input);
-      },
-    });
-
-    expect(result).toMatchObject({
-      logged: true,
-      alreadyLogged: false,
-      wearEventId: expect.stringContaining("2026-05-31"),
-      dateKey: "2026-05-31",
-    });
-    expect(wearWrites).toHaveLength(1);
-    expect(outfitEventWrites).toHaveLength(1);
-    expect(feedbackWrites).toHaveLength(1);
-    expect(wearMetadataWrites).toEqual([
-      {
-        itemIds: ["shirt-1", "pants-1", "shoe-1"],
-        date: new Date("2026-05-31T12:00:00.000Z"),
-      },
-    ]);
-    expect(wearWrites[0]).toMatchObject({
-      source: "aura_agent",
-      dateKey: "2026-05-31",
-      itemIds: ["shirt-1", "pants-1", "shoe-1"],
-      wornAt: Date.parse("2026-05-31T12:00:00.000Z"),
-    });
-    expect(outfitEventWrites[0]).toMatchObject({
-      type: "worn",
-      status: "worn",
-      dateKey: "2026-05-31",
-      outfitFingerprint: expect.any(String),
-    });
+  it("commits one atomic wear boundary and records optional wear memory", async () => {
+    const persistWear = jest.fn(async (_uid, input) => ({ id: "canonical-wear", alreadyLogged: false, active: true, dateKey: input.dateKey, itemIds: input.itemIds }));
+    const recordFeedback = jest.fn(async () => undefined);
+    const result = await handleLogAuraAgentOutfitWear("uid", { outfit: outfitPayload(), query: "office outfit", dateKey: "2026-05-31" }, { persistWear, recordFeedback });
+    expect(result).toMatchObject({ logged: true, alreadyLogged: false, wearEventId: "canonical-wear", dateKey: "2026-05-31" });
+    expect(persistWear).toHaveBeenCalledWith("uid", expect.objectContaining({ source: "aura_agent", dateKey: "2026-05-31", timezone: "UTC", itemIds: ["shirt-1", "pants-1", "shoe-1"] }), expect.any(Number));
+    expect(recordFeedback).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(persistWear.mock.calls)).not.toContain("imageUrl");
   });
 
   it("plans a calendar-visible outfit with deterministic weather warnings", async () => {
@@ -342,4 +299,22 @@ it("still saves an outfit when server consent is revoked, without embedding feed
     expect(save).toHaveBeenCalledTimes(1);
     expect(feedback).not.toHaveBeenCalled();
   } finally { guard.mockRestore(); feedback.mockRestore(); }
+});
+
+const shoppingIdea = () => ({...outfitPayload(), items:[...outfitPayload().items.slice(0,2), {
+  sourceType:"shopping", itemId:"FAKE-CLOSET-ID", role:"footwear", name:"Provider catalog title", category:"footwear", colors:["brown"], imageUrl:"https://cdn.trychannel3.com/restricted.jpg",
+  productRef:{provider:"channel3",productId:"fixture-shoe",merchant:"shop.example",currency:"USD",country:"US"}, product:{price:45,currency:"USD"},
+}]});
+it("saves mixed ideas with references, owned IDs only and no catalog snapshot",async()=>{
+  const persistSavedOutfit=jest.fn(async()=>false);
+  await handleSaveAuraAgentOutfit("uid",{outfit:shoppingIdea()},{persistSavedOutfit,recordFeedback:async()=>undefined});
+  const saved=(persistSavedOutfit.mock.calls as unknown[][])[0][2] as Record<string,unknown>;
+  expect(saved).toMatchObject({purchaseState:"idea",itemIds:["shirt-1","pants-1"],items:expect.arrayContaining([expect.objectContaining({itemId:"",sourceType:"shopping",imageUrl:null,productRef:{provider:"channel3",productId:"fixture-shoe",merchant:"shop.example",currency:"USD",country:"US"}})])});
+  expect(JSON.stringify(saved)).not.toMatch(/restricted.jpg|Provider catalog title|FAKE-CLOSET-ID|"price":45/);
+});
+it("rejects wear and planning of unowned ideas before writes",async()=>{
+  const persistWear=jest.fn();const getOutfitEvent=jest.fn();
+  await expect(handleLogAuraAgentOutfitWear("uid",{outfit:shoppingIdea()},{persistWear})).rejects.toThrow(/own|purchase/i);
+  await expect(handlePlanAuraAgentOutfit("uid",{outfit:shoppingIdea(),dateKey:"2026-12-06"},{getOutfitEvent})).rejects.toThrow(/own|purchase/i);
+  expect(persistWear).not.toHaveBeenCalled();expect(getOutfitEvent).not.toHaveBeenCalled();
 });

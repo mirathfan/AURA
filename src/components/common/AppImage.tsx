@@ -1,3 +1,4 @@
+import { Image as ExpoImage } from "expo-image";
 import FastImage, { type FastImageProps, type ResizeMode } from "@d11/react-native-fast-image";
 import React from "react";
 import type { ImageProps } from "react-native";
@@ -8,6 +9,7 @@ export type AppImageResizeMode = ResizeMode | ReactNativeImageResizeMode;
 
 type AppImageProps = Omit<FastImageProps, "resizeMode"> & {
   resizeMode?: AppImageResizeMode;
+  cachePolicy?: "memory";
 };
 
 function toFastImageResizeMode(resizeMode?: AppImageResizeMode): ResizeMode | undefined {
@@ -34,6 +36,14 @@ function normalizeFastImageSource(source: FastImageProps["source"]) {
   };
 }
 
-export default function AppImage({ resizeMode, source, ...props }: AppImageProps) {
+export default function AppImage({ resizeMode, source, cachePolicy, ...props }: AppImageProps) {
+  if (cachePolicy === "memory") {
+    const {style, testID, accessibilityLabel, onLoad, onError, onLoadEnd} = props;
+    return <ExpoImage source={source as React.ComponentProps<typeof ExpoImage>["source"]} style={style as React.ComponentProps<typeof ExpoImage>["style"]}
+      testID={testID} accessibilityLabel={accessibilityLabel} cachePolicy="memory"
+      contentFit={resizeMode === "cover" ? "cover" : "contain"}
+      onLoad={event => { onLoad?.({nativeEvent:{width:event.source.width,height:event.source.height}}); onLoadEnd?.(); }}
+      onError={() => {onError?.({nativeEvent:{error:"Product image unavailable"}});onLoadEnd?.();}} />;
+  }
   return <FastImage {...props} source={normalizeFastImageSource(source)} resizeMode={toFastImageResizeMode(resizeMode)} />;
 }

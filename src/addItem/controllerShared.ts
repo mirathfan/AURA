@@ -1,28 +1,11 @@
 import * as ImagePicker from "expo-image-picker";
 
 import { Category } from "../shared/wardrobeTaxonomy";
+export { DEFAULT_COLORS, normColor, normalizeDisplayColorToDefault, normalizeColorList } from "../../shared/wardrobeColors";
 
 export type AddItemMode = "create" | "edit" | "duplicate";
 
 export const CATEGORIES: Category[] = Object.values(Category);
-
-export const DEFAULT_COLORS = [
-  "Black",
-  "White",
-  "Blue",
-  "Grey",
-  "Navy",
-  "Brown",
-  "Green",
-  "Olive",
-  "Red",
-  "Gold",
-  "Beige",
-  "Tan",
-  "Khaki",
-  "Cream",
-  "Silver",
-];
 
 export const OCCASION_OPTIONS = [
   "work",
@@ -98,57 +81,6 @@ export function makeCreateSessionId() {
 
 export function norm(s: string) {
   return (s || "").trim();
-}
-
-export function normColor(s: string) {
-  const t = norm(s);
-  if (!t) return "";
-  return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
-}
-
-export function normalizeDisplayColorToDefault(value: unknown) {
-  const text = norm(String(value ?? ""))
-    .toLowerCase()
-    .replace(/[_-]+/g, " ");
-  if (!text) return "";
-
-  const aliases: [string, string][] = [
-    ["off white", "Cream"],
-    ["offwhite", "Cream"],
-    ["ivory", "Cream"],
-    ["cream", "Cream"],
-    ["light blue", "Blue"],
-    ["dark blue", "Navy"],
-    ["navy", "Navy"],
-    ["indigo", "Blue"],
-    ["denim", "Blue"],
-    ["grey", "Grey"],
-    ["gray", "Grey"],
-    ["charcoal", "Grey"],
-    ["khaki", "Khaki"],
-    ["camel", "Tan"],
-    ["olive", "Olive"],
-    ["tan", "Tan"],
-    ["beige", "Beige"],
-    ["chocolate", "Brown"],
-    ["mocha", "Brown"],
-    ["espresso", "Brown"],
-    ["taupe", "Brown"],
-    ["dark brown", "Brown"],
-    ["brown", "Brown"],
-    ["black", "Black"],
-    ["white", "White"],
-    ["green", "Green"],
-    ["red", "Red"],
-    ["gold", "Gold"],
-    ["silver", "Silver"],
-  ];
-
-  const match = aliases.find(([needle]) => text.includes(needle));
-  if (match) return match[1];
-
-  const direct = DEFAULT_COLORS.find((color) => text.includes(color.toLowerCase()));
-  return direct ? normColor(direct) : "";
 }
 
 export function isWeakItemName(value: unknown) {
@@ -275,20 +207,6 @@ export function nearestColorLabel(rgb: { r: number; g: number; b: number }) {
     }
   }
   return best.label;
-}
-
-export function normalizeColorList(values: unknown) {
-  if (!Array.isArray(values)) return [] as string[];
-  const allowed = new Set(DEFAULT_COLORS);
-  const out: string[] = [];
-  for (const value of values) {
-    const normalized =
-      normalizeDisplayColorToDefault(value) || normColor(String(value));
-    if (!normalized || !allowed.has(normalized) || out.includes(normalized)) continue;
-    out.push(normalized);
-    if (out.length >= 2) break;
-  }
-  return out;
 }
 
 export function hasTwoLegRegionCue(data: any) {

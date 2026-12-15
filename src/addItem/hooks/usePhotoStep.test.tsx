@@ -153,16 +153,18 @@ function polishResult() {
   };
 }
 
-function createHarness() {
+function createHarness(draftItemId: string | null = null) {
   let latest: ReturnType<typeof usePhotoStep> | null = null;
   const extractionRef = {
     current: {
       state: {
-        draftItemId: null,
+        draftItemId,
         draftPhotoHash: null,
       },
       actions: {
         prepareForNewPhoto: jest.fn(),
+        cleanupDraftDoc: jest.fn(),
+        cleanupDraftDocIfInactive: jest.fn(),
         setIngestionStatus: jest.fn(),
         setAutofillRunningState: jest.fn(),
       },
@@ -198,6 +200,7 @@ function createHarness() {
   render(<Harness />);
 
   return {
+    extractionRef,
     get latest() {
       if (!latest) throw new Error("Hook did not render.");
       return latest;
@@ -235,6 +238,13 @@ describe("usePhotoStep AI Polish flow", () => {
     );
     jest.spyOn(console, "warn").mockImplementation(() => {});
     mockRunProductPolishForLocalImage.mockResolvedValue(polishResult());
+  });
+
+  it("retains the active upload draft when a photo is selected", async () => {
+    const h = createHarness("active-draft");
+    await pickPhoto(h);
+    expect(h.extractionRef.current.actions.cleanupDraftDoc).not.toHaveBeenCalled();
+    expect(h.extractionRef.current.actions.cleanupDraftDocIfInactive).toHaveBeenCalledWith("active-draft");
   });
 
   afterEach(() => {

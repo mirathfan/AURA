@@ -1,3 +1,7 @@
+import { lookupChannel3 } from "./channel3Primary";
+import type { ProductImportImage } from "../../../shared/productImportIdentity";
+import { productLinkColorFields } from "../../../shared/wardrobeColors";
+import { recoverZaraCatalog } from "./channel3";
 import type { DocumentSnapshot } from "firebase-admin/firestore";
 import { mutateCurrentIngestionItem } from "./ingestionLifecycle";
 import { addUserDocument } from "./accountLifecycle";
@@ -27,6 +31,13 @@ import { type ProductLinkWarningCode } from "./productLinkRelease";
 import { redactUid } from "./rateLimit";
 
 export type ProductMetadata = {
+  providerImages?: ProductImportImage[];
+  selectedOptions?: Array<{ name: string; label: string }>;
+  colorFamily?: string | null;
+  providerProductId?: string;
+  providerVerified?: boolean;
+  manufacturerReference?: string;
+  gender?: string | null;
   sourceUrl: string;
   domain: string;
   retailer: string;
@@ -573,7 +584,10 @@ function getBrand(node: JsonObject): string | null {
 function extractJsonLdProduct(html: string): Partial<ProductMetadata> {
   const nodes = parseJsonLdBlocks(html).flatMap(flattenJsonLd);
   const product = nodes.find(isProductNode);
-  if (!product) return {};
+  return product ? metadataFromJsonLdProduct(product) : {};
+}
+
+function metadataFromJsonLdProduct(product: JsonObject): Partial<ProductMetadata> {
   const offer = getOffer(product);
   const productPrice = extractPriceFromJsonLdProduct(product);
   const additional = additionalPropertiesFromJsonLd(product);
@@ -1260,7 +1274,7 @@ function classifyClosetCategoryText(text: string): Omit<ClosetCategoryResult, "c
   if (/\bcoats?\b/.test(value)) return { category: "outerwear", subCategory: "coat" };
   if (/\bjackets?\b/.test(value)) return { category: "outerwear", subCategory: "jacket" };
 
-  if (/\bdresses?\b/.test(value)) return { category: "one_piece", subCategory: "dress" };
+  if (/\bdress(?:es)?\b/.test(value)) return { category: "one_piece", subCategory: "dress" };
   if (/\bjumpsuits?\b/.test(value)) return { category: "one_piece", subCategory: "jumpsuit" };
   if (/\brompers?\b/.test(value)) return { category: "one_piece", subCategory: "romper" };
   return null;
@@ -1741,6 +1755,10 @@ function genericImageExtractionFromResult(
 
 function extractProductImagesWithSource(url: string, html: string): ProductImageExtraction {
   const baseUrl = new URL(url);
+  const zara = zaraVariantFromHtml(baseUrl, html);
+  if (zara) {
+    return { urls: zara.images, source: "json_ld", candidateCount: zara.images.length, selectedImageReason: zara.metadata.selectedImageReason };
+  }
   if (isAmazonProductUrl(baseUrl)) {
     return { urls: [], source: null, candidateCount: 0 };
   }
@@ -2097,6 +2115,8 @@ export function extractProductMetadataFromHtml(
   html: string,
 ): ProductMetadata {
   const parsed = new URL(url);
+  const zara = zaraVariantFromHtml(parsed, html);
+  if (zara) return zara.metadata;
   const extractedPrices = extractProductPriceSetFromHtml(parsed.toString(), html);
   const extractedPrice = extractedPrices.current;
   if (isAmazonProductUrl(parsed)) {
@@ -2629,6 +2649,48 @@ export function zaraProductIdFromUrl(url: URL) {
   return url.pathname.match(/-p(\d+)\.html$/i)?.[1] ?? null;
 }
 
+// Use only the selected Product node. A listing-level image can depict the default color.
+function zaraVariantFromHtml(url: URL, html: string) {
+  if (!isZaraHost(url) || !url.searchParams.has("v1")) return null;
+  const variant = url.searchParams.get("v1") ?? "";
+  const listing = new URL(url.pathname, url.origin);
+  const matchesVariantUrl = (value: unknown) => {
+    if (typeof value !== "string") return false;
+    try {
+      const candidate = new URL(value, listing);
+      return candidate.origin === listing.origin && candidate.pathname === listing.pathname &&
+        candidate.searchParams.get("v1") === variant;
+    } catch {
+      return false;
+    }
+  };
+  const nodes = parseJsonLdBlocks(html).flatMap(flattenJsonLd);
+  const product = nodes.flatMap((node) => [node, ...flattenJsonLd(node.hasVariant)])
+    .find((node) => isProductNode(node) && matchesVariantUrl(node.url));
+  const color = product?.color;
+  const images = imageValuesFromJsonLd(product?.image, listing);
+  if (!/^\d+$/.test(variant) || !product || !cleanText(product.name, 220) ||
+    typeof color !== "string" || !color.trim() || !images.length) {
+    throw new ProductLinkError("Could not verify the selected Zara color and photo.", "no_metadata", {
+      reason: "unverified_zara_variant",
+    });
+  }
+  const offers = getOfferCandidates(product).filter((offer) => !offer.url || matchesVariantUrl(offer.url));
+  const metadata: ProductMetadata = {
+    ...metadataFromJsonLdProduct({ ...product, offers }),
+    sourceUrl: url.toString(),
+    canonicalUrl: url.toString(),
+    domain: normalizedDomain(url.hostname),
+    retailer: "Zara",
+    brand: "Zara",
+    productId: variant,
+    extractionSource: "structured_data",
+    titleSource: "json_ld_product_name",
+    selectedImageReason: "zara_selected_variant_image",
+  };
+  return { metadata, images };
+}
+
 function zaraImageUrl(value: unknown) {
   const nested = value && typeof value === "object"
     ? (value as JsonObject).deliveryUrl ??
@@ -2649,10 +2711,17 @@ function zaraImageUrl(value: unknown) {
 export function parseZaraProductDetailsResponse(
   productId: string,
   payload: ZaraProductDetailsResponse,
+  { allowDefaultColor = false } = {},
 ) {
-  const product = payload[0];
+  const matchingProduct = payload.find((entry) =>
+    entry.detail?.colors?.some((color) => String(color.productId) === productId),
+  );
+  // An SEO listing without a selected color may have a distinct ID from all its color variants.
+  const defaultProduct = allowDefaultColor && payload.length === 1 ? payload[0] : undefined;
+  const product = matchingProduct ?? defaultProduct;
   const colors = product?.detail?.colors ?? [];
-  const selectedColor = colors.find((color) => String(color.productId ?? "") === productId) ?? colors[0];
+  const selectedColor = colors.find((color) => String(color.productId) === productId) ??
+    (defaultProduct ? colors[0] : undefined);
   const imageUrls = Array.from(new Set((selectedColor?.xmedia ?? [])
     .filter((media) => String(media.type ?? "").toLowerCase() === "image")
     .sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0))
@@ -2700,11 +2769,13 @@ async function extractZaraProductFromApi(url: URL): Promise<ProductExtraction | 
     const parsed = parseZaraProductDetailsResponse(
       productId,
       JSON.parse(response.text) as ZaraProductDetailsResponse,
+      { allowDefaultColor: !url.searchParams.has("v1") },
     );
     const rawImageUrls = parsed.imageUrls;
     const imageUrls = (await filterSafeExternalImageUrls(Array.from(new Set(rawImageUrls)), {
       domain: url.hostname,
     })).slice(0, 12);
+    if (!parsed.title || !imageUrls.length) return null;
     const normalized = normalizeProductUrl(url);
     const baseResult: ProductExtractionResult = {
       title: parsed.title,
@@ -2734,7 +2805,6 @@ async function extractZaraProductFromApi(url: URL): Promise<ProductExtraction | 
       debug: { sources: ["adapter:zara"] },
     };
     const diagnostics = buildProductExtractionDiagnostics(baseResult, normalized);
-    if (!baseResult.title && !imageUrls.length && !baseResult.description) return null;
     logger.info("product_link_zara_adapter_succeeded", {
       normalizedDomain: normalized.canonicalDomain,
       retailer: "Zara",
@@ -2776,7 +2846,7 @@ async function extractZaraProductFromApi(url: URL): Promise<ProductExtraction | 
       imageCandidateCount: imageUrls.length,
       selectedImageReason: baseResult.selectedImageReason,
       confidence: baseResult.confidence,
-      status: baseResult.title && imageUrls.length ? "ready" : "needs_review",
+      status: "ready",
     };
   } catch (error) {
     logger.warn("product_link_zara_adapter_failed", {
@@ -2982,10 +3052,46 @@ function applyAdapter(
   };
 }
 
+function catalogColorFromText(text: string) {
+  const shade = /\b([a-z]+)-colou?red\b/i.exec(text)?.[1];
+  return shade ? titleCaseColor(shade) : extractColorFromText(text);
+}
+
 async function extractProductFromUrlInternal(rawUrl: string): Promise<ProductExtraction> {
   const validatedUrl = await validateProductUrl(rawUrl);
   const normalized = normalizeProductUrl(validatedUrl);
   const url = normalized.url;
+  const primary = await lookupChannel3(url, undefined, catalogColorFromText);
+  if (primary) {
+    primary.metadata = normalizeProductLinkMetadataForCloset({ ...primary.metadata, sourceUrl: rawUrl });
+    return primary;
+  }
+  try {
+    logger.info("product_link_existing_extractor");
+    const direct = await extractDirectProduct(url);
+    if (!isZaraHost(url) || !url.searchParams.has("v1") || (direct.metadata.title && direct.imageUrls.length)) return direct;
+    throw new ProductLinkError("Insufficient product evidence.", "no_metadata");
+  } catch (error) {
+    if (!(error instanceof ProductLinkError) ||
+        !["blocked_store", "fetch_failed", "no_images", "no_metadata"].includes(error.code)) throw error;
+    if (process.env.CHANNEL3_ENABLED === "false" || process.env.CHANNEL3_LEGACY_UCP_FALLBACK !== "true") throw error;
+    const recovered = await recoverZaraCatalog(url, catalogColorFromText);
+    if (!recovered) throw error;
+    const { title, description, color } = recovered.metadata;
+    const shade = /\b((?:taupe|dark|light|pale|dusty|deep|mid|bright|soft)[ -]+([a-z]+))\b/i.exec(description ?? "");
+    if (shade && shade[2].toLowerCase() === color?.toLowerCase()) {
+      recovered.metadata.color = titleCaseColor(shade[1]);
+    }
+    recovered.metadata = normalizeProductLinkMetadataForCloset({
+      ...extractAttributeHintsFromText([title, description].join(" ")),
+      ...recovered.metadata,
+      sourceUrl: rawUrl,
+    });
+    return recovered;
+  }
+}
+
+async function extractDirectProduct(url: URL): Promise<ProductExtraction> {
   const zaraExtraction = await extractZaraProductFromApi(url);
   if (zaraExtraction) return zaraExtraction;
   logger.info("[AURA_LINK_EXTRACT] fetching product page", {
@@ -2997,6 +3103,15 @@ async function extractProductFromUrlInternal(rawUrl: string): Promise<ProductExt
     const page = await fetchResolvedProductPage(url);
     html = page.html;
     finalUrl = page.finalUrl;
+    if (isZaraHost(url) && url.searchParams.has("v1")) {
+      if (finalUrl.origin !== url.origin || finalUrl.pathname !== url.pathname) {
+        throw new ProductLinkError("The Zara link redirected away from the requested product.", "no_metadata", {
+          reason: "unverified_zara_variant",
+        });
+      }
+      // A redirect may remove or change v1. Match the original selection against the page content.
+      finalUrl = url;
+    }
   } catch (error) {
     logger.error("[AURA_LINK_ERROR] page fetch failed", {
       domain: url.hostname,
@@ -3169,7 +3284,7 @@ function priceFieldsFromMetadata(metadata: ProductMetadata): Record<string, unkn
     (currency ? `${currency} ${currentAmount}` : String(currentAmount));
   return {
     retailPrice: originalAmount ?? currentAmount,
-    purchasePrice: currentAmount,
+    purchasePrice: null,
     estimatedValue: currentAmount,
     ...(currency ? { currency, originalCurrency: currency, priceCurrency: currency } : {}),
     originalPrice: originalAmount,
@@ -3194,7 +3309,9 @@ export function buildClosetDraftFieldsFromProductExtraction(
     ...(metadata.availableSizes ?? []),
     ...(metadata.sizes ?? []),
   ].map((entry) => cleanText(entry, 40)).filter((entry): entry is string => !!entry))).slice(0, 32);
-  const selectedSize = cleanText(metadata.selectedSize, 40) ?? sizeOptions[0] ?? null;
+  const selectedSize = cleanText(metadata.selectedSize, 40);
+  const availableSizes = (metadata.providerVerified ? metadata.availableSizes ?? [] : sizeOptions)
+    .map((entry) => cleanText(entry, 40)).filter((entry): entry is string => !!entry);
   const priceFields = options.includePriceFields ? priceFieldsFromMetadata(metadata) : null;
   const imageSourceReason = extraction.selectedImageReason ?? metadata.selectedImageReason ?? "product_link_extraction_primary";
 
@@ -3209,10 +3326,11 @@ export function buildClosetDraftFieldsFromProductExtraction(
     retailer: metadata.retailer,
     domain: metadata.domain,
     linkMetadata: metadata,
+    ...productLinkColorFields(metadata),
     ...(metadata.title ? { name: metadata.title } : {}),
     ...(metadata.brand ? { brand: metadata.brand } : {}),
     ...(metadata.color ? { colorLabel: metadata.color, displayColor: metadata.displayColor ?? metadata.color } : {}),
-    ...(metadata.displayColors?.length ? { displayColors: metadata.displayColors, colors: metadata.displayColors } : {}),
+    ...(metadata.displayColors?.length ? { displayColors: metadata.displayColors } : {}),
     ...(metadata.material ? { material: metadata.material } : {}),
     ...(metadata.materials?.length ? { materials: metadata.materials } : {}),
     ...(metadata.fit ? { fit: metadata.fit } : {}),
@@ -3220,7 +3338,7 @@ export function buildClosetDraftFieldsFromProductExtraction(
     ...(metadata.sleeveLength ? { sleeveLength: metadata.sleeveLength } : {}),
     ...(metadata.collar ? { collar: metadata.collar } : {}),
     ...(metadata.length ? { length: metadata.length } : {}),
-    ...(sizeOptions.length ? { sizeOptions, availableSizes: sizeOptions } : {}),
+    ...(sizeOptions.length ? { sizeOptions, availableSizes } : {}),
     ...(selectedSize ? { selectedSize, size: selectedSize } : {}),
     ...(metadata.careInstructions?.length ? { careInstructions: metadata.careInstructions } : {}),
     ...(metadata.productDescription ? { productDescription: metadata.productDescription } : {}),
@@ -3323,7 +3441,8 @@ export async function createDraftItemFromProductLink(params: {
       const existingData = existingSnap.exists ? existingSnap.data() : undefined;
       shouldWritePriceFields = !hasExistingManualPrice(existingData);
     }
-    const closetDraftFields = useV2ClosetDraft
+    const verifiedProvider = extraction.metadata.providerVerified === true && extraction.metadata.adapterName === "channel3";
+    const closetDraftFields = useV2ClosetDraft || verifiedProvider
       ? buildClosetDraftFieldsFromProductExtraction(extraction, {
         includePriceFields: shouldWritePriceFields,
       })
@@ -3332,15 +3451,22 @@ export async function createDraftItemFromProductLink(params: {
       });
     const normalizedMetadata = closetDraftFields.linkMetadata as ProductMetadata;
     const imageSourceReason = String(closetDraftFields.imageSourceReason ?? "product_link_extraction_primary");
+    // Backend-owned evidence only; the legacy quick-add endpoint used to enqueue
+    // the same verified garment for another paid Vision classification.
+    const verifiedComplete = verifiedProvider && extraction.status !== "needs_review" &&
+      !!extraction.metadata.title && !!extraction.metadata.brand && !!extraction.metadata.color &&
+      !!normalizedMetadata.category && normalizedMetadata.category !== "unknown" &&
+      draftState !== "awaiting_confirmation" && ingestionStatus !== "awaiting_confirmation";
+    const effectiveIngestionStatus = verifiedComplete ? "done" : ingestionStatus;
     const itemData = {
-        isDraft: true,
-        draftState,
-        itemLifecycleStatus: draftState === "awaiting_confirmation" ? "needs_review" : "processing",
+        isDraft: !verifiedComplete,
+        draftState: verifiedComplete ? "ready" : draftState,
+        itemLifecycleStatus: verifiedComplete ? "ready" : draftState === "awaiting_confirmation" ? "needs_review" : "processing",
         status: "AVAILABLE",
         wearCountSinceWash: 0,
-        ingestionStatus,
+        ingestionStatus: effectiveIngestionStatus,
         ingestion: {
-          status: ingestionStatus,
+          status: effectiveIngestionStatus,
           lastRunAt: FieldValue.serverTimestamp(),
         },
         ingestionSource: {

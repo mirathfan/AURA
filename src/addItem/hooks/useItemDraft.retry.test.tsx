@@ -82,10 +82,10 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-function mount(options: { failure?: Failure; draft?: boolean; edit?: boolean } = {}) {
+function mount(options: { failure?: Failure; draft?: boolean; edit?: boolean; itemData?: Data } = {}) {
   mockFailure = options.failure ?? "none";
   const existingId = "existing-item";
-  if (options.draft || options.edit) mockStore.set(existingId, { name: "Draft", category: "top", isDraft: !!options.draft });
+  if (options.draft || options.edit) mockStore.set(existingId, { name: "Draft", category: "top", isDraft: !!options.draft, ...options.itemData });
   let uploadAttempts = 0;
   const targets: string[] = [];
   const photoRef = { current: {
@@ -171,4 +171,17 @@ it.each(["draft", "edit"] as const)("keeps the existing ID in the %s branch", as
   const h = mount({ [branch]: true, failure: "after" }); await act(async () => {});
   h.edit("Saved item"); await h.save(); h.edit("Retry edit"); await h.save();
   expect(mockAllocations).toBe(0); expect(mockStore.size).toBe(1); expect(mockStore.get("existing-item")?.name).toBe("Retry edit");
+});
+
+it("preserves confirmed wishlist details and actual amount through photo review and save", async () => {
+  const h = mount({ edit: true, itemData: {
+    wishlistItemId: "a".repeat(40), purchaseProductReference: { provider: "channel3", productId: "fixture" },
+    name: "Confirmed jacket", brand: "User brand", category: "outerwear", colors: ["Chocolate"],
+    size: "M", priceAmount: 75, priceCurrency: "USD", priceSource: "manual", purchaseDate: "2026-12-05",
+  }});
+  await act(async () => {});
+  for (const key of ["brand", "name", "category", "colors", "price"]) expect(h.result.current.refs.userEditedKeysRef.current.has(key)).toBe(true);
+  await h.save();
+  expect(mockStore.size).toBe(1);
+  expect(mockStore.get("existing-item")).toMatchObject({ name: "Confirmed jacket", brand: "User brand", category: "outerwear", size: "M", priceAmount: 75, priceCurrency: "USD", purchaseDate: "2026-12-05", isDraft: false });
 });

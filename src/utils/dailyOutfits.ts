@@ -1,3 +1,4 @@
+import { financialAction } from "../lib/wardrobeFinancial";
 import {
   FieldValue,
   collection,
@@ -285,23 +286,10 @@ export async function markOutfitWorn(
   wornOutfit: WornOutfit
 ) {
   const key = normalizeDateKey(dateKey);
-  const ref = outfitDocRef(uid, key);
-  const payload = removeUndefinedFields({
-    dateKey: key,
-    itemIds: cleanItemIds(wornOutfit.itemsByCategory),
-    planned: false,
-    wornOutfit,
-    wornAtMs: wornOutfit.wornAt,
-    updatedAt: serverTimestamp(),
-    createdAt: serverTimestamp(),
-  });
-
-  await setDoc(
-    ref,
-    payload,
-    { merge: true }
-  );
+  const result = await financialAction({ op: "wear", itemIds: cleanItemIds(wornOutfit.itemsByCategory), dateKey: key, at: wornOutfit.wornAt, source: wornOutfit.source || "calendar", title: wornOutfit.title }, uid);
+  if (!result.alreadyLogged) {
   void logWornOutfitStyleEvent(uid, wornOutfit);
+  }
   return getOutfitByDate(uid, key);
 }
 
@@ -356,6 +344,11 @@ export async function clearWornOutfit(uid: string, dateKey: string | Date) {
   const key = normalizeDateKey(dateKey);
   const ref = outfitDocRef(uid, key);
   const current = await getOutfitByDate(uid, key);
+  const ownedIds = current?.wornOutfit ? cleanItemIds(current.wornOutfit.itemsByCategory) : [];
+  if (ownedIds.length) {
+    await financialAction({ op: "undoDay", dateKey: key }, uid);
+    return getOutfitByDate(uid, key);
+  }
   const plannedItemIds = current?.plannedOutfit
     ? cleanItemIds(current.plannedOutfit.itemsByCategory)
     : [];

@@ -91,7 +91,7 @@ export function buildWardrobeRetrievalQueryText(input: NormalizedWardrobeRetriev
       "practical",
     ]);
   }
-  if (/\b(date|dinner|night out|evening|restaurant)\b/.test(searchableText)) {
+  if (/\b(date|dinner|night out|restaurant)\b/.test(searchableText)) {
     pushUnique(expansions, [
       "elevated",
       "polished",

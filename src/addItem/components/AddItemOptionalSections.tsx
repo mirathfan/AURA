@@ -1,3 +1,5 @@
+import { FinancialButton, FinancialText } from "../../components/financial/FinancialControls";
+import { toDayKey } from "../../utils/date";
 import { Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import React from "react";
@@ -48,7 +50,7 @@ export const AddItemOptionalSections = React.memo(function AddItemOptionalSectio
         title="Size & purchase"
         summary={summaryText([
           state.size,
-          state.priceDisplay || (state.priceAmount ? `${state.priceCurrency} ${state.priceAmount}` : ""),
+          state.priceAmount ? `${state.priceCurrency} ${state.priceAmount}` : state.priceDisplay,
           state.purchaseDate,
         ])}
         expanded={state.sizeExpanded}
@@ -81,7 +83,7 @@ export const AddItemOptionalSections = React.memo(function AddItemOptionalSectio
             />
           </Field>
           <Field
-            label="Price"
+            label="Listed or reference price"
             right={
               state.priceSource ? (
                 <Text style={{ color: "#DFB6B2", fontSize: 12, lineHeight: 17, fontWeight: "800" }}>
@@ -106,13 +108,15 @@ export const AddItemOptionalSections = React.memo(function AddItemOptionalSectio
               <CompactChip label={state.priceCurrency} active onPress={() => actions.setShowCurrencyPicker(true)} />
             </View>
           </Field>
+          <FinancialText>Listed prices do not count as spending. You can record purchase details now or later from the garment.</FinancialText>
+          <FinancialButton label={state.confirmActualPaid ? "Actual paid confirmed · tap to clear" : "Record this price as actual amount paid"} onPress={() => actions.setConfirmActualPaid(!state.confirmActualPaid)} />
           <Field label="Purchase date">
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               <CompactChip label="Not set" active={!state.purchaseDate} onPress={() => actions.setPurchaseDate("")} />
               <CompactChip
                 label="Today"
-                active={state.purchaseDate === new Date().toISOString().slice(0, 10)}
-                onPress={() => actions.setPurchaseDate(new Date().toISOString().slice(0, 10))}
+                active={state.purchaseDate === toDayKey(new Date())}
+                onPress={() => actions.setPurchaseDate(toDayKey(new Date()))}
               />
             </View>
           </Field>

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+require('./lib/offline-shopping-boundary.cjs');
+
 const assert = require("assert");
 const fs = require("fs");
 const Module = require("module");
@@ -37,7 +39,9 @@ Module._resolveFilename = function resolveEvalAliases(request, parent, isMain, o
 
 const {
   detectShoppingWardrobeGaps,
+  shoppingGapFromInsight,
 } = require(path.join(__dirname, "../src/lib/shoppingWardrobeGaps.ts"));
+const { analyzeWardrobe } = require(path.join(__dirname, '../shared/wardrobeAnalysis.ts'));
 
 function item(overrides) {
   return {
@@ -74,27 +78,30 @@ function hasGap(gaps, predicate) {
       item({ id: "shoe-1", category: "shoes", style: "clean sneaker", primaryColor: "white" }),
     ],
   });
-  const outerwearGap = hasGap(
-    gaps,
-    (gap) =>
-      gap.category === "outerwear" &&
-      gap.priorityScore >= 75 &&
-      gap.suggestedStyleTags?.some((tag) => tag.includes("layering"))
-  );
-  assert(outerwearGap, "Expected high-priority outerwear/layering gap");
+  // Phase 5 replaced universal minimums with evidence-backed gaps. A complete
+  // base plus generic workwear preference does not prove a need to buy a coat.
+  assert(!gaps.some(gap => gap.category === 'outerwear'), 'Do not infer cold weather or mandatory layers');
+  const missingBottom = detectShoppingWardrobeGaps({ wardrobeItems: [
+    item({ id: 'top', name: 'Plain tee', category: 'top', primaryColor: 'black' }),
+    item({ id: 'shoes', name: 'Minimal sneakers', category: 'footwear', primaryColor: 'black' }),
+  ] });
+  assert.strictEqual(missingBottom.length, 1);
+  assert.strictEqual(missingBottom[0].category, 'bottoms');
+  assert.strictEqual(missingBottom[0].type, 'functional');
+  assert.deepStrictEqual(missingBottom[0].evidenceItemIds.sort(), ['shoes', 'top']);
 }
 
 {
   const gaps = detectShoppingWardrobeGaps({
     profilePreferences: {
-      occasionPriority: ["work"],
+      occasionPriority: ["formal"],
       styleAesthetics: ["polished"],
       favoriteColors: ["black"],
       avoidedColors: [],
     },
     wardrobeItems: [
-      item({ id: "shoe-1", category: "shoes", style: "casual sneaker", primaryColor: "white" }),
-      item({ id: "shoe-2", category: "shoes", style: "canvas trainer", primaryColor: "blue" }),
+      item({ id: "shoe-1", category: "shoes", name: "Running shoes", subCategory: "running shoes", primaryColor: "white" }),
+      item({ id: "shoe-2", category: "shoes", name: "Gym shoes", subCategory: "gym shoes", primaryColor: "blue" }),
       item({ id: "top-1", category: "top", style: "tailored shirt", primaryColor: "white" }),
       item({ id: "bottom-1", category: "bottom", style: "tailored trouser", primaryColor: "black" }),
     ],
@@ -103,8 +110,8 @@ function hasGap(gaps, predicate) {
     gaps,
     (gap) =>
       gap.category === "footwear" &&
-      gap.type === "occasion_gap" &&
-      gap.suggestedStyleTags?.includes("polished")
+      gap.type === "useful" &&
+      gap.explanation.includes("formal") && gap.evidenceItemIds.length === 2
   );
   assert(smartFootwearGap, "Expected smart footwear gap");
 }
@@ -117,11 +124,19 @@ function hasGap(gaps, predicate) {
       item({ id: "summer-3", category: "shoes", style: "casual sandal", seasonTags: ["summer"] }),
     ],
   });
-  const seasonalGap = hasGap(
-    gaps,
-    (gap) => gap.type === "season_gap" && gap.category === "outerwear" && gap.priorityScore >= 80
-  );
-  assert(seasonalGap, "Expected seasonal layering gap");
+  assert(!gaps.some(gap => gap.category === 'outerwear'), 'Summer tags alone cannot establish current climate');
+  const cold = analyzeWardrobe({ items: [
+    item({ id: 'top', name: 'Plain tee', category: 'top', primaryColor: 'black' }),
+    item({ id: 'bottom', name: 'Trousers', category: 'bottom', primaryColor: 'black' }),
+    item({ id: 'shoes', name: 'Sneakers', category: 'footwear', primaryColor: 'black' }),
+  ], context: { temperatureC: 2 } });
+  const protection = cold.gaps.find(gap => gap.categories.includes('seasonal_protection'));
+  assert(protection, 'Explicit cold weather must identify missing protection');
+  const mapped = shoppingGapFromInsight(protection);
+  assert.strictEqual(mapped.category, 'outerwear');
+  assert.strictEqual(mapped.type, 'functional');
+  assert.strictEqual(mapped.priorityScore, 75);
+  assert.strictEqual(mapped.evidenceKey, protection.evidenceKey);
 }
 
 {
@@ -172,8 +187,10 @@ function hasGap(gaps, predicate) {
       item({ id: "bottom-1", category: "bottom", primaryColor: "blue", style: "denim" }),
     ],
   });
-  const duplicateGap = hasGap(gaps, (gap) => gap.type === "duplicate_heavy_area");
-  assert(duplicateGap, "Expected duplicate-heavy area gap");
+  assert(!gaps.some(gap => gap.type === 'duplicate_heavy_area'), 'Repeated basics are not a purchase gap');
+  const footwear = hasGap(gaps, gap => gap.category === 'footwear' && gap.type === 'functional');
+  assert(footwear, 'Missing footwear for a known clothing base is actionable evidence');
+  assert(footwear.evidenceItemIds.includes('bottom-1'));
 }
 
 console.log("shopping wardrobe gaps eval passed");

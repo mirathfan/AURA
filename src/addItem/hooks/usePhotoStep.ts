@@ -2701,7 +2701,8 @@ export function usePhotoStep({
 
       if (!isEdit && uid) {
         if (previousDraftId) {
-          void extraction?.actions?.cleanupDraftDoc?.(previousDraftId);
+          // Photo replacement reuses the active draft. Only an inactive draft may be cleaned up.
+          void extraction?.actions?.cleanupDraftDocIfInactive?.(previousDraftId);
         }
       }
     } catch (e: any) {

@@ -1,3 +1,5 @@
+import { isShoppingItem } from "@/shared/stylistShopping";
+import AuraStylistShopping from "./AuraStylistShopping";
 import React from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Text, View } from "react-native";
@@ -318,7 +320,9 @@ export default function AuraAgentMessage({
     : undefined;
   const actions = React.useMemo(
     () =>
-      withDefaultActions(response.suggestedActions ?? [], !!selectedOutfit).map((action) =>
+      withDefaultActions(response.suggestedActions ?? [], !!selectedOutfit)
+        .filter(action => !selectedOutfit?.items.some(isShoppingItem) || (action.payload?.feedbackType !== "wear" && action.payload?.action !== "plan_outfit"))
+        .map((action) =>
         decorateAuraAgentActionForState(action, selectedActionState),
       ),
     [response.suggestedActions, selectedActionState, selectedOutfit],
@@ -348,6 +352,7 @@ export default function AuraAgentMessage({
         selectedOutfitId={effectiveSelectedOutfitId}
         onSelectedOutfitChange={handleSelectedOutfitChange}
       />
+      <AuraStylistShopping colors={colors} outfit={selectedOutfit} response={response} disabled={disabled} onAction={onAction} />
       <SelectedOutfitWhyThisWorks colors={colors} outfit={selectedOutfit} />
       {!selectedOutfit ? <ExplanationBlock colors={colors} response={response} showRationales /> : null}
       {actions.length ? (

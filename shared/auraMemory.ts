@@ -64,6 +64,25 @@ export type AuraSessionContext = {
   currentConstraints?: string[];
   selectedItems?: string[];
   vibeForThisSession?: string;
+  objective?: string;
+  eventDay?: string;
+  location?: string;
+  weather?: { tempF?: number; condition?: string };
+  activity?: string;
+  walkingMinutes?: number;
+  environment?: "indoor" | "outdoor" | "mixed";
+  formality?: string;
+  preferredFit?: string;
+  colorConstraints?: string[];
+  rejectedTerms?: string[];
+  lockedItemIds?: string[];
+  rejectedItemIds?: string[];
+  recentItemIds?: string[];
+  activeOutfitKey?: string;
+  outfitVersionKeys?: string[];
+  // Explicit exceptions last for this request only; never written to styleProfile.
+  oneTurnOverride?: string;
+  wardrobeScope?: "owned" | "shopping_allowed";
   expiresAt?: number;
   updatedAt: number;
 };
@@ -142,6 +161,12 @@ export type CompactAuraMemoryContext = {
     currentConstraints?: string[];
     selectedItems?: string[];
     vibeForThisSession?: string;
+    weather?: AuraSessionContext["weather"];
+    activity?: string;
+    walkingMinutes?: number;
+    environment?: AuraSessionContext["environment"];
+    preferredFit?: string;
+    oneTurnOverride?: string;
   } | null;
   stylistBrief: string;
 };
@@ -386,7 +411,7 @@ export function normalizeAuraSessionContext(value: unknown): AuraSessionContext 
   };
   const currentOccasion = normalizeToken(root.currentOccasion);
   const currentConstraints = normalizeTokenList(root.currentConstraints, 6);
-  const selectedItems = normalizePreservedList(root.selectedItems, 6);
+  const selectedItems = normalizePreservedList(root.selectedItems, 12);
   const vibeForThisSession = normalizeToken(root.vibeForThisSession);
   const expiresAt = normalizeNumber(root.expiresAt, NaN);
 
@@ -395,6 +420,23 @@ export function normalizeAuraSessionContext(value: unknown): AuraSessionContext 
   if (selectedItems.length) next.selectedItems = selectedItems;
   if (vibeForThisSession) next.vibeForThisSession = vibeForThisSession;
   if (Number.isFinite(expiresAt)) next.expiresAt = expiresAt;
+
+  for (const key of ["objective", "eventDay", "location", "activity", "formality", "preferredFit", "activeOutfitKey", "oneTurnOverride"] as const) {
+    const text = typeof root[key] === "string" ? root[key].trim().slice(0, 180) : "";
+    if (text) next[key] = text;
+  }
+  for (const key of ["colorConstraints", "rejectedTerms", "lockedItemIds", "rejectedItemIds", "recentItemIds", "outfitVersionKeys"] as const) {
+    next[key] = normalizePreservedList(root[key], key === "recentItemIds" ? 32 : 12);
+  }
+  if (["indoor", "outdoor", "mixed"].includes(String(root.environment))) next.environment = root.environment as AuraSessionContext["environment"];
+  if (["owned", "shopping_allowed"].includes(String(root.wardrobeScope))) next.wardrobeScope = root.wardrobeScope as AuraSessionContext["wardrobeScope"];
+  if (typeof root.walkingMinutes === "number" && root.walkingMinutes >= 0 && root.walkingMinutes <= 1440) next.walkingMinutes = root.walkingMinutes;
+  if (root.weather && typeof root.weather === "object") {
+    const weather = root.weather as Record<string, unknown>;
+    next.weather = {};
+    if (typeof weather.tempF === "number" && weather.tempF >= -130 && weather.tempF <= 150) next.weather.tempF = weather.tempF;
+    if (typeof weather.condition === "string") next.weather.condition = weather.condition.slice(0, 80);
+  }
 
   return next;
 }
@@ -709,6 +751,7 @@ export function buildCompactAuraMemoryContext(args: {
         currentConstraints: session.currentConstraints?.slice(0, 4),
         selectedItems: session.selectedItems?.slice(0, 4),
         vibeForThisSession: session.vibeForThisSession,
+        weather: session.weather, activity: session.activity, walkingMinutes: session.walkingMinutes, environment: session.environment, preferredFit: session.preferredFit, oneTurnOverride: session.oneTurnOverride,
       }
     : null;
 
@@ -777,6 +820,10 @@ export function buildStylistBrief(args: {
   if (session && (!session.expiresAt || session.expiresAt > Date.now())) {
     const sessionParts: string[] = [];
     if (session.currentOccasion) sessionParts.push(`occasion is ${session.currentOccasion}`);
+    if (session.weather) sessionParts.push(`weather: ${JSON.stringify(session.weather)}`);
+    if (session.walkingMinutes) sessionParts.push(`walking ${session.walkingMinutes} minutes`);
+    if (session.preferredFit) sessionParts.push(`requested fit: ${session.preferredFit}`);
+    if (session.oneTurnOverride) sessionParts.push(`one-turn exception: ${session.oneTurnOverride}`);
     if (session.vibeForThisSession) sessionParts.push(`vibe is ${session.vibeForThisSession}`);
     if (session.currentConstraints?.length) {
       sessionParts.push(`constraints: ${session.currentConstraints.slice(0, 3).join(", ")}`);

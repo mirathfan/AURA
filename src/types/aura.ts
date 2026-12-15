@@ -1,3 +1,4 @@
+import type { ProductImportIdentity } from "../../shared/productImportIdentity";
 import type { WardrobeSuggestion } from "@/src/lib/wardrobeSuggestions";
 import type { StylingIntelligenceSummary } from "@/src/types/StylingIntelligence";
 
@@ -36,6 +37,7 @@ export type AuraLaundryStatus = "clean" | "needs_wash" | "in_laundry";
 export type AuraLaundryAction = {
   targetStatus: AuraLaundryStatus;
   matches: {
+    revision?: string;
     itemId: string;
     label: string;
     subtitle?: string | null;
@@ -44,6 +46,7 @@ export type AuraLaundryAction = {
 
 export type AuraLaundryConfirmationAction = {
   type: "confirm_laundry_status";
+  revision?: string;
   itemId: string;
   targetStatus: AuraLaundryStatus;
 };
@@ -66,6 +69,10 @@ export type AuraSuggestionItem = {
 };
 
 export type AuraCandidateItem = {
+  selectedSize?: string | null;
+  colorFamily?: string | null;
+  availability?: string | null;
+  productIdentity?: ProductImportIdentity;
   candidateId: string;
   imageUrls: string[];
   primaryImageUrl?: string | null;

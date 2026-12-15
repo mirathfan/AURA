@@ -10,6 +10,7 @@ export type BudgetPreference = "budget" | "mid" | "premium";
 export type SustainabilityPreference = "new" | "secondhand" | "either";
 
 export type UserProfilePreferences = {
+  wardrobeInsightDismissals?: import("../../shared/wardrobeAnalysisTypes").WardrobeDismissal[];
   onboardingCompleted: boolean;
   displayName?: string | null;
   firstName?: string | null;
@@ -23,6 +24,7 @@ export type UserProfilePreferences = {
   styleAesthetics: string[];
   preferredFit?: PreferredFit | null;
   budgetPreference?: BudgetPreference | null;
+  shoppingMaxPrice?: number | null;
   preferredBrands?: string[];
   avoidedBrands?: string[];
   preferredStyles?: string[];
@@ -115,6 +117,11 @@ export type UserProfilePreferences = {
     defaultSort?: string | null;
   };
   notifications: {
+    shoppingEnabled?: boolean;
+    shoppingPriceDrops?: boolean;
+    shoppingTargets?: boolean;
+    shoppingRestocks?: boolean;
+    shoppingPush?: boolean;
     laundryReminders?: boolean;
     outfitReminders?: boolean;
     underusedItemNudges?: boolean;

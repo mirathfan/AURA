@@ -22,7 +22,7 @@ jest.mock("expo-router", () => ({
   useSegments: () => mockSegments,
   useRootNavigationState: () => mockNavigationReady ? { key: "root" } : undefined,
 }));
-jest.mock("firebase/auth", () => ({ onAuthStateChanged: jest.fn() }));
+jest.mock("firebase/auth", () => ({ onAuthStateChanged: jest.fn(), beforeAuthStateChanged: jest.fn(() => jest.fn()) }));
 jest.mock("../lib/firebase", () => ({ auth: {}, hasFirebaseServices: () => true }));
 jest.mock("../lib/userProfile", () => ({ loadUserProfilePreferences: jest.fn() }));
 jest.mock("../lib/localCache", () => ({ getCachedProfilePreferences: jest.fn() }));

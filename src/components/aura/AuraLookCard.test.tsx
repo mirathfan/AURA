@@ -71,3 +71,12 @@ describe("outfit board image fallbacks", () => {
     expect(screen.queryByText("White Oxford Shirt")).toBeNull();
   });
 });
+
+it('labels suggested purchases without claiming a complete closet outfit and uses memory-only images',()=>{
+  const look=makeLook();look.fromCloset=['shirt','pants'];look.pieces[2]={role:'shoes',itemName:'Suggested loafers',source:'suggested',imageUrl:'https://cdn.trychannel3.com/fixture'};
+  const screen=render(<AuraLookCard look={look} hideActions />);
+  expect(screen.queryByText(/Complete from your closet/)).toBeNull();
+  expect(screen.getByText(/Includes suggested purchase/)).toBeTruthy();
+  const image=screen.UNSAFE_getAllByType(AppImage).find(i=>i.props.source.uri.includes('cdn.trychannel3'));
+  expect(image?.props.cachePolicy).toBe('memory');
+});

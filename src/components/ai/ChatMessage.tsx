@@ -682,7 +682,7 @@ function ChatMessage({
                 colors={colors}
                 itemsById={itemsById}
                 response={message.agentResponse}
-                selectedOutfitId={selectedAgentOutfitId}
+                selectedOutfitId={message.agentResponse.selectedCardId ?? selectedAgentOutfitId}
                 disabled={message.streaming || auraAgentActionsDisabled}
                 loadingActionId={
                   auraAgentLoadingMessageId === message.id ? auraAgentLoadingActionId : null

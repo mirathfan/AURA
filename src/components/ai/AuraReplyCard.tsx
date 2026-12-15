@@ -152,6 +152,7 @@ function AuraReplyCard({
                 onLaundryAction?.({
                   type: "confirm_laundry_status",
                   itemId: match.itemId,
+                  revision: match.revision,
                   targetStatus: laundryAction.targetStatus,
                 })
               }

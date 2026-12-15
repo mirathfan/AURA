@@ -248,6 +248,7 @@ export default function ProfileScreen() {
   const [likedLooksLoading, setLikedLooksLoading] = useState(true);
   const [items, setItems] = useState<ClosetItem[]>([]);
   const [itemsLoading, setItemsLoading] = useState(true);
+  const [inventoryComplete, setInventoryComplete] = useState(false);
   const [selectedLook, setSelectedLook] = useState<ProfileLookRecord | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -255,21 +256,21 @@ export default function ProfileScreen() {
   const accountSummary = accountProfile.name
     ? `${accountProfile.name} • ${user?.email ?? "No email found."}`
     : user?.email ?? "No email found.";
-  const profileFacts = useMemo(() => buildProfileFacts(profile, items), [items, profile]);
+  const profileFacts = useMemo(() => buildProfileFacts(profile, inventoryComplete ? items : []), [inventoryComplete, items, profile]);
 
   const stats = useMemo(() => {
     const savedLookCount = likedLooks.length + favouriteLooks.length;
     return [
-      { label: "Closet items", value: itemsLoading ? "—" : String(items.length), onPress: () => router.push("/(tabs)/closet") },
+      { label: inventoryComplete ? "Closet items" : "Loaded items", value: itemsLoading ? "—" : String(items.length), onPress: () => router.push("/(tabs)/closet") },
       { label: "Saved looks", value: looksLoading || likedLooksLoading ? "—" : String(savedLookCount), onPress: () => router.push("/profile/my-looks") },
-      { label: "Unworn", value: itemsLoading ? "—" : String(items.filter(isUnworn).length), onPress: () => router.push("/(tabs)/closet") },
+      { label: inventoryComplete ? "Unworn" : "Loaded unworn", value: itemsLoading ? "—" : String(items.filter(isUnworn).length), onPress: () => router.push("/(tabs)/closet") },
       {
         label: "Favourites",
         value: looksLoading ? "—" : String(favouriteLooks.length),
         onPress: () => router.push({ pathname: "/profile/my-looks", params: { tab: "favourites" } }),
       },
     ];
-  }, [favouriteLooks.length, items, itemsLoading, likedLooks.length, likedLooksLoading, looksLoading]);
+  }, [favouriteLooks.length, inventoryComplete, items, itemsLoading, likedLooks.length, likedLooksLoading, looksLoading]);
 
   const summaries = useMemo(
     () => ({
@@ -330,13 +331,16 @@ export default function ProfileScreen() {
   useEffect(() => {
     if (!user?.uid) {
       setItems([]);
+      setInventoryComplete(false);
       setItemsLoading(false);
       return;
     }
     setItems([]);
+    setInventoryComplete(false);
     setItemsLoading(true);
-    return listenToItems(user.uid, (nextItems) => {
+    return listenToItems(user.uid, (nextItems, meta) => {
       setItems(nextItems);
+      setInventoryComplete(meta?.source === 'firestore' && !meta.truncated);
       setItemsLoading(false);
     }, {
       onError: () => {

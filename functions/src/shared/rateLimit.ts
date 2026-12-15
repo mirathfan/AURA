@@ -26,6 +26,9 @@ export function dayLimit(max: number): RateLimitRule {
 }
 
 export const RATE_LIMITS = {
+  wishlistAction: [minuteLimit(90), dayLimit(2000)],
+  wishlistDevice: [minuteLimit(10), dayLimit(100)],
+  refreshShoppingProduct: [minuteLimit(10), dayLimit(100)],
   itemDeletion: [minuteLimit(60), dayLimit(500)],
   prepareMediaWrite: [minuteLimit(60), dayLimit(2000)],
   auraChat: [minuteLimit(6), dayLimit(40)],

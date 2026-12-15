@@ -1,7 +1,9 @@
+import { stripShoppingSnapshots } from '@/shared/stylistShopping';
 import {
   collection,
   deleteDoc,
   doc,
+  documentId,
   getDoc,
   getDocs,
   increment,
@@ -9,11 +11,15 @@ import {
   orderBy,
   query,
   setDoc,
+  startAfter,
+  Timestamp,
+  where,
+  updateDoc,
   writeBatch,
 } from "@/src/lib/mediaFirestore";
 
 import { db } from "@/src/lib/firebase";
-import { sanitizeAuraClientPayload } from "@/src/lib/auraHardening";
+import { sanitizeAuraClientPayload, withTimeout } from "@/src/lib/auraHardening";
 import { messageOrderMillis, orderChatMessages, toMessageMillis } from "@/src/lib/chatMessageOrder";
 import { setCachedChatList, setCachedRecentMessages } from "@/src/lib/localCache";
 import type { AIMessage, ChatAttachment } from "@/src/components/ai/chatTypes";
@@ -78,6 +84,11 @@ function chatDocRef(uid: string, chatId: string) {
 
 function messageCollectionRef(uid: string, chatId: string) {
   return collection(db, "users", uid, "aiChats", chatId, "messages");
+}
+
+/** Patch the choice only. Rewriting the response here could lose a concurrent save. */
+export async function persistChatChoice(uid: string, chatId: string, messageId: string, outfitId: string) {
+  return updateDoc(doc(messageCollectionRef(uid,chatId),messageId), {"agentResponse.selectedCardId":outfitId});
 }
 
 function sessionContextCollectionRef(uid: string, chatId: string) {
@@ -379,7 +390,7 @@ function stripUndefinedDeep<T>(value: T): T {
 }
 
 export function sanitizeAgentResponseForStorage<T>(value: T): T {
-  return stripUndefinedDeep(sanitizeAuraClientPayload(value, {
+  return stripUndefinedDeep(sanitizeAuraClientPayload(stripShoppingSnapshots(value), {
     includeDiagnostics: false,
     includeScoreBreakdown: false,
     dropAiMetadata: true,
@@ -642,13 +653,76 @@ export async function loadChatThread(uid: string, chatId: string) {
   return snap.exists() ? toChatThread(snap) : null;
 }
 
+export const CHAT_MESSAGE_PAGE_SIZE = 100;
+export type ChatMessageCursor = { uid: string; chatId: string; createdAt: unknown; id: string; resolveDocument?: boolean };
+export type ChatMessagePage = { messages: AIMessage[]; nextCursor: ChatMessageCursor | null; hasMore: boolean };
+const messagePageRequests = new Map<string, Promise<ChatMessagePage>>();
+const CHAT_PAGE_TIMEOUT_MS = 15_000;
+
+export function loadChatMessagePage(uid: string, chatId: string, before?: ChatMessageCursor | null): Promise<ChatMessagePage> {
+  if (before && (before.uid !== uid || before.chatId !== chatId)) {
+    return Promise.reject(new Error('Conversation changed. Reopen its history.'));
+  }
+  const key = JSON.stringify([uid, chatId, before?.createdAt, before?.id, before?.resolveDocument]);
+  const pending = messagePageRequests.get(key);
+  if (pending) return pending;
+  if (messagePageRequests.size >= 16) return Promise.reject(new Error('History is busy. Try again.'));
+  const request = withTimeout((async () => {
+    // UI/cache timestamps are normalized to milliseconds. Resolve the first
+    // historical boundary from its stored document to preserve legacy Timestamp
+    // ordering; subsequent pages already carry the raw Firestore cursor.
+    let boundary = before?.createdAt;
+    if (before?.resolveDocument) {
+      const anchor = await getDoc(doc(messageCollectionRef(uid, chatId), before.id));
+      if (!anchor.exists()) throw new Error('Conversation changed. Reopen its history.');
+      boundary = anchor.data().createdAt;
+    }
+    const millis = before ? toMessageMillis(boundary) : null;
+    if (before && millis === null) throw new Error('Conversation date is unavailable. Reopen its history.');
+    // Firestore sorts numbers and Timestamps by type, not chronological value.
+    // Query each supported stored representation separately, then merge bounded
+    // pages. Existing conversations require no rewrite or destructive migration.
+    const timestamp = boundary instanceof Timestamp ? boundary :
+      before ? Timestamp.fromMillis(millis!) : null;
+    const ranges = [
+      {min: Number.MIN_SAFE_INTEGER, max: Number.MAX_SAFE_INTEGER, cursor: millis},
+      {min: new Timestamp(-62135596800, 0), max: new Timestamp(253402300799, 999999999), cursor: timestamp},
+    ];
+    const snapshots = await Promise.all(ranges.map(range => getDocs(query(messageCollectionRef(uid, chatId),
+      where('createdAt', '>=', range.min), where('createdAt', '<=', range.max),
+      orderBy('createdAt', 'desc'), orderBy(documentId(), 'desc'),
+      ...(before ? [startAfter(range.cursor, before.id)] : []), limit(CHAT_MESSAGE_PAGE_SIZE + 1)))));
+    const allDocs = snapshots.flatMap(snapshot => snapshot.docs).sort((a, b) => {
+      const left = a.data().createdAt, right = b.data().createdAt;
+      const l = left instanceof Timestamp ? left : Timestamp.fromMillis(left);
+      const r = right instanceof Timestamp ? right : Timestamp.fromMillis(right);
+      return r.seconds - l.seconds || r.nanoseconds - l.nanoseconds || compareMessageDocumentIds(b.id, a.id);
+    });
+    const docs = allDocs.slice(0, CHAT_MESSAGE_PAGE_SIZE);
+    const messages = orderChatMessages(docs.map(toChatMessage).filter((entry): entry is AIMessage => !!entry));
+    const last = docs[docs.length - 1];
+    const hasMore = allDocs.length > CHAT_MESSAGE_PAGE_SIZE;
+    return {messages, hasMore, nextCursor: hasMore && last ? {uid, chatId, createdAt: last.data().createdAt, id: last.id} : null};
+  })(), CHAT_PAGE_TIMEOUT_MS, 'Conversation history').then(page => {
+    if (!before) void setCachedRecentMessages(uid, chatId, page.messages);
+    return page;
+  }).finally(() => { if (messagePageRequests.get(key) === request) messagePageRequests.delete(key); });
+  messagePageRequests.set(key, request);
+  return request;
+}
+
+/** Firestore document IDs use Unicode code point order, not locale collation. */
+export function compareMessageDocumentIds(left: string, right: string) {
+  const a = Array.from(left), b = Array.from(right);
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    const delta = a[i].codePointAt(0)! - b[i].codePointAt(0)!;
+    if (delta) return delta;
+  }
+  return a.length - b.length;
+}
+
 export async function loadChatMessages(uid: string, chatId: string) {
-  const snap = await getDocs(messageCollectionRef(uid, chatId));
-  const messages = orderChatMessages(
-    snap.docs.map((entry) => toChatMessage(entry)).filter((entry): entry is AIMessage => !!entry),
-  );
-  void setCachedRecentMessages(uid, chatId, messages);
-  return messages;
+  return (await loadChatMessagePage(uid, chatId)).messages;
 }
 
 export async function appendMessageToChat(
