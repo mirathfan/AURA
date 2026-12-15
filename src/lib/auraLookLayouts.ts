@@ -768,6 +768,8 @@ function getBackgroundRemovedImageUrl(item?: ClothingItem | null) {
     item.photos?.cleanedPhotoUrl,
     legacyItem.cleanedUrl,
     legacyItem.cleanedPhotoUrl,
+    item.photos?.normalizedUrl,
+    legacyItem.normalizedUrl,
     item.photos?.cleanedThumbUrl,
   );
 }
@@ -822,7 +824,7 @@ function toLayoutItem(
     accessoryType,
     itemName: piece.itemName || item?.name || "Wardrobe item",
     source: piece.source,
-    imageUrl: piece.imageUrl ?? boardImage ?? null,
+    imageUrl: boardImage ?? piece.imageUrl ?? null,
     cleanedImageUrl: backgroundRemovedImage,
     image: boardImage,
     brand: item?.brand ?? null,

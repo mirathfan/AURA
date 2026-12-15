@@ -200,17 +200,11 @@ function itemImageUrl(item: ClosetItemDocument): string | null {
   const photos = item.photos && typeof item.photos === "object"
     ? item.photos as Record<string, unknown>
     : {};
-  const direct = cleanText(
-    item.cleanedImageUrl ??
-      item.refinedImageUrl ??
-      item.originalImageUrl ??
-      item.photoUrl ??
-      photos.cleanedUrl ??
-      photos.cleanedPhotoUrl ??
-      photos.primaryUrl ??
-      photos.thumbUrl ??
-      photos.originalUrl,
-  );
+  const direct = [
+    item.cleanedImageUrl, photos.cleanedUrl, photos.cleanedPhotoUrl, item.normalizedImageUrl,
+    photos.normalizedUrl, item.refinedImageUrl, item.originalImageUrl, item.photoUrl,
+    photos.primaryUrl, photos.thumbUrl, photos.originalUrl,
+  ].map(value => cleanText(value)).find(Boolean);
   if (direct) return direct;
   if (Array.isArray(photos.urls)) {
     const first = cleanText(photos.urls[0]);

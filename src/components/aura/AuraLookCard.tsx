@@ -696,7 +696,8 @@ function BoardImage({
     slotName,
     item,
   );
-  const imageTransform = getBoardImageTransform(item, rotation);
+  const plainPhoto = !item?.cleanedImageUrl && source?.resolved.hasTransparency !== true;
+  const imageTransform = plainPhoto ? undefined : getBoardImageTransform(item, rotation);
 
   useEffect(() => {
     if (reduceMotion) {
@@ -781,7 +782,7 @@ function BoardImage({
         ]}
         onPress={() => onPress(item)}
       >
-        {showImage ? <View
+        {showImage && !plainPhoto ? <View
           pointerEvents="none"
           style={[
             styles.photoShadow,
@@ -808,7 +809,7 @@ function BoardImage({
             resizeMode="contain"
             style={[
               styles.image,
-              imageSizingStyle,
+              plainPhoto ? styles.plainPhoto : imageSizingStyle,
               {
                 transform: imageTransform,
               },
@@ -1652,6 +1653,12 @@ const styles = StyleSheet.create({
   image: {
     width: "100%",
     height: "100%",
+  },
+  plainPhoto: {
+    width: "94%",
+    height: "94%",
+    borderRadius: 10,
+    overflow: "hidden",
   },
   editorialBlock: {
     gap: 7,

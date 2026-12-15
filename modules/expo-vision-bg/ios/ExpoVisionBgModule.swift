@@ -226,7 +226,8 @@ public class ExpoVisionBgModule: Module {
     feather: Int,
     edgeTighten: Double,
     edgePolish: Double,
-    maskToAlpha: Bool
+    maskToAlpha: Bool,
+    allowPanelRetry: Bool = true
   ) throws -> (
     outputUrl: URL,
     maskUrl: URL?,
@@ -304,6 +305,27 @@ public class ExpoVisionBgModule: Module {
       print("[CutoutSmooth] invalid cutout output; falling back to original image path")
       #endif
       throw VisionBgError.maskGenerationFailed
+    }
+
+    // Vision can isolate the rectangular product panel inside a screenshot.
+    // Try once inside that panel. Keep the first result if it is a real
+    // rectangular accessory or the inner segmentation loses the subject.
+    if allowPanelRetry, let bounds = alphaBounds(for: previewCGImage) {
+      let stats = transparencyStats(for: previewCGImage)
+      let area = bounds.width * bounds.height
+      let fill = CGFloat(1 - stats.ratio) * CGFloat(width * height) / max(area, 1)
+      if fill > 0.975, area < CGFloat(width * height) * 0.95,
+         min(bounds.width, bounds.height) >= 160,
+         let panel = cgImage.cropping(to: bounds.insetBy(dx: 2, dy: 2).integral),
+         let inner = try? generateCutout(
+           cgImage: panel, threshold: threshold, cleanupRadius: cleanupRadius,
+           feather: feather, edgeTighten: edgeTighten, edgePolish: edgePolish,
+           maskToAlpha: maskToAlpha, allowPanelRetry: false
+         ) {
+        if (0.08...0.92).contains(inner.transparentPixelRatio) { return inner }
+        try? FileManager.default.removeItem(at: inner.outputUrl)
+        if let mask = inner.maskUrl { try? FileManager.default.removeItem(at: mask) }
+      }
     }
 
     let outputUrl = try self.writePngImage(
@@ -667,10 +689,10 @@ public class ExpoVisionBgModule: Module {
 
     let finalInteriorMask = thresholdMaskImage(interiorMask, threshold: 0.5, to: targetExtent)
 
-    // The tight mask removes the halo-prone outer rim. A final clean antialias band
-    // smooths fabric curves without returning to Vision's contaminated soft mask.
+    // Preserve fractional coverage from supersampling in the exported alpha.
+    // Only color decontamination needs a binary interior.
     return (
-      antialiasedMaskImage(finalInteriorMask, to: targetExtent, feather: feather),
+      antialiasedMaskImage(interiorMask, to: targetExtent, feather: feather),
       finalInteriorMask
     )
   }

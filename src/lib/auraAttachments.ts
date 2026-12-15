@@ -1,3 +1,4 @@
+import { DEFAULT_REFINE_VALUE, getRefineOptions } from "./cutoutOptions";
 import { garmentPalette } from "../../shared/garmentReview";
 import { saveReviewedProductLink } from "./reviewedProductLinkSave";
 import { productLinkColorFields } from "../../shared/wardrobeColors";
@@ -1264,14 +1265,7 @@ async function prepareAuraCandidateCutout(params: {
       },
     });
     const cutout = await withTimeout(
-      removeBackground(localUri, {
-        threshold: 0.64,
-        cleanupRadius: 2,
-        feather: 0,
-        edgeTighten: 0.45,
-        edgePolish: 0.5,
-        maskToAlpha: true,
-      }),
+      removeBackground(localUri, getRefineOptions(DEFAULT_REFINE_VALUE)),
       AURA_CUTOUT_TIMEOUT_MS,
       "AURA background removal"
     );

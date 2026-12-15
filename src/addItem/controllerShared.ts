@@ -1,3 +1,4 @@
+import { getRefineOptions } from "../lib/cutoutOptions";
 import * as ImagePicker from "expo-image-picker";
 
 import { Category } from "../shared/wardrobeTaxonomy";
@@ -56,7 +57,7 @@ export const PATTERN_OPTIONS = [
   "unknown",
 ] as const;
 
-export const DEFAULT_REFINE_VALUE = 1 / 3;
+export { DEFAULT_REFINE_VALUE, getRefineOptions } from "../lib/cutoutOptions";
 export const CURRENCIES = ["USD", "INR", "EUR", "GBP", "CAD", "AUD", "AED"] as const;
 export const UPLOAD_TIMEOUT_MS = 25_000;
 export const CUTOUT_TIMEOUT_MS = 55_000;
@@ -108,19 +109,6 @@ export function buildUsefulItemName(parts: {
     .filter(Boolean);
   const deduped = rawParts.filter((part, index) => rawParts.indexOf(part) === index);
   return titleCaseLabel(deduped.join(" "));
-}
-
-export function getRefineOptions(value: number) {
-  const normalizedValue = Math.max(0, Math.min(1, value));
-  const edgeTighten = 0.45 + normalizedValue * 0.2;
-  return {
-    threshold: 0.63 + normalizedValue * 0.03,
-    cleanupRadius: 2,
-    feather: 0,
-    edgeTighten,
-    edgePolish: 0.5,
-    maskToAlpha: true,
-  };
 }
 
 export function getRefineRequestKey(uri: string, value: number) {

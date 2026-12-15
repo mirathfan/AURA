@@ -708,7 +708,7 @@ export function usePhotoStep({
   const normalizeImageForCutout = useCallback(
     async (params: { uri: string; width?: number | null; height?: number | null }) => {
       const { uri, width, height } = params;
-      const maxDimension = 1536;
+      const maxDimension = 2048;
       const sourceW = width ?? 0;
       const sourceH = height ?? 0;
       const largest = Math.max(sourceW, sourceH);
