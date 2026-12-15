@@ -299,8 +299,7 @@ public class ExpoVisionBgModule: Module {
 
     let previewAlphaInfo = previewCGImage.alphaInfo
     print("[VisionBG] preview alpha info: \(previewAlphaInfo.rawValue)")
-    guard self.hasAlpha(previewAlphaInfo),
-          self.isUsableCutoutImage(previewCGImage) else {
+    guard let shape = cutoutShape(previewCGImage) else {
       #if DEBUG
       print("[CutoutSmooth] invalid cutout output; falling back to original image path")
       #endif
@@ -310,13 +309,8 @@ public class ExpoVisionBgModule: Module {
     // Vision can isolate the rectangular product panel inside a screenshot.
     // Try once inside that panel. Keep the first result if it is a real
     // rectangular accessory or the inner segmentation loses the subject.
-    if allowPanelRetry, let bounds = alphaBounds(for: previewCGImage) {
-      let stats = transparencyStats(for: previewCGImage)
-      let area = bounds.width * bounds.height
-      let fill = CGFloat(1 - stats.ratio) * CGFloat(width * height) / max(area, 1)
-      if fill > 0.975, area < CGFloat(width * height) * 0.95,
-         min(bounds.width, bounds.height) >= 160,
-         let panel = cgImage.cropping(to: bounds.insetBy(dx: 2, dy: 2).integral),
+    if allowPanelRetry {
+      if let panel = productPanel(in: cgImage, bounds: shape.bounds, fill: shape.fill, context: ciContext),
          let inner = try? generateCutout(
            cgImage: panel, threshold: threshold, cleanupRadius: cleanupRadius,
            feather: feather, edgeTighten: edgeTighten, edgePolish: edgePolish,
@@ -361,6 +355,58 @@ public class ExpoVisionBgModule: Module {
       transparency.ratio,
       transparency.transparentPixelCount
     )
+  }
+
+  // A retailer screenshot may contain a rotated product photo. Match all
+  // four edges of the selected foreground before straightening the inset.
+  private func productPanel(in image: CGImage, bounds: CGRect, fill: CGFloat, context: CIContext) -> CGImage? {
+    guard fill >= 0.60, min(bounds.width, bounds.height) >= 160,
+          bounds.width * bounds.height < CGFloat(image.width * image.height) * 0.95 else { return nil }
+    let request = VNDetectRectanglesRequest()
+    request.minimumAspectRatio = 0.30
+    request.minimumSize = 0.20
+    request.maximumObservations = 6
+    request.minimumConfidence = 0.65
+    try? VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+    let input = CIImage(cgImage: image)
+    let size = input.extent.size
+    func point(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x * size.width, y: p.y * size.height) }
+    for rect in request.results ?? [] {
+      let box = VNImageRectForNormalizedRect(rect.boundingBox, image.width, image.height)
+      let topOrigin = CGRect(x: box.minX, y: size.height - box.maxY, width: box.width, height: box.height)
+      let intersection = bounds.intersection(topOrigin)
+      guard intersection.width * intersection.height >= 0.94 * max(box.width * box.height, bounds.width * bounds.height) else { continue }
+      let flat = input.applyingFilter("CIPerspectiveCorrection", parameters: [
+        "inputTopLeft": CIVector(cgPoint: point(rect.topLeft)),
+        "inputTopRight": CIVector(cgPoint: point(rect.topRight)),
+        "inputBottomLeft": CIVector(cgPoint: point(rect.bottomLeft)),
+        "inputBottomRight": CIVector(cgPoint: point(rect.bottomRight)),
+      ])
+      let inset = max(3, min(flat.extent.width, flat.extent.height) * 0.015)
+      guard let panel = context.createCGImage(flat, from: flat.extent.insetBy(dx: inset, dy: inset).integral),
+            hasLightBorder(panel) else { continue }
+      return panel
+    }
+    return nil
+  }
+
+  // Avoid treating a rectangular bag or dark accessory as a white product tile.
+  private func hasLightBorder(_ image: CGImage) -> Bool {
+    let n = 32
+    var pixels = [UInt8](repeating: 0, count: n * n)
+    return pixels.withUnsafeMutableBytes { buffer in
+      guard let context = CGContext(data: buffer.baseAddress, width: n, height: n,
+        bitsPerComponent: 8, bytesPerRow: n, space: CGColorSpaceCreateDeviceGray(),
+        bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+      context.draw(image, in: CGRect(x: 0, y: 0, width: n, height: n))
+      var light = 0
+      for i in 0..<n {
+        for index in [i, (n - 1) * n + i, n * i, n * i + n - 1] {
+          if buffer[index] >= 210 { light += 1 }
+        }
+      }
+      return light >= 4 * n * 9 / 10
+    }
   }
 
   private func writePngImage(
@@ -523,24 +569,21 @@ public class ExpoVisionBgModule: Module {
     )
   }
 
-  private func isUsableCutoutImage(_ image: CGImage) -> Bool {
+  private func cutoutShape(_ image: CGImage) -> (bounds: CGRect, fill: CGFloat)? {
     let width = image.width
     let height = image.height
-    guard width > 0, height > 0 else {
-      return false
-    }
+    guard width > 0, height > 0 else { return nil }
 
     let transparency = transparencyStats(for: image)
     guard transparency.hasTransparency,
           transparency.ratio > 0.005,
           transparency.ratio < 0.995,
-          let bounds = alphaBounds(for: image) else {
-      return false
-    }
+          let bounds = alphaBounds(for: image) else { return nil }
 
     let imageArea = CGFloat(width * height)
     let contentArea = bounds.width * bounds.height
-    return contentArea >= max(CGFloat(16), imageArea * 0.001)
+    guard contentArea >= max(CGFloat(16), imageArea * 0.001) else { return nil }
+    return (bounds, CGFloat(1 - transparency.ratio) * imageArea / contentArea)
   }
 
   private func loadOrientedCGImage(from uri: String) throws -> CGImage {
@@ -841,7 +884,7 @@ public class ExpoVisionBgModule: Module {
       targetExtent: targetExtent
     )
     guard let rendered = context.createCGImage(polished, from: targetExtent),
-          isUsableCutoutImage(rendered) else {
+          cutoutShape(rendered) != nil else {
       #if DEBUG
       print("[CutoutSmooth] smoothing failed; using unsmoothed cutout")
       #endif
