@@ -2,6 +2,7 @@
 
 These dated reports record the scope and findings of each phase. The public copy omits private captures, provider imagery, account data, raw service responses and local ledgers. Synthetic replay inputs used by regression tests have been separated from service metadata. Historical readiness decisions apply to their recorded candidates.
 
+- [Build 14 internal TestFlight checks](internal-testflight-14-2026-12-15/README.md)
 - [ai-intelligence-2026-12-06](ai-intelligence-2026-12-06/README.md)
 - [channel3-primary-2026-12-04](channel3-primary-2026-12-04/README.md)
 - [channel3-shopping-2026-12-04](channel3-shopping-2026-12-04/README.md)
