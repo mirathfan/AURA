@@ -1,3 +1,4 @@
+import { retailLinkHint } from "../../../shared/retailLink";
 import { logger } from "./logger";
 import { randomUUID } from "node:crypto";
 import OpenAI from "openai";
@@ -304,7 +305,7 @@ export function fallbackLinkPreviewFromUrl(sourceUrl: string): AuraLinkPreview |
     const hostLabel = url.hostname.replace(/^www\d*\./i, "");
     return {
       sourceUrl: url.toString(),
-      title: brand ? `${brand} product link` : `${hostLabel} product link`,
+      title: retailLinkHint(sourceUrl)?.title || (brand ? `${brand} product link` : `${hostLabel} product link`),
       imageUrl: null,
       imageUrls: [],
       description: articleId ? `Product ${articleId}` : null,

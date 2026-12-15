@@ -1,3 +1,4 @@
+import { channel3Secrets } from "./shared/channel3";
 import { conversationalModel } from "./shared/personalStaging";
 import { groundLegacyAuraResponse } from "../../shared/auraGrounding";
 import { withoutFinancialTurns } from "../../shared/wardrobeFinancialIntent";
@@ -900,7 +901,7 @@ function logCallableCandidatePayload(
 }
 
 export const askAura = onCall(
-  { secrets: ["OPENAI_API_KEY"], timeoutSeconds: 120 },
+  { secrets: ["OPENAI_API_KEY", ...channel3Secrets], memory: "512MiB", concurrency: 2, timeoutSeconds: 120 },
   tracedHandler(async (request) => {
     logger.info("[AURA_BACKEND_VERSION] askAura callable entry", {
       version: AURA_BACKEND_VERSION,

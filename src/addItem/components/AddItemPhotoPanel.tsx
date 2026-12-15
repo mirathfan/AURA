@@ -96,7 +96,12 @@ export const AddItemPhotoPanel = React.memo(function AddItemPhotoPanel({
             />
           ) : null}
 
-          {!state.isEdit ? <OutfitExtractionEntry uid={state.uid ?? null} /> : null}
+          {!state.isEdit && state.sourceUrl && !primaryPhoto ? (
+            <Text style={{ color: colors.textSecondary, fontSize: 14 }}>
+              {state.name || "Product link saved for review"} · Choose a screenshot and check the suggested details.
+            </Text>
+          ) : null}
+          {!state.isEdit && !primaryPhoto && !state.sourceUrl ? <OutfitExtractionEntry uid={state.uid ?? null} /> : null}
 
           <PhotoEditorSection
             previewUri={derived.previewPhotoUri}

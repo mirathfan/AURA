@@ -1,3 +1,5 @@
+import { retailLinkHint } from "../../shared/retailLink";
+import { channel3Secrets } from "./shared/channel3";
 import { conversationalModel } from "./shared/personalStaging";
 import { groundLegacyAuraResponse } from "../../shared/auraGrounding";
 import { withoutFinancialTurns } from "../../shared/wardrobeFinancialIntent";
@@ -977,7 +979,7 @@ function fallbackLinkPreviewFromUrl(sourceUrl: string): AuraLinkPreview | null {
     const hostLabel = url.hostname.replace(/^www\d*\./i, "");
     return {
       sourceUrl: url.toString(),
-      title: brand ? `${brand} product link` : `${hostLabel} product link`,
+      title: retailLinkHint(sourceUrl)?.title || (brand ? `${brand} product link` : `${hostLabel} product link`),
       imageUrl: null,
       imageUrls: [],
       description: articleId ? `Product ${articleId}` : null,
@@ -1104,7 +1106,7 @@ async function emitUrlCandidatePreview(params: {
 }
 
 export const askAuraStream = onRequest(
-  { cors: ALLOWED_ORIGINS, secrets: ["OPENAI_API_KEY"], timeoutSeconds: 120 },
+  { cors: ALLOWED_ORIGINS, secrets: ["OPENAI_API_KEY", ...channel3Secrets], memory: "512MiB", concurrency: 2, timeoutSeconds: 120 },
   tracedHandler(async (req, res) => {
     if (req.method === "OPTIONS") {
       res.status(204).end();

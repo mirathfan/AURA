@@ -151,7 +151,17 @@ export async function recoverZaraCatalog(
       const query = [color, title].filter(Boolean).join(" ").toLowerCase();
       const results = await catalog("search_catalog", { query, pagination: { limit: 30 }, filters: { website_ids: ["zara.com"] } });
       stage = "seller";
-      const match = await matchListing(product.id, listing, results);
+      let match = await matchListing(product.id, listing, results);
+      // Ranked search can omit the selected listing entirely. Only accept an
+      // exact catalog ID, still subject to the same variant and media checks.
+      if (!match && !listing.id.includes("?") && results.length &&
+          !results.some(p => p.variants.some(v => v.id === listing.id))) {
+        const exact = await catalog("lookup_catalog", { ids: [listing.id] });
+        const variants = exact.filter(p => p.id === product.id).flatMap(p => p.variants)
+          .filter(v => v.id === listing.id && v.seller?.id === listing.seller.id &&
+            sellerMatches(v, product.id) && v.inputs?.some(i => i.id === listing.id && i.match === "exact"));
+        if (variants.length === 1) match = variants[0];
+      }
       if (!match) return null;
       verified = match;
     }

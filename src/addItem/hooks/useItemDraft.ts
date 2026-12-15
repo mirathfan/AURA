@@ -1,3 +1,4 @@
+import { linkReviewForSession } from "../linkReview";
 import { purchaseMinor } from "../../../shared/wardrobeMoney";
 import { currencyDigits } from "../../../shared/stylistShopping";
 import { calendarDate } from "../../../shared/wardrobeFinancial";
@@ -1003,7 +1004,18 @@ export function useItemDraft({
         resetDraftState();
         photoRef.current?.actions?.resetPhotoState?.();
         extractionRef.current?.actions?.resetExtractionState?.();
-        if (mode === "create") return;
+        if (mode === "create") {
+          const hint = uid && linkReviewForSession(uid, formSessionKey);
+          if (hint) {
+            setSourceUrl(hint.url);
+            setName(hint.title);
+            setBrand(hint.brand);
+            // Preserve review fields when photo selection clears earlier predictions.
+            if (hint.title) userEditedKeysRef.current.add("name");
+            if (hint.brand) userEditedKeysRef.current.add("brand");
+          }
+          return;
+        }
         if (!uid) {
           router.replace("/(auth)/login");
           return;

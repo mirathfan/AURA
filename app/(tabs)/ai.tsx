@@ -1,3 +1,4 @@
+import { beginLinkReview } from "@/src/addItem/linkReview";
 import { wardrobeFinancialIntent } from "../../shared/wardrobeFinancialIntent";
 import { wishlistIntent } from "../../shared/wishlistIntent";
 import { wardrobeAnalysisIntent } from "../../shared/wardrobeAnalysisIntent";
@@ -4243,6 +4244,13 @@ function AIScreenContent() {
             candidateIds: targetCandidates.map((candidate) => candidate.candidateId),
             candidateCount: targetCandidates.length,
           });
+        }
+        const missing = targetCandidates.find(c => c.sourceUrl && !c.primaryImageUrl && !c.imageUrls?.length);
+        if (missing?.sourceUrl) {
+          const addSession = beginLinkReview(uid, missing.sourceUrl);
+          if (addSession) router.push({ pathname: "/(tabs)/add", params: { addSession } });
+          else Alert.alert("AURA", "Please paste a valid product URL.");
+          return;
         }
         const localPhotosByCandidateId = resolveLocalPhotosForAuraCandidates(
           latestMessagesRef.current,

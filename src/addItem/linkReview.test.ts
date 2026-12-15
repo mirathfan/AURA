@@ -1,0 +1,12 @@
+import { beginLinkReview, linkReviewForSession } from "./linkReview";
+import { retailLinkHint } from "../../shared/retailLink";
+
+const url = "https://www.zara.com/us/en/faux-leather-regular-fit-overshirt-p00155751.html?v1=605269342&utm_campaign=productShare&utm_medium=mobile_sharing_iOS&utm_source=red_social_movil";
+test("a blocked shared link seeds only its owner's review and retains the exact variant", () => {
+  const key = "create:" + beginLinkReview("owner", url) + ":";
+  expect(linkReviewForSession("owner", key)).toEqual({ brand: "Zara", title: "Faux Leather Regular Fit Overshirt", url: url.split("&")[0] });
+  expect(linkReviewForSession("other", key)).toBeNull();
+  expect(linkReviewForSession("owner", "create:other:")).toBeNull();
+  expect(retailLinkHint("https://notzara.com/products/test-shirt")?.brand).toBe("");
+  expect(retailLinkHint("file:///private")).toBeNull();
+});

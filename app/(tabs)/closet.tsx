@@ -1,3 +1,4 @@
+import { beginLinkReview } from "@/src/addItem/linkReview";
 import WishlistProductLinkButton from "@/src/components/shop/WishlistProductLinkButton";
 import { router } from "expo-router";
 import * as Clipboard from "expo-clipboard";
@@ -1558,8 +1559,8 @@ export default function ClosetScreen() {
       } else if (error instanceof ClosetProductLinkError && error.blockedStore) {
         setProductLinkRecoverableError({
           code: "blocked_store",
-          title: "This store blocked automatic reading.",
-          message: "You can try again, paste another link, or add the item from a screenshot.",
+          title: "We couldn’t verify this product.",
+          message: "Use a screenshot to review the item. We’ll keep your product link.",
         });
       } else {
         setProductLinkError(
@@ -1607,9 +1608,11 @@ export default function ClosetScreen() {
 
   const handleAddProductLinkFromScreenshot = React.useCallback(async () => {
     if (productLinkBusy) return;
+    const addSession = uid && normalizedProductLink && beginLinkReview(uid, normalizedProductLink);
+    if (!addSession) return;
     setLinkModalOpen(false);
-    await handleChoosePhotos();
-  }, [handleChoosePhotos, productLinkBusy]);
+    router.push({ pathname: "/(tabs)/add", params: { addSession } });
+  }, [normalizedProductLink, productLinkBusy, uid]);
 
   const handleOpenProductLinkManually = React.useCallback(async () => {
     const url = normalizedProductLink ?? validHttpUrl(productLink);

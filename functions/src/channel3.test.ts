@@ -43,7 +43,7 @@ beforeAll(async () => {
 });
 
 function arrange(options: {
-  challenge?: boolean; direct?: boolean; variant?: string; featured?: boolean;
+  exactById?: boolean; challenge?: boolean; direct?: boolean; variant?: string; featured?: boolean;
   product?: string; listing?: string; sku?: string; mpn?: string; image?: string;
   sizeAlias?: "confirmed" | "featured"; badBytes?: boolean; status?: number; malformed?: boolean; domain?: string; currency?: string;
 } = {}) {
@@ -79,7 +79,8 @@ function arrange(options: {
     const ids = rpc.params.arguments.catalog.ids as string[] | undefined;
     const listingId = listing.id + (options.sizeAlias ? "?Size=XS" : "");
     const products = ids ? [{ ...product, variants: [{ ...listing, id: listingId,
-      inputs: ids.map((value) => ({ id: value, match: options.sizeAlias === "confirmed" ? "exact" : "featured" })),
+      ...(options.exactById ? { sku: id + "-717-2", metadata: { mpn: "0155/751/717" }, media: [{ type: "image", url: photo }] } : {}),
+      inputs: ids.map((value) => ({ id: value, match: options.exactById || options.sizeAlias === "confirmed" ? "exact" : "featured" })),
     }] }] : lookup ? [{ ...product, variants: [{ ...listing, id: listingId,
       inputs: [{ id: base + id, match: options.featured ? "featured" : "exact" }],
     }] }] : [{ ...product, id: "lookalike", variants: [] }, {
@@ -190,4 +191,11 @@ test("REST null variants bind to exact UCP product and merchant evidence, never 
   expect(result?.metadata).toMatchObject({ sku: "548926880-717-2", manufacturerReference: "0155/751/717", providerVerified: true });
   expect(await normalizeChannel3Product({ ...rest, id: "unrelated" }, new URL(selected))).toBeNull();
   expect(await normalizeChannel3Product(rest, new URL(base + "000000000"))).toBeNull();
+});
+
+test("blocked Zara can recover an omitted search result by exact listing and variant", async () => {
+  arrange({ listing: "product:seller:456", exactById: true, variant: "605269342" });
+  await expect(extract(base + "605269342&utm_medium=mobile_sharing_iOS")).resolves.toMatchObject({
+    metadata: { sku: "605269342-717-2", brand: "Zara" }, imageUrls: [photo],
+  });
 });
