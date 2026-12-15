@@ -3,6 +3,10 @@ import { fireEvent, render } from "@testing-library/react-native";
 
 import { PhotoEditorSection } from "./PhotoEditorSection";
 
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+
 jest.mock("@expo/vector-icons", () => {
   const React = require("react");
   const { Text } = require("react-native");
@@ -79,5 +83,24 @@ describe("PhotoEditorSection AI Polish action", () => {
     });
 
     expect(getByText("Polish didn’t complete. Your original preview is still saved.")).toBeTruthy();
+  });
+});
+
+describe("PhotoEditorSection cutout presets", () => {
+  it("sends the full range of edge choices and keeps the original available", () => {
+    const onRefineValueComplete = jest.fn();
+    const { getByText } = renderEditor({
+      canRefine: true,
+      onRefineValueComplete,
+      hasCutoutPreview: true,
+      cleanedPreviewUri: "file://cutout.png",
+      fallbackPreviewUri: "file://original.jpg",
+    });
+    fireEvent.press(getByText("Refine cutout"));
+    for (const label of ["Keep detail", "Balanced", "Tighter"]) {
+      fireEvent.press(getByText(label));
+    }
+    expect(onRefineValueComplete.mock.calls).toEqual([[0], [1 / 3], [1]]);
+    expect(getByText("Original")).toBeTruthy();
   });
 });
