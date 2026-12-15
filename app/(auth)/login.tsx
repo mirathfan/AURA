@@ -1,4 +1,5 @@
 import AntDesign from "@expo/vector-icons/AntDesign";
+import { applicationId } from "expo-application";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { router } from "expo-router";
 import { signInWithEmailAndPassword } from "firebase/auth";
@@ -23,6 +24,8 @@ function normalize(value: string) {
   return value.trim();
 }
 
+// AURA Dev has a separate bundle ID and no production OAuth callback scheme.
+const emailOnly = __DEV__ && applicationId === "com.kasat.aura.dev";
 const WEB_AUTH_INPUT_STYLE_ID = "aura-auth-web-inputs";
 
 export default function LoginScreen() {
@@ -163,48 +166,54 @@ export default function LoginScreen() {
         </View>
       }
     >
-      {Platform.OS === "ios" && appleAvailable ? (
-        <View pointerEvents={authInProgress ? "none" : "auto"} style={styles.oauthButtonFrame}>
-          <AppleAuthentication.AppleAuthenticationButton
-            buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
-            buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE}
-            cornerRadius={18}
-            style={styles.appleButton}
-            onPress={onAppleSignIn}
-          />
-          {appleLoading ? (
-            <View style={[styles.loadingOverlay, { backgroundColor: colors.overlay }]}>
-              <ActivityIndicator color={colors.text} />
+      {emailOnly ? (
+        <Text style={{ color: colors.textSecondary }}>Use email and password in AURA Dev.</Text>
+      ) : (
+        <>
+          {Platform.OS === "ios" && appleAvailable ? (
+            <View pointerEvents={authInProgress ? "none" : "auto"} style={styles.oauthButtonFrame}>
+              <AppleAuthentication.AppleAuthenticationButton
+                buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+                buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE}
+                cornerRadius={18}
+                style={styles.appleButton}
+                onPress={onAppleSignIn}
+              />
+              {appleLoading ? (
+                <View style={[styles.loadingOverlay, { backgroundColor: colors.overlay }]}>
+                  <ActivityIndicator color={colors.text} />
+                </View>
+              ) : null}
             </View>
           ) : null}
-        </View>
-      ) : null}
-      <Pressable
-        disabled={authInProgress}
-        onPress={onGoogleSignIn}
-        style={({ pressed }) => [
-          styles.googleButton,
-          {
-            backgroundColor: colors.surfaceSoft,
-            borderColor: colors.borderStrong,
-            opacity: authInProgress ? 0.62 : pressed ? 0.82 : 1,
-          },
-        ]}
-      >
-        {googleLoading ? (
-          <ActivityIndicator color={colors.text} />
-        ) : (
-          <>
-            <AntDesign name="google" size={20} color="#4285F4" style={styles.googleIcon} />
-            <Text style={[styles.googleButtonText, { color: colors.text }]}>Continue with Google</Text>
-          </>
-        )}
-      </Pressable>
-      <View style={styles.dividerRow}>
-        <View style={[styles.dividerLine, { backgroundColor: colors.borderStrong }]} />
-        <Text style={[styles.dividerText, { color: colors.textSecondary }]}>or</Text>
-        <View style={[styles.dividerLine, { backgroundColor: colors.borderStrong }]} />
-      </View>
+          <Pressable
+            disabled={authInProgress}
+            onPress={onGoogleSignIn}
+            style={({ pressed }) => [
+              styles.googleButton,
+              {
+                backgroundColor: colors.surfaceSoft,
+                borderColor: colors.borderStrong,
+                opacity: authInProgress ? 0.62 : pressed ? 0.82 : 1,
+              },
+            ]}
+          >
+            {googleLoading ? (
+              <ActivityIndicator color={colors.text} />
+            ) : (
+              <>
+                <AntDesign name="google" size={20} color="#4285F4" style={styles.googleIcon} />
+                <Text style={[styles.googleButtonText, { color: colors.text }]}>Continue with Google</Text>
+              </>
+            )}
+          </Pressable>
+          <View style={styles.dividerRow}>
+            <View style={[styles.dividerLine, { backgroundColor: colors.borderStrong }]} />
+            <Text style={[styles.dividerText, { color: colors.textSecondary }]}>or</Text>
+            <View style={[styles.dividerLine, { backgroundColor: colors.borderStrong }]} />
+          </View>
+        </>
+      )}
       <AuthInput
         nativeID="auth-email"
         testID="auth-email"
